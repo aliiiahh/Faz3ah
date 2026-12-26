@@ -6,6 +6,7 @@ Served from this site so the game never depends on a third-party CDN being reach
 |---|---|---|---|
 | `three.min.js` | [three.js](https://github.com/mrdoob/three.js) | r150+ | MIT |
 | `peerjs.min.js` | [PeerJS](https://github.com/peers/peerjs) | 1.5.4 (byte-identical to the npm `dist/peerjs.min.js`, sha384 `nlUQ8ZqC…`) | MIT |
+| `qrcode.min.js` | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) | 1.4.4 (byte-identical to the cdnjs build, sha384 `mZT2gIty…`) | MIT |
 
 ## Fonts (`fonts/`)
 

@@ -31,7 +31,7 @@ const Dev=(()=>{const H=LK.H,K="fz_dev",KA="fz_devab";
   $("#dvst").textContent=last.err||(last.at?"آخر تحديث: قبل "+Math.max(0,Math.round((Date.now()-last.at)/1000))+" ث":"يحمّل…")}
  function look(){const d=Prof.d,box=$("#dvau");if(!box.dataset.k){box.dataset.k=1;box.innerHTML=AU.map(([n,v])=>'<button type="button" class="dvopt" data-v="'+v+'"><span class="av mini"></span><b>'+n+'</b></button>').join("");
    box.querySelectorAll(".dvopt").forEach(b=>b.onclick=()=>{ab.au=+b.dataset.v;saveAb();Snd.pop();look();push()})}
-  box.querySelectorAll(".dvopt").forEach(b=>{const v=+b.dataset.v,m=b.querySelector(".av");if(m.dataset.k!==v+"|"+d.a+"|"+d.b){m.dataset.k=v+"|"+d.a+"|"+d.b;m.innerHTML=avHtml({n:d.n||"لاعب",av:d.a,bg:d.b,dv:v});m.style.setProperty("--fc",AVC[d.c])}b.classList.toggle("on",v===(ab.au|0))});
+  box.querySelectorAll(".dvopt").forEach(b=>{const v=+b.dataset.v,m=b.querySelector(".av");if(m.dataset.k!==v+"|"+d.a+"|"+d.b){m.dataset.k=v+"|"+d.a+"|"+d.b;m.innerHTML=avHtml({n:d.n||noName(),av:d.a,bg:d.b,dv:v});m.style.setProperty("--fc",AVC[d.c])}b.classList.toggle("on",v===(ab.au|0))});
   if(typeof Prof.apply==="function")Prof.apply()}
  function render(){if(!on()){tabTo("play");return}
   document.querySelectorAll("#dvfo button").forEach(b=>b.classList.toggle("on",b.dataset.v===(ab.fo||"")));

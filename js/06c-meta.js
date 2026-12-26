@@ -53,7 +53,7 @@ const Meta=(()=>{
  /* ---- unlock toasts: one at a time, a little fanfare ---- */
  const Q=[];let busy=0;
  function pump(){if(busy||!Q.length)return;busy=1;const a=Q.shift(),t=$("#achT");if(!t){busy=0;return}
-  t.classList.toggle("dev",!!a.dev);t.innerHTML='<i aria-hidden="true">'+a.ic+'</i><span><small>'+(a.dev?"👑 إنجاز أسطوري!":"🏆 إنجاز جديد!")+'</small><b></b>'+(a.tt?'<em></em>':'')+'</span>';t.querySelector("b").textContent=a.n;if(a.tt)t.querySelector("em").textContent="🎁 لقب جديد: «"+LK.TT[a.tt]+"»";
+  t.classList.toggle("dev",!!a.dev);t.innerHTML='<i aria-hidden="true">'+a.ic+'</i><span><small>'+(a.dev?"👑 إنجاز أسطوري!":a.tt?"":"🏆 إنجاز جديد!")+'</small><b></b></span>';t.querySelector("b").textContent=a.n;if(a.tt)t.querySelector("small").textContent="🏆 إنجاز + لقب «"+LK.TT[a.tt]+"»";
   t.classList.remove("on");void t.offsetWidth;t.classList.add("on");
   try{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>Snd.beep(f,.12,"square",.06),i*90));navigator.vibrate&&navigator.vibrate([25,40,25,40,60])}catch(e){}
   setTimeout(()=>{t.classList.remove("on");setTimeout(()=>{busy=0;pump()},380)},3300)}

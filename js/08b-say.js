@@ -40,7 +40,8 @@ const Ann=(()=>{const KEEP=60000,MAX=140,seen=new Set(),q=[];let busy=0,hT=0,tT=
  addEventListener("online",()=>{if(!ws){n=0;dial()}});
  if(document.readyState==="complete")setTimeout(dial,900);else addEventListener("load",()=>setTimeout(dial,900));
  /* ---- inside a party: the developer's presence carries the line too (fast path, no server) ---- */
- function peek(ps){for(const p of ps||[]){const s=p.presence&&p.presence.say;if(s&&s.id&&!p.isMe&&Math.abs(Date.now()-(s.t||0))<KEEP)show(s)}}
+ /* (one line per player every 12 s: a tampered page cannot bury the room under announcements) */
+ const last={};function peek(ps){for(const p of ps||[]){const s=p.presence&&p.presence.say;if(s&&s.id&&!p.isMe&&!seen.has(s.id)&&Math.abs(Date.now()-(s.t||0))<KEEP&&Date.now()-(last[p.peer]||0)>12000&&show(s))last[p.peer]=Date.now()}}
  /* ---- the developer side (dev tab) ---- */
  const KT="fz_dvk",PRE=["هلا والله بالجميع","Admin abuse! الكل يجي الحين","تحديث جديد نزل، جرّبوه!","مين بطل الفزعة اليوم؟","الليلة كل الجولات نار"];
  let to="all",fxk=0,wired=0;

@@ -21,7 +21,7 @@ const Studio=(()=>{
   {id:"d-fr",ic:"🔥",n:"إطار واسم",g:["fs","nc","ns","tt"]},{id:"d-aura",ic:"🌟",n:"الهالة",aura:1}];
  const st={open:false,mode:"pub",cur:{pub:"look",dev:"d-look"},undo:[]};
  const isDevOn=()=>{try{return Dev.on()}catch(e){return false}};
- const ai=d=>d.a<0?avOf({n:d.n||"لاعب"}):d.a;
+ const ai=d=>d.a<0?avOf({n:d.n||noName()}):d.a;
  /* groups shown for a kind: [heading, indices]; the developer menu lists its exclusives as one group */
  const groups=(k,dev)=>dev?[["",LK.dev(k)]]:(k==="av"?[["",[-1]]]:[]).concat(LK.ord(k));
  const list=(k,dev)=>groups(k,dev).flatMap(g=>g[1]);
@@ -30,7 +30,7 @@ const Studio=(()=>{
  /* what a tile's picture depends on (so it only re-renders when that changes), and the picture itself */
  const DEP={av:d=>[d.u,d.b,d.c],hu:d=>[ai(d),d.b,d.c],fc:()=>[],sh:d=>[ai(d),d.b,d.c],fs:d=>[ai(d),d.b,d.c,d.p],bg:d=>[ai(d),d.u,d.c],ac:d=>[ai(d),d.b,d.u,d.c],
   mv:d=>[ai(d),d.b,d.u,d.c],ef:d=>[ai(d),d.b,d.u,d.c],nc:d=>[d.n,d.w],ns:d=>[d.n,d.k],tt:()=>[]};
- const NMS=d=>d.n||"لاعب";
+ const NMS=d=>d.n||noName();
  function tile(k,i,d){const a=ai(d);
   switch(k){
    case "av":return i<0?'<span class="st-auto">🔀<small>حسب اسمك</small></span>':AVS({av:i,hu:d.u,bg:d.b},d.c);

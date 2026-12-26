@@ -22,7 +22,11 @@ const I18N=(()=>{
   r=r.replace(frag,m=>dict.get(m));
   r=r.replace(/(^|\s)و(?=\s|$)/g,"$1and").replace(/(^|\s)و(?=[A-Za-z])/g,"$1and ").replace(/،/g,",").replace(/؟/g,"?").replace(/؛/g,";");
   return r}
- function tr(s){if(lang!=="en"||typeof s!=="string"||!s)return s;if(!AR.test(s))return/[\u0660-\u0669]/.test(s)?DIG(s):s;
+ /* what a player typed himself (a name on the clapperboard…) goes to the canvas inside two word joiners: it is shown as he wrote it, only the words around it are translated */
+ const RAW="\u2060",raw=s=>lang==="en"?String(s).replace(/\S+/g,w=>RAW+w+RAW):s;
+ function tr(s){if(lang!=="en"||typeof s!=="string"||!s)return s;
+  if(s.includes(RAW)){const L=[],t=tr(s.replace(/\u2060([^\u2060]*)\u2060/g,(m,w)=>String.fromCharCode(0xE000+L.push(w)-1)).replace(/\u2060/g,""));return t.replace(/[\uE000-\uE0FF]/g,c=>L[c.charCodeAt(0)-0xE000]||"")}
+  if(!AR.test(s))return/[\u0660-\u0669]/.test(s)?DIG(s):s;
   const c=cache.get(s);if(c!==undefined)return c;init();
   const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2].replace(/\s+/g," ");let r=one(core);
   if(r===core){const w=core.replace(/[\s!.،؟?…]+$/,""),tail=core.slice(w.length);const e=w!==core&&dict.get(w);if(e)r=e+tail.replace(/،/g,",").replace(/؟/g,"?")}
@@ -30,8 +34,8 @@ const I18N=(()=>{
  const ATTR=["placeholder","title","aria-label","alt"];
  /* set a translated attribute only when it changes: writing the same value back would queue another mutation and loop forever */
  const sa=(e,a,v)=>{const t=tr(v);if(t!==v)e.setAttribute(a,t)};
- function node(n){if(n.nodeType===3){const v=n.nodeValue;if(v&&AR.test(v)){const p=n.parentNode;if(p&&(p.closest&&p.closest("[data-notr],script,style")))return;const t=tr(v);if(t!==v)n.nodeValue=t}return}
-  if(n.nodeType!==1||n.closest("[data-notr]")||/^(SCRIPT|STYLE)$/.test(n.tagName))return;
+ function node(n){if(n.nodeType===3){const v=n.nodeValue;if(v&&AR.test(v)){const p=n.parentNode;if(p&&(p.closest&&p.closest("[data-notr],script,style,noscript")))return;const t=tr(v);if(t!==v)n.nodeValue=t}return}
+  if(n.nodeType!==1||n.closest("[data-notr]")||/^(SCRIPT|STYLE|NOSCRIPT)$/.test(n.tagName))return;
   for(const a of ATTR){const v=n.getAttribute(a);if(v&&AR.test(v))sa(n,a,v)}
   if((n.tagName==="INPUT"&&/^(button|submit)$/.test(n.type))&&AR.test(n.value))n.value=tr(n.value);
   const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let c;while((c=w.nextNode())){if(c.nodeType===3)node(c);else{if(c.closest("[data-notr]"))continue;for(const a of ATTR){const v=c.getAttribute(a);if(v&&AR.test(v))sa(c,a,v)}}}}
@@ -43,5 +47,7 @@ const I18N=(()=>{
   new MutationObserver(L=>{for(const m of L){if(m.type==="characterData")node(m.target);else if(m.type==="attributes"){const v=m.target.getAttribute(m.attributeName);if(v&&AR.test(v)&&!m.target.closest("[data-notr]"))sa(m.target,m.attributeName,v)}else m.addedNodes.forEach(node)}})
    .observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR});d.classList.add("trok")}
  function set(l){try{localStorage.setItem("fz_lang",l==="en"?"en":"ar")}catch(e){}location.reload()}
- return{get lang(){return lang},tr,start,set,miss,en:()=>lang==="en"}})();
+ return{get lang(){return lang},tr,raw,start,set,miss,en:()=>lang==="en"}})();
+/* who has not given a name yet */
+const noName=()=>I18N.en()?"Player":"لاعب";
 I18N.start();

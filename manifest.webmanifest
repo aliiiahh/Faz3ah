@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "فزعة · faz3ah",
+  "short_name": "فزعة",
+  "description": "لعبة حفلات عربية: كارثة عشوائية، شنطة، وخطة بسطر واحد. العبها مع الربع بالجوال.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07070b",
+  "theme_color": "#07070b",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "art/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "art/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "art/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

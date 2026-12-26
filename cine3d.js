@@ -588,7 +588,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
   if(!intro&&opt.who&&F.clap&&W.hero){for(let q=F.clap[1]+.15;q<F.clap[1]+12;q+=.1){const e=heads(q).find(e=>e.A===W.hero.A);if(e&&e.x>46&&e.x<W2-46&&e.y>30&&e.y<H2-50){NT={t0:q,t1:q+2.6,who:W.hero.A};break}}}
   (F.cards||[]).forEach(q=>{const w=cardW(cc,q);BX.push({t0:q.t0,t1:q.t1,at:()=>({x:400,y:78,w:w+20,h:62})})});
   F.bubs.slice().sort((a,b)=>a.t0-b.t0).forEach(b=>{const L=lay(cc,b.txt,190,2,16,11),w=Math.min(220,L.w+24),h=L.Ls.length*L.z*1.3+14;put(b,b.t0,b.t1,w,h,hAt(b.who),over(w,h))});
-  if(NT){const w=Math.min(230,lay(cc,opt.who,200,1,18,12).w+30);put(NT,NT.t0,NT.t1,w,30,hAt(W.hero.A),over(w,30))}
+  if(NT){const w=Math.min(230,lay(cc,I18N.raw(opt.who),200,1,18,12).w+30);put(NT,NT.t0,NT.t1,w,30,hAt(W.hero.A),over(w,30))}
   (F.tags||[]).forEach(g=>{const w=Math.min(220,lay(cc,g.txt,200,1,16,11).w+26);actAt(g.t0+Math.min(.8,(g.t1-g.t0)*.5));(g.L&&hcue.A.I.R.handL||hcue.A.I.R.hand).getWorldPosition(TV);if(!g.at)g.at={a:"world",p:[TV.x,TV.y+.4,TV.z]};put(g,g.t0,g.t1,w,28,live(g.at,1),()=>[[0,-44,0],[-w/2-20,-20,.3],[w/2+20,-20,.3],[0,44,.35],[-w/2-24,16,.4],[w/2+24,16,.4],[-w*.4,-60,.5],[w*.4,-60,.5],[-w*.4,54,.5],[w*.4,54,.5],[-w/2-70,-10,.6],[w/2+70,-10,.6],[-w/2-60,40,.65],[w/2+60,40,.65],[0,84,.7],[-w/2-120,0,.8],[w/2+120,0,.8],[0,124,.9]])});
   F.pops.forEach(q=>{const w=lay(cc,q.txt,260,1,26,14).w+10;put(q,q.t,q.t+.9,w,34,live(q.at),()=>[[0,0,0],[0,-34,.2],[-70,-10,.3],[70,-10,.3],[-w/2-40,-24,.5],[w/2+40,-24,.5],[0,-70,.5],[0,60,.6]])})}
  // «بعد شوي…»: a card at the top while he is away, its clock racing round
@@ -607,17 +607,18 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
   if(F.clap&&t<F.clap[1]){const u=t/F.clap[1],sl=u>.75?(u-.75)/.25:0,cy=225+sl*sl*300,arm=t<.55?-.55+t:0;c.save();c.translate(400,cy);c.rotate(-.04);
    c.fillStyle="#1a1a22";c.fillRect(-150,-60,300,130);c.strokeStyle="#fff";c.lineWidth=4;c.strokeRect(-150,-60,300,130);
    c.save();c.translate(-150,-62);c.rotate(Math.min(0,arm));for(let i=0;i<8;i++){c.fillStyle=i%2?"#fff":"#1a1a22";c.beginPath();c.moveTo(i*37.5,0);c.lineTo(i*37.5+37.5,0);c.lineTo(i*37.5+22,-26);c.lineTo(i*37.5-15,-26);c.closePath();c.fill()}c.restore();
-   txt(c,"فزعة "+(opt.who?"«"+opt.who+"»":""),0,-10,30,"#fff",null,280,1);txt(c,"لقطة ١ · أكشن!",0,36,18,"#ffe14d",null,280,1);c.restore()}
+   txt(c,"فزعة "+(opt.who?"«"+I18N.raw(opt.who)+"»":""),0,-10,30,"#fff",null,280,1);txt(c,"لقطة ١ · أكشن!",0,36,18,"#ffe14d",null,280,1);c.restore()}
   (F.cards||[]).forEach(q=>{if(t>=q.t0&&t<q.t1)card(c,q,t)});
   // subtitles: the player's own words for what is happening now
-  if(fixm){const cp=F.caps.find(q=>t>=q.t0&&t<q.t1&&q.txt);if(cp){const a=Math.min(1,(t-cp.t0)/.25,(cp.t1-t)/.25),s=cp.txt.length>46?cp.txt.slice(0,44)+"…":cp.txt;c.save();c.globalAlpha=Math.max(0,a);
+  if(fixm){const cp=F.caps.find(q=>t>=q.t0&&t<q.t1&&q.txt);if(cp){const a=Math.min(1,(t-cp.t0)/.25,(cp.t1-t)/.25),s0=cp.txt.length>46?cp.txt.slice(0,44)+"…":cp.txt,s=plan&&plan.text&&String(plan.text).includes(cp.txt.trim())?I18N.raw(s0):s0;   // (his own words stay as he wrote them on the English page too)
+    c.save();c.globalAlpha=Math.max(0,a);
     const r=txt(c,"«"+s+"»",400,H2-19,19,"#fff","#000",640,1);const ic=cp.ic&&F.items.find(i=>i.p.id===cp.ic),sp=ic&&sprite(icOf(ic.p)||"bulb");if(sp){c.imageSmoothingEnabled=false;c.drawImage(sp,400+r.w/2+10,H2-33,28,28)}c.restore()}}
   // item name tags as it comes out of the bag
   (F.tags||[]).forEach(g=>{if(t<g.t0||t>g.t1)return;const p=atPos(g.at||{a:g.L?"handL":"hand",c:hcue},t);if(!p||!p.ok)return;const a=Math.min(1,(t-g.t0)/.2,(g.t1-t)/.3),w=Math.min(220,lay(c,g.txt,200,1,16,11).w+26),k=labAt(g,t),b=box2(p.x+k.dx,p.y+k.dy-Math.min(1,(t-g.t0)/.3)*10+10,w,28,fixm);c.save();c.globalAlpha=Math.max(0,a);
    panel(c,b.x,b.y,w,28,"rgba(10,10,20,.85)","#ffe14d");txt(c,g.txt,b.x,b.y,16,"#ffe14d",null,200,1);c.restore();seenAs("tag",b)});
   // whose fazaa this is: the name over the hero's head on the way in
   if(NT&&t>NT.t0&&t<NT.t1&&W.hero.A.I.g.visible&&!F.bubs.some(b=>b.who===W.hero.A&&t>=b.t0-.1&&t<=b.t1+.1)){const k=labAt(NT,t),p=headAt(W.hero.A,t,k.K);if(p&&p.ok){const u=t-NT.t0,a=Math.min(1,u/.2,(NT.t1-t)/.35),nc="#"+("00000"+(opt.col||0xffe14d).toString(16)).slice(-6),w=Math.min(230,lay(c,opt.who,200,1,18,12).w+30),b=box2(p.x+k.dx,p.y+k.dy+8-Math.min(1,u/.25)*8,w,30,fixm);
-   c.save();c.globalAlpha=Math.max(0,a);panel(c,b.x,b.y,w,30,"rgba(10,10,20,.88)",nc);txt(c,opt.who,b.x,b.y+1,18,"#fff",null,200,1);c.restore();seenAs("name",b)}}
+   c.save();c.globalAlpha=Math.max(0,a);panel(c,b.x,b.y,w,30,"rgba(10,10,20,.88)",nc);txt(c,I18N.raw(opt.who),b.x,b.y+1,18,"#fff",null,200,1);c.restore();seenAs("name",b)}}
   // speech bubbles: the bubble keeps its place beside the speaker, its tail points at his mouth
   F.bubs.forEach(b=>{if(t<b.t0||t>b.t1)return;const k=labAt(b,t),p=headAt(b.who,t,k.K);if(!p||!p.ok)return;const v=t-b.t0,a=Math.min(1,v/.12,(b.t1-t)/.25),z=v<.2?.6+.4*(1+2.2*Math.pow(v/.2-1,3)+1.2*Math.pow(v/.2-1,2)):1,L=lay(c,b.txt,190,2,16,11),w=Math.min(220,L.w+24),h=L.Ls.length*L.z*1.3+14,q=box2(p.x+k.dx,p.y+k.dy,w,h,fixm),lv=mouthOf(b.who)||p;
    c.save();c.globalAlpha=Math.max(0,a);c.translate(q.x,q.y);c.scale(z,z);c.translate(-q.x,-q.y);c.fillStyle="#fff";c.strokeStyle="#000";c.lineWidth=3;c.beginPath();c.rect(q.x-w/2,q.y-h/2,w,h);c.fill();c.stroke();

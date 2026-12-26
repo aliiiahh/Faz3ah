@@ -95,7 +95,7 @@ function peerRoom(code,host,opts){opts=opts||{};return new Promise((res,rej)=>{c
     if(t==="unavailable-id"){   // the code is still registered: our own page a moment ago (reload) or, for a brand-new room, someone else
      try{peer.destroy()}catch(x){}if(!opts.resume&&!done)return bad(e);if(++tries<=8)setTimeout(open,1200*tries);return}
     if(!done&&["browser-incompatible","ssl-unavailable","invalid-id"].includes(t)&&!(hub&&hub.up))return bad(e);
-    if(!["network","server-error","socket-error","socket-closed","peer-unavailable"].includes(t))err("مشكلة اتصال: "+t)})};
+    if(!["network","server-error","socket-error","socket-closed","peer-unavailable"].includes(t)){fault("peer",t);err("مشكلة في الاتصال… نحاول مرة ثانية")}})};
   open();
   document.addEventListener("visibilitychange",()=>{if(document.hidden||closed)return;if(peer&&peer.disconnected&&!peer.destroyed)keep();lock()});
   setTimeout(()=>{if(!done)bad(new Error("ما قدرنا نوصل لخادم الاتصال، تأكد من النت"))},15000);

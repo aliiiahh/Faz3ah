@@ -30,7 +30,10 @@ const Case={
 
 /* ===== AI (real-time scene via the Worker) ===== */
 function err(m,ok){const e=$("#err");e.style.background=ok?"#3a86ff":"#e8404f";e.textContent=m;e.style.display="block";clearTimeout(err.t);err.t=setTimeout(()=>e.style.display="none",6000)}
-window.addEventListener("error",e=>err(String(e.message)));window.addEventListener("unhandledrejection",e=>err(String(e.reason)));
+/* something of the page itself went wrong: kept for the report (07-diag.js) and the console. Only the test mode puts the browser's own words on the screen;
+   nobody else can do anything with them, and half of them come from browser extensions */
+function fault(w,e){const m=w+": "+String(e&&e.message||e);const L=fault.L=fault.L||[];if(L[L.length-1]!==m){L.push(m);if(L.length>20)L.shift()}console.warn(m);let d=0;try{d=DEBUG}catch(x){}if(d)err(m)}
+window.addEventListener("error",e=>fault("error",e.message));window.addEventListener("unhandledrejection",e=>fault("promise",e.reason));
 const enc=v=>({...(v.steps?{S:v.steps}:{}),...(v.steps&&v.things&&v.things.length?{H:v.things}:{}),m:v.summary,o:v.outcome,V:v.verdict,U:v.understanding,X:v.text,P:v.props.map(p=>[p.id,p.label,p.icon]),T:v.timeline.filter(t=>!t._act).map(t=>[t.type,t.prop,Math.round(t.x),Math.round(t.y),+t.dur.toFixed(2),t.text,t.fx,t.fy].concat(t.v?[t.v]:[]))});   // [8]: the action (LEX.byK), so every phone acts out the same verb
 const dec=e=>({steps:e.S,things:e.H,summary_ar:e.m,outcome:e.o,verdict:e.V,understanding:e.U,text:typeof e.X==="string"?e.X:undefined,props:e.P.map(a=>({id:a[0],label:a[1],icon:a[2]})),timeline:e.T.map(a=>({type:a[0],prop:a[1],x:a[2],y:a[3],dur:a[4],text:a[5],fx:a[6],fy:a[7],v:a[8]||undefined}))});
 const PLC=["شارع","مكتب","مجلس","حفلة","مول","ورشة","كشتة","مطبخ"];   // index = envOf(); the server uses the same names for its Saudi few-shot bank

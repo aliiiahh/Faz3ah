@@ -4,7 +4,7 @@
    until the text fits on its line: «جديد»/«New» stays one word instead of N / e / w. Checks run after DOM changes and
    resizes, at most every 200 ms, and only touch labels that actually overflow. */
 const Fit=(()=>{
- const SEL=".cnew,#dnew,.devb,.tg,.stk,.kick,.btn,#nav button,.chip,.cv,.cd,.tgt";
+ const SEL=".jk,.cnew,#dnew,.devb,.tg,.stk,.kick,.btn,#nav button,.chip,.cv,.cd,.tgt";
  let t=0,on=false;
  const over=e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1&&getComputedStyle(e).whiteSpace==="nowrap";
  function one(e){if(!e.isConnected||!e.offsetWidth)return;const base=e.dataset.fz?+e.dataset.fz:0;
