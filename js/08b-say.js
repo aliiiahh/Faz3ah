@@ -33,7 +33,7 @@ const Ann=(()=>{const KEEP=60000,MAX=140,SEE=3,seen=new Set(),q=[],cards=[];let 
   gT=setTimeout(()=>{gT=0;if(q.length)next()},650)}
  function drop(c){const i=cards.indexOf(c);if(i<0)return;cards.splice(i,1);clearTimeout(c.t);clearInterval(c.w);c.el.classList.add("off");lay();setTimeout(()=>{c.el.remove();if(!cards.length&&!q.length&&!box.firstChild){box.hidden=true;box.classList.remove("on")}},RMq.matches?0:300)}
  function show(s){if(!s||typeof s.m!=="string"||!s.m.trim()||seen.has(s.id))return false;seen.add(s.id);if(seen.size>200)seen.delete(seen.values().next().value);
-  q.push({id:s.id,m:s.m.slice(0,MAX),n:String(s.n||"Dev").slice(0,24),fx:s.fx|0});if(q.length>20)q.shift();if(!gT)next();return true}
+  q.push({id:s.id,m:s.m.slice(0,MAX),n:String(s.n||"Dev").slice(0,24),fx:s.fx|0});if(q.length>20)q.shift();if(!gT||!cards.length)next();return true}   // (with nothing on the screen there is nothing to wait for)
  /* ---- the socket every game keeps open ---- */
  let ws=null,n=0,rT=0,up=0;
  const later=()=>{clearTimeout(rT);if(document.hidden)return;rT=setTimeout(dial,Math.min(120000,1200*Math.pow(1.8,n++)))};
