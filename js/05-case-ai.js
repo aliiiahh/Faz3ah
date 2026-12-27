@@ -19,7 +19,9 @@ const Case={
   b.classList.toggle("gold",tw==="gold"&&it.id===g.gi);b.classList.toggle("hint",G.hint===it.id);if(tw==="gold"&&it.id===g.gi&&!b.querySelector(".gtag"))b.insertAdjacentHTML("beforeend",'<i class="gtag" aria-hidden="true">🌟</i>')},
  pick(it){Snd.pop();if(Rules.tw()==="blind"&&!(G.rev||[]).includes(it.id)){G.rev=(G.rev||[]).concat(it.id);const b=document.querySelector('#case .it[data-id="'+CSS.escape(it.id)+'"]');if(b){this.deco(b,it);b.classList.remove("flip");void b.offsetWidth;b.classList.add("flip")}Snd.snap()}
   const i=G.sel.indexOf(it.id);if(i>=0)G.sel.splice(i,1);else{G.sel.push(it.id);if(G.sel.length>this.lim())G.sel.shift()}
-  this.insp(it);this.mark();if(typeof planRead==="function")planRead()},
+  this.insp(it);this.mark();if(typeof planRead==="function")planRead();
+  // (it flies from the bag to the line that tells what it is)
+  if(i<0&&typeof SKY!=="undefined"){const b=document.querySelector('#case .it[data-id="'+CSS.escape(it.id)+'"] b img, #case .it[data-id="'+CSS.escape(it.id)+'"] b'),t=document.querySelector("#insp .ii img, #insp .ii");SKY.fly(b,t)}},
  insp(it){const on=G.sel.includes(it.id),by=id=>(G.lay.find(l=>l.it.id===id)||{}).it,L=this.lim();
   const chips=L>1&&G.sel.length?'<div class="isel">'+G.sel.map(by).filter(Boolean).map(x=>'<span class="ic2'+(x.id===it.id?' cur':'')+'" title="'+x.n+'">'+itemImg(x)+'</span>').join("")+(G.sel.length<L?'<span class="ic2 nx">+</span>':'')+'</div>':'';
   const el=$("#insp");el.innerHTML='<div class="ib'+(on?'':' off')+'"><div class="ii">'+itemImg(it)+'<b>'+it.n+'</b>'+(on?'':'<small>شلته</small>')+'</div><p>'+it.d+'</p></div>'+chips;
@@ -71,7 +73,7 @@ const Gem={why:"",last:"",off:0,dg:null,sent:null,
    if(!r.ok||!j||!j.ok){this.sOff=Date.now()+(r.status===400?600000:20000);return null}return AI.steps(j.data)}catch(e){this.sOff=Date.now()+20000;return null}finally{clearTimeout(tm)}},
  /* what a right item does in THIS story («تلهي القطة وترجع الحذاء»): only the story knows that a cat has the shoe, and without it the judge
     turned down the very plan the story was written for. An item that does the same job as a right one is told by it: «مثل سمكة: …») */
- why4(sc,i){if(!sc.why||!fits(sc,i.id))return{};let w=sc.why[i.id],n="";if(!w||!w.d){const k=ikey(i),g=(sc.good||[]).find(g=>{const q=getItem(g),kg=q&&ikey(q);return sc.why[g]&&FG.some(f=>f.includes(k)&&f.includes(kg))});if(!g)return{};w=sc.why[g];n="مثل "+w.n+": "}
+ why4(sc,i){if(!fits(sc,i.id))return{};const lone={w:"غرض ينفع فعلاً في هالنوع من المصايب"};if(!sc.why)return lone;let w=(sc.good||[]).includes(i.id)?sc.why[i.id]:null,n="";if(!w||!w.d){const k=ikey(i),g=(sc.good||[]).find(g=>{const q=getItem(g),kg=q&&ikey(q);return sc.why[g]&&FG.some(f=>f.includes(k)&&f.includes(kg))});if(!g)return lone;w=sc.why[g];n="مثل "+w.n+": "}
   return w.d?{w:(n+w.d).slice(0,70)}:{}},
  async plan(sc,items,text){const loc=AI.validate(AI.gen(sc,items,text));if(!loc||loc.timeline.some(x=>x.type==="stamp"))return null;
   const film=this.steps(sc,items,text).catch(()=>null),d=await this.verdict({mode:"plan",sc:{t:sc.t,s:sc.s},items:items.map(i=>({id:i.id,n:i.n,d:String(i.d||"").slice(0,80),...Gem.why4(sc,i)})),text:text.slice(0,120),outcome:loc.outcome,ids:AIDS(),place:PLC[envOf(sc)]||"",empty_plan:text.replace(/\s/g,"").length<3});
@@ -82,7 +84,7 @@ const Gem={why:"",last:"",off:0,dg:null,sent:null,
   const late=typeof N!=="undefined"&&N.late,bad=vd==="illogical"||vd==="empty_plan",won=v=>/saved|absurd_win/.test(v.outcome);
   // a right thing put to its own work is right, whatever the model says of it (it turned down one such plan in five)
   const over=bad&&won(loc)&&loc.use===2;
-  const force=bad&&won(loc)&&!over?"chaotic_fail":(vd==="logical"||vd==="patch"&&(sc.mode||"two")!=="hard")&&loc.outcome==="chaotic_fail"&&!late?"absurd_win":null;   // illogical never wins; a plan that works is not marked wrong
+  const force=bad&&won(loc)&&!over?"chaotic_fail":(vd==="logical"||vd==="patch"&&(sc.mode||"two")!=="hard")&&!won(loc)&&!late?"absurd_win":null;   // illogical never wins; a plan that works is not marked wrong
   const v=force?AI.validate(AI.gen(sc,items,text,force)):loc;if(!v){this.why="رد غير صالح";return null}
   if(force==="chaotic_fail"&&!v.rs)v.rs="judge";
   /* his comment stands where it tells the same story as the outcome (no praise under a failure, no scolding under a win); English players get the game's own line, translated */

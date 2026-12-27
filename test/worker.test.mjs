@@ -259,8 +259,10 @@ test("announcements: a valid token reaches every open game at once; wrong token,
   assert.equal((await say({ k: TOKEN, m: "x".repeat(400) }, "31.0.0.5")).status, 200); assert.equal(a.got.pop().say.m.length, 140);
   assert.equal((await say({ k: TOKEN, m: "hi" }, "31.0.0.6", "https://evil.example")).status, 403);
   assert.equal((await worker.fetch(new Request("https://w.test/live/say", { method: "POST", headers: { "x-forwarded-for": "31.0.0.7" }, body: JSON.stringify({ k: TOKEN, m: "hi" }) }), {})).status, 503);
-  for (let i = 0; i < 12; i++) await say({ k: TOKEN, m: "spam " + i }, "31.0.0.8");
-  assert.equal((await say({ k: TOKEN, m: "one too many" }, "31.0.0.8")).status, 429);
+  // the developer: forty lines in a row all go out; somebody who tries keys is stopped
+  for (let i = 0; i < 40; i++) assert.equal((await say({ k: TOKEN, m: "line " + i }, "31.0.0.8")).status, 200);
+  for (let i = 0; i < 10; i++) assert.equal((await say({ k: "guess" + i, m: "x" }, "31.0.0.9")).status, 401);
+  assert.equal((await say({ k: "guess", m: "x" }, "31.0.0.9")).status, 429);
   await S.webSocketMessage(a, "ping"); assert.equal(a.got.pop(), "pong");
   assert.notEqual(_test.SAY_HASH, env.SAY_HASH); assert.match(_test.SAY_HASH, /^[0-9a-f]{64}$/);
 });

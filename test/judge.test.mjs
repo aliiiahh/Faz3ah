@@ -1,11 +1,12 @@
 // Run: node --test test/judge.test.mjs
 // The game's own judge (AI.gen / Gem.plan) without a browser: a right item that the plan really uses never loses to the dice, and the card says the true reason when it does lose.
 import test from "node:test"; import assert from "node:assert"; import fs from "node:fs"; import vm from "node:vm";
+import { SOUND, SILLY, NEW } from "./fixtures-sound.mjs";
 
 const ctx = { console, setTimeout, clearTimeout, AbortController, Response, performance, location: { search: "" }, addEventListener() {}, localStorage: { getItem: () => null, setItem() {} }, document: { documentElement: { classList: { contains: () => false } }, querySelector: () => null } };
 ctx.window = ctx; vm.createContext(ctx);
 const src = f => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8"), run = (s, f) => vm.runInContext(s, ctx, { filename: f });
-for (const f of ["icons.js", "icongrid.js", "scenarios.js", "js/01-data.js", "js/02a-lex.js", "js/02-ai-schema.js"]) run(src(f), f);
+for (const f of ["icons.js", "icongrid.js", "scenarios.js", "js/01-data.js", "js/02a-lex.js", "js/02c-sense.js", "js/02-ai-schema.js"]) run(src(f), f);
 run("const N={late:0,nonce:'',code:''},I18N={en:()=>false,tr:x=>x};", "stubs");
 { const e = src("js/04-engine.js"), a = e.indexOf("if(window.ICG)"), b = e.indexOf("\n", e.indexOf("const GI={};function getItem")); run(e.slice(a, b), "engine"); }
 { const s = src("js/03-scene.js"), a = s.indexOf("const MD={"), b = s.indexOf("\n/* the local bank"); run(s.slice(a, b), "modes"); }
@@ -43,6 +44,21 @@ test("the reason travels with the plan, and nothing else can come in its place",
   const sc = Object.assign({}, BANK[0], { mode: "hard" }), v = AI.validate(Object.assign(AI.gen(sc, [getItem(sc.good[0])], "نمت", "chaotic_fail"), { rs: "else" })), back = AI.validate(dec(JSON.parse(JSON.stringify(enc(v)))));
   assert.equal(back.rs, "else"); assert.equal(AI.validate(Object.assign(AI.gen(sc, [], ""), { rs: "<b>" })).rs, undefined);
 });
+/* ----- sound answers that the story does not list (js/02c-sense.js) ----- */
+const pick = k => getItem("c" + k) || D.it.find(i => run("ikey(getItem('" + i.id + "'))", "k") === k), wins = (sc, it, t) => { let w = 0; for (let i = 0; i < 24; i++) { N.nonce = String(i * 7919 % 9973); if (WIN.test(AI.gen(sc, it, t).outcome)) w++; } return w / 24; };
+test("a sound answer is never wrong, whether the story had it in mind or not", () => {
+  const lost = []; for (const [t, its, plan] of SOUND) { const sc = BANK.find(s => s.t.startsWith(t)), it = its.split(",").map(pick); assert.ok(sc && it.every(Boolean), t + " / " + its); if (wins(sc, it, plan) < 1) lost.push(t + " / " + plan); }
+  for (const [t, s, plan, its] of NEW) if (wins({ t, s, mode: "two", good: [pick("yarn").id], bad: [], kw: [] }, its.split(",").map(pick), plan) < 1) lost.push(t + " / " + plan);
+  assert.ok(SOUND.length + NEW.length > 250); assert.deepEqual(lost, []);
+});
+test("a silly one does not win by it, and what makes a disaster worse never helps", () => {
+  const won = []; for (const [t, its, plan] of SILLY) { const w = wins(BANK.find(s => s.t.startsWith(t)), its.split(",").map(pick), plan); if (w > .7) won.push(t + " / " + plan + " " + w); } assert.deepEqual(won, []);
+});
+test("every deed and every thing of the table exists; every problem of the bank is understood; «ما طفيت» is not «طفيت»", () => {
+  const T = run("SENSE.T", "t"), I = new Set(run("Object.keys(IC.cat)", "i")), bad = []; for (const q of T) { q.v.forEach(v => LEX.byK[v] || bad.push(v)); q.i.concat(q.x).forEach(i => I.has(i) || bad.push(i)); } assert.deepEqual(bad, []);
+  assert.deepEqual(BANK.filter(s => !T.some(q => q.re.test(LEX.norm(s.t) + " "))).map(s => s.t), []);
+  const sc = BANK.find(s => s.t.startsWith("الألعاب النارية")), u = t => AI.used(sc, [pick("water")], t, AI.norm(t), LEX.acts(t, AI.norm(t))); assert.equal(u("طفيت النار"), 2); assert.ok(u("ما طفيت النار") < 2);
+});
 /* ----- with the server's judge ----- */
 const plan = async (reply, sc, items, text) => { let n = 0; ctx.fetch = async (u, o) => { const b = JSON.parse(o.body); if (b.mode !== "plan") return new Response("{}", { status: 502 }); const r = reply(n++); return new Response(JSON.stringify(r.st ? { ok: false, error: r.e || "providers_failed" } : { ok: true, data: r, diag: {} }), { status: r.st || 200 }); }; Gem.off = 0; Gem.rt = 5; const v = await Gem.plan(sc, items, text); return { v, n }; };
 const INC = Object.assign({}, BANK.find(s => s.t === "ريحة البخور خنقت المجلس"), { mode: "luck" }), FAN = getItem(INC.good[0]);
@@ -58,4 +74,9 @@ test("a busy server is asked once more, not given up on; one that is not there a
   const a = await plan(i => i ? good : { st: 502 }, INC, [FAN], "هويت بالمروحة"); assert.equal(a.n, 2); assert.equal(a.v.verdict, "logical"); assert.match(a.v.summary, /تنفّس/);
   const b = await plan(() => ({ st: 429, e: "rate" }), INC, [FAN], "هويت بالمروحة"); assert.equal(b.n, 2); assert.equal(b.v, null);
   const c = await plan(() => ({ st: 404 }), INC, [FAN], "هويت بالمروحة"); assert.equal(c.n, 1);
+});
+test("whatever the server finds sound wins, in every kind of round and with any thing in his hand; a sound plan by the game's own sense is not turned down by it", async () => {
+  const cup = getItem("ccup"), sc = BANK.find(s => s.t.startsWith("الخيمة طارت")), ok = { verdict: "logical", comment: "فكرة والله… الخيمة ثبتت والعشا كمل على مهله!", understanding: "يثبت الخيمة" };
+  for (const mode of MODES) { const bad = getItem(sc.bad[0]), { v } = await plan(() => ok, Object.assign({}, sc, { mode }), [bad, cup], "سويت شي غريب عجيب"); assert.match(v.outcome, WIN, mode); }
+  const { v } = await plan(() => ({ verdict: "illogical", comment: "الوتد ما له علاقة والخيمة للحين تطير!", understanding: "يدق الوتد" }), sc, [pick("peg")], "ثبت الخيمة بالوتد"); assert.match(v.outcome, WIN);
 });

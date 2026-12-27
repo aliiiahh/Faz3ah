@@ -47,7 +47,7 @@ const LEX=(()=>{
   ["مفتاح ربط","سبانه","سبانا","مفتاح انجليزي","wrench"],["مفتاح انابيب","مفتاح بايب"],["شاحن","شواحن","charger"],["شمعه","شموع","candle"],["مسمار","مسامير","nail"],["وتد","اوتاد","peg"],["كماشه","زرديه","pliers"],["حطب","حطبه","wood"],
   ["فحم","فحمه","charcoal"],["بوصله","compass"],["موقد","دافور","stove"],["فرن","افران","oven"],["سكر","sugar"],["هيل","cardamom"],["منظف","منظفات","كلوركس","cleaner"],["سكين","سكاكين","knife"],["كريمه","cream"],["حليب","لبن","milk"],
   ["قطن","cotton"],["زميل","colleague"],["ناقه","جمل","بعير","حاشي","camel"],["لمبه","لمبات","bulb"],["نظاره","نظارات","glasses"],["عطر","عطور","perfume"],["مبخره","مباخر","بخور","bakhoor"],["دله","دلال","dallah"],
-  ["زهره","ورده","ورد","flower"],["كوره","كره","ball"],["نوكيا","nokia"],["جرايد","جريده","newspaper"],["قهوه","coffee"],["قاروره","قزازه","bottle"],["مايك","ميكروفون","مايكروفون","مكرفون","ميكرفون","مايكات","mic","microphone"]].map(g=>g.map(norm));
+  ["زهره","ورده","ورد","flower"],["كوره","كره","كرات","كور","ball"],["نوكيا","nokia"],["جرايد","جريده","newspaper"],["قهوه","coffee"],["قاروره","قزازه","bottle"],["مايك","ميكروفون","مايكروفون","مكرفون","ميكرفون","مايكات","mic","microphone"]].map(g=>g.map(norm));
  const STOP=new Set(["علبه","كيس","قطعه","كبير","كبيره","صغير","صغيره","احتياطي","بلاستيك","بدون","مع","من","في","على","لحاله","قديم","قديمه","جديد","جديده","حق","نص","كيف","تكسب",
   "اصدقاء","الاصدقاء","مكسور","مكسوره","باردة","بارده","ضخم","ضخمه","قوي","قويه","مثقوب","ممضوغه","سحريه","سكري","سدر","يرن","مسلوقه","مهرج","استسلام","رمضان","مكبره","العاب","حريق","يد",
   "ملاكمه","مطبخ","ربط","انابيب","الكترونيه","بطاريه","the","of","and","with","pack","piece","big","small","old","new","spare","some","bit","a","an"].map(norm));
@@ -86,7 +86,7 @@ const LEX=(()=>{
    if(G.some(m=>m.length>1?seq(m):heads.some(h=>exact(forms(h),forms(m[0]),3))||ws.length===1&&exact(forms(ws[0]),forms(m[0]),2)))G.forEach(m=>add(m))});
   const K={pats,words:new Set(heads)};keyCache.set(name,K);return K}
  // where (if anywhere) the plan names this item: -1 when it does not. The earliest place, so items line up in the order said.
- function itemAt(text,name,low){low=low||norm(text);const T=toks(low).filter((t,i,Q)=>!PLACEW.test(t.w)&&!(SUIT.test(t.w)&&(/^[وف]?(?:[اني]?لبس|[اني]?خيط|[اني]?كوي)/.test((Q[i-1]||{}).w||"")||/^(?:ال)?(?:فضا|فضاء|رايد|غوص|سباحه|رسميه|عرس|حريق|سوبر|سبايدر|باتمان|عسكريه|مهرج)/.test((Q[i+1]||{}).w||"")))),K=keys(name);let best=-1;
+ function itemAt(text,name,low){low=low||norm(text);const T=toks(low).filter((t,i,Q)=>!(/^[وف]?(?:ب|ل|بال|لل|ال)?كرات$/.test(t.w)&&/كرتون|كراتين/.test(name))&&/* («كرات»: balls, no cartons) */!PLACEW.test(t.w)&&!(SUIT.test(t.w)&&(/^[وف]?(?:[اني]?لبس|[اني]?خيط|[اني]?كوي)/.test((Q[i-1]||{}).w||"")||/^(?:ال)?(?:فضا|فضاء|رايد|غوص|سباحه|رسميه|عرس|حريق|سوبر|سبايدر|باتمان|عسكريه|مهرج)/.test((Q[i+1]||{}).w||"")))),K=keys(name);let best=-1;
   for(const P of K.pats)for(let i=0;i<T.length;i++){if(best>=0&&T[i].at>=best)break;if(!meet(T[i].f,P[0],P.min))continue;
    let j=i,ok=true;
    for(let q=1;q<P.length&&ok;q++){if(j+1<T.length&&meet(T[j+1].f,P[q],2)){j++;continue}
@@ -225,7 +225,75 @@ const LEX=(()=>{
   A("become","spin","🪄","تحوّل","","احول نحول يحول حولت حولنا يحولون اتحول نتحول يتحول تتحول تحولت تحولنا تحويل امسخ مسخت مسخنا","transform convert","أبرا كدابرا!|تشكّل!"),
   A("copy","spin","📑","تنسخ","نسخ استنسخ كرر ضاعف","","copy clone duplicate","نسخ… لصق!|واحد ثاني!"),
   A("sink","pull","⚓","تغرّق","غرق","","sink sank drown submerge","بلللوب!|غرررق!"),
-  A("enter","jump","🚪","تدخل فيه","","انزل ننزل نزلت نزلنا انحشر ننحشر انحشرت انحشرنا اسكن نسكن سكنت سكنا","enter","داخل!|هوووب!")];
+  A("enter","jump","🚪","تدخل فيه","","انزل ننزل نزلت نزلنا انحشر ننحشر انحشرت انحشرنا اسكن نسكن سكنت سكنا","enter","داخل!|هوووب!"),
+  /* the fourth wave: each of them is a score of its own in cine3d-improv.js */
+  A("massage","attach","💆","تمسّج","","دلك+ مسج+ مساج تدليك","massage","آآآه… يمين شوي!|ارتخِ!"),
+  A("iron","attach","♨️","تكوي","","اكوي نكوي كويت كوينا كويته كويتها","iron ironing","تشششش!|ولا كسرة!"),
+  A("comb","attach","💇","تمشّط","","مشط+","comb brush","تسريحة ملوك!|مشّط مشّط!"),
+  A("shave","spin","🪒","تحلق له","","حلاقه","shave shaving","نعيماً!|زززز!"),
+  A("peel","pull","🍌","تقشّر","","قشر+ تقشير","peel","قشّر قشّر!"),
+  A("knead","attach","🥖","تعجن","","عجنته عجنتها","knead","عجّن عجّن!|هب!"),
+  A("measure","attach","📐","تقيس","","قايست","measure","متر وشبرين!|مضبوط بالملّي!"),
+  A("weigh","attach","⚖️","توزن","","اوزن نوزن وزنت وزنته وزنتها","weigh","ثلاثة كيلو ونص!|متساوي!"),
+  A("stamp","launch","🔖","تختم","","ختم+ بصم+","stamp","دُم! معتمد!|ختمنا!"),
+  A("karate","launch","🥋","تسوّي كاراتيه","","كاراتيه كراتيه تايكوندو تكواندو جودو كونغفو","karate","هااايّاااه!|كيااا!"),
+  A("somersault","jump","🤸","تتشقلب","","تشقلبت تشقلبنا اتشقلب نتشقلب جمباز","somersault cartwheel backflip","هوووبلا!|هبطت سليم!"),
+  A("hypno","spin","🌀","تنوّمه مغناطيسياً","","مغناطيسيا","hypnotize hypnotise hypnotized","طالع يدي…|نعسااان…"),
+  A("bargain","jump","🤝","تفاصل","","فاصل+ ساوم+ كاسر+ فاوض+ مفاصله","haggle bargain negotiate","آخر كلام!|بنص القيمة!"),
+  A("threaten","jump","☝️","تهدّد","","انذر+","threaten warn","آخر تحذير!|ترى أزعل!"),
+  A("scold","jump","😤","توبّخ","","عاتب+ لمته لمتها","scold","عيب عليك!|كم مرة قلت؟!"),
+  A("handshake","attach","🤝","تصافح","","صافح+ تصافحنا مصافحه","handshake","حيّاك الله!|اتفقنا!"),
+  A("kiss","attach","💋","تبوس","","بوسه","kiss","مواااه!|بوسة!"),
+  A("highfive","jump","🙌","تعطي كفّك","","كفك هايفايف فايف","highfive","طراااخ!|كفّك!"),
+  A("wrestle","launch","🤼","تصارع","","صارع+ تصارعت تصارعنا مصارعه","wrestle","تثبيت!|واحد… اثنين…"),
+  A("boxing","launch","🥊","تلاكم","","لاكم+ بكس+ ملاكمه","punch box jab","بوم بوم!|بكس يمين!"),
+  A("juggle","launch","🤹","تلعب خفّة","","خفه","juggle","هوب هوب هوب!|ولا وحدة طاحت!"),
+  A("balance","jump","⚖️","تتوازن","","توازنت توازنا اتوازن نتوازن توازن","balance","لا أطيييح…|ثااابت!"),
+  A("workout","jump","💪","تتمرّن","","تمرنت تمرنا اتمرن نتمرن تمارين سكوات تمرين","exercise workout","واحد… اثنين…|باقي عدّة!"),
+  A("yoga","jump","🧘","تسوّي يوغا","","يوغا يوجا","yoga meditate","أوووم…|سلام داخلي!"),
+  A("sneeze","jump","🤧","تعطس","","عطس+ عطسه","sneeze","هااا… تشوووو!|يرحمكم الله!"),
+  A("yawn","jump","🥱","تتثاوب","","تثاوبت تثاوبنا اتثاوب نتثاوب","yawn","هااااه…"),
+  A("cough","jump","😷","تكحّ","","اكح نكح كحيت كحينا كحه سعلت","cough","كح كح!|احم احم!"),
+  A("snap","jump","🫰","تطقطق أصابعك","","طقطق+","snap","طق!|طق طق!"),
+  A("count","jump","🔢","تعدّ","","عديتها عديتهم عديته احسب نحسب حسبتها احصي","count calculate","واحد… اثنين… ثلاثة!"),
+  A("think","jump","🤔","تفكّر","","فكر+ خطط+ ركزت اركز تفكير","think plan","اممم…|لقيتها!"),
+  A("code","spin","💻","تهكّر","","هكر+ برمج+ اخترق+ تهكير برمجه","hack code program","تك تك تك!|دخلت النظام!"),
+  A("salute","jump","🫡","تأدّي التحية","","تحيه","salute","حاضر سيدي!"),
+  A("bowdown","jump","🙇","تنحني","","انحنيت انحنينا انحني ننحني","bow","تفضّلوا يا سادة!"),
+  A("skate","jump","⛸️","تتزلّج","","تزلجت تزلجنا اتزلج نتزلج تزلج","skate ski","وووييي!|سلاسة!"),
+  A("disguise","jump","🥸","تتنكّر","","تنكرت تنكرنا اتنكر نتنكر","disguise","ما أحد عرفني!|مين أنا؟"),
+  A("imitate","jump","🦜","تقلّد","","قلد+ تظاهرت تظاهرنا اتظاهر نتظاهر","imitate mimic pretend","نفسه بالضبط!|شوفوا مين أنا!"),
+  A("incense","spray","🪔","تبخّر","","بخورته","cense","يا طيب العود!|بخّرناه!"),
+  A("perfume","spray","🌸","تعطّر","","عطور","perfume","فششش! يا طيبها!"),
+  A("strum","jump","🎸","تعزف","","دندن+","strum","دندن دندن!|دررررن!"),
+  A("rap","jump","🎤","تغنّي راب","","راب بيتبوكس فريستايل","rap beatbox","يو! يو!|بوم تشك بوم!"),
+  A("rub","attach","✋","تفرك","","فرك+ دعك+ احك نحك","rub scratch","فرك فرك!|دعك!"),
+  A("polish","spray","✨","تلمّع","","تلميع","polish","يلمع لمعان!|تشوف وجهك فيها!"),
+  A("plant","attach","🌱","تزرع","","زرع+ غرس+ بذر+ زراعه","plant","اكبري يا حلوة!|زرعناها!"),
+  A("milk","attach","🥛","تحلب","","حلب+","milk","تششش… تششش!"),
+  A("paddle","pull","🚣","تجدّف","","جدف+ تجديف","paddle row","هيلا هوب!|جدّف!"),
+  A("inject","attach","💉","تحقن","","حقن+","inject vaccinate","تكّة وتروح!|آي!"),
+  A("cpr","attach","🫀","تنعش","","انعش+ انعاش","revive resuscitate cpr","واحد اثنين ثلاثة!|تنفّس!"),
+  A("lecture","jump","👨‍🏫","تشرح","","حاضرت حاضرنا شرح+ فهمته فهمتها فهمتهم علمته علمتها علمتهم اعلمه اعلمها اعلمهم درسته درستهم","explain teach","يعني يا جماعة…|فهمتوا؟"),
+  A("speech","jump","📢","تخطب فيهم","","خطاب خطبه","lecture preach","يا جماعة الخير!|والسلام عليكم!"),
+  A("praise","jump","🥰","تمدح","","مدح+ جامل+ تغزلت تغزلنا اتغزل نتغزل","compliment praise flatter","ما شاء الله عليك!|أنت أفضل واحد!"),
+  A("wink","jump","😉","تغمز","","غمز+ غمزه","wink","تِك!|فاهمني؟"),
+  A("rps","jump","✊","تلعب حجرة ورقة","","حجره","rockpaperscissors","حجرة… ورقة… مقص!|فزت!"),
+  A("spit","launch","💦","تتفل","","تفل+ بصق+","spit","تفووو!"),
+  A("season","spray","🧂","تملّح","","ملح+ تبل+ بهر+","season salt","رشّة ملح!|يا سلام على النكهة!"),
+  A("decorate","attach","🎀","تزيّن","","زين+ زخرف+ تزيين","decorate","يا جمالها!|لمسة أخيرة!"),
+  A("pluck","pull","🪶","تنتف","","نتف+ قطف+","pluck pick","نتفة!|طقّت!"),
+  A("grind","spin","⚙️","تطحن","","طحن+","grind","طررررر!|صارت بودرة!"),
+  A("flex","jump","💪","تستعرض","","استعرض+ عضلاتي","flex","شوف العضلات!|حديييد!"),
+  A("beg","jump","🥺","تترجّى","","ترجيت ترجينا اترجي نترجي توسلت توسلنا اتوسل نتوسل ترجيته ترجيتها ترجيتهم","beg plead","تكفى تكفى!|طلبتك!"),
+  A("whisper","attach","🤫","تهمس","","همس+ وشوش+","whisper","بس بس بس…|سرّ بيننا!"),
+  A("shrug","jump","🤷","تطنّش","","طنش+ تجاهل+ سفهته سفهتها سفهتهم طنشته","ignore shrug","عادي…|ما شفت شي!"),
+  A("poke","attach","👉","تنكز","","نغز+","poke prod nudge","نكزة!|هيه!"),
+  A("lick","attach","👅","تلحس","","لحس+","lick","سلللرب!|امممم!"),
+  A("propose","jump","💍","تخطب","","خطب+ تزوجت تزوجنا اتزوج نتزوج","propose marry","تتزوّجيني؟|وافقت؟!"),
+  A("lasso","launch","🤠","ترمي الأنشوطة","","انشوطه","lasso","يييهاااا!|صدناه!"),
+  A("sculpt","attach","🗿","تنحت","","نحت+","sculpt carve","لمسة فنان!|تحفة!"),
+  A("spinme","spin","💫","تدور حول نفسك","","","","ووووش!|دايخ…")];
  /* how the HERO acts each action out in 3D (m): proj = the item flies (throw/shoot/roll), kick = he kicks it, melee = he walks up and
     works on the problem with the item in his hand, place = he presses the item onto it, drag = he pushes/lifts it, body = his own body
     does it (dance, jump, pray, shout…), stream = a jet from the item, orbit = the item whirls. p: his pose while doing it. */
@@ -242,10 +310,21 @@ const LEX=(()=>{
   cry:["body","hide"],clap:["body","dance"],cheer:["body","dance"],angry:["body","shout"],look:["body","point"],chase:["body","run"],help:["drag","push"],fall:["body","sleep"],heal:["melee","give"],panic:["body","scare"],tickle:["melee","shake"],
   grow:["stream","spray"],shrink:["stream","spray"],squash:["melee","hammer"],stretch:["drag","pull"],flip:["drag","lift"],split:["melee","hammer"],freeze:["stream","spray"],melt:["stream","spray"],vanish:["stream","spray"],become:["stream","spray"],
   copy:["stream","spray"],sink:["melee","dig"],enter:["body","hop"]};
+ // (the fourth wave: at the thing with his hands, or he alone)
+ "massage iron comb shave peel knead measure stamp kiss handshake wrestle rub polish plant milk inject cpr decorate pluck grind poke lick sculpt whisper".split(" ").forEach(k=>{HOW[k]=["melee","press"]});
+ "weigh karate somersault hypno bargain threaten scold highfive boxing juggle balance workout yoga sneeze yawn cough snap count think code salute bowdown skate disguise imitate strum rap paddle lecture speech praise wink rps spit flex beg shrug propose lasso spinme".split(" ").forEach(k=>{HOW[k]=["body","dance"]});
+ HOW.incense=HOW.perfume=HOW.season=["stream","spray"];
  ACTS.forEach(a=>{const h=HOW[a.k]||["proj"];a.m=h[0];a.pose=h[1]||null});
  const byK={},FORM=new Map(),EN=new Map();ACTS.forEach(a=>{byK[a.k]=a;const put=f=>{f=norm(f);if(f.length>=2&&!FORM.has(f))FORM.set(f,a)};
   a.p.forEach(s=>{s=norm(s);put(s);["ا","ي","ت"].concat(/^(قط|طق)$/.test(s)?[]:["ن"]).forEach(q=>put(q+s));if(/..ي$/.test(s)){const b=s.slice(0,-1);[b+"و","ي"+b+"ون","ي"+b+"و"].forEach(put)}   // (نحط، نجر; رموها، يرمونها. «نقط، نطق» are words of their own)
    put(s+"ت");put(s+"ي");if(s.length>2)put("ا"+s+"ي")});a.x.forEach(f=>{put(f);f=norm(f);if(/^[\u0621-\u064a]{2,}ت$/.test(f))put(f.slice(0,-1)+"نا")});a.en.forEach(w=>EN.set(w,a))});   // (شلت، شلنا)
+ /* what people here really say for them. A word that is there already keeps what it means */
+ Object.entries({throw:"نطل+ قذف+ زتيت",roll:"دربي+ دحدر+ دعبل+",write:"شخبط+ خربش+",smash:"طرقع+ نتشت",climb:"شعبط+ تشعبطت",eat:"قزقز+ مضغ+",split:"فصفص+",decorate:"دندش+ كشخ+",run:"برطع+ سابق+ تسابقنا فحط+",tie:"كلبش+ خنق+",
+  insert:"كربس+ حشر+ نقع+",rub:"خمش+ خرمش+",pull:"جرجر+ سحسح+ زعطت",push:"زحلف+",take:"لقف+ كمش+",tape:"دبق+ صمغ+ غريته غريتها",tidy:"صفف+",open:"فكك+",mix:"خفق+",cook:"حمس+",cut:"شقق+ مزع+ فتق+",hit:"نطح+",repair:"سمكر+ برغي+ لحم+",hammer:"مسمر+",
+  wash:"جلي+",spray:"بلل+",call:"رسل+ واتسبت",say:"غرد+ وعدته وعدتهم وعدتها حلف+ كذب+ تحدي+",laugh:"مزح+",give:"تبرع+ تصدق+ سلفته سلفتهم كرم+",fetch:"استاجر+ استاجرت استاجرنا اجرت",calm:"سامح+ سكت+ نومته نومتها نومتهم",sleep:"شخر+ حلم+",
+  check:"دقق+ راجع+ تاكدت تاكدنا اتاكد نتاكد تحققت تحققنا",
+  remove:"فصخ+ شلح+",dance:"تمايلت تمايلنا اتمايل",cheer:"فزت فزنا احتفلت احتفلنا",somersault:"تدحرجت تدحرجنا اتدحرج",bargain:"راهن+",look:"تجسس+ تجسست تجسسنا تنصتت",sit:"تربعت تربعنا",spinme:"درت درنا",count:"حسبت حسبنا",imitate:"مثلت مثلنا",pay:"رشيته رشيتهم"})
+  .forEach(([k,l])=>l.split(" ").flatMap(PLUS).forEach(f=>{f=norm(f);if(!FORM.has(f))FORM.set(f,byK[k])}));
  const enStem=w=>[w,w.replace(/(?:ing|ed|es|s)$/,""),w.replace(/(?:ing|ed)$/,"e"),w.replace(/(.)\1(?:ing|ed)$/,"$1")];
  const LONG=[...FORM.keys()].filter(f=>f.length>=6);   // one typo of slack only for long words: «عليها» is not «علقها»
  // little words that look like a verb once peeled (عليها -> علي, لين, بعد…): never an action
@@ -418,6 +497,9 @@ const LEX=(()=>{
     if(!a&&!/^[a-z]/.test(w)&&!STOPV.has(w)){a=deed(w,i,L,low)||(i+1<L.length?bareSay(w,i,L,low):null);if(!a&&w.length>=3&&!NOTSOON.test(w)&&!THING(w))a=soon(w)}
    // «ارسلت قطة», «الدلة هدية», «شغلت شيلة»: what is written with a ة is a name, and nobody's order
    if(a&&/^[وف]?(?:قطه|هديه|شيله)$/.test(w)&&(TAA(text,w,i,L.length)||i&&!/^[وف]/.test(w)&&(w==="قطه"&&BRING.test(L[i-1].w)||/^(?:قطه|هديه)$/.test(w)&&/^[وف]?(?:ارسلت|ارسلنا|خليت|شفت|عندي|فيه|في|هذي|هذه|الدله|كانت|هي|من|علي|شغلت|سمعت)$/.test(L[i-1].w)||w==="شيله"&&/^[وف]?(?:شغلت|شغلنا|شغل|اشغل|سمعت|غنيت|غنينا|سمعتهم|حطيت)$/.test(L[i-1].w))))continue;
+   // «سويت شقلبة», «did a flip»: it is he who turns over; «سويت حركة كاراتيه»: a move, he shakes nothing
+   if(i&&(/^شقلب(?:ه|ات)$/.test(w)&&/^[وف]?(?:[ان]?سوي(?:ت|نا)?|[ان]?عمل(?:ت|نا)?|ضربت|كم|حركه)$/.test(L[i-1].w)||/^flips?$/.test(w)&&/^(?:a|some|back|front|few)$/.test(L[i-1].w)))a=byK.somersault;
+   if(a&&/^حرك(?:ه|ات)$/.test(w)&&i&&/^[وف]?(?:[ان]?سوي(?:ت|نا)?|[ان]?عمل(?:ت|نا)?|كم)$/.test(L[i-1].w))continue;
    // «نزلت حبل»: he lets it down, and stays where he is
    if(a&&a.k==="enter"&&/^[وف]?[اني]?نزل(?:ت|نا)?$/.test(w)&&L[i+1]&&/^(?:ال)?(?:حبل|سلك|خيط|سلم|دلو|سطل|صناره|شبكه|مغناطيس|كاميرا|سله|كلاب|ملقط)$/.test(L[i+1].w))a=byK.put;
    // «جبل ثلج», «صندوق ثلج»: ice, not «cool it»
@@ -426,6 +508,8 @@ const LEX=(()=>{
    if(a&&i&&a.k!=="fetch"&&BRING.test(L[i-1].w)&&!/^[وف]|(?:ت|نا|وا|ها|هم)$/.test(w))continue;
    // «دقيت على الباب» knocks, «دقيت على الشرطة» rings them up
    if(a&&a.k==="hammer"&&/^[وف]?[ايتن]?دق/.test(w)&&typeof WHO!=="undefined"){if(L[i+1]&&/^(علي|لل?.*)$/.test(L[i+1].w)){const j=L[i+1].w==="علي"?i+2:i+1,q=L[j]&&WHO.noun(L,j,true);if(q&&(q.c||q.k&&WHO.KIN[q.k]&&WHO.KIN[q.k][1]!=="car"))a=byK.call}}
+   // «رشيتهم بموية» sprinkles, «رشيته بخمسين» pays him off
+   if(a&&a.k==="pay"&&/^[وف]?رشي/.test(w)&&L.slice(i+1,i+4).some(q=>/^(?:ب|بال|ال)?(?:مويه|مويا|ماء|ماي|ما|عطر|رمل|منظف|صابون|زيت|عصير|قاروره|ملح|سكر)$/.test(q.w)))a=byK.spray;
    const nx=L[i+1],isF=(q,F)=>!!q&&F.some(f=>meet(forms(q.w),forms(f),2));
    if(!a&&/^[وف]?كل$/.test(w)&&isF(nx,FOOD))a=byK.eat;
    // «بدل الكفر», «غير الزيت»: said as an order, first thing in the sentence («بدل» = instead of, «غير» = other than, anywhere else)
@@ -446,8 +530,13 @@ const LEX=(()=>{
      else if(!/^(?:ال|و|ف|ب|ل)/.test(nx.w)&&(THING(nx.w)||/^(?:قلعه|كوخ|جسر|كوبري|سور|برج|قصر|منصه|مصعد|درج|نفق|طريق|عش|رصيف|حاجز|سد)$/.test(nx.w)))a=byK.build}   // «سويت سلم»
     else if(/^(?:صنعت|صنعنا|اصنع|نصنع|اخترعت|اخترعنا|اخترع|نخترع|ابتكرت|ابتكرنا|صممت|صممنا|اصمم)$/.test(x))a=byK.build}
    if(a&&a.k==="take"&&nx&&/^(?:نفس|انفاس)$/.test(nx.w))a=byK.breathe;
+   if(nx&&/^[وف]?ال?تنفس|^[وف]?ب?تنفس$/.test(w)&&/^ال?صناعي|^صناعي$/.test(nx.w))a=byK.cpr;
    if(a&&a.k==="copy"&&/^نسخ(?:ه|تين)?$/.test(w)&&out.length&&out[out.length-1].k==="copy")continue;   // «سويت نسختين», «نسختها ثلاث نسخ»: said once
-   if(a)out.push({k:a.k,t:a.t,a,at})}
+   // («حسبت انه نايم»: he thought so. «درت على المحلات»: he went round them. «مثلت فيلم»: acts it, and that is what imitating is)
+   if(a&&(a.k==="count"&&nx&&/^(?:ان|انه|انها|انهم|اني|انك|نفسي|حالي)$/.test(nx.w)||a.k==="think"&&nx&&nx.w==="ان"))continue;if(a&&a.k==="spinme"&&/^[وف]?در(?:ت|نا)$/.test(w)&&!(nx&&/^(?:حول|علي)$/.test(nx.w)&&/^(?:نفسي|حالي|روحي|انفسنا)$/.test((L[i+2]||{}).w||"")))a=nx&&nx.w==="حول"?byK.run:byK.seek;
+   // «لعبت حجرة ورقة», «غنيت راب», «دقيت له تحية»: one deed, and the second word says which
+   if(a&&out.length){const q=out[out.length-1],G={play:/^(?:juggle|rps|yoga|karate|workout|rap|balance|boxing|wrestle|somersault|strum)$/,sing:/^(?:rap|strum)$/,hammer:/^salute$/,hit:/^(?:salute|karate|boxing|somersault)$/,throw:/^(?:lasso|somersault|speech|salute)$/,give:/^(?:highfive|massage|kiss|speech|salute)$/,put:/^(?:kiss|stamp)$/}[q.k];if(G&&G.test(a.k)&&L.filter(z=>z.at>q.at&&z.at<at).length<3&&!/[،,.;!؟?\n]/.test(low.slice(q.at,at))){a._=q.at;out.pop()}else if(q.k===a.k&&a.k==="flex")continue}
+   if(a){const from=a._;delete a._;out.push(from==null?{k:a.k,t:a.t,a,at}:{k:a.k,t:a.t,a,at:from,too:at})}}
   // English in two words («turn on», «look for»): the pair is one action, not what its first word says
   if(/[a-z]/.test(low))for(const [re,k] of PAIRS){const m=low.match(re);if(!m)continue;const at=m.index,e=at+m[0].length;for(let i=out.length;i--;)if(out[i].at>=at&&out[i].at<e)out.splice(i,1);out.push({k,t:byK[k].t,a:byK[k],at})}
   return out.sort((x,y)=>x.at-y.at)}

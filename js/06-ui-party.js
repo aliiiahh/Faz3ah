@@ -2,7 +2,9 @@
 /* ===== UI + PARTY (room presence; host is authoritative) ===== */
 const N={used:new Set(),cats:[],room:null,host:false,code:"",key:"",tm:0,deck:[],gl:null,adv:0,plan:null};
 function show(n){Eng.stop();if(n!==4&&curV3){curV3.dispose();curV3=null;stageTok++}clearTimeout(N.tm);const was=document.querySelector(".scr.on:not(.tab)"),nx=$("#s"+n);unleave(nx);if(was&&was!==nx&&!document.body.classList.contains("intab"))leave(was);
- document.querySelectorAll(".scr:not(.tab)").forEach(s=>s.classList.toggle("on",s.id==="s"+n));window.scrollTo(0,0);stag(nx);navSync()}
+ document.querySelectorAll(".scr:not(.tab)").forEach(s=>s.classList.toggle("on",s.id==="s"+n));window.scrollTo(0,0);stag(nx);navSync();sky(n,was)}
+/* the night behind the screens follows the game (js/09-sky.js), and a pixel curtain falls between its big moments */
+function sky(n,was){if(typeof SKY==="undefined")return;document.body.dataset.scr=n;SKY.mood(n===2?"hot":"calm");if(was&&was.id!=="s"+n&&!document.body.classList.contains("intab")&&(n===2||n===4||n===8||n===3&&was.id==="s2"||n===5&&was.id==="s8"))SKY.wipe(n===1?-1:1)}
 /* «القائمة الرئيسية» shows inside a game or party; the «العب» tab hides while the main menu itself is on screen */
 function navSync(){const sc=document.querySelector(".scr.on:not(.tab)"),home=!sc||sc.id==="s1",cur=typeof T==="undefined"?"play":T.cur,b=document.body;
  b.classList.toggle("ingame",!home||!!(typeof N!=="undefined"&&N.room&&N.code));b.classList.toggle("home",home&&cur==="play")}
@@ -68,7 +70,7 @@ function jokers(){const box=$("#jkr");if(!box)return;box.textContent="";const sc
    else if(j==="s"){Rules.juse("s");G.hint="";G.rev=[];Case.fresh();Snd.boom();toast("🔄 شنطة جديدة!");const c=$("#case");c.classList.remove("shuf");void c.offsetWidth;c.classList.add("shuf");try{Meta.ev("joker",{j})}catch(e){}}
    jokers()};box.appendChild(b)}}
 function startTimer(){clearInterval(N.tk);N.late=0;N.nonce=Math.random().toString(36).slice(2,6);const sc=D.sc[G.sc];if(sc.mode!=="timed")return;let left=TIMED;const b=$("#mbd");
- const tick=()=>{if(!$("#s3").classList.contains("on")||N.sub){clearInterval(N.tk);return}b.textContent="⏱ باقي "+left+" ثانية";b.classList.toggle("hot",left<=8);if(left<=8&&left>0)Snd.pop();
+ const tick=()=>{if(!$("#s3").classList.contains("on")||N.sub){clearInterval(N.tk);return}b.textContent="⏱ باقي "+left+" ثانية";b.classList.toggle("hot",left<=8);if(left<=8&&left>0){Snd.pop();if(typeof SKY!=="undefined")SKY.mood("hot")}
   if(((typeof Dev!=="undefined")&&Dev.freeze()?left:left--)<=0){clearInterval(N.tk);N.late=1;if(!G.sel.length){const a=G.lay[Math.random()*G.lay.length|0];if(a)Case.pick(a.it)}if(!planOk())$("#plan").value="ما لحقت أفكّر!";try{Meta.ev("late")}catch(e){}submitPlan(false)}};N.tk=setInterval(tick,1000);tick()}
 let stageTok=0;
 function stage(){const tok=++stageTok,sc=D.sc[G.sc],S=Stage(N.plan,sc);if(curV3){curV3.dispose();curV3=null}
@@ -187,7 +189,7 @@ function rhd(g,p){const h=$("#rhd");if(!h)return;const s=p.presence.s,mine=!!p.i
  h.classList.remove("in");void h.offsetWidth;h.classList.add("in")}
 function rhdReveal(){const h=$("#rhd"),pl=N.plan,g=N.gl||N.lastG;if(!h||!pl||!g||h.dataset.o)return;const o=pl.outcome,L=OCL[o]||OCL.chaotic_fail,tw=g.tw||"",base=(tw==="chaos"?{backfire:2,chaotic_fail:1,absurd_win:1}:{saved:2,absurd_win:1})[o]||0;
  h.dataset.o=o;const r=h.querySelector(".rout");r.className="rout "+L[2];r.innerHTML='<i aria-hidden="true">'+L[0]+'</i><b>'+L[1]+'</b>'+(base?'<em dir="ltr">+'+base+'</em>':'');
- const win=tw==="chaos"?base>0:(o==="saved"||o==="absurd_win");if(g.solo&&!g.daily&&!win){const hb=el("span","hbrk","💔");hb.title="راح قلب";r.appendChild(hb)}
+ const win=tw==="chaos"?base>0:(o==="saved"||o==="absurd_win");if(typeof SKY!=="undefined")SKY.mood(win?"win":"lose");if(g.solo&&!g.daily&&!win){const hb=el("span","hbrk","💔");hb.title="راح قلب";r.appendChild(hb)}
  try{Verdict.show(g,N.vdp,pl)}catch(e){console.warn("verdict:",e&&e.message)}}
 /* live reactions while a plan plays: everybody's taps float up on every screen (presence x:{r,k,e,c}) */
 const RX=["😂","🔥","😱","👏","🤦"];
@@ -346,7 +348,7 @@ function scoreboard(g,ps){
  requestAnimationFrame(tick);
  later(end,()=>{settle();if(R.some(r=>r.o!==r.i))Snd.beep(300,.25,"triangle",.05,500)});
  top3.forEach((_,j)=>later(drop+(top3.length-1-j)*260+180,()=>Snd.beep(260+(3-j)*90,.09,"square",.07,-120)));
- later(drop+(top3.length-1)*260+520,()=>{if(won){Snd.win();confetti(true)}else Snd.pop()})}
+ later(drop+(top3.length-1)*260+520,()=>{if(won){Snd.win();confetti(true);if(typeof SKY!=="undefined")SKY.mood("win")}else Snd.pop()})}
 /* under the scoreboard: the round's best plan (party), the game's awards (party won), the run's record (solo) or the share card (daily) */
 function endCard(g,ps,L,f){const mv=$("#mvp"),aw=$("#awd"),ds=$("#dshare"),rc=$("#rec");if(!mv)return;mv.hidden=aw.hidden=rc.hidden=ds.hidden=true;mv.textContent=aw.textContent=rc.textContent="";
  const rp=g.rp||{},mini=p=>{const a=el("span","av");a.innerHTML=avHtml(p.presence);setFc(a,p.presence.fc);return a},nmEl=(p,c)=>{const b=el("b",c||"",p.presence.n);nameCol(b,p.presence.nc,p.presence.ns);return b};
@@ -452,13 +454,17 @@ addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)
  if(e.key==="Escape"){const d=$("#pdock");if(d.open){d.open=false;return}if(typing){tg.blur();return}if(T.cur!=="play")tabTo("play");return}
  if(typing||e.key!=="Enter")return;const on=document.querySelector(".scr.on .btn:not(:disabled):not(.g)");if(on&&tg.tagName!=="BUTTON"){e.preventDefault();on.click()}});
 
-{const nv=$("#nav"),tg=$("#ntg"),set=o=>{nv.classList.toggle("off",o);document.body.classList.toggle("nvoff",o);tg.textContent=o?"☰":"✕";tg.setAttribute("aria-expanded",String(!o));tg.setAttribute("aria-label",o?"إظهار القائمة العلوية":"إخفاء القائمة العلوية")};
- tg.onclick=()=>set(!nv.classList.contains("off"));set(true)}
+{const nv=$("#nav"),tg=$("#ntg"),set=o=>{nv.classList.toggle("off",o);document.body.classList.toggle("nvoff",o);tg.textContent=o?"☰":"✕";tg.setAttribute("aria-expanded",String(!o));tg.setAttribute("aria-label",o?"إظهار القائمة العلوية":"إخفاء القائمة العلوية");if(!o)requestAnimationFrame(()=>{N.tabsAt&&N.tabsAt(0);N.tabsMore&&N.tabsMore()})};
+ tg.onclick=()=>set(!nv.classList.contains("off"));set(true);
+ /* the strip of tabs: a soft edge where there is more (m1 towards its start, m2 towards its end), and the tab one is on always comes into view */
+ const tb=$("#tabs"),more=()=>{const w=tb.scrollWidth-tb.clientWidth,x=Math.abs(tb.scrollLeft);tb.classList.toggle("m1",w>2&&x>4);tb.classList.toggle("m2",w>2&&x<w-4)};
+ N.tabsMore=more;N.tabsAt=(sm)=>{const b=tb.querySelector("button.on");if(!b||tb.scrollWidth<=tb.clientWidth+2)return;const r=b.getBoundingClientRect(),t=tb.getBoundingClientRect(),d=(r.left+r.right-t.left-t.right)/2;tb.scrollBy({left:d,behavior:sm?"smooth":"auto"})};
+ tb.addEventListener("scroll",more,{passive:true});if(window.ResizeObserver)new ResizeObserver(more).observe(tb);new MutationObserver(more).observe(tb,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","style"]})}
 const T={cur:"play"};N.emp=0;
 const TABS={group:"tg",set:"ts",dbg:"td",dev:"tdv",ach:"ta"};
 function tabTo(n){if(!TABS[n]&&n!=="play")n="play";if(n==="dev"&&!((typeof Dev!=="undefined")&&Dev.on()))n="play";{const was=document.querySelector(".scr.tab.on")||(!document.body.classList.contains("intab")&&document.querySelector(".scr.on:not(.tab)"));unleave(TABS[n]?$("#"+TABS[n]):document.querySelector(".scr.on:not(.tab)"));if(was&&was.id!==TABS[n]&&(TABS[n]||was.classList.contains("tab")))leave(was)}document.querySelectorAll("#tabs button").forEach(b=>{const on=b.dataset.tab===n;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
  document.querySelectorAll(".scr.tab").forEach(x=>x.classList.toggle("on",x.id===TABS[n]));document.body.classList.toggle("intab",!!TABS[n]);T.cur=n;
- if(n==="group"){N.sg2="";renderGroup()}if(n==="dbg")renderDbg();if(n==="set"){renderLog();renderHow();renderPrivacy()}if(n==="ach")try{Meta.render()}catch(e){console.warn(e)}if(n==="dev")Dev.render();window.scrollTo(0,0);if(TABS[n])stag($("#"+TABS[n]));navSync()}
+ if(n==="group"){N.sg2="";renderGroup()}if(n==="dbg")renderDbg();if(n==="set"){renderLog();renderHow();renderPrivacy()}if(n==="ach")try{Meta.render()}catch(e){console.warn(e)}if(n==="dev")Dev.render();window.scrollTo(0,0);if(TABS[n])stag($("#"+TABS[n]));navSync();if(N.tabsAt)N.tabsAt(1)}
 document.querySelectorAll("#tabs button[data-tab]").forEach(b=>b.onclick=()=>{tabTo(b.dataset.tab);if(matchMedia("(max-width:899px)").matches)setTimeout(()=>{const n=$("#nav");if(!n.classList.contains("off"))$("#ntg").click()},260)});   /* phones: picking a tab folds the menu back up */
 function renderGroup(){const inRoom=!!(N.room&&N.code);$("#tgs").textContent=inRoom?(N.host?"أنت المضيف. تقدر تطرد أي لاعب من القائمة":"أنت داخل الحفلة"):"لست في حفلة الآن. افتح وحدة وشارك الكود، أو ادخل بكود صاحبك.";
  for(const id of["gc2","qr2","gshare2","pl2","leave2"])$("#"+id).style.display=inRoom?"":"none";$("#gempty").style.display=inRoom?"none":"";

@@ -371,14 +371,14 @@ function clothMat(k){if(CMT[k])return CMT[k];const m=k==="veil"?MD3.std({color:0
    pr tilted), legs (gL/gR: [turn of the thigh as a quaternion ×4, knee, foot pitch (toes down +), foot turned]), gr: stands on the floor,
    air: how high off it, lap: the cloth of someone sitting cross-legged, rx/rz/lx/ly: the whole body laid down.
    ===================================================================================== */
-const PKEYS=["eL","eR","y","px","pz","pw","pr","rx","rz","lx","ly","gr","air","lap"],PARR=["sp","hd","L","Rr"],LEGK=["y","px","pz","pw","pr","gr","air","lap"];
+const PKEYS=["eL","eR","y","px","pz","pw","pr","rx","rz","lx","ly","gr","air","lap","lz"],PARR=["sp","hd","L","Rr"],LEGK=["y","px","pz","pw","pr","gr","air","lap"];
 /* arms that reach a place: [out, forward, inward twist, forearm twist], elbow. (worked out from where the hand should be) */
 const ARM={hip:[[.77,-.25,1.04,0],1.83],belly:[[.17,.34,1.03,0],1.69],mouth:[[.03,1.63,.9,0],1.66],mic:[[.05,1.53,.93,0],1.68],ear:[[.63,2.19,.66,0],2.04],brow:[[.3,2.43,.98,0],1.23],eye:[[-.03,1.77,.61,0],1.54],cheek:[[.38,1.79,.62,0],1.97],
  temple:[[.68,2.47,.9,0],1.81],cup:[[.25,1.71,.84,0],1.73],dua:[[.01,.93,.71,1.35],1.83],pad:[[.02,.59,.72,0],1.71],box:[[.18,.35,.39,0],1.71],press:[[.04,1.05,.97,0],1.61],lap:[[.15,.14,.69,0],1.5],knee:[[.37,-.07,.43,0],1.45],hug:[[-.37,1.05,1.16,0],1.48],hug2:[[-.3,.84,1.24,0],1.34],
  clap0:[[-.1,.98,.9,0],1.54],clap1:[[.14,.88,.73,0],1.77],film:[[-.08,1.95,.92,0],.82],film2:[[-.03,1.89,.94,0],.93],bite:[[-.09,1.52,.83,0],1.61],plate:[[-.05,.66,.8,.6],1.72],dish:[[-.03,.41,.73,.9],1.84],stir:[[-.06,.79,.81,0],1.31],bowl:[[.02,.58,.72,.6],1.42]};
 const armL=(P,k,h)=>{const a=ARM[k];P.L=a[0].slice();P.eL=a[1];if(h)P.hL=h},armR=(P,k,h)=>{const a=ARM[k];P.Rr=a[0].slice();P.eR=a[1];if(h)P.hR=h},arms=(P,k,h)=>{armL(P,k,h);armR(P,k,h)},
  armMix=(P,sd,k0,k1,u)=>{const a=ARM[k0],b=ARM[k1],v=a[0].map((x,i)=>x+(b[0][i]-x)*u),e=a[1]+(b[1]-a[1])*u;if(sd>0){P.L=v;P.eL=e}else{P.Rr=v;P.eR=e}};
-const newP=()=>({sp:[0,0,0],hd:[0,0,0],L:[.1,.02,0,0,0],Rr:[.1,.02,0,0,0],gL:[0,0,0,1,0,0,.14],gR:[0,0,0,1,0,0,-.14],eL:.16,eR:.16,y:0,px:0,pz:0,pw:0,pr:0,rx:0,rz:0,lx:0,ly:0,gr:1,air:0,lap:0,jit:0,hL:"r",hR:"r",ex:["o","n","n"],fx:null,prop:null});
+const newP=()=>({sp:[0,0,0],hd:[0,0,0],L:[.1,.02,0,0,0],Rr:[.1,.02,0,0,0],gL:[0,0,0,1,0,0,.14],gR:[0,0,0,1,0,0,-.14],eL:.16,eR:.16,y:0,px:0,pz:0,pw:0,pr:0,rx:0,rz:0,lx:0,ly:0,lz:0,gr:1,air:0,lap:0,jit:0,hL:"r",hR:"r",ex:["o","n","n"],fx:null,prop:null});
 function poseCopy(P){const o={};PKEYS.forEach(k=>o[k]=P[k]);PARR.forEach(k=>{const a=P[k];o[k]=[a[0]||0,a[1]||0,a[2]||0,a[3]||0,a[4]||0]});o.gL=P.gL.slice();o.gR=P.gR.slice();return o}
 const legMix=(A,B,e)=>{const d=A[0]*B[0]+A[1]*B[1]+A[2]*B[2]+A[3]*B[3],s=d<0?-1:1,o=[0,0,0,0,0,0,0];for(let i=0;i<4;i++)o[i]=A[i]+(B[i]*s-A[i])*e;const l=Math.hypot(o[0],o[1],o[2],o[3])||1;for(let i=0;i<4;i++)o[i]/=l;for(let i=4;i<7;i++)o[i]=A[i]+(B[i]-A[i])*e;return o};
 function poseLerp(P,F,e,legs){PKEYS.forEach(k=>{if(legs||!LEGK.includes(k))P[k]=F[k]+(P[k]-F[k])*e});PARR.forEach(k=>{const p=P[k],f=F[k];for(let i=0;i<5;i++)p[i]=(f[i]||0)+((p[i]||0)-(f[i]||0))*e});if(legs){P.gL=legMix(F.gL,P.gL,e);P.gR=legMix(F.gR,P.gR,e)}}
@@ -612,7 +612,7 @@ function pose(R,st,t,ph){t+=ph||0;
  const P=solve(R,st,t,R.G);R._lp=poseCopy(P);R._lp.hL=P.hL;R._lp.hR=P.hR;settle(P);
  const j=P.jit&&!M.meas?(rnd(Math.floor(t*30))-.5)*P.jit*2:0,sc=R.root.scale.x;
  if(!q1){q1=new T.Quaternion();q2=new T.Quaternion();q3=new T.Quaternion();qz=new T.Euler()}
- R.root.rotation.set(P.rx,0,P.rz);R.root.position.set(P.lx*sc,P.ly*sc,0);R.body.position.set(P.px+j,HY+P.y+P.air,P.pz);R.body.rotation.set(0,P.pw,P.pr);
+ R.root.rotation.set(P.rx,0,P.rz);R.root.position.set(P.lx*sc,P.ly*sc,(P.lz||0)*sc);R.body.position.set(P.px+j,HY+P.y+P.air,P.pz);R.body.rotation.set(0,P.pw,P.pr);
  R.spine.rotation.set(P.sp[0],P.sp[1]||0,P.sp[2]||0);R.head.rotation.set(P.hd[0],P.hd[1]||0,P.hd[2]||0);
  const aL=R.aL,aR=R.aR,L=P.L,Q=P.Rr;aL.sh.rotation.set(-L[1],-(L[2]||0),L[0]);aR.sh.rotation.set(-Q[1],Q[2]||0,-Q[0]);aL.el.rotation.set(-P.eL,0,0);aR.el.rotation.set(-P.eR,0,0);aL.wr.rotation.set(-(L[4]||0),L[3]||0,0);aR.wr.rotation.set(-(Q[4]||0),-(Q[3]||0),0);
  for(const g of[[R.gL,P.gL],[R.gR,P.gR]]){const n=g[0],v=g[1];n.h.quaternion.set(v[0],v[1],v[2],v[3]);n.k.rotation.x=v[4];

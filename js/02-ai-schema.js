@@ -23,21 +23,29 @@ const AI={
   return{...(film?{steps:film.steps,things:film.things,ai:1}:{}),...(/^(late|blank|mix|else|say|judge)$/.test(j.rs)?{rs:j.rs}:{}),...(j.use>0?{use:j.use>1?2:1}:{}),summary:st(j.summary_ar,"فزعة غريبة!"),outcome:this.OUT.includes(j.outcome)?j.outcome:"chaotic_fail",props,timeline:tl,verdict:["logical","patch","illogical","empty_plan"].includes(j.verdict)?j.verdict:undefined,understanding:this.what(j.understanding),text:typeof j.text==="string"?j.text.slice(0,240):undefined}}catch(e){return null}},
  /* the steps the server wrote for the film (they reach the others through the room: nothing is taken as it comes) */
  steps(j){const o=j&&typeof j==="object"?j:{},t=(v,n)=>typeof v==="string"?v.replace(/[\u0000-\u001f<>]/g,"").trim().slice(0,n):"",hx=/^#[0-9a-f]{6}$/i,num=(v,a,b)=>Number.isFinite(+v)?Math.min(b,Math.max(a,+v)):a;
-  const L=(Array.isArray(o.steps)?o.steps:[]).slice(0,6).map(s=>{if(!s||typeof s!=="object"||!/^[a-z]{2,12}$/.test(s.do||""))return null;const r={do:s.do};for(const k of["a","b","with","by"]){const v=t(s[k],24);if(v)r[k]=v}if(/^[a-z]{2,8}$/.test(s.rel||""))r.rel=s.rel;if(+s.n>0)r.n=Math.min(9,Math.round(+s.n));if(hx.test(s.col||""))r.col=s.col;if(/^[a-z]{2,12}$/.test(s.fx||""))r.fx=s.fx;const y=t(s.say,60),c=t(s.cap,120);if(y)r.say=y;if(c)r.cap=c;return r}).filter(Boolean);
+  const L=(Array.isArray(o.steps)?o.steps:[]).slice(0,6).map(s=>{if(!s||typeof s!=="object"||!/^[a-z]{2,12}$/.test(s.do||""))return null;const r={do:s.do};for(const k of["a","b","with","by"]){const v=t(s[k],24);if(v)r[k]=v}if(/^[a-z]{2,8}$/.test(s.rel||""))r.rel=s.rel;if(+s.n>0)r.n=Math.min(9,Math.round(+s.n));if(hx.test(s.col||""))r.col=s.col;if(/^[a-z]{2,12}$/.test(s.fx||""))r.fx=s.fx;const y=t(s.say,60),c=t(s.cap,120);if(y)r.say=y;if(c)r.cap=c;
+   // (a move the director made up: cine3d-improv.js reads it, and takes only the words it knows)
+   if(s.do==="move"){const m=s.m&&typeof s.m==="object"?s.m:{},k=t(m.k,320);if(!/^[LRB=a-z! \/]+$/.test(k))r.do="touch";else{r.m={at:/^(touch|near|face|self)$/.test(m.at)?m.at:"touch",k};if(/^[a-z]{3,8}$/.test(m.h||""))r.m.h=m.h;const p=t(m.pop,20);if(p)r.m.pop=p}}return r}).filter(Boolean);
   if(!L.length)return null;const T=(Array.isArray(o.things)?o.things:[]).slice(0,3).map(q=>{const n=q&&t(q.n,24);if(!n||!Array.isArray(q.parts))return null;const parts=q.parts.slice(0,10).filter(p=>p&&Array.isArray(p.s)&&Array.isArray(p.p)).map(p=>({g:/^(box|cyl|ball|cone)$/.test(p.g)?p.g:"box",s:[0,1,2].map(i=>num(p.s[i],.06,5)),p:[num(p.p[0],-4,4),num(p.p[1],0,6),num(p.p[2],-2.5,2.5)],c:hx.test(p.c||"")?p.c:"#b9b2a4"}));return parts.length?{n,parts}:null}).filter(Boolean);
   return{steps:L,things:T}},
  hash(s){let x=7;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return x},
  /* Does the plan really use a right thing he has with him? 2: for its own work («هويت بالمروحة», «استخدمت الحبل»), 1: put to some use, or named with a word the game
     does not know, 0: nothing said about it, or it is eaten, thrown away, danced with. A right thing in use never loses to a throw of the dice, and no judge can call it wrong at 2. */
- IDLE:new Set("throw kick eat drink sell hide run sleep sit dance sing pray laugh cry clap cheer angry wave panic fall smell wait sorry bite breathe swim crawl tickle wake smash vanish sink pay whistle hug become copy".split(" ")),
+ IDLE:new Set("throw kick eat drink sell hide run sleep sit dance sing pray laugh cry clap cheer angry wave panic fall smell wait sorry bite breathe swim crawl tickle wake smash vanish sink pay whistle hug become copy weigh karate somersault balance juggle workout yoga sneeze yawn cough snap count salute bowdown skate disguise imitate strum rap wink rps spit flex shrug lick propose lasso spinme highfive".split(" ")),
  NAT:{blow:"wave cool spin shake expel remove dry",pour:"wash fill extinguish spray cool throw heat mix",extinguish:"spray pour throw",tie:"pull hang lift connect hold wrap throw insert climb roll",tape:"repair wrap close cover hold connect put plug hang",
   cover:"wrap hide wear put hold close hang open lift dry throw",dry:"throw wash sweep wrap put cover squeeze tidy plug insert fill",sweep:"dry wash tidy push remove",suck:"remove pull dry push tidy",give:"throw distract put take feed eat call smell play hug wave",hit:"push smash hammer throw pull lift touch shake wear hold",
   hammer:"hit repair put insert hang tape build",repair:"open close insert build spin connect take remove swap put",connect:"plug insert switch call heat repair",switch:"look hang put hold search open wave play wake insert call",call:"switch look film say help fetch ride take read seek play hold trip wave",play:"distract switch give put film throw kick sing show read",
   check:"look build repair put pull hold push seek",look:"put wave seek switch check hold give",lift:"put push repair pull insert",climb:"put ride lift sit take rise fetch jump",wear:"cover put hold insert hug take touch pull plug give throw distract",sing:"shout call wake wave say play blow scare expel dance",cool:"put throw pour fill wrap mix heat",
   pull:"take fetch lift seek put remove tie",spray:"clean wash smell pour blow put heat cover extinguish",cut:"open remove split tie repair",mix:"put pour take fill squeeze sweep dig spray cook",eat:"give distract take put throw share cook fill",drink:"give pour put distract take",cook:"heat put mix burn give",open:"insert spin repair take close",read:"look seek call check give build say blow cover",shake:"wave hang look put call",spin:"put wave throw say vanish",put:"cover close build throw hold plug insert fill push lift sit climb wrap stop burn hit hide distract hug give",use:""},
- used(sc,items,text,low,hits){const G0=items.filter(i=>fits(sc,i.id));if(!G0.length||!String(text||"").trim())return 0;const at=i=>LEX.item(text,i,low),nm=G0.filter(i=>at(i)>=0);
-  if(!nm.length&&items.some(i=>at(i)>=0))return 0;   // (it is another thing that he speaks of)
-  const L=nm.length?nm:G0,K=[...new Set(hits.filter(h=>!nm.some(i=>at(i)===h.at)).map(x=>x.k))],own=k=>L.some(i=>{const a=LEX.afford(i);return k===a||(" "+(this.NAT[a]||"")+" ").includes(" "+k+" ")});
+ /* 2 also: the deed itself is what this disaster needs (js/02c-sense.js), with a thing that helps or with his bare hands: «نادي على الولد» for a lost child */
+ used(sc,items,text,low,hits){if(!String(text||"").trim())return 0;const N=typeof SENSE!=="undefined"?SENSE.of(sc):{v:new Set(),x:new Set(),n:0},at=i=>LEX.item(text,i,low),said=i=>at(i)>=0,listed=i=>(sc.good||[]).includes(i.id);
+  if(N.n)hits=hits.concat(SENSE.more(low)).filter(h=>!SENSE.not(low,h.at));
+  // (water into the burning oil: whatever the deed is called, with that it is no help)
+  if(items.some(i=>said(i)&&!listed(i)&&N.x.has(ikey(i))))return 0;
+  const G0=items.filter(i=>fits(sc,i.id)),nm=G0.filter(said),oth=items.filter(i=>!G0.includes(i)&&said(i)),K=[...new Set(hits.filter(h=>!nm.some(i=>at(i)===h.at)).map(x=>x.k))],solve=K.some(k=>N.v.has(k));
+  if(solve&&(nm.length||!oth.length))return 2;if(!G0.length)return solve?1:0;
+  if(!nm.length&&oth.length)return solve?1:0;   // (it is another thing that he speaks of)
+  const L=nm.length?nm:G0,own=k=>L.some(i=>{const a=LEX.afford(i);return(k===a||(" "+(this.NAT[a]||"")+" ").includes(" "+k+" "))&&(!N.n||listed(i)||!this.IDLE.has(k))});
   if(!K.length)return nm.length?1:0;if(K.some(k=>k==="use"||own(k)))return 2;
   return K.some(k=>!this.IDLE.has(k))||sc.mode==="luck"&&K.includes("throw")?1:0},
  gen(sc,items,text,force){
@@ -55,9 +63,11 @@ const AI={
   else if(gN&&!us&&hits.length)oc=R<.15?"absurd_win":"chaotic_fail";   // (he has the right thing and eats it, or dances: only a miracle helps)
   else if(md==="one")oc=gN>=1&&pkd.length===1?"saved":gN>=1?"absurd_win":(kwN||wk)&&R<.35?"absurd_win":fl;
   else if(md==="hard")oc=oth===0&&gN>=2?"saved":oth===0&&gN===1?"absurd_win":oth>=2||bdN?"backfire":"chaotic_fail";
-  else if(md==="luck"&&us)oc=R<.55+.2*(gN-1)-.15*oth?"saved":"absurd_win";   // (a right thing, really used: it works; only how well is left to luck)
+  else if(md==="luck"&&us&&gN)oc=R<.55+.2*(gN-1)-.15*oth?"saved":"absurd_win";   // (a right thing, really used: it works; only how well is left to luck)
   else if(md==="luck"){const p=Math.min(.92,.1+.3*gN-.08*oth+.05*kwN);oc=R<p*.55?"saved":R<p?"absurd_win":oth>=2&&R>.8?"backfire":"chaotic_fail"}
   else oc=gN>=2?"saved":gN===1?(us||R<.45+.1*kwN?"absurd_win":"chaotic_fail"):(wk&&R<.3)?"absurd_win":fl;
+  // (a plan that does what the disaster needs works, in every kind of round but the one where a wrong thing in the bag spoils it)
+  if(!late&&us===2&&!/saved|absurd_win/.test(oc)&&(md!=="hard"||!oth))oc="absurd_win";else if(!late&&us===1&&!gN&&!/saved|absurd_win/.test(oc)&&md!=="hard"&&R<.55)oc="absurd_win";
   // why a right thing did not save him (the verdict card says it): the time, no plan, a wrong thing beside it, a plan that does something else, or no word of what to do with it
   const lost=/fail|back/.test(force||oc),rs=!lost?"":late?"late":!gN?"":!String(text||"").trim()?"blank":us&&oth?"mix":us?"":hits.length?"else":"say";
   if(force)oc=force;   // the AI judge overrides the local verdict (illogical/empty -> failure, logical -> lucky win)
@@ -99,7 +109,7 @@ const AI={
   const pool=late&&lost?SX.late:/^(else|say)$/.test(rs)?SX.miss:md==="two"&&pkd.length<2&&oc!=="saved"?(oc==="absurd_win"?SX.two.absurd_win.slice(1):SM[oc]):(SX[md]&&SX[md][oc])||(emp?EM[oc]:SM[oc]);
   let smy=nm?P(pool).replace("{n}",nm):T[oc];
   /* the scenario's own words about the item make the line specific (and funnier): what the wrong item actually did, why the right one worked */
-  if(!late&&sc.why&&(h>>>5)%3){const W=x=>sc.why[x.id],win=oc==="saved"||oc==="absurd_win",bi=!win&&items.find(x=>!fits(sc,x.id)&&W(x)&&W(x).b),gi=win&&items.find(x=>fits(sc,x.id)&&W(x)&&W(x).d);
+  if(!late&&sc.why&&(h>>>5)%3){const W=x=>sc.why[x.id],win=oc==="saved"||oc==="absurd_win",bi=!win&&items.find(x=>!fits(sc,x.id)&&W(x)&&W(x).b),gi=win&&items.find(x=>gd.includes(x.id)&&W(x)&&W(x).d);
    if(bi)smy=("«"+bi.n+"» "+W(bi).b+"! "+P(["والمصيبة كبرت","والكل يصوّر","والوضع زاد سوء","وش كنت متوقّع؟"])).slice(0,78);
    else if(gi)smy=("«"+gi.n+"» "+W(gi).d+"… "+P(["شغل نظيف!","والربع يصفقون!","وانحلّت!","يا سلام عليك!"])).slice(0,78)}
   return{summary_ar:smy,outcome:oc,props,timeline:tl,text:String(text||"").slice(0,240),use:us,...(rs?{rs}:{})}}

@@ -64,7 +64,7 @@ void main(){
 const V3={T:null,p:null,R:null,gl:null,P:null,
  /* the 3D engine is not part of the first screen: its files are fetched together but run one after another, each only once; if one
     does not arrive the rest wait for it, and it is asked for again next time */
- PACK:["vendor/three.min.js","models3d.js","bake3d.js","people3d.js","animals3d.js","kinds3d-out.js","kinds3d-home.js","kinds3d-tools.js","kinds3d-ways.js","patch3d.js","cast3d.js","odds3d.js","items3d.js","env3d.js","env3d-sides.js","cine3d-world.js","cine3d-cause.js","cine3d-mean.js","cine3d-end.js","cine3d-film.js","cine3d-help.js","cine3d-moves.js","cine3d-tools.js","cine3d-rig.js","cine3d-eyes.js","cine3d-reach.js"],got:{},
+ PACK:["vendor/three.min.js","models3d.js","bake3d.js","people3d.js","animals3d.js","kinds3d-out.js","kinds3d-home.js","kinds3d-tools.js","kinds3d-ways.js","patch3d.js","cast3d.js","odds3d.js","items3d.js","env3d.js","env3d-sides.js","cine3d-world.js","cine3d-cause.js","cine3d-wits.js","cine3d-lure.js","cine3d-mean.js","cine3d-end.js","cine3d-film.js","cine3d-help.js","cine3d-moves.js","cine3d-tools.js","cine3d-rig.js","cine3d-eyes.js","cine3d-reach.js","cine3d-improv.js"],got:{},
  url(f){return/^vendor/.test(f)?f:f+"?v="+VERSION},
  load(){if(this.ready)return Promise.resolve(true);if(this.p)return this.p;
   for(const f of this.PACK)if(!this.got[f]){const l=document.createElement("link");l.rel="preload";l.as="script";l.href=this.url(f);document.head.appendChild(l)}
@@ -198,11 +198,13 @@ function cine(T,plan,sc,opt){
   MP.copy(m.position);MQ.copy(m.quaternion);MS.copy(m.scale);m.position.lerpVectors(mo.p0,MP,e);m.quaternion.slerpQuaternions(mo.q0,MQ,e);m.scale.lerpVectors(mo.s0,MS,e);if(MD3.ground)MD3.ground(I)}
  /* ---- effects: each lives in its window ---- */
  const FXE=(F.fx||[]).map(e=>({e,em:null}));
+ const SHD=typeof LURE!=="undefined"?(F.fx||[]).filter(e=>e.kind==="chalk").map(e=>LURE.shade(T,e)).filter(Boolean):[];SHD.forEach(s=>{scene.add(s.m);own.push(s.g,s.mt)});
  function anchorOf(at){if(!at||at.a==="world")return{o:null,off:at?at.p:[0,0,0]};const c=at.c,I=c&&c.A.I;if(!I)return{o:null,off:[0,0,0]};
   if(at.a==="hand")return{o:I.R.hand||I.g,off:[0,0,0]};if(at.a==="handL")return{o:I.R.handL||I.g,off:[0,0,0]};if(at.a==="feet")return{o:I.g,off:[0,at.dy==null?.05:at.dy,0]};if(at.a==="head")return{o:I.R.head||I.g,off:[0,at.dy==null?.9:at.dy,0]};
   if(at.a==="hook")return{o:I.R.hook||I.g,off:[0,at.dy||0,0]};if(at.a==="at")return{o:I.g,off:at.p};if(at.a==="top")return{o:I.g,off:[0,(c.A.fp?c.A.fp.y1:1)/(I.g.scale.y||1)+(at.dy||.2),0]};return{o:I.g,off:[0,.05,0]}}
- function fxAt(t){for(const x of FXE){const e=x.e,on=t>=e.t0&&t<e.t1;if(on){if(!x.em){const an=anchorOf(e.at),o=Object.assign({},e.opt,{t0:e.t0});if(Array.isArray(o.to))o.to=new T.Vector3(o.to[0],o.to[1],o.to[2]);x.em=fx.emit(e.kind,an.o,an.off.slice(),o)}
+ function fxAt(t){for(const s of SHD)s.at(t);for(const x of FXE){const e=x.e,on=t>=e.t0&&t<e.t1;if(on){if(!x.em){const an=anchorOf(e.at),o=Object.assign({},e.opt,{t0:e.t0});if(Array.isArray(o.to))o.to=new T.Vector3(o.to[0],o.to[1],o.to[2]);x.em=fx.emit(e.kind,an.o,an.off.slice(),o)}
    else if(!x.em.on){x.em.on=true;x.em.done=0;if(!fx.em.includes(x.em))fx.em.push(x.em)}
+   if(e.opt.toL){const c=e.at.c;if(c&&c.A.I.R.handL){c.A.I.R.handL.getWorldPosition(TV);x.em.to=x.em.to||V();x.em.to.copy(TV)}}
    if(e.opt.toHand&&W.hero){W.hero.A.I.R.hand.getWorldPosition(TV);x.em.to=x.em.to||V();x.em.to.copy(TV)}}
   else if(x.em&&x.em.on)x.em.on=false}}
  /* ---- where an item is at time t ---- */
@@ -331,6 +333,8 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
   F.shots.forEach((sh,i)=>{if(sh.drift||sh.place||sh.cu||sh.fol||sh.a.fol||sh.full||!(sh.who||[]).includes(W.hero.A))return;const s1=Math.min(sh.t1,F.shots[i+1]?F.shots[i+1].t0:1e9);
    let w=null,ov=.35;for(const q of REACH.works){if(q.c!==hcue||!q.TG||!q.TG.length)continue;const o=Math.min(s1,q.t1)-Math.max(sh.t0,q.t0);if(o>ov){ov=o;w=q}}if(!w)return;
    const tm=(Math.max(sh.t0,w.t0)+Math.min(s1,w.t1))/2,me=CK.at(hcue,tm);if(!me||!me.length)return;const P=[];let y1=-1e9,b=null;for(const q of me){if(q.y1>y1){y1=q.y1;b=q}P.push([q.x,(q.y0+q.y1)/2,q.z])}P.push([b.x,y1+.12,b.z]);
+   // (and when he straightens up again after a made-up move, before the cut, his head does not leave the picture)
+   if(/^im_/.test(w.p||"")&&s1>w.t1+.1){const q=CF.posAt(hcue,w.t1),h=W.hero.A.I.h*W.hero.A.I.g.scale.x*.8+(q.y||0);if(h>y1+.2)P.push([q.x,h,q.z])}
    for(const g of w.TG)for(const q of g)P.push([q.p.x,q.p.y-.35,q.p.z],[q.p.x,q.p.y+.2,q.p.z]);
    if(w.T&&!w.T.per){const B=W.box(w.T),y=(w.T.I.g.position.y||0);if(B.hx<1.5&&B.hz<1.5&&B.y1-B.y0<2.2)P.push([B.x-B.hx,B.y0,B.z],[B.x+B.hx,B.y1,B.z],[B.x,B.y0,B.z+B.hz])}
    else if(w.T){const h=w.T.I.h*w.T.I.g.scale.x;P.push([w.T.x,(w.T.y||0)+h+.1,w.T.z])}
@@ -474,8 +478,10 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
  /* ---- the whole world at time t ---- */
  const hcue=W.hero?F.cueOf(W.hero.A):null;
  // (what a tug adds to a thing is taken off again before the next picture: it must never add up)
- const WB=[];function unwob(){while(CUT.length){const[m,d]=CUT.pop();m.position.x+=d}while(WB.length){const [m,x,y,z,rx,sy,sx]=WB.pop();if(sx){m.scale.x/=sx;m.scale.z/=sx}m.position.x-=x;m.position.y-=y;m.rotation.z-=z;if(rx)m.rotation.x-=rx;if(sy)m.scale.y/=sy}}
+ const WB=[];function unwob(){while(CUT.length){const[m,d]=CUT.pop();m.position.x+=d}while(WB.length){const [m,x,y,z,rx,sy,sx,ry]=WB.pop();if(ry)m.rotation.y-=ry;if(sx){m.scale.x/=sx;m.scale.z/=sx}m.position.x-=x;m.position.y-=y;m.rotation.z-=z;if(rx)m.rotation.x-=rx;if(sy)m.scale.y/=sy}}
  function wobAt(t){(F.wob||[]).forEach(w=>{if(t<w.t0||t>w.t1)return;const m=w.A.I.model,s=w.s||1;
+  // (a made-up move: it answers every beat of it)
+  if(w.k==="im"){const o=m||w.A.I.R&&w.A.I.R.root;if(!o)return;const q=IMP.wob(w.r,t-w.t0,s),f=Math.min(1,(w.t1-t)/.18),x=(q.x||0)*f,y=(q.y||0)*f,rz=(q.rz||0)*f,sy=1+((q.sy||1)-1)*f,sx=q.sw?sy:1/Math.sqrt(sy);o.position.x+=x;o.position.y+=y;o.rotation.z+=rz;if(q.ry)o.rotation.y+=q.ry;o.scale.y*=sy;o.scale.x*=sx;o.scale.z*=sx;WB.push([o,x,y,rz,0,sy,sx,q.ry||0]);return}
   // (it comes right: it gathers itself, springs past its own shape and settles; a car hops on its springs, nose up)
   if(w.k==="pay"){const u=t-w.t,s1=w.v?s*.6:s;let sy=1,y=0,rz=0;if(u<0){const q=sm01((u+.24)/.24);sy=1-.12*s1*q;y=0;rz=w.v?-.03*q:0}else{const e=Math.exp(-4.2*u);sy=1+s1*.2*e*Math.sin(13*u-.6435);if(w.v){y=u<.44?.4*Math.sin(u/.44*Math.PI):u<.72?.1*Math.sin((u-.44)/.28*Math.PI):0;rz=e*(.13*Math.sin(9*u)-.03*Math.cos(9*u))}else y=u<.4?.32*s*Math.sin(u/.4*Math.PI):0}
    const sx=1/Math.sqrt(sy);m.position.y+=y;m.rotation.z+=rz;m.scale.y*=sy;m.scale.x*=sx;m.scale.z*=sx;WB.push([m,0,y,rz,0,sy,sx]);return}
@@ -527,9 +533,9 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
     const Q=c.Q;let qi=0;for(let i=0;i<Q.length;i++){if(Q[i].t<=t)qi=i;else break}const q=Q[qi],R=I.R,nm=v=>v==="sit"&&I.sitF?"sitf":v;I.mood=q.v;
     // (what the rig is told: how high above the floor he is, and his steps, now and a moment ago: his clothes follow his legs)
     const rig=tt=>{R.seat=W.seatOf(A,CF.posAt(c,tt).y);R.G=CF.gait(c,tt);R.G2=CF.gait(c,tt-.085,1)};
-    if(qi>0&&t-q.t<.32&&t>=q.t){c._sn=c._sn||{};let sn=c._sn[qi];if(!sn){rig(q.t-.001);R._ps=nm(Q[qi-1].v);R._bf=null;MD3.pose(R,nm(Q[qi-1].v),q.t,I.ph);sn=c._sn[qi]=R._lp}R._ps=nm(q.v);R._bf=sn;R._bt=q.t+I.ph;R._bfs=nm(Q[qi-1].v)}
+    if(qi>0&&t-q.t<.32&&t>=q.t){c._sn=c._sn||{};let sn=c._sn[qi];if(!sn){rig(q.t-.001);R._ps=nm(Q[qi-1].v);R._bf=null;R._qt=Q[qi-1].t+(I.ph||0);MD3.pose(R,nm(Q[qi-1].v),q.t,I.ph);sn=c._sn[qi]=R._lp}R._ps=nm(q.v);R._bf=sn;R._bt=q.t+I.ph;R._bfs=nm(Q[qi-1].v)}
     else{R._ps=nm(q.v);R._bf=null}
-    rig(t)}
+    R._qt=q.t+(I.ph||0);rig(t)}
    else if(A.ani){const q=CF.stepAt(c.Q,t);I.mood=q?q.v:I.st;I.R.G=CF.trot(c,t)}
    if(!A.per&&!A.ani){premorph(c);if(!intro&&!A.gear&&!A.help){// what is wrong with it shows as much as the meter says: right steps make a fire, smoke or a leak die down before our eyes, wrong ones feed it
      const hl=/* (the camp fire is no part of what went wrong: it burns on) */I.R.fireIdle?1:healAt(t)*(c.hush&&t>=c.hush[0]&&t<=c.hush[1]?.3:1);I.heal=hl;for(const e of I.emit){if(!e)continue;if(e.s1==null)e.s1=e.s;e.s=e.s1*hl}}}

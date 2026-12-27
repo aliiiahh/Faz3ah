@@ -10,17 +10,18 @@
      ^X above h          it hangs h higher; at the hit it comes down
      ^P sit S [down]     P sits on S (down: he stands next to it first, and sits down on it without looking); at the hit S gives way and P lands on the floor
      ^X wait             it has been so all along (they were asleep before it began)
+     ^X stray            somebody wanders off out of the picture before anybody notices: at the hit only a chalk outline is left of him (cine3d-lure.js)
      X leave dx,dz [s]   (without ^) it stands there first, and once it happens it drives (walks) off to its place
    Everybody and everything ends exactly where the layout has them, so the film of the fix starts from the picture the players were left with.
    A cause that would run through somebody is left out: then it simply happens in its place, as before. */
 const CAUSE=(()=>{
 const PI=Math.PI,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=Math.hypot;
-const PRE=/^(drive|loop|from|on|hand|above|sit|wait)$/,POST=/^(leave)$/;
+const PRE=/^(drive|loop|from|on|hand|above|sit|wait|stray)$/,POST=/^(leave)$/;
 /* the beats of a scene: those that come before the hit, and the rest as they were */
 function split(beats){const pre=[],post=[];String(beats||"").split(";").map(s=>s.trim()).filter(Boolean).forEach(b=>{const m=b.replace(/^\^\s*/,"").match(/^(\S+)\s+(\S+)\s*(.*)$/);
   if(m&&(b[0]==="^"&&PRE.test(m[2])||b[0]!=="^"&&POST.test(m[2])))pre.push({x:m[1],v:m[2],a:m[3].trim().split(/\s+/).filter(Boolean)});else if(b[0]!=="^")post.push(b)});return{pre,post}}
 /* when it happens: soon if nothing leads up to it, later if something does */
-const hitAt=pre=>!pre.length?1.25:pre.some(p=>p.v==="loop")?3.6:pre.some(p=>/^(drive|from)$/.test(p.v))?2.7:2.2;
+const hitAt=pre=>!pre.length?1.25:pre.some(p=>p.v==="stray")?4:pre.some(p=>p.v==="loop")?3.6:pre.some(p=>/^(drive|from)$/.test(p.v))?2.7:2.2;
 /* E: what intro() has: {W,F,hit,who,posAt,yawAt,walk,pose,face,state,holdP,mkCheck}
    → {land: when each thing has landed (its trouble shows then), pts: points the close-up must hold too, moved: who was somewhere else, busy: whose pose is already told, t0: when the close-up begins} */
 function run(E,pre){const {W,F,hit,who,walk,pose,face,mkCheck}=E,out={land:new Map(),pts:[],moved:new Set(),busy:new Set(),lead:.08,late:0};
@@ -39,7 +40,8 @@ function run(E,pre){const {W,F,hit,who,walk,pose,face,mkCheck}=E,out={land:new M
  const fall=(c,t,from,y0,over)=>{const A=c.A,h=Math.max(.05,y0-(A.y||0)),d=cl(Math.sqrt(h)*.34,.16,.62),P=[{t:0,x:from.x,z:from.z,y:y0},{t:t-(over?.3:0),x:from.x,z:from.z,y:y0}];if(over)P.push({t,x:over.x,z:over.z,y:y0,ei:1});
   P.push({t:t+d,x:A.x,z:A.z,y:A.y||0,g:1});if(h>.7){const b=Math.min(.28,h*.09);P.push({t:t+d+.22,x:A.x,z:A.z,y:A.y||0,arc:b})}c.P=P;return t+d};
  for(const b of pre){const A=who(b.x),c=A&&F.cueOf(A);if(!c||out.moved.has(c)&&b.v!=="hand")continue;const v=b.v,keep=[c.P,c.Y,c.Q,c.S,c.roll],x=A.x,z=A.z,y=A.y||0;
-  if(v==="drive"){const q=num2(b.a[0])||[-9,0],te=hit+.55;c.P=[{t:0,x:x+q[0],z:z+q[1],y},{t:te,x,z,y,eo:1}];c.roll=0;carry(A,c);if(!aside(c,0,te)){undo(c,keep);continue}
+  if(v==="stray"){if(typeof LURE!=="undefined")LURE.stray(E,A,c,out)}
+  else if(v==="drive"){const q=num2(b.a[0])||[-9,0],te=hit+.55;c.P=[{t:0,x:x+q[0],z:z+q[1],y},{t:te,x,z,y,eo:1}];c.roll=0;carry(A,c);if(!aside(c,0,te)){undo(c,keep);continue}
    out.moved.add(c);c.rollT=te;F.addFx("dust",hit-.05,te+.7,{a:"world",p:[x-Math.sign(-q[0]||1)*W.box(A).hx*.8,.05,z]},{col:0xcfc8bc,s:.8});F.snd(.1,"roar")}
   else if(v==="loop"){// (round the island behind the stage, from its far side: back, left, front, and out of it onto the stage, the tail sliding)
    const L=W.env.loop;if(!L)continue;const [cx,cz,r]=L,te=hit+.5,D=PI/180,a0=-40*D,a1=-228*D,q0={x:cx+Math.cos(a1)*r,z:cz+Math.sin(a1)*r},tx=Math.sin(a1),tz=-Math.cos(a1),k=hyp(x-q0.x,z-q0.z)*.42,q1={x:q0.x+tx*k,z:q0.z+tz*k},q2={x:x-Math.cos(A.yaw)*k,z:z+Math.sin(A.yaw)*k},pts=[];

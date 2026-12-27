@@ -15,7 +15,7 @@ const Verdict=(()=>{
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  /* how one item did, and why (the scenario's own words when it has them) */
  function judge(sc,it,h){const w=(sc.why&&sc.why[it.id])||null,good=fits(sc,it.id),bad=!good&&(sc.bad||[]).includes(it.id);
-  if(good)return{k:"g",st:"✓ صح",why:(w&&w.d)||(!it.cat&&it.d)||"يناسب هالمصيبة بالضبط"};
+  if(good)return{k:"g",st:"✓ صح",why:((sc.good||[]).includes(it.id)&&w&&w.d)||(!it.cat&&it.d)||"يناسب هالمصيبة بالضبط"};
   if(bad){const b=(w&&w.b)||(it.b&&it.b!=="حسب الموقف"?it.b:"");return{k:"b",st:"💥 زادها",why:b?"بس "+b:"يزيد الطين بلّة"}}
   return{k:"n",st:"✗ ما نفع",why:NONE[(h+it.id.length)%NONE.length]}}
  /* what the game read from the sentence */

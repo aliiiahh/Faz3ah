@@ -25,7 +25,7 @@ const OVER={majlis:[[1.8,4.2,5.7,10,-4.8,-2.4]],kitchen:[[-8.4,-6.6,7.2,10,-4.4,
 /* nothing lifts these off the floor: they are only tugged at */
 const FIXED=/^(tree|palm|escalator|elevator|manhole|puddle|carpet|traffic_light|lamp_post|dune|curtain|chandelier|ac|fuse_box|tent|sink|ants)$/;
 /* what an animal makes of a verb: its mood, how it goes about it (r: rams it, t: pulls it by a rope, n: to its own content) */
-const BEAST=(k,w)=>/^(pull|take|lift|remove|bring|help|repair|tie)$/.test(k)?(/^(falcon|bird|parrot|chicken)$/.test(w||"")?["angry","r"]:["walk","t"])/* (a bird swoops at it: nobody ties a rope to a falcon) */:/^(push|hit|kick|smash|crash|dig|open|bite|cut|chase|roll|throw|shoot)$/.test(k)?["angry","r"]:/^(scare|shout|angry|order|call|say|distract|panic)$/.test(k)?["angry","s"]:/^(eat|drink|mix|cook)$/.test(k)?["eat","n"]:/^(sit|hide|calm|heal|faint|fall|wear|read)$/.test(k)?["sit","n"]:k==="sleep"?["sleep","n"]:["happy","n"];
+const BEAST=(k,w)=>CF.VB[k]&&CF.VB[k].mv?["happy",CF.VB[k].m==="touch"?"m":"n"]/* (a move of its own: it goes about it with both front paws, gently) */:/^(pull|take|lift|remove|bring|help|repair|tie)$/.test(k)?(/^(falcon|bird|parrot|chicken)$/.test(w||"")?["angry","r"]:["walk","t"])/* (a bird swoops at it: nobody ties a rope to a falcon) */:/^(push|hit|kick|smash|crash|dig|open|bite|cut|chase|roll|throw|shoot)$/.test(k)?["angry","r"]:/^(scare|shout|angry|order|call|say|distract|panic)$/.test(k)?["angry","s"]:/^(eat|drink|mix|cook)$/.test(k)?["eat","n"]:/^(sit|hide|calm|heal|faint|fall|wear|read)$/.test(k)?["sit","n"]:k==="sleep"?["sleep","n"]:["happy","n"];
 function make(X){
  const {F,W,f,H,hc,win,h0,ops,yaw0,fC,opt,cast0,VB,SAY}=X,{face,gaze,pose,walk,hop,holdP,lastP,turnWay,actShot,faceShot,pts3,grpPts,angL,ease,cl,lerp,FW}=CF.K,{posAt,yawAt,stepAt,aim,fitD,goodShot,cue,mkCheck}=CF,ST=W.ST,IN=!!W.env.indoor;
  const cq=A=>A===H?hc:F.cueOf(A),big=A=>A.per?A.I.h*A.I.g.scale.x*(A.I.gk||1):A.fp.y1,headOf=(c,t)=>yawAt(c,t)-FW(c.A);
@@ -125,7 +125,7 @@ function make(X){
   const n=L.length,WAYS=o.from?[[[o.from.x,o.from.z]]]:n===1?[[[11.6,2.8]],[[11.6,4]],[[11.6,1.5]],[[11.6,.2]],[[11.6,-1.4]]]:n===2?[[[10.95,3.85],[11.3,1.75]],[[10.95,1.75],[11.3,3.85]],[[10.95,2.8],[13.2,2.8]],[[10.95,.9],[11.3,-1.3]]]:[[[10.95,3.85],[11.1,1.72],[13,2.8]],[[10.95,1.72],[11.1,3.85],[13,2.8]],[[10.95,2.8],[13.2,3.75],[13.3,1.75]],[[10.95,.9],[11.1,-1.3],[13,-.2]]],t0=X.t;
   let R=null,top=-1,won=0;for(let w=0;w<WAYS.length;w++){const s=X.snap();R=enter(WAYS[w]);if(R.in0.length===n)break;if(R.in0.length>top){top=R.in0.length;won=w}X.back(s);R=null}
   if(!R)R=enter(WAYS[won]);const {cu,in0}=R;if(!in0.length)return false;const tE=R.tE;
-  function enter(SLOT){const cu=[],in0=[];let tE=t0;for(let i=0;i<n;i++){const q=L[i],A=q.A,S=SLOT[i],e={x:o.from?S[0]:Math.min(11,S[0]),z:S[1]},o1=nextOf(q.c,oi),T=tgt(o1,[A])||f,V=o1&&!FIXK.test(o1.k)&&(!A.ani||BEAST(o1.k,A.k)[1]==="r")?(A.ani?VB.push:vOf(o1,T,[A])):VB.look,no=[],run=q.c==="lion"||q.c==="dog",sp=[3,2.85,2.75][i]*(run?1.45:q.c==="giant"?1.15:1);let got=null;
+  function enter(SLOT){const cu=[],in0=[];let tE=t0;for(let i=0;i<n;i++){const q=L[i],A=q.A,S=SLOT[i],e={x:o.from?S[0]:Math.min(11,S[0]),z:S[1]},o1=nextOf(q.c,oi),T=tgt(o1,[A])||f,V=o1&&!FIXK.test(o1.k)&&(!A.ani||/^[rm]$/.test(BEAST(o1.k,A.k)[1]))?(A.ani?VB.push:vOf(o1,T,[A])):VB.look,no=[],run=q.c==="lion"||q.c==="dog",sp=[3,2.85,2.75][i]*(run?1.45:q.c==="giant"?1.15:1);let got=null;
    // (no way to stand close to it: in the free lane before the set, as near as can be, the way it walks or half turned to it)
    const lane0=[];for(const dx of[1.5,3,0,4.5,-1.5,6])for(const z of[2.85,3.5])for(const y of[at2(T.x-(T.x+dx),T.z-z),-PI/2,-PI*.7])lane0.push({x:cl(T.x+dx,-9,9.4),z,act:{x:cl(T.x+dx,-9,9.4),z,yaw:y},P:null,ln:1});
    // (the lane is taken too: any free place in the set, the nearest to it first)
@@ -323,7 +323,7 @@ function MORE(E){
     if(!pl&&!last&&own&&(v<2||v>3)){const h=V.m==="face"&&nT||A.ani&&bm[1]==="s"&&nT?at2(nT.x-p.x,nT.z-p.z):cl(angL(0,cur,1),-.95,.95),CK=A.per?around(A,()=>turnWay(c,t,cur,angL(cur,h,1))):1,O=[];
      for(const [a,q] of A.ani?[[h,null],[cur,null]]:[[h,ps],[cur,ps],[h+.9,ps],[h-.9,ps],[h,near],[cur,near],[h,"clap"],[cur,"clap"]]){if(a!==cur&&(a===h?CK==null:around(A,()=>turnWay(c,t,cur,angL(cur,a,1)))==null))continue;if(around(A,()=>W.posedFree(p.x,p.z,a+FW(A),A.ani?A.sl:W.actSl(A.I,q),[A])))O.push({x:p.x,z:p.z,act:{x:p.x,z:p.z,yaw:a},P:q})}
      pl=O[v<2?v:v-2]||(v>3?O[O.length-1]:null)||null}
-    if(!pl&&!last){const V1=A.ani?(bm[1]==="r"?VB.push:bm[1]==="t"?{m:"tow",d:1.9}:VB.look):V.m==="run"?Object.assign({},V,{m:"face",d:1}):V,no=[];
+    if(!pl&&!last){const V1=A.ani?(/^[rm]$/.test(bm[1])?VB.push:bm[1]==="t"?{m:"tow",d:1.9}:VB.look):V.m==="run"?Object.assign({},V,{m:"face",d:1}):V,no=[];
      for(let k=0;k<=(i===D.length-1?v:v>>1);k++){const s=V1.m==="tow"?towPlace(A,nT||f,{x:p.x,z:p.z},no):roomFor(A,()=>place(A,nT||f,V1,{x:p.x,z:p.z},no));if(!s)break;pl=s;no.push(s)}}
     if(last){const h=nT?at2(nT.x-p.x,nT.z-p.z):cur;let y=cur,q="stand";if(A.ani)q="idle";else for(const [a,z] of[[h,hands(V)?"point":ps],[cur,ps],[h,near],[cur,near],[h,"clap"]])if(around(A,()=>W.posedFree(p.x,p.z,a,W.actSl(A.I,z),[A])&&(a===cur||turnWay(c,t,cur,angL(cur,a,1))!=null))){y=a;q=z;break}
      pl={x:p.x,z:p.z,act:{x:p.x,z:p.z,yaw:y},P:q}}
@@ -338,6 +338,7 @@ function MORE(E){
    if(!L.length)return null;const ta=Math.max(...L.map(q=>q.t))+.05,u=nT&&/^(lift|take|remove)$/.test(op.k)&&L.some(q=>STRONG.test(q.A.help))&&light(nT)?3.2:Math.max(1.5,V.u||1.6),te=ta+u;
    L.forEach((q,i)=>{const {A,c}=q;if(q.seat)return;if(A.ani){pose(c,ta,q.P);const h=headOf(c,ta),dx=Math.sin(h),dz=Math.cos(h),p=lastP(c);
       if(q.bm[1]==="r"){holdP(c,ta);[[.3,-.5],[.52,.16],[.82,-.4],[1.04,.16],[1.4,0]].forEach(([d,k])=>c.P.push({t:ta+d,x:p.x+dx*k,z:p.z+dz*k,y:0,ez:1}))}
+      else if(q.bm[1]==="m"){holdP(c,ta);for(let k=0;k<6;k++)c.P.push({t:ta+.2+k*.28,x:p.x+dx*(k%2?-.06:.13),z:p.z+dz*(k%2?-.06:.13),y:0,ez:1})}
       else if(q.bm[1]==="t"){holdP(c,ta);[[.45,.3],[.7,.18],[1.15,.42],[1.4,.3],[1.8,.46]].forEach(([d,k])=>c.P.push({t:ta+d,x:p.x+dx*k,z:p.z+dz*k,y:0,ez:1}))}
       pose(c,te,"idle")}
      else{pose(c,ta+(L.length>1?i*.07:0),q.P);if(op.k==="jump"){holdP(c,ta);const p=lastP(c);c.P.push({t:ta+.5,x:p.x,z:p.z,y:0,arc:.7},{t:ta+1,x:p.x,z:p.z,y:0,arc:.7})}
@@ -347,6 +348,8 @@ function MORE(E){
   L.forEach((q,i)=>{const {A,c}=q,p=posAt(c,ta);q.c.Q.forEach(k=>{if(k.t>=ta-.01&&k.t<te)k.lock=1});
    if(A.ani){const m=q.bm[1],B=T&&W.box(T);if(m==="s"){F.addFx("wave1",ta+.2,ta+1.5,{a:"head",c},{s:1.1});F.pop(ta+.25,CRY[A.k]||"!!!",{a:"head",c,dy:A.help==="lion"?1.5:.9},"#ff8a1e");F.snd(ta+.2,"roar");F.shk.push([ta+.25,.12,.5])}
      else if(m==="r"&&B){const cp=contact(T,p.x,p.z,1);[.52,1.04].forEach(d=>{F.addFx("debris",ta+d,ta+d+1.4,{a:"world",p:cp},{s:.6});F.shk.push([ta+d,.15,.25]);F.snd(ta+d,"boom")});F.pop(ta+.55,HIT,{a:"world",p:cp});tug(T,ta+.5,ta+1.4,"push")}
+     else if(m==="m"&&B){const cp=contact(T,p.x,p.z,1),M=CF.VB[op.k].mv,wd=(op.pops||M.S.w||[]).slice(0,2);[.2,.76,1.32].forEach((d,n)=>{F.addFx(M.S.b||"puff1",ta+d,ta+d+.8,{a:"world",p:cp},{s:.5});F.snd(ta+d,M.S.s||"pop");if(M.S.h&&!T.per&&!T.ani&&!(T.riders||[]).length&&!W.FLAT.test(T.k)&&!T.slot)(F.wob=F.wob||[]).push({A:T,t0:ta+d,t1:ta+d+.55,k:"im",r:M.S.h,s:.7})});
+      (wd.length?wd:LEX.byK[op.k]&&LEX.byK[op.k].w||[CRY[A.k]||"هوب!"]).slice(0,2).forEach((w,n)=>F.pop(ta+.25+n*.75,w,n?{a:"head",c,dy:.8}:{a:"world",p:cp}))}
      else if(m==="t"&&B){const cp=contact(T,p.x,p.z,1);F.ropes.push({t0:ta-.35,t1:te,a:{c,p:[0,big(A)*.62,0]},b:{c:cq(T),p:[cp[0]-T.x,cp[1]-(T.y||0),cp[2]-T.z]}});tug(T,ta+.2,te-.1);F.addFx("dust",ta+.2,te,{a:"feet",c},{col:W.ctx.dust||0xd2b07a,s:.9});F.pop(ta+.4,CRY[A.k]||UP,{a:"head",c,dy:.8});F.snd(ta+.3,"snap")}
      else{F.addFx(op.k==="eat"||op.k==="drink"?"debris":op.k==="sleep"?"zzz":"sparkle",ta+.3,te,{a:"head",c},{s:.4});F.pop(ta+.3,CRY[A.k]||"",{a:"head",c,dy:.8});F.snd(ta+.25,"pop")}}
    else if(!i||L.length<4&&V.x!=="call"){const y=1.5,cp=T?contact(T,p.x,p.z,y):[p.x+Math.sin(yawAt(c,ta))*.8,1.2,p.z+Math.cos(yawAt(c,ta))*.8];

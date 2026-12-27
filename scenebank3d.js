@@ -56,7 +56,7 @@ const SCENES3D={
 "الأطفال ركضوا بين الطاولات":"party/garden+main day clear | round_table -1.2,-1.4; juice@spill .5,.9; bride@shocked 2.3,.2 stain=juice; boy@run -2.6,1; girl@run -4,1.4 | juice@spill bride | ^juice on round_table .8,.4; bride say «فستاني!»; bride cry",
 "الكاميرا انتهت بطاريتها":"party/kosha day clear | camera@off 0,.2 rot=160; man@sweat -2.4,.8; bride@angry 1.9,-1.2; groom@shocked -1.4,-1.4 | camera@off | bride say «صوّر!»; man sweat",
 "السلم الكهربائي وقف وأنت في النص":"mall/atrium day clear | escalator@off -.4,-1.4 s=.9; man@panic -.4,-1.4 on=0 at=.35,2,0; guest@angry -.4,-1.4 on=0 at=-1.5,1,0; security@shocked 4.2,.8 | escalator@off | guest angry; & guest say «نبي ننزل!»; man panic",
-"الطفل ضاع من عند أمه":"mall/atrium+market day clear | boy@cry 2.6,.9; woman@panic -3.8,.6; cart -2.6,-1.4; security@point -.4,-.8 | boy@cry | boy say «ماما!»; woman say «وين ولدي؟!»; security look; woman panic",
+"الطفل ضاع من عند أمه":"mall/atrium+market day clear | boy@cry .55,.95; woman@cry -1.1,.8; cart 3.9,-1.5; security@point -4.3,-.5 | boy@cry | security look; &woman cry",
 "عربة التسوق انقلبت بالزبائن":"mall/market day clear | cart@fallen 0,0; egg@broken 2.4,1.1; milk@spill -2.2,1.1; guest@shocked 3.7,0; man@hide -3.4,.2 | cart@fallen egg@broken | ^cart drive -6,0; man hide; guest angry",
 "الكاشير سكّر والطابور طويل":"mall/market day clear | cashier@off -1.2,-1.3; man@angry -.9,.7; guest@sweat 1.1,.8; elder@angry 3,.9; woman@angry 4.8,1 | cashier@off | man say «افتحوا الكاشير!»; elder angry; woman angry",
 "الحذاء الجديد عضّ رجلك":"mall day clear | shoe@hot .8,.9 v=bite s=1.5; man@cry -1.9,.6; guest@laugh 3.3,.2 | shoe man@cry | man say «عضّني!»; man ouch; guest laugh; man cry",

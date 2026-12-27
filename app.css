@@ -1279,6 +1279,8 @@ button.hsi{cursor:pointer}button.hsi:hover{box-shadow:inset 0 0 0 1px var(--neon
 /* an unlocked achievement: a slim chip in the row of the menu button, clear of every heading under it */
 .achT{position:fixed;top:calc(5px + env(safe-area-inset-top,0px));inset-inline-end:calc(8px + env(safe-area-inset-left,0px));z-index:60;display:flex;align-items:center;gap:8px;height:46px;box-sizing:border-box;padding:0 12px 0 10px;width:max-content;max-width:calc(100vw - 84px);background:linear-gradient(100deg,#2b2106,#140f02);color:#fff;border:2px solid #ffd84a;box-shadow:0 0 0 2px #000,0 0 18px rgba(255,216,74,.5);transform:translateY(-170%);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,1.5,.4,1),opacity .3s}
 .achT.on{transform:none;opacity:1}
+/* with the menu down, the chip comes in under it: the tabs stay readable */
+body:not(.nvoff) .achT{top:calc(68px + env(safe-area-inset-top,0px));transform:translateY(-330%)}body:not(.nvoff) .achT.on{transform:none}
 .achT i{font-style:normal;font-size:24px;animation:twi .8s steps(4,end) infinite}
 .achT>span{display:flex;flex-direction:column;min-width:0;line-height:1.2}
 .achT small,.achT b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1312,11 +1314,15 @@ button.hsi{cursor:pointer}button.hsi:hover{box-shadow:inset 0 0 0 1px var(--neon
 @keyframes hbrk2{0%{transform:scale(1)}30%{transform:scale(1.5) rotate(-12deg)}60%{transform:scale(.9) rotate(14deg);filter:grayscale(.5)}100%{transform:translateY(6px);filter:grayscale(1)}}
 
 /* ===== developer announcement banner (js/08b-say.js): drops in at the top of every screen ===== */
-#ann{position:fixed;inset-inline:0;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:10000;display:flex;justify-content:center;pointer-events:none;padding:0 10px}
+#ann{position:fixed;inset-inline:0;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:10000;display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none;padding:6px 14px}
 #ann[hidden]{display:none}
-#ann .an-card{pointer-events:auto;cursor:pointer;position:relative;width:min(640px,100%);background:linear-gradient(180deg,rgba(26,10,48,.97),rgba(8,4,20,.97));border:3px solid #000;box-shadow:0 0 0 3px #ffe14d,0 0 0 6px #000,0 14px 40px rgba(0,0,0,.6),0 0 46px rgba(255,46,147,.5);padding:10px 14px 14px;overflow:hidden;transform:translateY(-160%)}
-#ann.on .an-card{animation:anIn .55s cubic-bezier(.2,1.4,.3,1) forwards,anGlow 1.2s steps(3) .55s infinite}
-#ann.off .an-card{transform:none;animation:anOut .3s ease-in forwards}
+#ann .an-card{pointer-events:auto;cursor:pointer;position:relative;width:min(640px,100%);background:linear-gradient(180deg,rgba(26,10,48,.97),rgba(8,4,20,.97));border:3px solid #000;box-shadow:0 0 0 3px #ffe14d,0 0 0 6px #000,0 14px 40px rgba(0,0,0,.6),0 0 46px rgba(255,46,147,.5);padding:10px 14px 14px;overflow:hidden;box-sizing:border-box;transition:width .35s cubic-bezier(.22,1,.36,1),opacity .35s,filter .35s}
+#ann .an-card{animation:anIn .55s cubic-bezier(.2,1.4,.3,1) both,anGlow 1.2s steps(3) .55s infinite}
+#ann .an-card.off{animation:anOut .3s ease-in forwards;pointer-events:none}
+/* several in a row: the newest on top, the ones before it a step back below it */
+#ann .an-card.bk{width:min(calc(620px - var(--i,1)*34px),calc(100% - var(--i,1)*22px));opacity:.9;filter:saturate(.8) brightness(.86);padding:6px 12px 9px}
+#ann .an-card.bk .an-m{font-size:clamp(15px,4.2vw,20px);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dvsgo.go{animation:dvgo .45s cubic-bezier(.2,1.6,.4,1)}@keyframes dvgo{0%{transform:scale(.93)}45%{transform:scale(1.04) translateY(-3px)}100%{transform:none}}
 #ann .an-card::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 2px,transparent 2px 4px);mix-blend-mode:overlay}
 @keyframes anIn{0%{transform:translateY(-160%) scale(.9)}70%{transform:translateY(6%) scale(1.02)}100%{transform:none}}
 @keyframes anOut{to{transform:translateY(-160%);opacity:0}}
@@ -1335,7 +1341,7 @@ body.ann-shk .scr.on{animation:anShk .8s steps(8)}
 @keyframes anShk{0%,100%{translate:0 0}12%{translate:-9px 3px}25%{translate:8px -4px}37%{translate:-6px -2px}50%{translate:7px 4px}62%{translate:-5px 2px}75%{translate:4px -3px}87%{translate:-2px 1px}}
 body.ann-disco #ann::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;animation:anDisco .5s steps(1) infinite}
 @keyframes anDisco{0%{background:rgba(255,46,147,.16)}25%{background:rgba(34,230,255,.16)}50%{background:rgba(255,225,77,.16)}75%{background:rgba(124,255,107,.16)}}
-@media (prefers-reduced-motion:reduce){#ann .an-card,#ann.on .an-card,#ann.off .an-card{animation:none;transform:none}.an-m{animation:none}body.ann-disco #ann::before{animation:none}}
+@media (prefers-reduced-motion:reduce){#ann .an-card,#ann .an-card.off,.dvsgo.go{animation:none;transform:none}.an-m{animation:none}body.ann-disco #ann::before{animation:none}}
 /* dev tab: the announcement card */
 .dvc.say{grid-column:1/-1;background:linear-gradient(160deg,rgba(255,46,147,.12),rgba(34,230,255,.08)),var(--glass)}
 .dvc.say h3{display:flex;align-items:center;gap:8px}
@@ -1651,6 +1657,14 @@ main{display:contents}
 /* ===== glows: whole on every side (a glow is never cut by the box around it, nor painted over by whatever stands next to it) ===== */
 /* the menu's tab strip scrolls, so it clips: give it room at both ends too (the ✕ lies above it) */
 #ninner #tabs{padding-inline:20px;margin-inline:-18px}
+/* the panel is never wider than the screen: with one more button (inside a party) the strip scrolls sideways, instead of growing out of the window */
+#npanel{grid-template-columns:minmax(0,1fr)}#ninner{min-width:0;max-width:100%}
+#ninner #tabs{pointer-events:auto;touch-action:pan-x;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-padding-inline:28px;flex:1 1 0}
+#ninner #tabs>*{scroll-snap-align:none}
+/* more to see that way: the strip fades out towards it, and a small arrow nudges */
+#tabs.m1,#tabs.m2{--a:#000;--b:#000}#tabs.m1{--a:transparent}#tabs.m2{--b:transparent}
+#tabs.m1,#tabs.m2{-webkit-mask:linear-gradient(to left,var(--a) 10px,#000 46px,#000 calc(100% - 46px),var(--b) calc(100% - 10px));mask:linear-gradient(to left,var(--a) 10px,#000 46px,#000 calc(100% - 46px),var(--b) calc(100% - 10px))}
+html[dir=ltr] #tabs.m1,html[dir=ltr] #tabs.m2{-webkit-mask-image:linear-gradient(to right,var(--a) 10px,#000 46px,#000 calc(100% - 46px),var(--b) calc(100% - 10px));mask-image:linear-gradient(to right,var(--a) 10px,#000 46px,#000 calc(100% - 46px),var(--b) calc(100% - 10px))}
 /* whatever is lit stands above its neighbours */
 .it.sel,.sbr.me,.btn.on,.jk.on,.st-t.on,.st-rail button.on,.pc.me,#vl .vc.pick,.awc.top,.wv.me{z-index:1}
 .it.sel,.sbr.me,.btn.on,.jk.on,.pc.me,.awc.top,.wv.me{position:relative}
@@ -1664,3 +1678,41 @@ main{display:contents}
 /* sparks cut to a shape: a glow on the shape itself is cut with it, so the light is their layer's */
 .f9 i,.f15 i,.f20 i,.f21 i{filter:none}
 .f9,.f21{filter:drop-shadow(0 0 4px #ffe14d)}.f15{filter:drop-shadow(0 0 3px #bff8ff)}.f20{filter:drop-shadow(0 0 3px #00e676)}
+/* ===== the world behind the screens (js/09-sky.js): painted once, then only moved by the graphics chip ===== */
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict;opacity:0;transition:opacity 1.2s;--k:3px;--h:192px}
+#sky.on{opacity:1}
+#sky>div{position:absolute;pointer-events:none}
+.sk-g{inset:35% 0 0;background:linear-gradient(transparent,rgba(44,26,92,.34) 62%,rgba(98,42,110,.36));transition:opacity 1.6s}
+.sk-g.hot{background:linear-gradient(transparent,rgba(120,24,30,.4) 60%,rgba(226,84,34,.42));opacity:0}
+.sk-g.win{background:linear-gradient(transparent,rgba(16,82,92,.36) 60%,rgba(48,190,140,.34));opacity:0}
+.sk-g.lose{background:linear-gradient(transparent,rgba(70,44,24,.4) 55%,rgba(150,92,40,.4));opacity:0}
+#sky[data-m=hot] .sk-g.hot,#sky[data-m=win] .sk-g.win,#sky[data-m=lose] .sk-g.lose{opacity:1}
+.sk-l{left:0;bottom:0;width:calc(100% + 360*var(--k));height:var(--h);background-repeat:repeat-x;background-size:calc(360*var(--k)) var(--h);image-rendering:pixelated;will-change:transform;animation:skpan 260s linear infinite}
+.sk-l.far{bottom:calc(20*var(--k));opacity:.9}.sk-l.far.lit{animation:skpan 260s linear infinite,sktw 7s steps(2,jump-none) infinite}
+.sk-l.mid{animation-duration:170s}.sk-l.near{animation-duration:96s}
+@keyframes skpan{to{transform:translate3d(calc(-360*var(--k)),0,0)}}
+@keyframes sktw{0%,100%{opacity:.9}50%{opacity:.25}}
+.sk-moon{top:9%;inset-inline-end:9%;width:calc(21*var(--k));height:calc(21*var(--k));background-size:100% 100%;image-rendering:pixelated;opacity:.85;filter:drop-shadow(0 0 18px rgba(255,226,160,.45))}
+.sk-star{top:7%;left:62%;width:60px;height:3px;background:linear-gradient(90deg,#fff,rgba(190,220,255,.5) 30%,transparent);opacity:0;transform:rotate(-24deg);animation:skstar 17s linear 5s infinite}
+@keyframes skstar{0%{opacity:0;transform:rotate(-24deg) translateX(0)}.6%{opacity:1}4%{opacity:.9}5.5%,100%{opacity:0;transform:rotate(-24deg) translateX(-72vmax)}}
+.sk-cw{left:0;bottom:calc(16*var(--k));width:calc(92*var(--k));height:calc(24*var(--k));will-change:transform;animation:skgo 120s linear -30s infinite}
+.sk-cara{width:100%;height:100%;background-size:calc(368*var(--k)) 100%;image-rendering:pixelated;animation:skstep 1.1s steps(4) infinite}
+@keyframes skstep{to{background-position-x:calc(-368*var(--k))}}
+@keyframes skgo{from{transform:translate3d(calc(-100*var(--k)),0,0)}to{transform:translate3d(calc(100vw + 100*var(--k)),0,0)}}
+.sk-fw{inset:0}.sk-b{position:absolute;width:0;height:0}.sk-b div{position:absolute;width:5px;height:5px;background:currentColor;box-shadow:0 0 8px currentColor}
+@media (min-width:900px){#sky{--k:4px;--h:256px}}
+@media (max-height:560px){#sky{--k:2px;--h:128px}}
+.sk-moon{transition:opacity .8s}
+/* on a phone the moon would stand behind the titles: it only shows where the top of the screen is free; the caravan passes dimmer behind the text */
+@media (max-width:699px){.sk-moon{top:62px;inset-inline-end:4%;--k:2px;opacity:.7}.sk-cw{opacity:.6}body:is([data-scr="2"],[data-scr="3"],[data-scr="4"],[data-scr="7"],[data-scr="8"]):not(.intab) .sk-moon{opacity:0}}
+/* a film plays, or nobody looks: the night waits */
+body[data-scr="2"]:not(.intab) #sky *,body[data-scr="4"]:not(.intab) #sky .sk-l,body[data-scr="4"]:not(.intab) #sky .sk-cara,body[data-scr="4"]:not(.intab) #sky .sk-cw,#sky.nap *{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){#sky,#sky *{animation:none !important;transition:none !important}.sk-star{display:none}}
+#wipe{position:fixed;left:0;top:0;z-index:40;pointer-events:none;display:none;image-rendering:pixelated}
+.spx{position:fixed;width:6px;height:6px;z-index:41;pointer-events:none}
+.flyx{position:fixed;z-index:41;pointer-events:none;margin:0;image-rendering:pixelated;filter:drop-shadow(0 6px 0 rgba(0,0,0,.45))}
+/* on a phone, a page with little on it stands in the middle of the screen, not under its ceiling; its title stands over what it names */
+@media (max-width:699px){
+ #s2.scr.on,#s6.scr.on,#s7.scr.on,#s8.scr.on,#tg.scr.on{justify-content:safe center}
+ #s5 h2,#s6 h2,#s7 h2,#s8 h2,#tg h2,#ts h2,#ta>h2,#s3>h2{text-align:center}
+}

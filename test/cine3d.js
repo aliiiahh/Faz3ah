@@ -64,7 +64,7 @@ async function watch(part) {
     v.dispose(); }
 
   if (part === "verbs1" || part === "verbs2") {
-    const acts = Object.keys(LEX.byK), half = part === "verbs1" ? 0 : 1, SAID = { grow: "كبرت", shrink: "صغرت", stretch: "مديت", melt: "ذوبت", copy: "نسخت", sink: "غرقت", freeze: "جمدت", flip: "قلبت", vanish: "اخفيت" };
+    const acts = Object.keys(LEX.byK), half = part === "verbs1" ? 0 : 1, SAID = { grow: "كبرت", shrink: "صغرت", stretch: "مديت", melt: "ذوبت", copy: "نسخت", sink: "غرقت", freeze: "جمدت", flip: "قلبت", vanish: "اخفيت", spinme: "درت حول نفسي", kiss: "بست", lecture: "حاضرت", whisper: "همست", poke: "نغزت", lick: "لحست", rps: "لعبت حجرة ورقة مقص" };
     acts.forEach((k, i) => { if (i % 2 !== half) return; const a = LEX.byK[k], it = cat.find((x, j) => LEX.afford(x.id) === k && j % 3 === i % 3) || cat[(i * 37) % cat.length];
       check(titles[(i * 7 + 5) % titles.length], { outcome: OC[i % 4], props: [{ id: it.id, label: it.n, icon: it.sp }], text: (SAID[k] || a.x[0]) + " " + it.n }, { verbs: k === "use" ? [] : [k], cam: 1 }); });
   }
@@ -212,6 +212,16 @@ async function watch(part) {
     // he goes straight to where he does it: he does not walk past it, stop, turn round and come back
     for (const [t, text] of [["الثلاجة ما تبرد", "ضربته بالمطرقة"], ["ماطر والشارع", "صلحته"], ["الحذاء اختفى", "ضربته بالمطرقة"]]) look(t, text, "saved", (F, W, no) => { const c = F.cueOf(W.hero.A), w = F.works.find(w => w.c === c), P = c.P, e = CF.posAt(c, w.t0 + .05);
       const go = P.findIndex((p, i) => p.t > 6 && P[i + 1] && Math.hypot(P[i + 1].x - p.x, P[i + 1].z - p.z) > .5); no(go > 0 && !P.some((p, i) => i > go && P[i + 1] && P[i + 1].t < w.t0 && P[i + 1].t - p.t > .4 && Math.hypot(P[i + 1].x - p.x, P[i + 1].z - p.z) < .05 && Math.hypot(p.x - e.x, p.z - e.z) > .3), "he stops on the way and walks again"); });
+    // the boy is lost: he is not there. His mother cries beside his chalk outline; what is held up for him brings him running, and it ends up in HIS hands
+    for (const [text, it, icon] of [["اسحب الولد بالبالونات والدبدوب", "cballoon,cteddy", 1], ["أعطيه علكة", "cgum", 1], ["ناديت الولد", "", 0], ["كشيت بالمفتاح", "cwrench", 0]]) {
+      const props = it ? it.split(",").map(id => getItem(id)).map(i => ({ id: i.id, label: i.n, icon: i.sp })) : [], v = film(titles.find(x => x.startsWith("الطفل ضاع")), { outcome: "saved", props, text }); if (!v) continue;
+      const F = v.film, W = v.W, out = v.audit(.2, real), kid = W.A.find(a => a.k === "boy"), mum = W.A.find(a => a.k === "woman"), c = F.cueOf(kid), no = (ok, what) => { if (!ok) out.push(what); };
+      const back = (c.hid[0] || [])[1]; no(c.hid[0] && c.hid[0][0] === 0 && back > 8 && back < F.hit, "he is there all the time"); no(F.gone && F.gone.A === kid && F.gone.e, "no chalk outline"); no(F.cueOf(mum).Q[0].v === "cry", "his mother does not cry");
+      const end = CF.posAt(c, F.dur - .5), m = CF.posAt(F.cueOf(mum), F.dur - .5); no(Math.hypot(end.x - m.x, end.z - m.z) < 2.6, "he does not come back to her"); const h = F.cueOf(W.hero.A); no(!h.Q.some(q => /^(eat|drink)$/.test(q.v)) && !F.ops.some(o => /^(eat|tie|pull)$/.test(o.k)), "he eats it, or ties it to him");
+      if (icon) no(F.items.length && F.items.every(i => i.keys.some(k => k.m === "hand" && k.c === h) && i.keys[i.keys.length - 1].c === c), "he does not get it"); if (out.length) bad.push("«" + text + "»: " + out.slice(0, 3).join("; ")); v.dispose(); }
+    // words nobody taught the engine: he makes something up, with his own body or on the thing, and it is neither a throw nor a stare
+    for (const [t, text, self] of [["المكيف مات", "نكشت المكيف بالمفتاح", 0], ["المصعد علق", "تشقلبت", 1], ["الباب انخلع", "فركشت الباب", 0], ["المكيف مات", "كندشت المكيف", 0], ["الباص فات", "سويت شقلبة ولعبت خفة بالكرات", 1]]) look(t, text, "absurd_win", (F, W, no) => { const h = F.cueOf(W.hero.A), im = h.Q.filter(q => /^im_/.test(q.v)), wk = F.works.some(w => /^im_/.test(w.p || "") && w.t1 - w.t0 > .8);
+      no(wk || im.some(q => (h.Q[h.Q.indexOf(q) + 1] || { t: 99 }).t - q.t > .8), "he makes nothing up"); no(!F.ops.some(o => /^(throw|use|shout)$/.test(o.k)), "it became a throw, a stare or a shout"); if (!self) no(F.works.some(w => /^im_/.test(w.p || "")), "his hands do not reach it"); });
     // what goes into the socket is a plug, and the fridge is plugged in, not stirred
     look("الثلاجة ما تبرد", "وصلت الثلاجة بالكهرباء", "saved", (F, W, no) => no(F.ops[0].k === "plug" && F.works.some(w => w.k === "plug" && w.kind === "press"), "it is not plugged in"));
   }

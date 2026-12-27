@@ -179,6 +179,7 @@ const PPOOL=[["rope","jack","wrench","pump","umb","water","ice","bone","ball","p
 const ikey=it=>it.cat?String(it.sp).slice(2):(window.IC&&IC.idFor(it.n,it.sp,it.id))||it.id;
 function fitOf(sc){if(sc._fit)return sc._fit;const keys=new Set((sc.good||[]).map(id=>{const i=getItem(id);return i&&ikey(i)}).filter(Boolean)),fit=new Set(keys);
  FG.forEach(g=>{if(g.some(k=>keys.has(k)))g.forEach(k=>fit.add(k))});
- (sc.bad||[]).forEach(id=>{const i=getItem(id),k=i&&ikey(i);if(k&&!keys.has(k))fit.delete(k)});return sc._fit={keys,fit}}
+ (sc.bad||[]).forEach(id=>{const i=getItem(id),k=i&&ikey(i);if(k&&!keys.has(k))fit.delete(k)});
+ /* (what helps with this kind of disaster helps here too, whatever the story had in mind: js/02c-sense.js) */if(typeof SENSE!=="undefined"){const N=SENSE.of(sc);N.i.forEach(k=>fit.add(k));N.x.forEach(k=>{if(!keys.has(k))fit.delete(k)})}return sc._fit={keys,fit}}
 const fits=(sc,id)=>{const i=getItem(id);return!!i&&fitOf(sc).fit.has(ikey(i))};
 const GI={};function getItem(id){const b=D.it.find(x=>x.id===id);if(b)return b;if(GI[id])return GI[id];if(/^c[a-z]+$/.test(id||"")){const x=citem(id.slice(1));if(x)return GI[id]=x}return null}
