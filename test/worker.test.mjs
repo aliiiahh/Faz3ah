@@ -24,7 +24,7 @@ test("key only in header, plan cached, same response shape", async () => {
   assert.ok(!calls[0].url.includes("TEST_KEY") && !calls[0].opt.body.includes("TEST_KEY") && !JSON.stringify(b1).includes("TEST_KEY"));
   const sent = JSON.parse(calls[0].opt.body); assert.equal(calls[0].url, "https://api.groq.com/openai/v1/chat/completions");
   assert.equal(sent.model, "qwen/qwen3.8-27b"); assert.deepEqual(sent.response_format, { type: "json_object" });
-  assert.match(sent.messages[1].content, /JSON schema/); assert.match(sent.messages[1].content, /"comment"/); assert.ok(!sent.messages[1].content.includes("\"OBJECT\""));
+  assert.match(sent.messages[1].content, /"comment"/); assert.ok(!sent.messages[1].content.includes("\"OBJECT\""));
   assert.equal(r1.headers.get("x-faz3ah-worker"), "ai-faz3ah");
 });
 test("upstream errors and bad input", async () => {
@@ -53,7 +53,7 @@ test("chain: Groq 404 -> alternative model gpt-oss (reasoning low), remembered a
   const r = await post(Object.assign({}, plan, { text: "t404" }), "4.4.4.4"), b = await j(r);
   assert.equal(r.status, 200); assert.equal(calls.length, 2); assert.equal(JSON.parse(calls[1].opt.body).model, "openai/gpt-oss-120b"); assert.equal(JSON.parse(calls[1].opt.body).reasoning_effort, "low");
   assert.equal(b.diag.model, "openai/gpt-oss-120b"); assert.match(b.diag.chain[0].r, /404/); assert.equal(b.diag.chain[1].r, "ok");
-  calls.length = 0; await post(Object.assign({}, plan, { text: "t404c" }), "4.4.4.6"); assert.equal(calls.length, 1); assert.equal(JSON.parse(calls[0].opt.body).model, "openai/gpt-oss-120b", "dead model is not tried again");
+  calls.length = 0; await post(Object.assign({}, plan, { text: "t404c" }), "4.4.4.6"); assert.deepEqual(calls.map(c => JSON.parse(c.opt.body).model), ["openai/gpt-oss-120b", "openai/gpt-oss-20b"], "dead model is not tried again; the third one stands behind the second");
   _test.deadModels.clear();
 });
 test("chain: Groq down -> Gemini Flash (key in x-goog-api-key header only); no GEMINI_API_KEY -> 502 with the reason of every step", async () => {
@@ -137,9 +137,15 @@ test("prompt: the judge sees disaster + items + the player's plan verbatim, Saud
   calls.length = 0; reply = () => ok(planFx());
   await post({ mode: "plan", room: "fs1x", sc: { t: "الدلة انكبت على السجادة", s: "والضيف يطالع" }, items: [{ id: "tape", n: "شريط", d: "لاصق قوي" }, { id: "fan", n: "مروحة" }], text: "ألزق الدلة بالشريط", outcome: "saved", ids: ["tape", "fan"] }, "14.1.1.1");
   const body = JSON.parse(calls[0].opt.body), m = body.messages;
-  assert.match(m[0].content, /Saudi dialect/); assert.match(m[0].content, /patch/); assert.ok(m[0].content.length < 1800); assert.ok(body.temperature >= 0.4 && body.temperature <= 0.55);
+  assert.match(m[0].content, /Saudi dialect/); assert.match(m[0].content, /patch/); assert.ok(m[1].content.length < 700, "only the round's own lines are new in a request: " + m[1].content.length); assert.ok(!/الدلة انكبت على السجادة», items tape/.test(m[0].content)); assert.ok(body.temperature >= 0.4 && body.temperature <= 0.55);
   assert.match(m[1].content, /الدلة انكبت على السجادة/); assert.match(m[1].content, /tape = شريط \(لاصق قوي\)/); assert.match(m[1].content, /ألزق الدلة بالشريط/); assert.match(m[1].content, /"verdict"/); assert.match(m[1].content, /"understanding"/);
   assert.ok(!/timeline|scene\.actors|props/.test(m[0].content + m[1].content), "no scene/timeline contract is sent to the model");
+});
+test("plan: three models stand behind each other when the tokens of a minute are spent, and what is the same in every request is sent first, word for word (the provider does not count it again)", async () => {
+  _test.deadModels.clear(); const used = [], sys = new Set(), was = reply; reply = () => { const b = JSON.parse(calls[calls.length - 1].opt.body); used.push(b.model); sys.add(b.messages[0].content); return used.length % 3 ? new Response(JSON.stringify({ error: { type: "tokens", message: "Rate limit reached" } }), { status: 429 }) : ok(planFx()); };
+  const r = await post(Object.assign({}, plan, { room: "tok1", text: "هويت بالمروحة", sc: { t: "ريحة البخور خنقت المجلس" }, items: [{ id: "fan", n: "مروحة يد", w: "تطرد الدخان بالتدريج" }] }), "14.7.7.1"), b = await j(r);
+  assert.equal(r.status, 200); assert.equal(b.diag.model, "openai/gpt-oss-20b"); assert.deepEqual(used, ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]);
+  await post(Object.assign({}, plan, { room: "tok2", text: "الصقها بالشريط", sc: { t: "الدلة انكبت على السجادة" } }), "14.7.7.2"); assert.equal(sys.size, 1); assert.match([...sys][0], /never empty_plan/); assert.match([...sys][0], /SOLVES IT HERE/); reply = was;
 });
 test("judge gate: verdict, a Saudi comment and an understanding line are required; broken forms / Latin are rejected", async () => {
   const bad = f => { const d = planFx(); f(d); return d; };

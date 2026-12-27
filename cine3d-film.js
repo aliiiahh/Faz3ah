@@ -569,6 +569,8 @@ const HIMIT=/^(?:علي|ل|في|مع|من|جنب|فوق|تحت|حول|قدام|�
  HOW=/^(?:ب?(?:سرعه|قوه|هدوء|شويش|راحه|عنف|حماس|ذكاء|دقه|حذر|رفق|لطف|كل|ساعه|نفس|ضبط|يد|ايد|يدي|ايدي|نفسي|نفسها|نفسه)|(?:مره|جدا|حيل|واجد|كثير|قليل|اول|اخر|ثاني|ثالث|كويس|تمام|طيب|مثل|زي|كان|كانه|كانها|يكون|تكون|صار|يصير|تصير|راح|ابي|ابغي|نبي|بنفسي|لحالي|وحدي|مرتين|ثلاث|اربع|خمس|عشر|الف|مليون|ايضا|كذلك|لازم|بدايه|نهايه|قوتي|قوتنا|خلف|امام|وانا|خلينا|سوا|سويه|قاعد|جالس|خشبي|خشبيه|كهربايي|كهربايه|حديدي|بلاستيكي|مبلل|مبلله|اترك|تركت|هواء|احد|فقط|جيدا|تماما|بشده|ببطء|بلطف|بعنايه|بحذر|لذلك|لذا|اذن|عندها|حينها|مجددا|دائما|سويا|معا|جميعا|اولا|ثانيا|ثالثا|عندما|بينما|اثناء|خلال|بحيث|بشكل|بطريقه|طريقه|ذلك|تلك|هؤلاء|حتما|بالتالي|البارد|البارده|الحار|القوي|القويه|الكبير|الكبيره|الصغير|الصغيره|محتوياته|محتوياتها|دقيقه|ثانيه|ساعه|يوم|كامل|كامله|كبير|كبيره|صغير|صغيره|طويل|طويله|قوي|قويه|جديد|جديده|قديم|قديمه|ثقيل|ثقيله|حار|حاره|بارد|بارده|فوري|فورا|حالا|الحين|الان|مباشره|اخيرا|برضو|بعد|كمان|هذا|هذي|هذه|ذي|ذا|اللي|الي|وانا|احنا|هم|كلنا|كلهم|سوا|مع|بعض|شويه|شوي)|quickly|slowly|really|very|just|again|away|back|hard|well|fast|gently|carefully|little|bit|all|one|two|three|big|small|huge|tiny|new|old|now|will|would|can|please|let|lets|gonna|going|some|him|her|them|this|that|these|those|which|while|out|off|down|own|both|together|around|make|made|و?خله|و?خلها|و?خلهم|ا?خلي|و?اخلي|نخلي|خليت|خليتها|خليته|الناس|الكل|الارض|المكان|الحساب|الشارع|الرجال|زار|حل|وقف|رحت|طلعت|وصلت|سلم|طرف|طرفه|والطرف|الوقت|مكان|بدال|راسي|كتفي|ظهري|نسخ|نسخه|نسختين)$/,
  ACHE=/^(?:ال)?(?:مشكله|موقف|كارثه|مصيبه|وضع|موضوع|شي|شيء|اشياء|غرض|اغراض|حل|فزعه|سالفه|problem|thing|things|stuff|mess|situation|disaster)$/;
 function readPlan(plan,W,props){const text0=String(plan&&plan.text||"").slice(0,240),/* («العربية» is a car in half of the Arab world, a trolley in ours) */text=/عربي[ةه]|عربيت/.test(text0)&&!/تسو[قّ]/.test(text0)&&!W.A.some(A=>A.k==="cart")&&W.A.some(A=>A.fam==="vehicle")?text0.replace(/عربي(?=[ةه]|ت(?:ي|ه|ها|نا)(?:$|[^ء-ي]))/g,"سيار"):/(?:^|\s)[وي]?[يت]وصل(?:ني|نا)(?=\s|$)/.test(text0)&&!/ركب/.test(text0)?/* («يوصلني»: he comes with a car, and he gets in) */text0.replace(/(?:^|\s)(?:عشان\s|علشان\s)?[وي]?[يت]وصل(?:ني|نا)(?=\s|$)/,"، وجت سيارة وركبت السيارة"):text0,low=LEX.norm(text),ws=LEX.words(low),ow=text.match(/[a-zA-Z0-9\u0621-\u0652\u0640\u0670\u0671\u0660-\u0669]+/g)||[];
+ // (a fan, or his breath, is aimed at the smoke there is, or at whoever is hot)
+ const air=o=>{if(o.k!=="blow"||o.tgt||o.rig||o.by||o.it&&/نفخ|بالون|pump|whistle|صفار|بوق/i.test(o.it.label||""))return;const st=re=>W.A.find(A=>A!==(W.hero&&W.hero.A)&&re.test(A.st0||""));o.tgt=st(/^smoking$/)||(o.it?st(/^(hot|sweat|stink)$/):null)||null};
  const wi=at=>{let k=-1;for(let i=0;i<ws.length;i++)if(ws[i].at<=at)k=i;return k};
  // who does what (js/02b-who.js): what somebody else does, and whoever he sends for, is theirs; the rest is his
  let who=null;try{if(text.trim()&&typeof WHO!=="undefined")who=WHO.read(text,{cast:W.A.map(A=>({k:A.k,fam:A.fam})),items:props.map(p=>p.label),rain:!!(W.spec&&W.spec.weather==="rain")})}catch(e){console.warn("who: "+e.message)}
@@ -577,7 +579,8 @@ function readPlan(plan,W,props){const text0=String(plan&&plan.text||"").slice(0,
  // (a picked item that is somebody, «زميل», comes himself)
  const came=new Set(EV.filter(v=>v.it).map(v=>v.it));props=props.filter(p=>!came.has(p.label));
  // (how many of its words he said: «اللوح» is one word, «لوح الخشب» two)
- const span=(i,label)=>{const m=LEX.words(LEX.norm(label||"")).map(q=>q.w),has=w=>m.some(q=>q.length>2&&(w===q||[...LEX.peel(w)].includes(q)));let n=1;while(n<m.length&&ws[i+n]&&(has(ws[i+n].w)||ws[i+n+1]&&n+1<m.length&&!RELW(ws[i+n].w)&&has(ws[i+n+1].w)))n++;return n};
+ const span=(i,label)=>{const m=LEX.words(LEX.norm(label||"")).map(q=>q.w),has=w=>m.some(q=>q.length>2?w===q||[...LEX.peel(w)].includes(q):w===q||w==="ال"+q);   /* («مروحة اليد»: its «يد» is no gamepad) */
+ let n=1;while(n<m.length&&ws[i+n]&&(has(ws[i+n].w)||ws[i+n+1]&&n+1<m.length&&!RELW(ws[i+n].w)&&has(ws[i+n+1].w)))n++;return n};
  const its=props.map(p=>{const at=text.trim()?LEX.item(text,{n:p.label},low):-1,w=at>=0?wi(at):-1;return{p,w,n:w>=0?span(w,p.label):1}});
  for(let i=acts.length;i--;)if(its.some(x=>x.w>=0&&acts[i].w>=x.w&&acts[i].w<x.w+x.n))acts.splice(i,1);
  for(let i=acts.length;i--;)if(/^(trip|remove|fetch)$/.test(acts[i].k)&&acts[i].w>0&&/^(لين|الين|لما|حتي|الي|until|till)$/.test(ws[acts[i].w-1].w))acts.splice(i,1);
@@ -682,6 +685,8 @@ function readPlan(plan,W,props){const text0=String(plan&&plan.text||"").slice(0,
    if(/^(trip|go)$/.test(o.k)&&/^[وف]?(?:نزلت|نزلنا|انزل|ننزل)$/.test(g(at))&&/^(?:من|علي|ال)?/.test(g(at+1))&&[1,2].some(q=>/^(?:ال)?(?:سلم|درج|سلالم)$/.test(g(at+q)))){const A=W.A.find(A=>/^(ladder|escalator|stairs)$/.test(A.k));if(A){o.k="climb";o.tgt=A;o.rel=null}}
    // «شبيت النار بالحطب»: the fire that is there
    if(/^(switch|burn|heat|blow|put|throw)$/.test(o.k)&&(!o.tgt||o.tgt===W.focus||o.tgt.k==="fire_pit")&&[1,2,3].some(q=>/^(?:ال|لل)?(?:نار|جمر|فحم|حطب|شبه)$/.test(g(at+q))&&!acts.some(a=>a.w>at&&a.w<=at+q))){const A=W.A.find(A=>/^(fire_pit|grill|campfire)$/.test(A.k));if(A){o.tgt=A;o.lit=1;if(o.k==="switch"&&o.it&&/حطب|خشب|فحم|ورق|كرتون|wood|coal|paper/i.test(o.it.label||"")){o.k="put";o.rel="on"}}}
+   // «نفضت الهواء بالمروحة»: at the smoke there is, or at whoever is hot
+   air(o);
    // «كسرت الباب ودخلت»: in through that one
    if(/^(insert|enter)$/.test(o.k)&&!o.it&&!o.rig&&i&&R[i-1].tgt&&!R[i-1].by&&!R[i-1].tgt.per&&/^(smash|open|hit|kick|push|pull|remove|cut|repair)$/.test(R[i-1].k)&&!obs.some(q=>q.w>at&&q.w<=at+3))o.tgt=R[i-1].tgt;
    // («حجزت الموقف بالكرتون»: on the ground of it, not on a car)
@@ -747,7 +752,7 @@ function readPlan(plan,W,props){const text0=String(plan&&plan.text||"").slice(0,
   MN=CMN.read({ws,obs,its,acts,C,cw,cast:W.A,hero:W.hero&&W.hero.A||null,focus:W.focus,brk,words,skip:dull,OBJC,PARTS,ext:(k,n)=>{let A=W.A.find(A=>A.k===k);if(!A){A={i:W.A.length,k,n,ext:1,fam:SSPEC.FAMOF[k]||"thing",per:false,ani:false,riders:[],st0:"idle"};W.A.push(A);XA.push(A)}return A},cat:w=>{let b=null;if(typeof IC!=="undefined"&&IC.cat)for(const k in IC.cat){const n=IC.cat[k][0];if(LEX.item(w,{n})>=0&&(!b||n.length<b.n.length))b={k,n}}return b?{id:"x:"+b.k,label:b.n,icon:"c_"+b.k,ext:1}:null}});if(!MN.C.some(r=>r.ok))MN=null}catch(e){console.warn("mean: "+(e&&e.stack||e));MN=null}
  // (thought of while reading, and nobody does anything with it: it does not stand there)
  const trim=O=>{for(let A;(A=W.A[W.A.length-1])&&XA.includes(A)&&!O.some(o=>[o.a,o.b,o.tgt,o.tgt2,o.to,o.aim].some(q=>q&&(q===A||q.A===A||q.i===A.i)));)W.A.pop();return O};
- const blend=(R,Z)=>trim(blend0(R,Z)),blend0=(R,Z)=>{if(!MN)return Z||R;const M=MN.C,zc=new Map(),mw=(R.miss||[]).length?miss(R):[];let p=0;
+ const blend=(R,Z)=>{const O=trim(blend0(R,Z));O.forEach(air);return O},blend0=(R,Z)=>{if(!MN)return Z||R;const M=MN.C,zc=new Map(),mw=(R.miss||[]).length?miss(R):[];let p=0;
   // (where in his sentence each of the server's steps belongs)
   if(Z)Z.forEach(o=>{const c=LEX.norm(o.cap||"").trim();let i=c?low.indexOf(c,p):-1;if(i<0&&c)i=low.indexOf(c);if(i>=0){p=i;zc.set(o,cw[Math.max(0,wi(i))])}});
   const vb=M.filter((r,k)=>C[k].a.length||C[k].ev),whole=Z&&Z.every(o=>zc.has(o));if(Z&&!whole&&vb.filter(r=>r.ok).length*2<vb.length)return Z;const O=[];
@@ -807,7 +812,7 @@ const FLOATS=/بالون|مظل|شمسي|balloon|umbrella/i;
 /* a place for the thing near what it is for, him on it (pose pz), and beside it, on foot, the place he sets it down from
    (to sit down he walks round to its front, turns to us and sits back onto it) */
 /* the pool of what was spilled round it: where, and how far it reaches */
-const hyp2=(a,b)=>Math.sqrt(a*a+b*b),pudOf=T=>{const g=T.I&&T.I.anim&&T.I.anim.grow;if(!g||!g.m)return null;const s=T.I.g.scale.x||1,m=g.m.position,c=Math.cos(T.yaw||0),n=Math.sin(T.yaw||0),lx=m.x*s,lz=m.z*s;return{x:T.x+lx*c+lz*n,z:T.z-lx*n+lz*c,hx:g.to*s,hz:g.to*.7*s,y:T.y||0}};
+const hyp2=(a,b)=>Math.sqrt(a*a+b*b),pudOf=T=>CW.pudOf(T);
 const tried=(vr,x,z,sd)=>vr.some(q=>Math.hypot(q.x-x,q.z-z)<(q.sd===sd?.75:.2));
 function placeGear(W,G,HI,T,f,from,op,vr){const sit=op==="sit",lad=G.gk==="ladder",pz=sit?(G.top<.72?"sitf":"sit"):lad?"wave":"cheer",dy=sit?(pz==="sit"?.38:.03):0,oz=G.gk==="chair"?.1:G.gk==="cushion"?.16:0;
  if(G.top>(sit?1.5:2.6))return null;HI.R.seat=Math.max(0,G.top-dy);

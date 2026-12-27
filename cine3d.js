@@ -175,7 +175,7 @@ function cine(T,plan,sc,opt){
  if(intro)F=CF.intro(W,sc,opt);
  else{// the fix starts where the disaster left everyone (the intro is compiled, never played, to know where that is)
   try{const pre=CF.intro(W,sc,{});(pre.moves||[]).forEach(m=>{m.A.x=m.x;m.A.z=m.z;m.A.yaw=m.yaw;m.A.I.g.position.set(m.x,m.A.y,m.z)})}catch(e){}
-  const I=MD3.inst({k:"man",st:"stand",x:0,z:0,seed:1,hero:opt.col||0x2f7fd6},W.ctx);I.ph=0;scene.add(I.g);W.hero={A:{I,k:"man",per:true,ani:false,fam:"person",y:0,riders:[],x:-11,z:W.ST.lane,yaw:0,st0:"stand",o:{k:"man"}}};
+  const I=MD3.inst({k:"man",st:"stand",x:0,z:0,seed:1,hero:opt.col||0x2f7fd6},W.ctx);I.ph=0;scene.add(I.g);W.hero={A:{I,k:"man",per:true,ani:false,fam:"person",y:0,riders:[],x:-11,z:W.ST.lane,yaw:0,st0:"stand",o:{k:"man"}}};try{W.room(I)}catch(e){console.warn("room: "+e.message)}
   F=CF.fix(W,plan||{},sc,Object.assign({},opt,{gear,help,thing,dims}))}
  if(F.side&&W.env.side)W.env.side.visible=false;   // (a car comes in where the dune beside the set is)
  const DUR=F.dur;if(!intro&&DUR>50)rescale(F,50/DUR);else if(!intro&&DUR<10)rescale(F,10/DUR);

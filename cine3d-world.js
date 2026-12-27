@@ -229,7 +229,7 @@ function build(scene,spec,sc,fx,opt){T=MD3.T;opt=opt||{};
  const bigSl=(I,sl)=>{const k=I.gk;if(!k||k===1||W.raw||!sl)return sl;return CF.tfSl(sl,{s:[k,k,k],rx:0,rz:0,y:0}).sl};W.obbR=obbR;
  W.stateSl=(A,st)=>{A.stc=A.stc||new Map();if(!A.stc.has(st)){const keep=A.I.st,t0=A.I.t0;A.stc.set(st,stateBox(A.I,st).sl);A.I.set(keep);A.I.t0=t0}return A.stc.get(st)};W.topAt=topAt;W.overAt=overAt;W.floorY=floorY;W.rideY=A=>rideY(W,A);W.sep=sep;W.cdist=cdist;W.ext=ext;W.obb=obb;
  W.nav=null;W.grid=ign=>grid(W,ign);W.path=(a,b,ign,rr)=>path(W,a,b,ign,rr);W.reach=(a,b,ign)=>reach(W,a,b,ign);W.free=(x,z,r,ign)=>free(W,x,z,r,ign);W.spot=(A,o)=>spot(W,A,o);W.spots=(A,o)=>spots(W,A,o);W.seen=(x,z,ign)=>seen(W,x,z,ign);W.standOn=(T,psl,a,ign,sit)=>standOn(W,T,psl,a,ign,sit);W.morphSl=(A,a,b)=>morphSl(A,a,b);W.posedFree=(x,z,a,psl,ign,y)=>posedFree(W,x,z,a,psl,ign,y);W.clear=(x0,z0,x1,z1,r,ign)=>segClear(W,x0,z0,x1,z1,r,ign);
- W.ray=ray;
+ W.room=HI=>room(W,HI);W.ray=ray;
  // (the top of everything that belongs to it at x, z, the sand heaped round it too)
  W.rayAll=(A,x,y,z)=>{if(!RC.r){RC.r=new T.Raycaster();RC.o=new T.Vector3();RC.d=new T.Vector3(0,-1,0)}A.I.g.updateMatrixWorld(true);RC.o.set(x,y,z);RC.r.set(RC.o,new T.Vector3(0,-1,0));const h=RC.r.intersectObject(A.I.g,true).find(q=>q.object.isMesh&&!q.object.isInstancedMesh&&vis(q.object,A.I.g));return h?h.point.y:null};
 W.put=[];/* what he put down on the floor (cine3d-film.js) */
@@ -361,6 +361,20 @@ function spots(W,A,o){o=o||{};const B=body(A),d=o.d==null?.55:o.d,from=o.from,ig
  // also clear of anyone who is somewhere else by then (o.avoid: points with a radius)
  C.sort((p,q)=>p.sc-q.sc);for(const c of C){if(out.length>=n)break;if(free(W,c.x,c.z,ST.r,ign)&&av.every(q=>Math.hypot(c.x-q.x,c.z-q.z)>=q.r+ST.r)&&(!from||reach(W,from,c,ign)))out.push(c)}
  return out}
+/* «وسّعوا»: before he comes, whoever stands round the disaster takes a step or two back, as people do for somebody who comes to help, until there is a place
+   next to it where he can work and be seen working. Only standing people and animals, only as far as it takes, and nobody at all if that opens no place. */
+/* (the stain it spreads on the floor: where, and how wide) */
+const pudOf=T=>{const g=T.I&&T.I.anim&&T.I.anim.grow;if(!g||!g.m)return null;const s=T.I.g.scale.x||1,m=g.m.position,c=Math.cos(T.yaw||0),n=Math.sin(T.yaw||0),lx=m.x*s,lz=m.z*s;return{x:T.x+lx*c+lz*n,z:T.z-lx*n+lz*c,hx:g.to*s,hz:g.to*.7*s,y:T.y||0}};
+function room(W,HI){const f=W.focus;if(!f||f.per||f.up>2.2||f.sup)return 0;const M=W.A.filter(A=>(A.per||A.ani)&&!A.sup&&!A.slot&&!A.fix&&!A.up&&!A.riders.length&&!LYING.test(A.st0)&&!/^(sit|sitf|stuck|climb)$/.test(A.st0)&&Math.hypot(A.x-f.x,A.z-f.z)<4.6+ext(body(f),1,0));if(!M.length)return 0;
+ const was=M.map(A=>[A.x,A.z,A.yaw]),from={x:Math.max(-9,f.x-5),z:ST.lane},arm=W.actSl(HI,"fan"),up=W.poseSl(HI,"stand"),set=(A,x,z,a)=>{A.x=x;A.z=z;A.yaw=a;A._lo=null;A.I.g.position.set(x,A.y,z);A.I.g.rotation.y=a};
+ /* (and what is spilt is wiped up from beside it or behind it, not with his back to us) */
+ const pud=pudOf(f),wipe=()=>!pud||[-.1,.3,-.5,-.9].some(uz=>[1,-1].some(sg=>{const ux=sg*Math.sqrt(1-uz*uz),d=Math.max(.78,Math.hypot(ux*pud.hx,uz*pud.hz)+.34),x=pud.x+ux*d,z=pud.z+uz*d;return posedFree(W,x,z,Math.atan2(-ux,-uz),up)&&reach(W,from,{x,z},[])}));
+ const good=()=>{W.gen=(W.gen||0)+1;return wipe()&&spots(W,f,{d:.6,from,n:6}).some(c=>{if(c.z>f.z+1.7||seen(W,c.x,c.z,[f])<.85)return false;const r=approach(W,f,c,arm,.9,[]);return!!r&&r.short<=1&&r.z<f.z+2&&posedFree(W,r.x,r.z,r.yaw,up)})};
+ if(good())return 0;
+ for(let k=0;k<(pud?9:6);k++){let mv=0;M.forEach(A=>{const dx=A.x-f.x,dz=A.z-f.z,l=Math.hypot(dx,dz)||1,x0=A.x,z0=A.z,a0=A.yaw;for(const [ux,uz] of[[dx/l,dz/l*.5],[Math.sign(dx)||1,0]]){const x=x0+ux*.3,z=z0+uz*.3;if(x<ST.x0+.4||x>ST.x1-.4||z>ST.z1-.1||z<ST.z0+.2)continue;const a=A.per?W.faceYaw(A,x,z):a0,SP=slabs(A,0,x,z,a);
+    if(W.front&&W.front.hit(SP)||W.A.some(q=>{if(q===A||FLAT.test(q.k)||q.sup===A)return false;const m=sepA(null,q,0,.1,SP);return m&&m.o>0}))continue;set(A,x,z,a);mv=1;break}});
+  if(!mv)break;if(good())return k+1}
+ M.forEach((A,i)=>set(A,...was[i]));W.gen++;return 0}
 /* a posed body (slabs psl) at x,z turned to a: does it touch anything? */
 /* (what stands in the row of cupboards, or in the wall, is free where it stands: straight out to the front, or up over what is beside it) */
 const nook=(W,x,z,y)=>{const n=W.nook;return!!n&&z>=n.z-.05&&(Math.abs(x-n.x)<.25||(y||0)>1.7&&Math.abs(x-n.x)<4)};
@@ -411,4 +425,4 @@ function surfP(A,x,y,z){const I=A.I,p=A.st0==="sit"&&!A.sup?"sitf":A.st0,g=I.g,L
 function surf(A,x,y,z){if(A.per)return surfP(A,x,y,z);if(!RC.r){RC.r=new T.Raycaster();RC.o=new T.Vector3();RC.d=new T.Vector3(0,-1,0)}A.I.g.updateMatrixWorld(true);const dx=A.x-x,dz=A.z-z,L=Math.hypot(dx,dz)||1,d=new T.Vector3(dx/L,0,dz/L);
  RC.o.set(x,y,z);RC.r.set(RC.o,d);RC.r.far=L+3;const h=RC.r.intersectObject(A.I.model,true).find(q=>q.object.isMesh&&vis(q.object,A.I.g)&&!q.object.userData.nb);RC.r.far=Infinity;
  return h?{d:h.distance,p:[h.point.x,h.point.y,h.point.z]}:null}
-return{build,ST,RES,UPR,POSES,SEAT,CLIMB,SWAY,FLAT,BANDS,boxOf,slabsOf,poseBox,stateBox,sep,sepA,cdist,ext,obbR,approach,uni,uniS,reset:()=>{PB=new Map()}}})();
+return{build,pudOf,ST,RES,UPR,POSES,SEAT,CLIMB,SWAY,FLAT,BANDS,boxOf,slabsOf,poseBox,stateBox,sep,sepA,cdist,ext,obbR,approach,uni,uniS,reset:()=>{PB=new Map()}}})();

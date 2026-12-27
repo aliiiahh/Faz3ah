@@ -9,6 +9,8 @@ const Verdict=(()=>{
  const NONE=["ما له أي دخل بالموضوع","حلو… بس لمصيبة ثانية","جبته ليش؟ الله أعلم","مسكين، ما عرف وش المطلوب منه","يزيّن الشنطة بس","وقف يتفرّج مثل الباقين"];
  const END={saved:0,absurd_win:22,chaotic_fail:140,backfire:175};
  const HD={saved:["✅","ليش انحلّت؟"],absurd_win:["🍀","انحلّت… بس ليش؟"],chaotic_fail:["💥","ليش خربت؟"],backfire:["🪃","ليش ارتدّت؟"]};
+ /* he had the right thing with him: what went wrong, then, as it was */
+ const WHY={late:"⏱ بس الوقت خلص قبل ما تلحق",blank:"🫥 بس دخلت بدون خطة",mix:"💀 بس الغرض الغلط اللي معه خرّب الشغل",else:"✍️ بس خطتك ما استخدمته لحل المصيبة",say:"✍️ بس ما كتبت وش تسوي فيه",judge:"🤨 بس الحكم ما شاف خطتك تحلها",no:"بس ما ضبطت هالمرة"};
  const hash=s=>{let x=7;for(const c of String(s))x=(x*31+c.charCodeAt(0))>>>0;return x};
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  /* how one item did, and why (the scenario's own words when it has them) */
@@ -31,7 +33,7 @@ const Verdict=(()=>{
   x+='<div class="vd-mt'+(end>100?" hot":end<50?" cool":"")+'"><span class="vd-ml">المصيبة</span><span class="vd-bar"><i></i><em></em></span><b class="vd-pc" dir="ltr">100%</b></div>';
   if(J.length){x+='<ul class="vd-its">';J.forEach((j,i)=>{x+='<li class="vd-it '+j.k+'" style="--i:'+i+'"><span class="vd-ic">'+itemImg(j.it)+'</span><span class="vd-tx"><b>'+esc(j.it.n)+'</b><small>'+esc(j.why)+'</small></span><span class="vd-st">'+j.st+'</span></li>'});x+='</ul>'}
   // what we understood from the sentence
-  const ch=[];R.acts.slice(0,4).forEach(a=>ch.push('<span class="vd-c act">'+LEX.chip(a)+'</span>'));R.kw.forEach(k=>ch.push('<span class="vd-c kw">«'+esc(k)+'» ✓</span>'));R.named.slice(0,2).forEach(n=>ch.push('<span class="vd-c nm">ذكرت «'+esc(n)+'»</span>'));
+  const ch=[];R.acts.slice(0,4).forEach(a=>ch.push('<span class="vd-c act">'+LEX.chip(a,its)+'</span>'));R.kw.forEach(k=>ch.push('<span class="vd-c kw">«'+esc(k)+'» ✓</span>'));R.named.slice(0,2).forEach(n=>ch.push('<span class="vd-c nm">ذكرت «'+esc(n)+'»</span>'));
   // his own words, and under them how the judge read them (the line says whose it is: alone it looked like the game talking to itself)
   if(text.trim())x+='<div class="vd-say"><p class="me"><small>✍️ خطتك:</small> <q data-notr>'+esc(text.trim())+'</q></p>'+(plan.understanding&&!I18N.en()?'<p class="ai"><small>🧠 الحكم فهمها كذا:</small> <q data-notr>'+esc(plan.understanding)+'</q></p>':"")+'</div>';
   const V=plan.verdict&&VD[plan.verdict];if(V)ch.push('<span class="vd-c vd '+V[2]+'">'+V[0]+' الحكم: '+V[1]+'</span>');
@@ -39,7 +41,7 @@ const Verdict=(()=>{
   // after a failure: the answer, and the round type's rule
   if(!win){const ans=(sc.good||[]).map(getItem).filter(Boolean).filter((it,i,a)=>a.findIndex(y=>y.n===it.n)===i&&!its.some(q=>q.n===it.n)).slice(0,3),had=J.filter(j=>j.k==="g");
    // (he had the right thing with him: it was the plan that did not use it)
-   if(had.length)x+='<div class="vd-ans had"><small>👌 معك الصح:</small>'+had.map(j=>'<span class="vd-c ans"><span class="vd-ic s">'+itemImg(j.it)+'</span>'+esc(j.it.n)+'</span>').join("")+'<small>بس استخدمته غلط</small></div>';
+   if(had.length)x+='<div class="vd-ans had"><small>👌 معك الصح:</small>'+had.map(j=>'<span class="vd-c ans"><span class="vd-ic s">'+itemImg(j.it)+'</span>'+esc(j.it.n)+'</span>').join("")+'<small>'+(WHY[plan.rs]||WHY.no)+'</small></div>';
    if(ans.length)x+='<div class="vd-ans"><small>'+(had.length?"💡 وينفع بعد:":"💡 اللي كان ينفع:")+'</small>'+ans.map(it=>'<span class="vd-c ans"><span class="vd-ic s">'+itemImg(it)+'</span>'+esc(it.n)+'</span>').join("")+'</div>';
    x+='<p class="vd-tip">'+esc(md.hint)+'</p>'}
   else if(o==="absurd_win"&&J.some(j=>j.k!=="g"))x+='<p class="vd-tip">الحظ وقف معك هالمرة… الأغراض الصح تضمنها المرة الجاية</p>';

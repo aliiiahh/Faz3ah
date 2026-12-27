@@ -34,8 +34,8 @@ function err(m,ok){const e=$("#err");e.style.background=ok?"#3a86ff":"#e8404f";e
    nobody else can do anything with them, and half of them come from browser extensions */
 function fault(w,e){const m=w+": "+String(e&&e.message||e);const L=fault.L=fault.L||[];if(L[L.length-1]!==m){L.push(m);if(L.length>20)L.shift()}console.warn(m);let d=0;try{d=DEBUG}catch(x){}if(d)err(m)}
 window.addEventListener("error",e=>fault("error",e.message));window.addEventListener("unhandledrejection",e=>fault("promise",e.reason));
-const enc=v=>({...(v.steps?{S:v.steps}:{}),...(v.steps&&v.things&&v.things.length?{H:v.things}:{}),m:v.summary,o:v.outcome,V:v.verdict,U:v.understanding,X:v.text,P:v.props.map(p=>[p.id,p.label,p.icon]),T:v.timeline.filter(t=>!t._act).map(t=>[t.type,t.prop,Math.round(t.x),Math.round(t.y),+t.dur.toFixed(2),t.text,t.fx,t.fy].concat(t.v?[t.v]:[]))});   // [8]: the action (LEX.byK), so every phone acts out the same verb
-const dec=e=>({steps:e.S,things:e.H,summary_ar:e.m,outcome:e.o,verdict:e.V,understanding:e.U,text:typeof e.X==="string"?e.X:undefined,props:e.P.map(a=>({id:a[0],label:a[1],icon:a[2]})),timeline:e.T.map(a=>({type:a[0],prop:a[1],x:a[2],y:a[3],dur:a[4],text:a[5],fx:a[6],fy:a[7],v:a[8]||undefined}))});
+const enc=v=>({...(v.rs?{R:v.rs}:{}),...(v.steps?{S:v.steps}:{}),...(v.steps&&v.things&&v.things.length?{H:v.things}:{}),m:v.summary,o:v.outcome,V:v.verdict,U:v.understanding,X:v.text,P:v.props.map(p=>[p.id,p.label,p.icon]),T:v.timeline.filter(t=>!t._act).map(t=>[t.type,t.prop,Math.round(t.x),Math.round(t.y),+t.dur.toFixed(2),t.text,t.fx,t.fy].concat(t.v?[t.v]:[]))});   // [8]: the action (LEX.byK), so every phone acts out the same verb
+const dec=e=>({rs:e.R,steps:e.S,things:e.H,summary_ar:e.m,outcome:e.o,verdict:e.V,understanding:e.U,text:typeof e.X==="string"?e.X:undefined,props:e.P.map(a=>({id:a[0],label:a[1],icon:a[2]})),timeline:e.T.map(a=>({type:a[0],prop:a[1],x:a[2],y:a[3],dur:a[4],text:a[5],fx:a[6],fy:a[7],v:a[8]||undefined}))});
 const PLC=["شارع","مكتب","مجلس","حفلة","مول","ورشة","كشتة","مطبخ"];   // index = envOf(); the server uses the same names for its Saudi few-shot bank
 const AIDS=()=>Object.keys(SPEC).filter(i=>!i.startsWith("c_")&&!["boom","check","hand","bag","case","pocket","fanny","crown","car","ac","washer","cake","lift","jeep"].includes(i));
 function fitPlan(pl){let t=pl.timeline.slice(),e=enc(Object.assign({},pl,{timeline:t}));const sz=()=>JSON.stringify(e).length;
@@ -48,7 +48,9 @@ const Gem={why:"",last:"",off:0,dg:null,sent:null,
   ch=(d.chain||[]).map(c=>c.p+(c.model?"("+c.model+")":"")+" "+(c.r==="ok"?"✓":"✗ "+c.r)+" "+c.ms+"ms").join(" ← ").replace(/ ← /g," → "),
   src=ok?(d.src==="gemini"?"Gemini ("+(d.model||"?")+")":"Groq ("+(d.model||"?")+")"):"البنك/الحَكَم المحلي"+(w?" — "+w:"");
   return "المصدر: "+src+(ch?" | السلسلة: "+ch:"")+(cats?" | أسباب: "+cats:"")+(this.und?" | فهم الذكاء: «"+this.und+"»":"")+" | أُرسل: "+JSON.stringify(d.sent||this.sent||{})},
- async call(body){this.why="";this.dg=null;this.und="";this.sent={place:body.place||"",ids:(body.ids||[]).length,empty_plan:!!body.empty_plan,items:(body.items||[]).map(i=>i.id)};if(this.off>Date.now()){this.why="غير متاح الآن"+(this.last?" — آخر خطأ: "+this.last:"");return null}
+ /* a plan is judged only once, so one refusal is not the end of it: the free server hands out its answers by the minute, and a breath later it has one again */
+ rt:1500,none:false,async verdict(body){const t0=Date.now(),d=await this.call(body);if(d||this.none||Date.now()-t0>4500||!/HTTP (429|5\d\d)/.test(this.why))return d;await new Promise(r=>setTimeout(r,this.rt*(1+Math.random()*.7)));return this.call(body)},
+ async call(body){this.why="";this.dg=null;this.und="";this.sent={place:body.place||"",ids:(body.ids||[]).length,empty_plan:!!body.empty_plan,items:(body.items||[]).map(i=>i.id)};if(this.off>Date.now()&&(body.mode!=="plan"||this.none)){this.why="غير متاح الآن"+(this.last?" — آخر خطأ: "+this.last:"");return null}
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),13000),src=()=>body.mode;
   try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({room:(N.code||"solo").toLowerCase()},body)),signal:ac.signal});
    const via=(r.headers.get("x-faz3ah-worker")||r.headers.get("x-fazaa-worker"))?"worker":(r.headers.get("x-faz3ah-source")||r.headers.get("x-fazaa-source"))||"?";
@@ -56,9 +58,9 @@ const Gem={why:"",last:"",off:0,dg:null,sent:null,
    this.dg=j&&j.diag||null;
    if(!r.ok||!j||!j.ok){const st=r.status,why=src()+" HTTP "+st+" ["+via+"] "+((j&&j.error)||"")+((j&&j.detail)?" | "+j.detail:"")+((j&&j.model)?" ("+j.model+")":"");
     this.why=why;this.last=why;
-    if(st===404||st===405||(st===503&&j&&j.error==="not_configured"))this.off=Date.now()+600000;else if(st===429)this.off=Date.now()+30000;else if(st>=500)this.off=Date.now()+20000;
+    this.none=st===404||st===405||st===503&&!!j&&j.error==="not_configured";if(this.none)this.off=Date.now()+600000;else if(st===429)this.off=Date.now()+30000;else if(st>=500)this.off=Date.now()+20000;
     if(DEBUG)console.warn("AI error:",why);return null}
-   this.last="";return j.data}
+   this.last="";this.none=false;return j.data}
   catch(e){this.why=src()+": "+(e.name==="AbortError"?"انتهت المهلة":"تعذّر الاتصال");this.last=this.why;this.off=Date.now()+30000;return null}finally{clearTimeout(tm)}},
  /* the director: the server sees the scenario, all that stands on the set and his words, and writes the steps of the film in the language the
     engine runs (cine3d-rig.js, direct). readPlan sets them against the game's own reading of the words and takes the one that has it all */
@@ -72,15 +74,19 @@ const Gem={why:"",last:"",off:0,dg:null,sent:null,
  why4(sc,i){if(!sc.why||!fits(sc,i.id))return{};let w=sc.why[i.id],n="";if(!w||!w.d){const k=ikey(i),g=(sc.good||[]).find(g=>{const q=getItem(g),kg=q&&ikey(q);return sc.why[g]&&FG.some(f=>f.includes(k)&&f.includes(kg))});if(!g)return{};w=sc.why[g];n="مثل "+w.n+": "}
   return w.d?{w:(n+w.d).slice(0,70)}:{}},
  async plan(sc,items,text){const loc=AI.validate(AI.gen(sc,items,text));if(!loc||loc.timeline.some(x=>x.type==="stamp"))return null;
-  const film=this.steps(sc,items,text).catch(()=>null),d=await this.call({mode:"plan",sc:{t:sc.t,s:sc.s},items:items.map(i=>({id:i.id,n:i.n,d:String(i.d||"").slice(0,80),...Gem.why4(sc,i)})),text:text.slice(0,120),outcome:loc.outcome,ids:AIDS(),place:PLC[envOf(sc)]||"",empty_plan:text.replace(/\s/g,"").length<3});
+  const film=this.steps(sc,items,text).catch(()=>null),d=await this.verdict({mode:"plan",sc:{t:sc.t,s:sc.s},items:items.map(i=>({id:i.id,n:i.n,d:String(i.d||"").slice(0,80),...Gem.why4(sc,i)})),text:text.slice(0,120),outcome:loc.outcome,ids:AIDS(),place:PLC[envOf(sc)]||"",empty_plan:text.replace(/\s/g,"").length<3});
   if(!d)return null;
   // The model is only a JUDGE: verdict + one Saudi comment + what it understood. Props, timeline and the 3D scene are always local.
   const vd=d.verdict,cm=String(d.comment||"").trim().slice(0,80),un=AI.what(String(d.understanding||""));
-  if(!["logical","patch","illogical","empty_plan"].includes(vd)||!goodAr(cm,6,80)){this.why="رد غير صالح";return null}
-  const bad=vd==="illogical"||vd==="empty_plan",win=/saved|absurd_win/.test(loc.outcome),late=typeof N!=="undefined"&&N.late;
-  const force=bad&&win?"chaotic_fail":vd==="logical"&&loc.outcome==="chaotic_fail"&&!late?"absurd_win":null;   // illogical never wins; a logical plan is not marked wrong
+  if(!["logical","patch","illogical","empty_plan"].includes(vd)){this.why="رد غير صالح";return null}
+  const late=typeof N!=="undefined"&&N.late,bad=vd==="illogical"||vd==="empty_plan",won=v=>/saved|absurd_win/.test(v.outcome);
+  // a right thing put to its own work is right, whatever the model says of it (it turned down one such plan in five)
+  const over=bad&&won(loc)&&loc.use===2;
+  const force=bad&&won(loc)&&!over?"chaotic_fail":(vd==="logical"||vd==="patch"&&(sc.mode||"two")!=="hard")&&loc.outcome==="chaotic_fail"&&!late?"absurd_win":null;   // illogical never wins; a plan that works is not marked wrong
   const v=force?AI.validate(AI.gen(sc,items,text,force)):loc;if(!v){this.why="رد غير صالح";return null}
-  this.und=un;v.summary=I18N.en()?v.summary:cm;   /* English players get the local judge line (translated); the AI verdict still decides */v.verdict=vd;v.understanding=un;const fs=await film;if(fs)Object.assign(v,fs,{ai:1});return v},
+  if(force==="chaotic_fail"&&!v.rs)v.rs="judge";
+  /* his comment stands where it tells the same story as the outcome (no praise under a failure, no scolding under a win); English players get the game's own line, translated */
+  const says=goodAr(cm,6,80)&&!I18N.en()&&!over&&won(v)===!bad;this.und=over?"":un;if(says)v.summary=cm;v.verdict=over?(v.outcome==="saved"?"logical":"patch"):vd;if(!over)v.understanding=un;const fs=await film;if(fs)Object.assign(v,fs,{ai:1});return v},
  async scene(){const d=await this.call({mode:"scene",recent:D.sc.slice(-8).map(x=>x.t),ids:AIDS(),place:PLC[Math.floor(Math.random()*PLC.length)]});if(!d)return null;const o=cleanAi(d);if(!o)this.why="رد غير صالح";return o}};
 /* ===== 3D DIRECTOR: the AI writes the disaster as a SceneSpec (real 3D model kinds + states + positions).
    Accepted only after SSPEC.repair() and only if it contains the verified scene's core (the stuck car is stuck, the dallah is spilled…);

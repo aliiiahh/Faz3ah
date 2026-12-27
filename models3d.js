@@ -114,7 +114,7 @@ function FXSys(scene){const ico=n=>{const q=new T.IcosahedronGeometry(1,n),a=q.a
  const put=(k,x,y,z,s,col,rx,ry,sx,sy,sz)=>{if(n[k]>=N[k]||s<=.001)return;VP.set(x,y,z);E.set(rx||0,ry||0,0);Q.setFromEuler(E);VS.set(s*(sx||1),s*(sy||1),s*(sz||1));M4.compose(VP,Q,VS);IM[k].setMatrixAt(n[k],M4);IM[k].setColorAt(n[k],C.set(col));n[k]++};
  const FIRE=[0xfff3a0,0xffd23a,0xff8a1e,0xff4b1e,0xb8200e],lerpC=(L,u)=>L[Math.min(L.length-1,Math.floor(u*L.length))];
  const D={
-  fire:(o,t,x,y,z,s,i)=>{for(let k=0;k<26;k++){const u=(t*1.6*(1+rnd(k+i)*.6)+rnd(k*3+i))%1,r1=rnd(k*7+i)-.5,r2=rnd(k*11+i)-.5;put("g",x+r1*.9*s*(1-u*.6)+Math.sin(t*6+k)*.08*s,y+u*u*1.9*s+u*.3*s,z+r2*.7*s*(1-u*.6),s*.32*Math.pow(1-u,.8),lerpC(FIRE,u),t*3+k,k)}},
+  fire:(o,t,x,y,z,s,i)=>{for(let k=0;k<26;k++){const u=(t*1.6*(1+rnd(k+i)*.6)+rnd(k*3+i))%1,r1=rnd(k*7+i)-.5,r2=rnd(k*11+i)-.5;put("g",x+r1*.9*s*(1-u*.6)+Math.sin(t*6+k)*.08*s,y+u*u*1.9*s+u*.3*s,z+r2*.7*s*(1-u*.6),s*.32*Math.pow(1-u,.8)*(u<.16?.35+u*4:1),lerpC(FIRE,u),t*3+k,k)}},
   // smoke: many soft round puffs that billow up, swell, drift with the wind and thin out (capped, so a big fire never fills the frame)
   // (a plume about as tall as a person, that spreads into a soft cloud as it rises and leans with the wind: it never hides the scene)
   smoke:(o,t,x,y,z,s,i)=>{s=Math.min(s,1.2);for(let k=0;k<22;k++){const u=(t*.28+k/22+rnd(k+i)*.04)%1,r1=rnd(k+i*3)-.5,r2=rnd(k*5+i)-.5,sw=Math.sin(t*1.3+k*1.7)*.14*s*u,sp=.35+u*1.25,g=(.14+u*.42)*s*(u<.12?u/.12:u>.7?Math.max(0,(1-u)/.3):1);
@@ -282,7 +282,8 @@ function setState(I,st){clearLayer(I);const R=I.R,m=I.model,h=I.h,w=I.w,bs=I.bs|
   case"spill":{lyingRot(I,-1.62);const p=puddle(I,I.liq,.4,w*.55,.2);anim.grow={m:p,to:Math.max(1.1,w*.9)};em(I,"drip",[w*.45,h*.35,0],{col:I.liq,h:.3,spread:.15});break}
   case"broken":{m.rotation.z=I.up?.22:.14;m.rotation.x=.07;/* bits of it all round, a splinter here and a chip there (on the floor, if it hangs on a wall) */const k=Math.max(.45,Math.min(1.25,w*.5)),fl=-(I.up||0)/(I.g.scale.y||1)+.05;
    for(let i=0;i<13;i++){const a=i*2.4+1,q=.5+.42*Math.sqrt((i+1)/13),big=i%3===0,c=add(I.layer,big?GEO.cyl(.13*k,.13*k,.05*k,3):GEO.box((.1+rnd(i)*.12)*k,.035*k,(.05+rnd(i+1)*.05)*k),i%4===1?shade(R.c||0x8a8f98,-.2):R.c||0x8a8f98,R.cv||"",[Math.cos(a)*q*(w*.5+.35),fl+rnd(i)*.02,Math.sin(a)*q*(I.wz*.5+.45)+.12],[big?.2:rnd(i)*.3,rnd(i*2)*6,0]);c.castShadow=big}if(I.elec){em(I,"sparks",[0,h*.6,.3],{s:.8});em(I,"smoke",[0,h*.8,0],{s:.35})}break}
-  case"burning":{const L=new T.PointLight(0xffa83e,1.9,9,1.6);L.position.set(0,h*.8+.6,.5);I.layer.add(L);anim.flick=L;em(I,"fire",[0,h*.75,0],{s:Math.max(.9,Math.min(2.2,w*.45))});em(I,"smoke",[0,h+1.2,0],{s:Math.max(.8,Math.min(1.8,w*.35))});break}
+  case"burning":{const L=new T.PointLight(0xffa83e,1.9,9,1.6);L.position.set(0,h*.8+.6,.5);I.layer.add(L);anim.flick=L;/* (a flame as wide as what burns: a small thing keeps its shape under it; and the smoke comes out of the flame, not from the air above) */
+   const fs=Math.max(Math.min(.9,.34+w*.24),Math.min(2.2,w*.45)),fy=w<1.6?h*.93:h*.75;em(I,"fire",[0,fy,0],{s:fs});em(I,"smoke",[0,fy+fs*1.15,0],{s:Math.max(Math.min(.8,.35+w*.25),Math.min(1.8,w*.35))});break}
   case"smoking":em(I,"smoke",[0,h*.9,0],{s:Math.max(.7,Math.min(1.6,w*.35))});anim.rock=.015;break;
   case"leaking":{if(I.under){// (it hangs up there: it drips on whatever is below, I.under: how far down that is, how far out, where the floor is)
     const q=I.under,s=I.g.scale.x||1;em(I,"drip",[q.x/s,q.y0/s,q.z/s],{col:I.liq,h:q.h/s,spread:q.w/s});em(I,"drip",[(q.x+.12)/s,(q.y0-q.h)/s,q.z/s],{col:I.liq,h:Math.max(.2,(q.fl-q.h)*.5)/s,spread:.7/s});const p=puddle(I,I.liq,.3,q.x/s,q.z/s);p.position.y=(q.y0-q.fl+.03)/s;anim.grow={m:p,to:1.5/s};break}

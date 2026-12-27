@@ -137,7 +137,7 @@ const LEX=(()=>{
   A("dry","spray","🧽","تنشّف","نشف مسح","نشف نشفت نشفها امسح مسحت مسحها","dry wipe mop dab","نشّفناها!"),
   A("wash","spray","🫧","تغسل","غسل نظف","اغسل غسلت غسلها نظف نظفت نظفها تنظيف شطف+ عقم+ طهر+ لمع+","wash clean rinse scrub","بلبلة!|نظيف!"),
   A("cool","spray","❄️","تبرّد","برد ثلج","برد بردت بردها ثلج ثلجت تبريد","cool chill ice","برّدت!|تشششش!"),
-  A("blow","spray","🌬️","تنفخ","نفخ هوي ضخ","انفخ نفخت نفخها هوي هويت تهويه هفيت هفينا اهف نهف هفهفت ضخ ضخيت ضخينا اضخ نضخ ضخها","blow inflate pump","فووووو!"),
+  A("blow","spray","🌬️","تنفخ","نفخ هوي ضخ","انفخ نفخت نفخها هوي هويت تهويه هفيت هفينا اهف نهف هف هفهفت مروحت مروحنا امروح نمروح ضخ ضخيت ضخينا اضخ نضخ ضخها","blow inflate pump","فووووو!"),
   A("suck","spray","🌪️","تشفط","شفط","اشفط شفطت شفطها","suck vacuum","شفط!|سلللورب!"),
   A("paint","spray","🎨","تدهن","دهن لون صبغ","ادهن دهنت دهنها لون لونت اصبغ صبغت","paint color colour coat","دهان!"),
   A("squeeze","spray","🍋","تعصر","عصر","اعصر عصرت عصرها","squeeze wring","اعصر!"),
@@ -268,6 +268,9 @@ const LEX=(()=>{
  function sense(k,w,i,L){const n=j=>L[i+j]?L[i+j].w:"",x=bare(w);
   // «عبيته هوا» is blowing it up, not pouring something in; «شديت البراغي» is a job for a spanner, not for pulling
   if(k==="fill"&&[1,2,3,4].some(j=>/^(?:ب|بال|ال)?(?:هوا|هواء|air)$/.test(n(j))))return"blow";
+  // «نفض الهواء بمروحة اليد», «شتت الدخان بالمروحة», «هزيت المروحة»: with a fan (or done to the air itself) it is fanning
+  if(/^(?:shake|spin|move|push|expel|distract|remove|wave|sweep|wash)$/.test(k)){const Q=[1,2,3,4,5].map(n),e=Q.findIndex(q=>/^و..+(?:ت|نا)$|^(?:ثم|بعدين)$/.test(q)),R=e<0?Q:Q.slice(0,e),air=R.some(q=>/^(?:ال|لل|ب|بال)?(?:هوا|هواء|air)$/.test(q)),smk=R.some(q=>/^(?:ال|لل)?(?:دخان|دخاخين|ريحه|غبار|بخور|حر|حراره|smoke|dust)$/.test(q)),fan=R.some(q=>/^(?:ال|ب|بال)?مروح(?:ه|تي|ة)$/.test(q)||q==="fan");
+   if(fan&&(air||smk)||air&&/^(?:shake|spin|move|push)$/.test(k)||k==="shake"&&fan)return"blow"}
   if(/^(?:pull|open|lift|tie|remove)$/.test(k)&&[1,2].some(j=>/^(?:ال|لل)?(?:براغي|برغي|صواميل|صاموله|مسامير|bolts?|screws?|nuts?)$/.test(n(j))))return"repair";
   // «ركبت بالون على السيارة»: it goes onto something else, he does not get on it
   if((k==="repair"||k==="ride")&&/^[ايتن]?ركب/.test(x)&&n(1)&&!RELS.test(n(1))&&RELS.test(n(2))&&n(3)&&!/^(?:ظهر|انا)/.test(n(3))&&!/^ال/.test(n(1)))return"put";
@@ -367,6 +370,11 @@ const LEX=(()=>{
     if(!head||p&&/^و?بعد$/.test(p.w))continue;if(suf&&(/^[وفلب]/.test(pre)||br||AUX.test(p.w)))return a;if(n&&(/^(?:ال|لل|بال)..|^(?:كل|جميع|هذا|هذه|هذي|نفسي|بعض|احد)$|..(?:تي|ها|هم)$/.test(n.w)||THING(n.w))&&!(low.slice(L[i].at,n.at).match(/[،,.;!؟?\n]/)))return a;if(!n&&(!i||AUX.test(p&&p.w||"")))return a}
    return null}
   // «هربط، هيسحب، حنشيل»: Egyptian and Hijazi say what will be with a ه or a ح
+  /* «نفض بمروحة اليد الهواء», «شبك السلك ورتب المكان»: the word as it stands in a dictionary, where a plan (or the next thing in it) begins. It is known by its
+     «نفضت» and «ننفض»; the ones that are as often the name of a thing (جلد، سطح، ذهب، سجل…) have to be said in full */
+  const NAMES=/^(?:لوح|جلد|سند|كوم|حبس|حجز|فرش|عطر|بخر|سلق|خبز|علك|طعم|ذهب|سجل|طبع|سطح|طول|حول|صفر|نزل|سكن|سلم|خبر|عزم|شكر|رقع|خيط|كشف|زعل|فرح|عصب|قوم|صبر|ثقب|خرم|دور|رنن|لقط|قرص|انك|ننك|اشت|يشت|اشو|اثب|اضف|استعر|اصطد|سافر|فجر|حضن|رجع|غير|بدل|قسم|ذيب)$/;
+  function bareSay(w,i,L,low){const m=/^([وف]?)(...+)$/.exec(w);if(!m)return null;const first=!i||/^(?:ثم|بعدين|بعدها|وبعدين|قمت|قام|راح|عشان)$/.test(L[i-1].w)||/[،,.;!؟?\n]/.test(low.slice(L[i-1].at+L[i-1].w.length,L[i].at));
+   for(const x of first?[w,m[2]]:m[1]&&/^(?:ال|ب|علي$|عن$|من$|كل$)/.test(L[i+1].w)?[m[2]]:[]){if(x.length<3||NAMES.test(x)||!FORM.has(x+"ت")||!FORM.has(x+"نا")||THING(x)||typeof WHO!=="undefined"&&(WHO.noun(L,i,true)||{}).c)continue;return FORM.get(x+"ت")}return null}
   const soon=w=>{const m=/^[وف]?[هحغ]([انيت]?..+)$/.exec(w);if(!m)return null;for(const x of /^[انيت]/.test(m[1])?[m[1]]:["ا"+m[1]])for(const v of peel(x,true))if(v.length>2&&FORM.has(v))return FORM.get(v);return null},NOTSOON=/^(?:هدف|هرم|حدف|حسد|حلم|حرم|حزم|حطب|حبل|حفله|حجر|هلال|هواء|حارس|هنا.*|حيث|حياه|حيوان.*|هات.*|حين|حنا|حنان)$/;
   /* ---- one way to say it ----
      Books, films and the other dialects say the same with other little words: «سوف أقوم بسحب المركبة بواسطة الجمل» is «راح ابي سحب السيارة بالجمل».
@@ -407,7 +415,7 @@ const LEX=(()=>{
    if(/^[a-z]+$/.test(w)){for(const s of enStem(w))if(EN.has(s)){a=EN.get(s);break}}
    else if(!STOPV.has(w)){for(const v of peel(w,true))if(FORM.has(v)){a=FORM.get(v);break}
     if(!a&&w.length>=6)for(const v of peel(w,true)){if(v.length<6)continue;const f=LONG.find(f=>f[0]===v[0]&&lev(v,f)<=1);if(f){a=FORM.get(f);break}}}
-    if(!a&&!/^[a-z]/.test(w)&&!STOPV.has(w)){a=deed(w,i,L,low);if(!a&&w.length>=3&&!NOTSOON.test(w)&&!THING(w))a=soon(w)}
+    if(!a&&!/^[a-z]/.test(w)&&!STOPV.has(w)){a=deed(w,i,L,low)||(i+1<L.length?bareSay(w,i,L,low):null);if(!a&&w.length>=3&&!NOTSOON.test(w)&&!THING(w))a=soon(w)}
    // «ارسلت قطة», «الدلة هدية», «شغلت شيلة»: what is written with a ة is a name, and nobody's order
    if(a&&/^[وف]?(?:قطه|هديه|شيله)$/.test(w)&&(TAA(text,w,i,L.length)||i&&!/^[وف]/.test(w)&&(w==="قطه"&&BRING.test(L[i-1].w)||/^(?:قطه|هديه)$/.test(w)&&/^[وف]?(?:ارسلت|ارسلنا|خليت|شفت|عندي|فيه|في|هذي|هذه|الدله|كانت|هي|من|علي|شغلت|سمعت)$/.test(L[i-1].w)||w==="شيله"&&/^[وف]?(?:شغلت|شغلنا|شغل|اشغل|سمعت|غنيت|غنينا|سمعتهم|حطيت)$/.test(L[i-1].w))))continue;
    // «نزلت حبل»: he lets it down, and stays where he is
@@ -462,7 +470,7 @@ const LEX=(()=>{
   for(const [k,ws] of AFF)if(T.some(t=>ws.some(w=>t.f.has(w))))return k;return"use"}
  // the actions, once each, in the order said: the verdict card and the live «اللعبة فاهمة» box show these
  const uniq=(text,low)=>{const seen=new Set();return acts(text,low).filter(x=>!seen.has(x.k)&&seen.add(x.k)).map(x=>x.k)};
- const chip=k=>byK[k]?byK[k].e+" "+byK[k].l:"";
+ const chip=(k,its)=>k==="blow"&&(its||[]).some(i=>/مروح/.test(i&&i.n||""))?byK.blow.e+" تهوّي":byK[k]?byK[k].e+" "+byK[k].l:"";   // (with a fan in the hand it is fanning)
  // another everyday name for an item («موية» = قارورة ماء); not the ones that mean something else just as often
  const NOAL=new Set(["درج","علم","عيش","ليت","فلاش","اضاءه","سوني","كاس","حجر","خشب","خشبه","شفاط","سيفون","فرش","فرشه","ورق","اوراق","ملف","كتب","عظم","ايس","جمل","بعير","صوف","ماسك","لوح","تيب","box","tape","fan","key","bat","jack","plate","rice","tea","bag","light"].map(norm));
  const alias=(name,w)=>{const P=new Set([w,...peel(w)].filter(x=>!NOAL.has(x))),H=keys(name).words;return SYN.some(g=>g.some(s=>H.has(s))&&g.some(s=>P.has(s)))};

@@ -88,3 +88,9 @@ test("words whose sense hangs on the next one: paying by phone, going up a ladde
   const V = [["دفعت بالجوال", "pay"], ["دفعت السيارة", "push"], ["طلعت السلم", "climb"], ["زدت الحليب على الشاي", "pour"], ["دورت الملف بالعدسة", "seek"], ["شبيت النار بالحطب", "switch"], ["هفيت على الجمر بالمروحة", "blow"], ["دورت العجلة", "spin"]];
   assert.deepEqual(V.filter(([t, k]) => LEX.uniq(t)[0] !== k).map(([t, k]) => k + " ← " + t + " (" + LEX.uniq(t).join() + ")"), []);
 });
+
+test("the plain (dictionary) form of a verb is a deed where a clause begins, and a noun that looks like one is not", () => {
+  const A = t => LEX.uniq(t);
+  for (const [t, k] of [["نفض الهواء", "blow"], ["شبك السلك", "connect"], ["رتب المكان", "tidy"], ["نظف السجادة", "wash"]]) assert.ok(A(t).includes(k), t + ": " + A(t));
+  for (const t of ["لوح خشب", "سلم طويل", "عطر فخم", "ذيب جوعان"]) assert.deepEqual(A(t), [], t);
+});

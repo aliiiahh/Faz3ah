@@ -552,9 +552,10 @@ async function submitPlan(empty){if(N.sub)return;
  Snd.pop();show(6);$("#aist").textContent="لحظة نجهّز المشهد…";sync();
  let pl=null;try{pl=await Gem.plan(sc,items,text)}catch(e){Gem.why="خطأ: "+e.message}
  {const fo=(typeof Dev!=="undefined")&&Dev.fo();if(fo&&items.length){const f=AI.validate(AI.gen(sc,items,text,fo));if(f){if(pl&&pl.verdict)f.verdict=pl.verdict;pl=f}}}   /* developer: the outcome of my own plan */
+ const byAi=!!pl;if(!pl)pl=AI.validate(AI.gen(sc,items,text));   /* no answer from the judge: this phone's own verdict goes out with the plan, so that every screen shows the same one */
  const sb={r,i:G.sel.slice(),t:text.slice(0,90)};if(pl){const e=fitPlan(pl);if(e)sb.p=e}
  if(N.jx&&!Rules.jused("x")){sb.j="x2";Rules.juse("x");try{Meta.ev("joker",{j:"x"})}catch(e){}}N.jx=0;
- $("#aist").textContent=sb.p?"المشهد من الذكاء الاصطناعي":"";if(DEBUG){const ln=Gem.dbgLine(!!sb.p);$("#aist").textContent=(sb.p?"المشهد من الذكاء الاصطناعي — ":"")+ln;Gem.lastPlan=ln;$("#aist").textContent+=" | "+Z3.line();console.info(ln,Gem.dg)}{const b=$("#srcb");b.className="srcb "+(sb.p?"ai":"fb");b.textContent=sb.p?"تمثيل ذكاء اصطناعي":"بديل احتياطي"}if(DEBUG&&!sb.p)console.warn("AI plan fallback:",Gem.why);
+ $("#aist").textContent=byAi?"المشهد من الذكاء الاصطناعي":"";if(DEBUG){const ln=Gem.dbgLine(!!byAi);$("#aist").textContent=(byAi?"المشهد من الذكاء الاصطناعي — ":"")+ln;Gem.lastPlan=ln;$("#aist").textContent+=" | "+Z3.line();console.info(ln,Gem.dg)}{const b=$("#srcb");b.className="srcb "+(byAi?"ai":"fb");b.textContent=byAi?"تمثيل ذكاء اصطناعي":"بديل احتياطي"}if(DEBUG&&!byAi)console.warn("AI plan fallback:",Gem.why);
  if(N.room)N.room.presence({s:sb})}
 $("#run").onclick=()=>submitPlan(false);
 /* while typing: what the game already understands from the plan (its actions, the picked items it names). It never tells
@@ -564,7 +565,7 @@ function planRead(){const box=$("#pread");if(!box)return;const t=planText();if(t
  const miss=its.filter(i=>!R.named.includes(i.n));box.textContent="";box.hidden=false;
  const ch=(k,txt)=>{const c=el("span","pr-c "+k,txt);box.appendChild(c)};
  box.appendChild(el("b","pr-h",R.acts.length||R.named.length?"اللعبة فاهمة:":"اللعبة للحين ما فهمت وش بتسوي"));
- R.acts.slice(0,4).forEach(a=>LEX.byK[a]&&ch("a",LEX.chip(a)));R.named.forEach(n=>ch("i",n));
+ R.acts.slice(0,4).forEach(a=>LEX.byK[a]&&ch("a",LEX.chip(a,its)));R.named.forEach(n=>ch("i",n));
  if(miss.length&&its.length){box.appendChild(el("small","pr-m","اذكر بخطتك:"));miss.slice(0,2).forEach(i=>ch("m",i.n))}
  else if(!R.acts.length)box.appendChild(el("small","pr-m","قول وش تسوي بالغرض: ترمي، تضرب، تدخّل، تلزق، تسحب، ترش…"))}
 $("#plan").addEventListener("input",()=>{gate(false);planRead()});
