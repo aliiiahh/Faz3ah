@@ -200,8 +200,10 @@ const WHO=(()=>{
    if(j&&T[j-1].t==="neg"){R.take.add(v.w);post.forEach(q=>q.t==="n"&&!q.wa&&own(q));return}   // «ما جا الونش»
    // «ومر علينا الجار وساعدنا»: he helped us, not we helped
    if(v.p==="w"&&/^(help|heal|calm|chase|take)$/.test(v.k)&&/نا$/.test(ws[v.w].w)&&!pre.some(q=>q.hero||q.we)&&(S&&!S.we&&!S.hero||pre.some(q=>live(q)&&!q.old&&!q.to&&!q.by)))v.p="b";
-   const E=v.p==="e",serial=!E&&n>0&&V[n-1]===j-1&&!!pv.sub&&!v.wa,joined=!!v.wa||serial||j>0&&T[j-1].t==="and",letI=T.slice(p0,j).findIndex(x=>x.t==="let"),itemS=j>0&&T[j-1].t==="item"&&!v.wa,order=v.p==="1"&&!/ت(?:ها|ه|هم)?$/.test(ws[v.w].w);let s=null,how="";
-   const direct=post.filter(q=>q.t==="item"||q.t==="n"&&!q.by&&!(T[q.j-1]&&/^(from|on)$/.test(T[q.j-1].t))),intr=INTR.has(v.k)||/^(remove|insert)$/.test(v.k)&&!post.some(q=>q.t==="item");
+   /* («أنادي الطفل وأعطيه بالون»: it is all told as «I do», so the second is no order to the boy, and nothing the boy does) */
+   const v0=T[V[0]],IDO=n>0&&v.wa&&/^[1b]$/.test(v.p)&&/^[وف]ا/.test(ws[v.w].w)&&v0.p==="1"&&/^ا/.test(ws[v0.w].w)&&!/ت(?:ها|ه|هم)?$/.test(ws[v0.w].w)&&!/^ا(?:تصل|طلب)$/.test(ws[v0.w].w);if(IDO)v.p="1";
+   const E=v.p==="e",serial=!E&&n>0&&V[n-1]===j-1&&!!pv.sub&&!v.wa,joined=!!v.wa||serial||j>0&&T[j-1].t==="and",letI=T.slice(p0,j).findIndex(x=>x.t==="let"),itemS=j>0&&T[j-1].t==="item"&&!v.wa,order=v.p==="1"&&!/ت(?:ها|ه|هم)?$/.test(ws[v.w].w)&&!IDO;let s=null,how="";
+   const direct=post.filter(q=>q.t==="item"||q.t==="n"&&!q.by&&!(T[q.j-1]&&/^(from|on)$/.test(T[q.j-1].t))),intr=INTR.has(v.k)&&!(v.k==="film"&&v.p==="t"&&n>0)||/^(remove|insert)$/.test(v.k)&&!post.some(q=>q.t==="item");
    const ok=q=>can(q,v.k)||v.k==="remove"&&can(q,"leave")||v.k==="insert"&&can(q,"come"),fits=q=>v.p==="t"||v.p==="f"?fem(q):true;
    // a name in front of a verb that carries its object, with nobody called just before it: that is the one it is done to («العم سحبته»)
    const nearN=pre.filter(q=>!q.old&&!q.to&&!q.by).slice(-1)[0],bare=q=>!q.j||/^(stop|and)$/.test(T[q.j-1].t)||!!q.wa,fronted=q=>v.suf&&!(/^[وف]?(?:ال)/.test(ws[q.w].w)&&(/ها$/.test(ws[v.w].w)&&(gen(q)==="m"||q.k==="cat"&&gen(q)==="x")||/[^و]ه$/.test(ws[v.w].w)&&gen(q)==="f")&&v.p==="b")&&!q.c&&!q.all&&v.p!=="3"&&bare(q),after=post[0]&&post[0].t==="n"&&T[j+1]===post[0]&&!post[0].by&&!post[0].to&&!post[0].hero?post[0]:null;

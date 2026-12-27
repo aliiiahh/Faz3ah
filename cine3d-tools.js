@@ -110,13 +110,15 @@ function verb(V,op,T){const it=op.it,id=icOf(it),k=op.k;if(!id){// (with his bar
  if(TURN.test(id)&&S0("use","repair","open","close","remove","spin","hammer","pull","insert","switch","connect"))return touch(V,{p:"turn",x:id==="key"&&S0("open","use","switch")?"open":S0("remove","pull")?"unscrew":"fixt",u:2.4});
  if(id==="drum"&&(S0("hammer")&&!(T&&/^(nail|plank)$/.test(T.k))||S0("use","hit","play","sing","distract","shake","scare")))return Object.assign({},V,{m:k==="scare"||k==="distract"?"face":"self",p:"drum",h:"L",d:1.3,u:2.6,f:"k",x:"drum",hz:null});
  if(id==="horn"&&(S0("hammer","press","switch")&&!(T&&/^(nail|plank)$/.test(T.k))||S0("use","blow","sing","play","distract","shout","scare")))return Object.assign({},V,{m:"face",p:"whistle",h:"R",d:1.4,u:2.1,f:"k",x:"toot",hz:null});
+ // (an alarm is held up and set off: what rings is the alarm, nobody is pressed)
+ if(id==="alarm"&&S0("use","switch","press","play","hit","shake","scare","distract","shout","wake"))return Object.assign({},V,{m:T&&T.per?"face":"self",p:"whistle",h:"R",d:1.4,u:2.2,f:"k",x:"ring",hz:null});
  if(id==="lens"&&S0("use","check","look","seek","read","hold"))return near(V,{p:"inspect",x:"check",d:.55,u:2.4});
  if(id==="plunger"&&S0("use","suck","push","pull","repair","open","spray","press","clean","wash"))return touch(V,{p:"plunge",x:"plunge",u:2.5});
  if(k==="wear"&&V.x==="wear"){const w=wornAt(id);return Object.assign({},V,{p:w==="feet"?"put":w==="face"?"think":"clap",u:2.6,then:w==="feet"?"step":w==="hands"?"show":w==="chest"?"breathe":w==="face"?"look":"cheer",hz:null})}
  if(id==="glove"&&S0("use","hit","smash","push","press"))return touch(V,{p:"punch",x:"punch",h:"2",u:2});
  if(id==="fan"&&S0("use","blow","cool","dry","spin","wave","shake","extinguish"))return near(V,{p:"fan",x:"gust",d:.9,u:2.3});
  if(id==="pump"&&S0("blow"))return near(V,{p:"spray",x:"gust",d:.9});
- if(id==="charger"&&S0("use","repair","connect","plug","insert","put","heat","switch"))return touch(V,{p:"press",x:"charge",u:2.2});
+ if((id==="charger"||id==="wire"&&k==="plug")&&S0("use","repair","connect","plug","insert","put","heat","switch"))return touch(V,{p:"press",x:"charge",u:2.2});
  if(id==="remote"&&S0("use","switch","press","play","stop"))return near(V,{p:"shine",x:"click",d:1.5,u:1.8});
  if(id==="wand"&&S0("use","spin","shake","wave","switch","spray","repair"))return near(V,{p:"spray",x:"magicw",d:1.3});
  if(id==="magnet"&&S0("use","pull","suck","lift","remove","take"))return near(V,{p:"spray",x:"suck",d:.8});
@@ -126,18 +128,32 @@ function verb(V,op,T){const it=op.it,id=icOf(it),k=op.k;if(!id){// (with his bar
  if(id==="ruler"&&S0("use","check"))return touch(V,{p:"press",x:"check"});
  if(id==="compass"&&S0("use","read","look","check"))return Object.assign({},V,{m:"self",p:"read",h:"R",d:1.4,u:2.1,f:"k",x:"check",hz:null});
  if(id==="balloon"&&S0("blow","fill","use","grow"))return Object.assign({},V,{m:"self",p:"blowup",h:"R",d:1.3,u:3,f:"k",x:"inflate",hz:null});
- if(id==="hammer"&&S0("use"))return touch(V,{p:"hammer",x:"fix",hz:3.6,hp:.82});
+ if(id==="mop"&&S0("wash","dry","sweep","tidy","suck","use"))return touch(V,{p:"sweep",h:"B",d:.35,x:"wipe",u:2.4});
+ if(id==="vacuum"&&S0("wash","dry","sweep","tidy","suck","use"))return touch(V,{p:"sweep",h:"B",d:.35,x:"dust",u:2.4});
+ if(id==="glue"&&S0("repair","tape","use","put","connect"))return touch(V,{p:"press",x:"gluey",u:2});
+ // (over it and down, once: it is caught, not beaten)
+ if(id==="net"&&S0("hold","take","chase","use","cover","fetch","hug","lift")&&T&&(T.ani||T.per))return touch(V,{p:"hit",h:"R",x:"caught",d:.3,hz:.62,hp:.74,u:1.9,then:null});
+ if(id==="crowbar"&&S0("open","repair","use","remove"))return touch(V,{p:"push",x:"fixt",u:2.2});
+ if(id==="axe"&&S0("cut","hit","smash","open","remove","repair","use"))return touch(V,{p:"hit",x:"hit",d:.26,hz:1.35,hp:.74});
+ if(id==="wire"&&S0("repair","open","use","insert","remove"))return touch(V,{p:"stir",x:"fixt",u:2.4});
+ if(id==="handdrill"&&S0("repair","insert","use","open","cut","remove"))return touch(V,{p:"press",x:"fixt",u:2.2});
+ if(id==="hose"&&S0("wash","use","extinguish","cool","fill"))return near(V,{p:"spray",x:"stream",d:1.2});
+ if(id==="extin"&&S0("use","spray","hit","extinguish"))return near(V,{p:"spray",x:"foam",d:1.2});
+ if(id==="hammer"&&S0("use"))return touch(V,{p:"hammer",x:"fix",hz:2.3,hp:.82});
  if(id==="ice"&&S0("use","cool","put")&&T&&(T.per||T.ani)&&k!=="put")return touch(V,{p:"press",x:"cold1"});
  if(id==="oil"&&S0("repair","spray"))return near(V,{p:"pour",x:"pour",d:.45});
  return V}
 /* what comes of it (q: as for FX2 in cine3d-film.js; h: the fx's anchor in his hand) */
 const FX={
+ gluey(F,q){F.pop(q.ta+.35,"لزّقها زين…",{a:"world",p:[q.cp[0],q.cp[1]+.7,q.cp[2]]},"#ffe14d");F.snd(q.ta+.35,"pop");for(let t=q.ta+.5;t<q.te-.2;t+=.35)F.addFx("spark1",t,t+.5,{a:"world",p:q.cp},{s:.2,col:0xfff0a8});F.addFx("sparkle",q.te-.5,q.te+.7,{a:"world",p:q.cp},{s:.6})},
+ caught(F,q){const t=q.ta+1.2;F.snd(t-.35,"whoosh");F.snd(t,"pop");F.pop(t,"انصادت!",{a:"world",p:[q.cp[0],q.cp[1]+.9,q.cp[2]]},"#ffe14d");F.addFx("puff1",t,t+.9,{a:"world",p:q.cp},{s:.4,col:0xffffff})},
  beam(F,q,o){const b=q.mid||q.cp;F.addFx("beam",q.ta+.35,q.te-.1,o.hand,{to:[q.cp[0],b[1],q.cp[2]],s:1});F.snd(q.ta+.3,"tick");F.addFx("sparkle",q.ta+1,q.te+.2,{a:"world",p:q.cp},{s:.5,cols:[0xfff0a8,0xffffff]});F.pop(q.ta+.35,"نوّرت!",{a:"hand",c:q.c},"#ffe14d")},
  glow(F,q){F.addFx("halo",q.ta+.2,q.te,{a:"hand",c:q.c},{s:1});F.addFx("sparkle",q.ta+.4,q.ta+1.6,{a:"hand",c:q.c},{s:.7,cols:[0xffd23a,0xfff0a8]});F.snd(q.ta+.25,"tick");F.pop(q.ta+.35,"نوّرت!",{a:"hand",c:q.c},"#ffe14d")},
  pretty(F,q){F.addFx("sparkle",q.ta+.4,q.te,{a:"head",c:q.c},{s:.9});F.pop(q.ta+.35,"ما شاء الله عليّ!",{a:"head",c:q.c,dy:.9},"#ff8ad8");F.snd(q.ta+.4,"magic")},
  fixt(F,q){for(let t=q.ta+.4;t<q.te-.2;t+=.55){F.snd(t,"tick");F.addFx("spark1",t,t+.5,{a:"world",p:q.cp},{s:.28})}F.pop(q.ta+.35,"كرررك كرررك!",{a:"world",p:q.cp},"#ffe14d");F.addFx("sparkle",q.te-.45,q.te+.8,{a:"world",p:q.cp},{s:.7})},
  unscrew(F,q){for(let t=q.ta+.4;t<q.te-.2;t+=.5)F.snd(t,"tick");F.pop(q.ta+.35,"لفّ لفّ…",{a:"world",p:q.cp},"#ffe14d");F.addFx("debris",q.te-.5,q.te+.8,{a:"world",p:q.cp},{s:.35,col:0xc4cad2});F.pop(q.te-.45,"انفك!",{a:"world",p:q.cp},"#7ff0ff");F.snd(q.te-.45,"snap")},
  drum(F,q){for(let t=q.ta+.2,i=0;t<q.te-.1;t+=.37,i++){F.snd(t,"drum");F.addFx("ring",t,t+.5,{a:"handL",c:q.c},{s:.45})}F.addFx("notes",q.ta+.2,q.te+.3,{a:"head",c:q.c},{s:1.1});F.pop(q.ta+.3,"دم تك دم!",{a:"head",c:q.c,dy:.9},"#ff8ad8");F.pop(q.ta+1.3,"دم دم تك!",{a:"head",c:q.c,dy:1.2},"#7ff0ff")},
+ ring(F,q){[0,.5,1,1.5].forEach(d=>{F.addFx("wave1",q.ta+.2+d,q.ta+1+d,{a:"hand",c:q.c},{s:1});F.snd(q.ta+.2+d,"ding")});F.pop(q.ta+.25,"ترررن!",{a:"hand",c:q.c},"#ffe14d")},
  toot(F,q){[0,.75].forEach(d=>{F.addFx("wave1",q.ta+.2+d,q.ta+1.4+d,{a:"hand",c:q.c},{s:1.2});F.snd(q.ta+.2+d,"horn")});F.pop(q.ta+.25,"تووووط!",{a:"hand",c:q.c},"#ffe14d");F.shk.push([q.ta+.2,.08,.4])},
  plunge(F,q){for(let t=q.ta+.3,i=0;t<q.te-.35;t+=.7,i++){F.snd(t,i%2?"pop":"water");F.pop(t,i%2?"بلوب!":"شفط!",{a:"world",p:[q.cp[0]+(i%2?.4:-.3),q.cp[1]+.4,q.cp[2]]},"#7ff0ff");F.addFx("splash1",t,t+.9,{a:"world",p:q.cp},{s:.35})}},
  punch(F,q){for(let t=q.ta+.25,i=0;t<q.te-.1;t+=.25,i++){F.snd(t,"snap");if(i%2===0){F.addFx("burst",t,t+.4,{a:"world",p:[q.cp[0],q.cp[1]+(i%4?.15:-.1),q.cp[2]]},{s:.5,col:0xffd23a});F.shk.push([t,.1,.15])}}F.pop(q.ta+.3,"بوم! باك!",{a:"world",p:q.cp},"#ff4b5c")},

@@ -17,13 +17,19 @@ const PARTY = `window.FIT = (() => { const w = ms => new Promise(r => setTimeout
 const ok = (c, m) => { if (!c) { console.error("FAIL:", m); process.exitCode = 1; } else console.log("ok  :", m); };
 (async () => {
   await new Promise(r => srv.listen(0, r)); const base = "http://127.0.0.1:" + srv.address().port + "/"; const b = await chromium.launch(); const bad = [], seen = new Set();
-  await Promise.all(SZ.map(async ([w, h]) => {
+  /* (three windows at a time: each draws whole films without a graphics card) */ const left = SZ.slice(), one = async ([w, h]) => {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: "reduce" }), pg = await ctx.newPage(); pg.on("pageerror", e => bad.push(w + "x" + h + " page error: " + e.message));
     await pg.route(/^https:\/\//, r => r.fulfill({ status: 503, headers: { "access-control-allow-origin": "*" }, contentType: "text/javascript", body: "" })); await pg.route(/vendor\/peerjs/, r => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
     const see = async (name, o = {}) => { if (only && !only.includes(name)) return; await pg.waitForTimeout(o.ms || 260); seen.add(name);
       const m = await pg.evaluate(() => { const D = document.documentElement, s = document.querySelector("#studio:not([hidden])") || document.querySelector("body.intab .scr.tab.on") || document.querySelector(".scr.on"), ih = innerHeight, iw = innerWidth, out = [];
         // what a player has to see or press lies inside the window, and is not cut off by a box around it
         s.querySelectorAll("button,input,canvas,h1,h2,.it,.sbr,.wv,.pc,.vc,.vdc,.insp,.pcard").forEach(e => { if (!e.offsetParent || e.closest(".fxl,[aria-hidden=true],details:not([open])") || getComputedStyle(e).visibility === "hidden") return; const r = e.getBoundingClientRect(); if (!r.width) return; const sb = e.closest(".st-body,.st-rail,.clog,#pl,#pl2"); if (sb) { const q = sb.getBoundingClientRect(); if (q.bottom <= ih + 1 && q.top >= -1 && /auto|scroll/.test(getComputedStyle(sb).overflowY)) return; } if (r.bottom > ih + 1 || r.top < -1 || r.right > iw + 1 || r.left < -1) out.push((e.id || e.className || e.tagName) + "@" + Math.round(r.left) + "," + Math.round(r.top) + "-" + Math.round(r.right) + "," + Math.round(r.bottom)); });
+        // whatever is lit (a coloured glow around its box) has room for the light on every side: no box that clips stands closer than the light reaches
+        const lit = c => Math.max(0, ...(c.boxShadow === "none" ? [] : c.boxShadow.split(/,(?![^(]*\))/)).map(x => { const m = /rgba?\(([^)]+)\)/.exec(x); if (!m || /inset/.test(x)) return 0; const k = m[1].split(/[ ,\/]+/).map(Number), n = (x.replace(m[0], "").match(/-?[\d.]+px/g) || []).map(parseFloat); return (k.length > 3 ? k[3] : 1) >= .3 && Math.max(k[0], k[1], k[2]) > 95 && n[2] >= 8 ? n[2] * .5 + (n[3] || 0) : 0; }));
+        document.querySelectorAll("#nav *," + (s.id ? "#" + s.id + " *" : ".x")).forEach(e => { if (!e.offsetParent || e.closest(".fxl,.rxl,details:not([open])")) return; const q = lit(getComputedStyle(e)); if (!q) return; const r = e.getBoundingClientRect(); if (r.width < 4 || r.top > ih || r.bottom < 0) return;
+          for (let b = e.parentElement; b && b !== s && b.id !== "studio" && b !== document.body; b = b.parentElement) { const c = getComputedStyle(b); if (c.overflowX === "visible" && c.overflowY === "visible") continue; const k = b.getBoundingClientRect(), L = k.left + b.clientLeft, T = k.top + b.clientTop, d = [];
+            if (b.scrollWidth <= b.clientWidth + 1) d.push(["left", r.left - L], ["right", L + b.clientWidth - r.right]); if (b.scrollHeight <= b.clientHeight + 1) d.push(["top", r.top - T], ["bottom", T + b.clientHeight - r.bottom]);
+            d.forEach(([n, v]) => v > -1 && v < q - 1 && out.push("GLOW " + (e.id ? "#" + e.id : e.className || e.tagName) + " cut " + n + " by " + (b.id ? "#" + b.id : b.className) + " " + Math.round(v) + "<" + Math.round(q))); if (c.position === "fixed") break; } });
         const cv = s.querySelector("canvas:not(#qr):not(#qr2)"), cr = cv && cv.offsetParent && cv.getBoundingClientRect(); return { id: s.id, over: D.scrollHeight - ih, z: s.style.getPropertyValue("--fz") || "", out: out.slice(0, 4), cv: cr ? Math.round(cr.width) + "x" + Math.round(cr.height) : "" }; });
       if (sd) await pg.screenshot({ path: path.join(sd, name + "-" + w + ".png") });
       const wrong = !o.long && (m.over > 0 || m.out.length); if (A.includes("-v") || wrong) console.log((wrong ? "BAD " : "    ") + w + "x" + h + " " + name + " over " + m.over + (m.z ? " z" + m.z : "") + (m.cv ? " cv " + m.cv : "") + " " + m.out.join(" ")); if (wrong) bad.push(w + "x" + h + " " + name + " +" + m.over + " " + m.out.join(" ")); };
@@ -57,7 +63,8 @@ const ok = (c, m) => { if (!c) { console.error("FAIL:", m); process.exitCode = 1
     await pg.mouse.move(bx[0], bx[1]); await pg.mouse.wheel(0, 300); await pg.waitForTimeout(220); const dk = await E(() => [document.querySelector("#pdl").scrollTop, scrollY]); await pg.mouse.click(40, 300); const open = await E(() => document.querySelector("#pdock").open);
     if (bx[5] !== "fixed" || bx[2] > bx[3] + 1 || bx[4] !== h0 || dk[0] < 40 || dk[1] || open || lob[0] < 40 || lob[1] > 0) bad.push(w + "x" + h + " party bar: " + JSON.stringify({ lob, h0, bx, dk, open }));
     if (W.some(y => y < 40)) bad.push(w + "x" + h + " the wheel does not scroll: " + W);
-    await ctx.close(); }));
+    await ctx.close(); };
+  await Promise.all([0, 1, 2].map(async () => { while (left.length) await one(left.shift()); }));
   bad.length = bad.length; ok(!bad.length, "every screen fits one PC screen without scrolling, and the wheel scrolls the long pages (" + SZ.map(s => s.join("x")).join(", ") + "; " + seen.size + " screens)" + (bad.length ? "\n      " + bad.slice(0, 30).join("\n      ") : ""));
   await b.close(); srv.close(); console.log(process.exitCode ? "FIT FAILED" : "FIT OK"); process.exit(process.exitCode || 0);
 })().catch(e => { console.error(e); process.exit(1); });

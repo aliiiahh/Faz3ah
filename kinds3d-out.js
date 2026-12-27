@@ -35,6 +35,8 @@ function car(o,S){const g=grp(),c=hex(o.c||S.c),dk=shade(c,-.3),{r,W,L}=S,Wh=[],
   B.cy(.06,.06,.3,STEEL,[-S.rx-.02,yu+.02,W*.28],[0,0,PI/2],"s",10);
   // wipers on the windscreen
   const w0=G[G.length-1],w1=G[G.length-2],wa=Math.atan2(w1[1]-w0[1],w1[0]-w0[0]);two(s=>B.bx(.62,.03,.03,INK,[w0[0]-.32,w0[1]+.27,s*zc*.17-.12],[0,s*.18,wa]))});
+ // somebody stands up out of it (o.sun: where): the roof is open there, a dark hole with a padded frame round it and its lid slid back
+ if(o.sun!=null){const a=S.top[1],b=S.top[2],x=Math.max(a[0]+.5,Math.min(b[0]-.42,+o.sun)),hw=Math.min(.6,x-a[0]+.04,b[0]-x+.1),q=part(g,"sun"+x.toFixed(2),B=>{const w=hw*2,d=1.24;B.bx(w,.03,d,0x15161c,[0,.05,0]);two(s=>{B.rb(w+.16,.1,.1,.04,DARK,[0,.08,s*(d/2+.03)],null,"s");B.rb(.1,.1,d+.12,.04,DARK,[s*(w/2+.03),.08,0],null,"s")})},[x,a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]),0],[0,0,Math.atan2(b[1]-a[1],b[0]-a[0])]);q.userData.sun=1}
  plate(g,S.pl,[S.fx+.09,yu+.33,0],PI/2);plate(g,S.pl,[-S.rx-.07,yu+.42,0],-PI/2);
  S.wx.forEach(x=>two(s=>Wh.push(wheel(g,r,S.ww,[x,r,s*(W/2-S.ww/2+.03)],S.wo))));return{g,wheels:Wh,wr:r,c}}
 const SEDAN={c:0xd9dde3,L:5.6,W:2.3,r:.56,ww:.4,yu:.4,wx:[-1.75,1.75],belt:1.42,roof:2.08,cabW:1.98,fx:2.74,fy:.97,rx:2.74,ry:1.08,pl:"٧٣٥١ ح ك م",

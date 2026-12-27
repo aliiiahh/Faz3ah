@@ -32,7 +32,7 @@ let PB=new Map();
 const TS=[0,.07,.15,.26,.38,.47,.59,.71,.83,.97,1.13,1.31,1.52,1.77],TS2=[.04,.19,.33,.52,.71,.93],TS3=[0,.11,.23,.37,.52,.68,.85,1.04,1.3,1.6,1.95,2.4,2.9,3.5,4.2,5,5.9,6.9,8,9.2];
 const BK=Array.from({length:24},(_,i)=>(i+1)/24);
 // poses with a sharp stroke (a hammer comes down through level in a twentieth of a second): every phase of one stroke, densely
-const STROKE={hit:1/1.9,hammer:1/3.6,kick:1/1.4,dig:1/2.2},TSP=p=>STROKE[p]?TS.concat(Array.from({length:48},(_,i)=>i*STROKE[p]/48)):TS,
+const STROKE={hit:1/1.35,hammer:1/2.3,kick:1/1.4,dig:1/2.2},TSP=p=>STROKE[p]?TS.concat(Array.from({length:48},(_,i)=>i*STROKE[p]/48)):TS,
  TSB=(a,b)=>STROKE[a]||STROKE[b]?Array.from({length:16},(_,i)=>i*(STROKE[a]||STROKE[b])/16).concat(TS2):TS2;
 const TS4=Array.from({length:110},(_,i)=>i*.4813+(i%3)*.071);
 const vis=(o,stop)=>{for(let q=o;q&&q!==stop;q=q.parent)if(q.visible===false)return false;return true};
@@ -50,17 +50,19 @@ const lb=b=>({x0:b.min.x,x1:b.max.x,z0:b.min.z,z1:b.max.z,y0:b.min.y,y1:b.max.y}
    block a low sofa next to them, but a table top at hand height does */
 // (the first is for what hangs below the wrapper: the shins of somebody sitting on something)
 const BANDS=[-9,0,.5,1,1.5,2,2.5,3,3.5,4,99],NB=BANDS.length-1;
-function slabsOf(I){if(!T)T=MD3.T;const g=I.g,M=new T.Matrix4(),v=new T.Vector3(),P=[];
- const F=new T.Matrix4().makeRotationY(g.rotation.y).setPosition(g.position).invert(),S=new Array(NB).fill(null);
- const add=(k,x,y,z)=>{const s=S[k];if(!s)S[k]={x0:x,x1:x,z0:z,z1:z,y0:y,y1:y};else{if(x<s.x0)s.x0=x;if(x>s.x1)s.x1=x;if(z<s.z0)s.z0=z;if(z>s.z1)s.z1=z;if(y<s.y0)s.y0=y;if(y>s.y1)s.y1=y}};
- // each mesh's box, turned as it really is, cut exactly by each band (its corners inside the band + where its edges cross the band's planes);
- // a mere sliver (under 5 cm) of a mesh in a band does not count, unless the whole mesh is that thin
- eachBox(I,(m,bb)=>{M.multiplyMatrices(F,m);let my0=1e9,my1=-1e9;for(let i=0;i<8;i++){v.set(bb[i&1],bb[i&2?3:2],bb[i&4?5:4]).applyMatrix4(M);P[i]=[v.x,v.y,v.z];my0=Math.min(my0,v.y);my1=Math.max(my1,v.y)}
-  const thin=my1-my0<.05;
-  for(let k=0;k<NB;k++){const y0=BANDS[k],y1=BANDS[k+1],ov=Math.min(my1,y1)-Math.max(my0,y0);if(thin?!((my0+my1)/2>=y0&&(my0+my1)/2<y1):ov<.05)continue;
-   for(let i=0;i<8;i++){const q=P[i];if(q[1]>=y0&&q[1]<=y1)add(k,q[0],q[1],q[2])}
-   for(let i=0;i<8;i++)for(const bit of[1,2,4]){if(i&bit)continue;const a=P[i],b=P[i|bit];for(const yy of[y0,y1]){if((a[1]-yy)*(b[1]-yy)<0){const u=(yy-a[1])/(b[1]-a[1]);add(k,a[0]+(b[0]-a[0])*u,yy,a[2]+(b[2]-a[2])*u)}}}
-   if(thin){const s=S[k];if(s){s.y1=Math.max(s.y1,s.y0+.05)}}}});
+// (this runs thousands of times while a film is made: plain numbers, nothing allocated for each box)
+const PX=new Float64Array(8),PY=new Float64Array(8),PZ=new Float64Array(8),EDGE=[0,1,2,3,4,5,6,7,0,2,1,3,4,6,5,7,0,4,1,5,2,6,3,7],SB=Array.from({length:NB},()=>({n:0,x0:0,x1:0,z0:0,z1:0,y0:0,y1:0}));let SF=null,SM4=null;
+const slAdd=(s,x,y,z)=>{if(!s.n){s.n=1;s.x0=s.x1=x;s.z0=s.z1=z;s.y0=s.y1=y;return}if(x<s.x0)s.x0=x;else if(x>s.x1)s.x1=x;if(z<s.z0)s.z0=z;else if(z>s.z1)s.z1=z;if(y<s.y0)s.y0=y;else if(y>s.y1)s.y1=y};
+// each mesh's box, turned as it really is, cut exactly by each band (its corners inside the band + where its edges cross the band's planes);
+// a mere sliver (under 5 cm) of a mesh in a band does not count, unless the whole mesh is that thin
+const slBox=(m,bb)=>{const e=SM4.multiplyMatrices(SF,m).elements;let my0=1e9,my1=-1e9;for(let i=0;i<8;i++){const x=bb[i&1],y=bb[i&2?3:2],z=bb[i&4?5:4],Y=e[1]*x+e[5]*y+e[9]*z+e[13];PX[i]=e[0]*x+e[4]*y+e[8]*z+e[12];PY[i]=Y;PZ[i]=e[2]*x+e[6]*y+e[10]*z+e[14];if(Y<my0)my0=Y;if(Y>my1)my1=Y}
+  const thin=my1-my0<.05,mid=(my0+my1)/2;
+  for(let k=0;k<NB;k++){const y0=BANDS[k],y1=BANDS[k+1];if(y0>my1)break;if(thin?!(mid>=y0&&mid<y1):(my1<y1?my1:y1)-(my0>y0?my0:y0)<.05)continue;const s=SB[k];
+   for(let i=0;i<8;i++)if(PY[i]>=y0&&PY[i]<=y1)slAdd(s,PX[i],PY[i],PZ[i]);
+   for(let w=0;w<2;w++){const yy=w?y1:y0;if(yy<=my0||yy>=my1)continue;for(let j=0;j<24;j+=2){const a=EDGE[j],b=EDGE[j+1],ya=PY[a],yb=PY[b];if((ya-yy)*(yb-yy)<0){const u=(yy-ya)/(yb-ya);slAdd(s,PX[a]+(PX[b]-PX[a])*u,yy,PZ[a]+(PZ[b]-PZ[a])*u)}}}
+   if(thin&&s.n)s.y1=Math.max(s.y1,s.y0+.05)}};
+function slabsOf(I){if(!T)T=MD3.T;if(!SM4){SM4=new T.Matrix4();SF=new T.Matrix4()}const g=I.g;SF.makeRotationY(g.rotation.y).setPosition(g.position).invert();for(const s of SB)s.n=0;
+ eachBox(I,slBox);const S=SB.map(s=>s.n?{x0:s.x0,x1:s.x1,z0:s.z0,z1:s.z1,y0:s.y0,y1:s.y1}:null);
  if(S.every(q=>!q))S[1]={x0:-.4,x1:.4,z0:-.4,z1:.4,y0:0,y1:.5};return S}
 const uniS=(a,b)=>a?a.map((s,k)=>s&&b[k]?uni(s,b[k]):s||(b[k]&&Object.assign({},b[k]))):b.map(s=>s&&Object.assign({},s));
 const uni=(a,b)=>a?{x0:Math.min(a.x0,b.x0),x1:Math.max(a.x1,b.x1),z0:Math.min(a.z0,b.z0),z1:Math.max(a.z1,b.z1),y0:Math.min(a.y0,b.y0),y1:Math.max(a.y1,b.y1)}:b;
@@ -127,6 +129,8 @@ const RC={r:null,o:null,d:null};
 function topAt(A,x,z){if(!RC.r){RC.r=new T.Raycaster();RC.o=new T.Vector3();RC.d=new T.Vector3(0,-1,0)}A.I.g.updateMatrixWorld(true);let y=-1;
  for(const [ox,oz] of [[0,0],[.18,0],[-.18,0],[0,.15],[0,-.15]]){RC.o.set(x+ox,30,z+oz);RC.r.set(RC.o,RC.d);const h=RC.r.intersectObject(A.I.model,true).find(q=>q.object.isMesh&&vis(q.object,A.I.g));if(h&&h.point.y>y)y=h.point.y}
  return y<0?A.y+A.fp.y1:y}
+/* the same under exactly this one point: -9 where there is nothing of it */
+function overAt(A,x,z){if(!RC.r)topAt(A,x,z);A.I.g.updateMatrixWorld(true);RC.o.set(x,30,z);RC.r.set(RC.o,RC.d);const h=RC.r.intersectObject(A.I.model,true).find(q=>q.object.isMesh&&vis(q.object,A.I.g));return h?h.point.y:-9}
 /* where something small (hw: half its width; it stands facing us) can be set down on top of A: the place on its real surface that holds it best
    (under its middle, or on both sides of it like the rim of a can), near the middle and to the front, with nothing of anybody else's there.
    null: too high for a man to reach, or nowhere for it to stand */
@@ -155,7 +159,7 @@ function build(scene,spec,sc,fx,opt){T=MD3.T;opt=opt||{};
  const fam=k=>SSPEC.FAMOF[k]||"misc";
  // every model's look and rhythm (skin, wool, shreds, its animation phase) seeded by the scene itself: the same on every build and device
  let h0=2166136261;for(const ch of SCT+"|"+(spec.objects||[]).map(o=>o.k).join(",")){h0^=ch.charCodeAt(0);h0=Math.imul(h0,16777619)>>>0}
- (spec.objects||[]).forEach((o,i)=>{let I;try{I=MD3.inst(Object.assign({},o,{fx:o.fx,seed:(h0+i*7919)%1000003+1}),ctx)}catch(e){return}
+ (spec.objects||[]).forEach((o,i)=>{let I;/* (whoever drives stands up out of the open roof) */const dr=fam(o.k)==="vehicle"&&(spec.objects||[]).find(q=>q.v==="seat"&&q.on!=null&&+q.on===i&&q.at);try{I=MD3.inst(Object.assign({},o,dr?{sun:dr.at[0]}:{},{fx:o.fx,seed:(h0+i*7919)%1000003+1}),ctx)}catch(e){return}
   const F=fam(o.k),A={i,o,I,k:o.k,fam:F,per:F==="person",ani:F==="animal",x:ST.ox+(+o.x||0)*ST.kx,z:ST.oz+(+o.z||0)*ST.kz,y:0,yaw:0,w:F==="vehicle"?9:F==="person"?1:F==="animal"?1.3:1.6,riders:[],sup:null,st0:o.st,core:i===(spec.focus|0)};if(o.up!=null)A.up=A.y=+o.up;else if(I.R&&I.R.up)A.up=A.y=I.R.up*I.g.scale.y;if(A.up){I.up=A.up;I.g.position.y=A.y}
   I.g.scale.setScalar(Math.max(.35,Math.min(2.4,+o.s||1)));scene.add(I.g);W.A.push(A);W.all.push(A)});
  if(!W.A.length){const I=MD3.inst({k:"crate",st:"idle",seed:7},ctx);scene.add(I.g);const A={i:0,o:{k:"crate",st:"idle"},I,k:"crate",fam:"misc",per:false,ani:false,x:ST.ox,z:0,y:0,yaw:0,w:1.6,riders:[],sup:null,st0:"idle",core:true};W.A.push(A);W.all.push(A)}
@@ -208,18 +212,22 @@ function build(scene,spec,sc,fx,opt){T=MD3.T;opt=opt||{};
   for(const q of lie?[.26,0,1.32]:[null]){W.lie=q;W.A=all.slice();all.forEach((A,i)=>{[A.x,A.z,A.yaw]=was[i];A.riders=was[i][3].slice();A.out=0;A.I.g.visible=true;if(q!=null&&A.per&&!A.sup&&LYING.test(A.st0)&&!+A.o.rot)A.yaw=W.faceYaw(A,A.x,A.z)});
    solve(W);if(!best||W.lost.length<best.n)best={n:W.lost.length,q,A:W.A,lost:W.lost,at:all.map(A=>[A.x,A.z,A.yaw,A.riders,A.out])};if(!best.n)break}
   if(W.lie!==best.q||W.A!==best.A){W.lie=best.q;W.A=best.A;W.lost=best.lost;all.forEach((A,i)=>{[A.x,A.z,A.yaw,A.riders,A.out]=best.at[i];A.I.g.visible=!A.out})}}
+ W.hang=[];try{W.hang=hangOf(W)}catch(e){}
+ try{W.front=frontOf(W)}catch(e){console.warn("front: "+e.message)}
+ // (whoever would stand with an arm in the wall's pipes or counters takes a small step out)
+ if(W.front)W.A.forEach(A=>{if(!A.per||A.sup||A.slot||A.up||!W.front.hit(slabs(A)))return;for(let d=.1;d<1.01;d+=.1){const q=slabs(A,0,A.x,A.z+d);if(W.front.hit(q)||W.A.some(B=>{if(B===A||FLAT.test(B.k)||B.sup===A)return false;const m=sepA(null,B,0,0,q);return m&&m.o>.01}))continue;A.z+=d;break}});
  W.A.forEach(A=>{A.I.g.position.set(A.x,A.y,A.z);A.I.g.rotation.y=A.yaw});
  W.A.forEach(A=>{A.I.g.position.y=A.y;if(A.sup){A.y=rideY(W,A);A.I.g.position.y=A.y}});
  // what hangs over somebody (or over the table) drips on him: how far down his head is, and the floor
  W.A.forEach(A=>{const d=A.I.R&&A.I.R.drip;if(!d){if(A.up){const t0=A.I.t0;A.I.set(A.st0);A.I.t0=t0}return}const x=A.x+d[0]*Math.cos(A.yaw)+d[2]*Math.sin(A.yaw),z=A.z-d[0]*Math.sin(A.yaw)+d[2]*Math.cos(A.yaw);let B=null,bd=1.5;W.A.forEach(b=>{if(b===A||b.sup||FLAT.test(b.k))return;const q=Math.hypot(b.x-x,b.z-z);if(q<bd){bd=q;B=b}});
   const to=B?{x:B.x,z:Math.max(z-.35,Math.min(z+.3,B.z))}:{x,z},top=B?(B.per?headY(B.I,B.st0==="sit"&&!B.sup?"sitf":B.st0)+.42:B.fp.y1):.1,dx=to.x-A.x,dz=to.z-A.z,c=Math.cos(A.yaw),q=Math.sin(A.yaw);
   A.I.under={x:dx*c-dz*q,z:dx*q+dz*c,y0:d[1],h:Math.max(.3,A.y+d[1]-top),fl:A.y+d[1],w:.34};A.wet=B;const t0=A.I.t0;A.I.set(A.st0);A.I.t0=t0});
- W.CLIMB=CLIMB;W.SEAT=SEAT;W.FLAT=FLAT;W.box=(A,pad)=>box(A,pad);W.body=(A,pad)=>body(A,pad);W.slabs=(A,pad,x,z,a)=>slabs(A,pad,x,z,a);W.sepA=sepA;W.surf=surf;W.pressOn=(A,cp,nx,nz,hw)=>pressOn(A,cp,nx,nz,hw||.28);W.restOn=(A,hw,y)=>restOn(W,A,hw||.33,y==null?2.6:y);W.seatOf=seatOf;W.approach=(T,sp,psl,gap,ign,air)=>approach(W,T,sp,psl,gap,ign,air);W.poseSl=(I,p)=>bigSl(I,poseBox(I,p).sl);W.headP=(A,p)=>headP(A.I,p);W.LYING=LYING;W.headY=(A,p)=>(A.y||0)+headY(A.I,p==='sit'&&!A.sup?'sitf':p);W.blendSl=(I,a,b)=>bigSl(I,blendSl(I,a,b));
+ W.CLIMB=CLIMB;W.SEAT=SEAT;W.FLAT=FLAT;W.box=(A,pad)=>box(A,pad);W.body=(A,pad)=>body(A,pad);W.slabs=(A,pad,x,z,a)=>slabs(A,pad,x,z,a);W.sepA=sepA;W.surf=surf;W.pressOn=(A,cp,nx,nz,hw)=>pressOn(A,cp,nx,nz,hw||.28);W.restOn=(A,hw,y)=>restOn(W,A,hw||.33,y==null?2.6:y);W.seatOf=seatOf;W.fronts=(T,psl)=>fronts(W,T,psl);W.meshFree=(A,x,z,a,psl)=>meshFree(W,A,x,z,a,psl);W.approach=(T,sp,psl,gap,ign,air)=>approach(W,T,sp,psl,gap,ign,air);W.poseSl=(I,p)=>bigSl(I,poseBox(I,p).sl);W.headP=(A,p)=>headP(A.I,p);W.LYING=LYING;W.headY=(A,p)=>(A.y||0)+headY(A.I,p==='sit'&&!A.sup?'sitf':p);W.blendSl=(I,a,b)=>bigSl(I,blendSl(I,a,b));
  // a pose as the hero gets into it: the pose itself and the way there from standing (and back)
  W.actSl=(I,p)=>bigSl(I,p==="stand"?poseBox(I,p).sl:uniS(uniS(poseBox(I,p).sl,blendSl(I,"stand",p)),blendSl(I,p,"stand")));
  // (I.gk: he has grown (or shrunk) in the middle of the film, and from then on he is measured so. W.raw: as he was built)
  const bigSl=(I,sl)=>{const k=I.gk;if(!k||k===1||W.raw||!sl)return sl;return CF.tfSl(sl,{s:[k,k,k],rx:0,rz:0,y:0}).sl};W.obbR=obbR;
- W.stateSl=(A,st)=>{A.stc=A.stc||new Map();if(!A.stc.has(st)){const keep=A.I.st,t0=A.I.t0;A.stc.set(st,stateBox(A.I,st).sl);A.I.set(keep);A.I.t0=t0}return A.stc.get(st)};W.topAt=topAt;W.floorY=floorY;W.rideY=A=>rideY(W,A);W.sep=sep;W.cdist=cdist;W.ext=ext;W.obb=obb;
+ W.stateSl=(A,st)=>{A.stc=A.stc||new Map();if(!A.stc.has(st)){const keep=A.I.st,t0=A.I.t0;A.stc.set(st,stateBox(A.I,st).sl);A.I.set(keep);A.I.t0=t0}return A.stc.get(st)};W.topAt=topAt;W.overAt=overAt;W.floorY=floorY;W.rideY=A=>rideY(W,A);W.sep=sep;W.cdist=cdist;W.ext=ext;W.obb=obb;
  W.nav=null;W.grid=ign=>grid(W,ign);W.path=(a,b,ign,rr)=>path(W,a,b,ign,rr);W.reach=(a,b,ign)=>reach(W,a,b,ign);W.free=(x,z,r,ign)=>free(W,x,z,r,ign);W.spot=(A,o)=>spot(W,A,o);W.spots=(A,o)=>spots(W,A,o);W.seen=(x,z,ign)=>seen(W,x,z,ign);W.standOn=(T,psl,a,ign,sit)=>standOn(W,T,psl,a,ign,sit);W.morphSl=(A,a,b)=>morphSl(A,a,b);W.posedFree=(x,z,a,psl,ign,y)=>posedFree(W,x,z,a,psl,ign,y);W.clear=(x0,z0,x1,z1,r,ign)=>segClear(W,x0,z0,x1,z1,r,ign);
  W.ray=ray;
  // (the top of everything that belongs to it at x, z, the sand heaped round it too)
@@ -280,20 +288,36 @@ function solve(W){const Z0=W.env.wall!=null?Math.max(ST.z0,W.env.z0!=null?W.env.
  W.A=L.filter(A=>!A.out);W.A.forEach(A=>A.riders=A.riders.filter(r=>!r.out));
  // persons never stand in the walking lane in front
  W.lost=L.filter(A=>A.out).map(A=>A.k)}
+/* ---- how far the set itself stands out from its back wall, at every x and every height (its real shape: a counter, a bench, a plinth, a shelf):
+   nobody's body, nor an arm that hangs beside it, is ever inside that ---- */
+const FX0=-12,FG=.25,FNX=97,FNY=13,FH=.3;
+function frontOf(W){const E=W.env;if(!E||E.wall==null||!E.root||typeof PATCH==="undefined")return null;const lim=E.wall+2,L=[],v=new T.Vector3();E.root.updateMatrixWorld(true);
+ E.root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.visible||o.userData.nb)return;const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m||m.visible===false||m.transparent&&m.opacity<.6||m.isShaderMaterial)return;const p=o.geometry.attributes.position,ix=o.geometry.index;if(!p)return;const n=ix?ix.count:p.count,q=[];const X=new Float32Array(p.count*3);
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);X[i*3]=v.x;X[i*3+1]=v.y;X[i*3+2]=v.z}
+  for(let i=0;i+2<n;i+=3){const a=(ix?ix.getX(i):i)*3,b=(ix?ix.getX(i+1):i+1)*3,c=(ix?ix.getX(i+2):i+2)*3;if(Math.max(X[a+2],X[b+2],X[c+2])>lim||Math.max(X[a+1],X[b+1],X[c+1])<.2||Math.min(X[a+1],X[b+1],X[c+1])>3.8)continue;q.push(X[a],X[a+1],X[a+2],X[b],X[b+1],X[b+2],X[c],X[c+1],X[c+2])}if(q.length)L.push(q)});
+ const F=PATCH.field(L,[0,(FNY-1)/2*FH,0],[1,0,0],[0,1,0],[0,0,1],FNX,FNY,FG,FH);
+ const top=(x0,x1,y0,y1)=>{let m=-1e9;const i0=Math.max(0,Math.ceil((x0-FX0)/FG)),i1=Math.min(FNX-1,Math.floor((x1-FX0)/FG)),j0=Math.max(1,Math.ceil(y0/FH)),j1=Math.min(FNY-1,Math.floor(y1/FH));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(F[j*FNX+i]>m)m=F[j*FNX+i];return m};
+ const Z=new Float32Array(FNX);for(let i=0;i<FNX;i++){const x=FX0+i*FG;Z[i]=Math.max(zb(W),top(x-.4,x+.4,.2,2.75)+.52)}
+ return{top,z:x=>Z[Math.max(0,Math.min(FNX-1,Math.round((x-FX0)/FG)))],hit:HS=>HS.some(q=>{const ez=ext(q,0,1);if(q.z-ez>lim)return false;const ex=Math.max(.05,ext(q,1,0)-.06);return top(q.x-ex,q.x+ex,q.y0+.05,q.y1-.04)>q.z-ez+.07})}}
+/* what hangs over the stage in this set (its lamps on their cords, a beam, a sign), as boxes: the lens is never behind one, nor in it */
+function hangOf(W){const E=W.env,z0=(E&&E.wall!=null?E.wall:-6.5)+.9,G=new Map(),v=new T.Vector3(),out=[];if(!E||!E.root)return out;E.root.updateMatrixWorld(true);
+ E.root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.visible||o.userData.nb)return;const m=Array.isArray(o.material)?o.material[0]:o.material,p=o.geometry.attributes.position;if(!p||!m||m.visible===false||m.isShaderMaterial||m.transparent&&m.opacity<.5)return;
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);if(v.y<3.9||v.y>10.5||v.z<z0||v.z>9||Math.abs(v.x)>13)continue;const k=Math.floor(v.x/.8)+","+Math.floor(v.z/.8),q=G.get(k);if(!q)G.set(k,{x0:v.x,x1:v.x,y0:v.y,y1:v.y,z0:v.z,z1:v.z});else{q.x0=Math.min(q.x0,v.x);q.x1=Math.max(q.x1,v.x);q.y0=Math.min(q.y0,v.y);q.y1=Math.max(q.y1,v.y);q.z0=Math.min(q.z0,v.z);q.z1=Math.max(q.z1,v.z)}}});
+ G.forEach(q=>{const hx=(q.x1-q.x0)/2+.05,hz=(q.z1-q.z0)/2+.05;out.push({x:(q.x0+q.x1)/2,z:(q.z0+q.z1)/2,c:1,s:0,hx,hz,y0:q.y0-.05,y1:q.y1+.05})});return out}
 /* ---- walking: a grid over the stage (cells .25), obstacles grown by the walker's radius ---- */
 const GC=.25,GX0=-11.4,GZ0=-4.9,GNX=92,GNZ=40;
 // everything a walker (3.6 m tall) can bump into; at shoulder and head height he is still .75 wide (his head top alone is narrow)
 // (the slabs of somebody who has not moved are worked out once)
 const zb=W=>W.env&&W.env.wall!=null?W.env.wall+.62:ST.z0-.3;
 const low=A=>{const q=A._lo,y=A.y||0;if(q&&q.x===A.x&&q.z===A.z&&q.a===A.yaw&&q.y===y&&q.sl===A.sl)return q.v;const v=slabs(A).filter(s=>s.y0<3.62);A._lo={x:A.x,z:A.z,a:A.yaw,y,sl:A.sl,v};return v};
-const obst=(W,ign)=>{const B=[];for(const A of W.A)if(!FLAT.test(A.k)&&!(ign&&ign.includes(A)))for(const s of low(A))B.push(s);if(W.put)B.push(...W.put);B.zb=zb(W);return B};
+const obst=(W,ign)=>{const B=[];for(const A of W.A)if(!FLAT.test(A.k)&&!(ign&&ign.includes(A)))for(const s of low(A))B.push(s);if(W.put)B.push(...W.put);B.zb=zb(W);B.fr=W.front;return B};
 const rOf=(s,r)=>s.y0<3?r:s.y0<3.5?Math.min(r,.78):Math.min(r,.5);
 function grid(W,ign,rr){const r=(rr||ST.r)+.06,B=obst(W,ign),g=new Uint8Array(GNX*GNZ);
- for(let j=0;j<GNZ;j++)for(let i=0;i<GNX;i++){const x=GX0+(i+.5)*GC,z=GZ0+(j+.5)*GC;let b=x<-11.2||x>11.2||z<B.zb||z>4.6?1:0;if(!b)for(const q of B)if(cdist(q,x,z)<rOf(q,r)){b=1;break}g[j*GNX+i]=b}
+ for(let j=0;j<GNZ;j++)for(let i=0;i<GNX;i++){const x=GX0+(i+.5)*GC,z=GZ0+(j+.5)*GC;let b=x<-11.2||x>11.2||z<(B.fr?B.fr.z(x):B.zb)||z>4.6?1:0;if(!b)for(const q of B)if(cdist(q,x,z)<rOf(q,r)){b=1;break}g[j*GNX+i]=b}
  return g}
 const cell=(x,z)=>[Math.max(0,Math.min(GNX-1,Math.floor((x-GX0)/GC))),Math.max(0,Math.min(GNZ-1,Math.floor((z-GZ0)/GC)))];
 function free(W,x,z,r,ign){r=r==null?ST.r:r;return freeOf(obst(W,ign),x,z,r)}
-function freeOf(B,x,z,r){if(x<-11.2||x>11.2||z<(B.zb==null?ST.z0-.3:B.zb)||z>4.6)return false;for(const s of B){const d=rOf(s,r),dx=x-s.x,dz=z-s.z,m=s.hx+s.hz+d;if(dx*dx+dz*dz<m*m&&cdist(s,x,z)<d)return false}return true}
+function freeOf(B,x,z,r){if(x<-11.2||x>11.2||z<(B.fr?B.fr.z(x):B.zb==null?ST.z0-.3:B.zb)||z>4.6)return false;for(const s of B){const d=rOf(s,r),dx=x-s.x,dz=z-s.z,m=s.hx+s.hz+d;if(dx*dx+dz*dz<m*m&&cdist(s,x,z)<d)return false}return true}
 function segClear(W,x0,z0,x1,z1,r,ign,B){B=B||obst(W,ign);const n=Math.max(2,Math.ceil(Math.hypot(x1-x0,z1-z0)/.12));for(let k=0;k<=n;k++){const u=k/n;if(!freeOf(B,x0+(x1-x0)*u,z0+(z1-z0)*u,r))return false}return true}
 /* can he get from a to b at all? (every cell of the grid he can reach from a, found once) */
 function reach(W,a,b,ign){const key=(ign||[]).map(A=>A.i).sort().join(",")+"|"+(W.gen||0),[si,sj]=cell(a.x,a.z),[gi,gj]=cell(b.x,b.z),s=sj*GNX+si,e=gj*GNX+gi;W.gc=W.gc&&W.gc.size<500?W.gc:new Map();let g=W.gc.get(key);if(!g){g=grid(W,ign);W.gc.set(key,g)}
@@ -340,14 +364,22 @@ function spots(W,A,o){o=o||{};const B=body(A),d=o.d==null?.55:o.d,from=o.from,ig
 /* a posed body (slabs psl) at x,z turned to a: does it touch anything? */
 /* (what stands in the row of cupboards, or in the wall, is free where it stands: straight out to the front, or up over what is beside it) */
 const nook=(W,x,z,y)=>{const n=W.nook;return!!n&&z>=n.z-.05&&(Math.abs(x-n.x)<.25||(y||0)>1.7&&Math.abs(x-n.x)<4)};
-function posedFree(W,x,z,a,psl,ign,y){const HS=psl.map((b,k)=>b?Object.assign(obbR(b,x,z,a,0,y||0),{k}):null).filter(Boolean);if(x<-11.2||x>11.2||z<zb(W)&&!nook(W,x,z,y)||z>4.6)return false;
+function posedFree(W,x,z,a,psl,ign,y){const HS=psl.map((b,k)=>b?Object.assign(obbR(b,x,z,a,0,y||0),{k}):null).filter(Boolean);if(x<-11.2||x>11.2||z<zb(W)&&!nook(W,x,z,y)||z>4.6)return false;if(W.front&&W.front.hit(HS))return false;
  for(const A of W.A){if(FLAT.test(A.k)||ign&&ign.includes(A))continue;const m=sepA(null,A,0,0,HS);if(m&&m.o>.005)return false}
  if(W.put&&W.put.length){const m=sepA(null,null,0,0,HS,W.put);if(m&&m.o>.005)return false}return true}
+/* is that body clear of the thing's real shape? (its open door sticks out on one side: its box would keep him away from all of its front) */
+function cloud(W,A){const k=A.x.toFixed(2)+"|"+A.z.toFixed(2)+"|"+A.I.st+"|"+(A.y||0).toFixed(2);if(A.cld&&A.cld.k===k)return A.cld.P;const P=[];for(const t of PATCH.tris(A))for(let i=0;i<t.length;i+=9){const e=Math.max(Math.hypot(t[i+3]-t[i],t[i+4]-t[i+1],t[i+5]-t[i+2]),Math.hypot(t[i+6]-t[i],t[i+7]-t[i+1],t[i+8]-t[i+2]),Math.hypot(t[i+6]-t[i+3],t[i+7]-t[i+4],t[i+8]-t[i+5])),n=Math.max(1,Math.min(14,Math.ceil(e/.16)));
+  for(let a=0;a<=n;a++)for(let b=0;b<=n-a;b++){const u=a/n,v=b/n,w=1-u-v,y=t[i+1]*w+t[i+4]*u+t[i+7]*v;if(y<.12||y>3.6)continue;P.push(t[i]*w+t[i+3]*u+t[i+6]*v,y,t[i+2]*w+t[i+5]*u+t[i+8]*v)}}A.cld={k,P};return P}
+function meshFree(W,A,x,z,a,psl){const HS=psl.map(b=>b?obbR(b,x,z,a,-.03,0):null).filter(Boolean),P=cloud(W,A);let R=0;for(const q of HS)R=Math.max(R,Math.hypot(q.x-x,q.z-z)+Math.hypot(q.hx,q.hz));
+ for(let i=0;i<P.length;i+=3){const X=P[i]-x,Z=P[i+2]-z;if(X*X+Z*Z>R*R)continue;const y=P[i+1];for(const q of HS){if(y<q.y0+.03||y>q.y1-.03)continue;const dx=P[i]-q.x,dz=P[i+2]-q.z;if(Math.abs(dx*q.c-dz*q.s)<q.hx&&Math.abs(dx*q.s+dz*q.c)<q.hz)return false}}return true}
+/* in front of what is built into the wall, as close as he gets: {x,z (where he walks to), r (where he then stands)} */
+function fronts(W,T,psl){const S=T.slot?T:T.sup&&T.sup.slot?T.sup:null;if(!S)return[];const on=[S].concat(S.riders||[]),L=[],hx=body(S).hx;for(const u of[.6,-.6,.35,-.35,.85,-.85,.1,1.05,-1.05]){const x=S.x+u*Math.min(1.1,Math.max(.7,hx));let r=null;for(let z=S.z+.4;z<S.z+3.2&&!r;z+=.08){const a=Math.atan2(T.x-x,T.z-z);if(posedFree(W,x,z,a,psl,on)&&on.every(q=>FLAT.test(q.k)||meshFree(W,q,x,z,a,psl)))r={x,z,yaw:a,short:0}}
+  if(!r)continue;for(let d=.25;d<2.2;d+=.15){const x1=r.x+Math.sign(u)*d*.35,z1=r.z+d;if(!free(W,x1,z1,.62,[]))continue;if(!on.every(q=>FLAT.test(q.k)||[.33,.66].every(k=>meshFree(W,q,x1+(r.x-x1)*k,z1+(r.z-z1)*k,r.yaw,psl))))break;L.push({x:x1,z:z1,r});break}}return L}
 /* where the hero stands to act on T: from sp, along the line to T, as close as the posed hero (slabs psl, turned to face T) can get
    without touching anything (its hands meet T's surface), then backed off by gap; never through anything */
 function approach(W,T,sp,psl,gap,ign,air){const dx=T.x-sp.x,dz=T.z-sp.z,L=Math.hypot(dx,dz)||1,ux=dx/L,uz=dz/L;
  const at=d=>({x:sp.x+ux*d,z:sp.z+uz*d}),pos=d=>{const p=at(d),a=Math.atan2(T.x-p.x,T.z-p.z);return psl.map((b,k)=>b?Object.assign(obbR(b,p.x,p.z,a,0,0),{k}):null).filter(Boolean)},hit=d=>{const p=at(d),HS=pos(d);
-  if(p.x<-11.2||p.x>11.2||p.z<(W.env&&W.env.wall!=null?W.env.wall+.4:ST.z0-.3)||p.z>4.6)return 2;for(const A of W.A){if(FLAT.test(A.k)||ign&&ign.includes(A))continue;const m=sepA(null,A,0,0,HS);if(m&&m.o>.005)return A===T?1:2}return 0};
+  if(p.x<-11.2||p.x>11.2||p.z<(W.env&&W.env.wall!=null?W.env.wall+.4:ST.z0-.3)||p.z>4.6||W.front&&W.front.hit(HS))return 2;for(const A of W.A){if(FLAT.test(A.k)||ign&&ign.includes(A))continue;const m=sepA(null,A,0,0,HS);if(m&&m.o>.005)return A===T?1:2}return 0};
  let d=0;if(hit(0)){for(d=-.1;d>-2.6&&hit(d);d-=.1);if(hit(d))return null}else{let lo=0,hi=Math.min(L,4);if(!hit(hi))lo=hi;else{for(let i=0;i<14;i++){const m=(lo+hi)/2;if(hit(m))hi=m;else lo=m}}d=lo}
  // back off: never closer than gap to the surface, and only as far as the way is free
  let e=d-gap;for(let k=0;k<20&&hit(e);k++)e-=.1;if(hit(e))return null;const p=at(e);
@@ -364,7 +396,8 @@ function standOn(W,T,psl,a,ign,sitting){T.I.g.updateMatrixWorld(true);const B=bo
   const ys=[[0,0],[.28,0],[-.28,0],[0,.28],[0,-.28]].map(([u,v])=>{const h=ray(T,x+u,30,z+v,0,-1,0,40);return h?h.point.y:-1});if(ys.some(y=>y<.2))continue;
   const top=Math.max(...ys);if(top-Math.min(...ys)>.12||top>2.6)continue;
   // nothing of the thing itself within his whole width up there (a cart's basket, a crate's rim, a sofa's back: he would stand inside it)
-  let blocked=false;for(const hh of sitting?[.2,.5,1.1]:[.2,.5,1.1,2.1]){for(let k=0;k<12&&!blocked;k++){const an=k/12*Math.PI*2;if(ray(T,x,top+hh,z,Math.sin(an),0,Math.cos(an),.92))blocked=true}if(blocked)break}if(blocked)continue;
+  // (on a chair he leans on its back, and its arms are beside him)
+  let blocked=false;for(const hh of sitting?[.2,.5,1.1]:[.2,.5,1.1,2.1]){for(let k=0;k<12&&!blocked;k++){const an=k/12*Math.PI*2,fc=Math.cos(an-(a||0)),far=sitting&&SEAT.test(T.k)?(fc>.6?.92:fc<-.6?.3:.42):.92;if(ray(T,x,top+hh,z,Math.sin(an),0,Math.cos(an),far))blocked=true}if(blocked)break}if(blocked)continue;
   if(!posedFree(W,x,z,a,psl,[T].concat(ign||[]),Math.max(0,top-(sitting?.38:0))))continue;   // (sitting, his hips are on it, not his feet)
   const sc=Math.hypot(lx,lz)*.3-(B.s*lx*0+(-lx*B.s+lz*B.c)*0)-(z-B.z)*.6;if(!best||sc<best.sc)best={x,z,y:top,sc}}
  return best}

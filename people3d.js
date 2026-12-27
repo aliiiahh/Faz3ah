@@ -422,6 +422,8 @@ const freeGait=(t,run)=>{const l=run?1.5:1.08,s=1+t*(run?2.8:2.4);return{s,n:1e6
 const S=sin,A=abs,mx=v=>v>0?v:0;
 /* ---------- every pose: (P, t, R, h) with h.f = feet on the floor ---------- */
 const POSE={
+ // (ready to work: what his hands then do is cine3d-reach.js's)
+ work(P,t){POSE.stand(P,t);P.L=[.14,.3,0];P.Rr=[.14,.3,0];P.eL=P.eR=.75;P.hd=[.16,0,0]},
  stand(P,t){const b=S(t*1.7);P.L=[.1+b*.012,.02,0];P.Rr=[.1+b*.012,.02,0];P.eL=.18;P.eR=.18;P.hd=[0,S(t*.8)*.16,0];P.sp=[b*.012,0,-S(t*.45)*.012];P.px=S(t*.45)*.025;P.pr=S(t*.45)*.014;feet(P,.2,.03,.2,-.03,-.02)},
  panic(P,t){const k=S(t*20)*.32;P.L=[2.45+k,.2,0,1.2];P.Rr=[2.45-k,.2,0,1.2];P.eL=P.eR=.4+S(t*20)*.2;P.hL=P.hR="o";P.hd[1]=S(t*12)*.3;P.sp=[-.04,S(t*8)*.12,S(t*16)*.05];const q=S(t*16);feet(P,.19,.02,.19,-.02,-.08+A(q)*.03,mx(q)*.3,mx(-q)*.3,mx(q)*.5,mx(-q)*.5);P.ex=["w","o","up"];P.fx="sweat"},
  cry(P,t){arms(P,"eye","f");const q=S(t*7)*.09;P.L[0]+=q;P.Rr[0]+=q;P.hd=[.32,0,S(t*6)*.05];P.sp=[.16+S(t*9)*.03,0,S(t*18)*.03];P.toe=0;feet(P,.14,.02,.14,-.02,-.07+S(t*9)*.015);P.ex=["c","frown","sad"];P.fx="tears"},
@@ -433,6 +435,8 @@ const POSE={
  angry(P,t){const q=mx(S(t*8));P.Rr=[.35,2.35+S(t*16)*.2,.2];P.eR=1.35;P.hR="f";armL(P,"hip","f");P.sp=[.13,-.1,0];P.hd=[.04,0,S(t*16)*.05];feet(P,.24,.1,.24,-.06,-.07,0,q*.22,0,-.1*q);P.ex=["o","frown","angry"];P.fx="steam"},
  faint(P,t,R){P.gr=0;P.rz=PI/2;P.ly=R.wid;P.lx=1.5;P.L=[.12,.7,.2];P.Rr=[.1,1.15,0];P.eL=.7;P.eR=.45;P.hL=P.hR="o";legA(P,1,.55,0,.85,.5);legA(P,-1,.05,0,.3,.6);P.hd=[-.1,0,.22];P.sp=[.1,0,0];P.ex=["x","o","n"];P.fx="stars"},
  dance(P,t){const k=S(t*8),q=S(t*4);P.L=[1.25+k*.95,.35,0,1];P.Rr=[1.25-k*.95,.35,0,1];P.eL=P.eR=.65;P.hL=P.hR="o";P.px=k*.09;P.pr=-k*.12;P.sp=[0,q*.18,k*.2];P.hd=[0,0,-k*.12];feet(P,.24,.04,.24,-.04,-.09+A(k)*.04,mx(k)*.2,mx(-k)*.2,mx(k)*.5,mx(-k)*.5);P.ex=["h","grin","up"];P.fx="notes"},
+ // (the same where there is no room for both arms: one hand up over his head, the other at his chest, all of it in the hips and the feet)
+ dance2(P,t){const k=S(t*8),q=S(t*4);P.Rr=[2.72+k*.12,.14,q*.25];P.eR=.38+A(k)*.3;P.L=[.75+k*.12,.12,0];P.eL=1.75+k*.2;P.hL=P.hR="o";P.px=q*.11;P.pr=-q*.15;P.sp=[.02,q*.16,q*.2];P.hd=[A(k)*.06,0,-q*.16];feet(P,.21,.05,.21,-.04,-.08+A(k)*.05,mx(q)*.17,mx(-q)*.17,mx(q)*.45,mx(-q)*.45);P.ex=["h","grin","up"];P.fx="notes"},
  sleep(P,t,R){P.gr=0;P.rx=-PI/2;P.rz=PI/2;P.ly=R.dep;P.lx=1.5;arms(P,"belly","o");P.L[1]-=S(t*1.6)*.03;P.Rr[1]-=S(t*1.6)*.03;P.sp[0]=S(t*1.6)*.025;P.hd=[.12,0,.15];legA(P,1,.12,.04,.2,.55);legA(P,-1,.02,.04,.05,.55);P.ex=["c","o","n"];P.fx="zzz"},
  sitf(P,t){P.gr=0;P.y=-1.22;P.lap=1;legKA(P,1,[.7,-.13,.5],[.0,-.185,.46]);legKA(P,-1,[-.7,-.13,.5],[-.0,-.185,.36]);P.gL[5]=P.gR[5]=.9;P.gL[6]=-.9;P.gR[6]=.9;arms(P,"knee");P.sp=[.07+S(t*1.7)*.012,0,0];P.hd[1]=S(t*.8)*.15},
  shocked(P,t){const q=S(t*22)*.02;arms(P,"cheek","o");P.L[0]+=q;P.Rr[0]+=q;P.sp=[-.15,0,q];P.hd=[-.04,0,-q];P.pz=-.05;feet(P,.25,.12,.25,-.14,-.07);P.ex=["w","o","up"];P.prop="exc"},
@@ -454,8 +458,8 @@ const POSE={
  spray(P,t){P.Rr=[.05,1.35,.05];P.eR=.35;P.hR="f";P.L=[.1,1.1,.4];P.eL=.8;P.hL="f";P.sp=[.02,S(t*3)*.1,0];P.jit=.014;feet(P,.24,.24,.24,-.22,-.1);P.ex=["o","grin","angry"]},
  spin(P,t){const k=S(t*16);P.Rr=[.15,3.0,0];P.eR=.25+k*.2;P.hR="f";P.L=[.5,.35,.4];P.eL=.5;P.sp=[0,k*.2,-.1];P.px=k*.03;feet(P,.22,.06,.22,-.06,-.06);P.ex=["h","grin","up"]},
  /* the plan's verbs, acted out with the whole body (the item, when there is one, rides in the right hand) */
- hit(P,t){const k=(t*1.9)%1,up=k<.62,u=up?k/.62:(k-.62)/.38;P.Rr=[.18,up?1.6+u*1.75:max(.85,3.35-u*9),0];P.eR=up?.5+u*.6:.15;P.hR="f";P.L=[.35,.75,.3];P.eL=1.1;P.hL="f";P.sp=[up?-.18*u:.38,up?-.25*u:.12,0];P.hd[0]=up?-.1:.15;const d=up?ez(u):1-ez(u*1.6);P.pz=.06-d*.14;feet(P,.2,.28,.22,-.2,-.09-(1-d)*.09,0,0,0,(1-d)*.4);P.ex=["o","grin","angry"]},
- hammer(P,t){const k=(t*3.6)%1,up=k<.6,u=up?k/.6:(k-.6)/.4;P.Rr=[.12,up?1.15+u*1.25:max(1.05,2.4-u*5),0];P.eR=1.05;P.hR="f";P.L=[.12,1.15,.2];P.eL=.85;P.sp[0]=.34;P.hd[0]=.3;feet(P,.22,.18,.22,-.14,-.16-(up?0:.03));P.ex=["o","n","angry"]},
+ hit(P,t){const k=(t*1.35)%1,up=k<.62,u=up?k/.62:(k-.62)/.38;P.Rr=[.18,up?1.6+u*1.75:max(.85,3.35-u*9),0];P.eR=up?.5+u*.6:.15;P.hR="f";P.L=[.35,.75,.3];P.eL=1.1;P.hL="f";P.sp=[up?-.18*u:.38,up?-.25*u:.12,0];P.hd[0]=up?-.1:.15;const d=up?ez(u):1-ez(u*1.6);P.pz=.06-d*.14;feet(P,.2,.28,.22,-.2,-.09-(1-d)*.09,0,0,0,(1-d)*.4);P.ex=["o","grin","angry"]},
+ hammer(P,t){const k=(t*2.3)%1,up=k<.6,u=up?k/.6:(k-.6)/.4;P.Rr=[.12,up?1.15+u*1.25:max(1.05,2.4-u*5),0];P.eR=1.05;P.hR="f";P.L=[.12,1.15,.2];P.eL=.85;P.sp[0]=.34;P.hd[0]=.3;feet(P,.22,.18,.22,-.14,-.16-(up?0:.03));P.ex=["o","n","angry"]},
  kick(P,t,R){const k=(t*1.4)%1,hi=!R||R.L.dress==="pants"?1.5:1.12,p=k<.38?-.75*(k/.38):k<.55?-.75+(k-.38)/.17*(hi+.75):mx(hi*(1-(k-.55)*2.2)),kn=k<.38?1.35*ez(k/.38):k<.55?1.35*(1-(k-.38)/.17):mx(.9*ez((k-.55)/.2)*(1-ez((k-.75)/.25)));P.L=[1.0,.35,0];P.Rr=[1.0,.35,0];P.eL=P.eR=.35;P.sp=[k<.38?.15:-.2,0,-.05];P.hd[0]=.15;P.px=.06;feet(P,.12,.02,.2,-.05,-.05);if(k<.96||p>.02)legA(P,-1,p,.02,kn,p<0?p*-.6:-.2-p*.55+.25);P.ex=["w","grin","angry"]},
  push(P,t){const q=S(t*7);P.Rr=[.1,1.42,.05];P.L=[.1,1.42,.05];P.eL=P.eR=.28+q*.12;P.hL=P.hR="o";P.wr=1;P.sp[0]=.46;P.jit=.012;P.hd[0]=-.16;P.pz=-.02-q*.02;feet(P,.21,.16,.22,-.66,-.24,0,0,0,.75);P.ex=["c","frown","angry"];P.fx="sweat"},
  lift(P,t){const q=S(t*3);P.L=[.24,2.6+q*.12,0];P.Rr=[.24,2.6+q*.12,0];P.eL=P.eR=.55-q*.15;P.hL=P.hR="o";P.sp[0]=-.08;P.hd[0]=-.3;feet(P,.29,.04,.29,-.04,-.2+q*.14);P.ex=["c","grin","up"];P.fx="sweat"},
@@ -547,6 +551,8 @@ function raw(R,st,t,G){const P=newP();P.ox=P.oz=P.fl=0;
  if(st==="walk"||st==="run"){if(M.meas){gaitPose(P,freeGait(t,st==="run"),t);return P}if(st==="walk"){POSE.stand(P,t,R);return P}
   // running on the spot: knees up, the feet come down where they were
   const q=S(t*11);P.L=[.16,-q*1.0,.2];P.Rr=[.16,q*1.0,.2];P.eL=P.eR=1.5;P.hL=P.hR="f";P.sp=[.16,q*.2,0];feet(P,.16,.02,.16,-.02,-.08+A(q)*.04,mx(q)*.46,mx(-q)*.46,mx(q)*.7,mx(-q)*.7);P.ex=["w","o","up"];P.fx="sweat";return P}
+ // (asleep at the wheel: he sits, his head down on his chest)
+ if(R.seated&&/^(sleep|faint)$/.test(st)){POSE.sit(P,t,R);P.hd=[.5+S(t*1.6)*.05,.1,.16];P.sp[0]=.14+S(t*1.6)*.02;P.ex=["c","o","n"];P.fx=st==="sleep"?"zzz":null;return P}
  const kn=/^(.+)_k$/.exec(st);(POSE[kn?kn[1]:st]||POSE.stand)(P,t,R);if(kn)crouch(P);
  // (he is in a seat, at the wheel, on a saddle: whatever the rest of him does, he sits)
  if(R.seated&&!/^(sit|sitf|sleep|faint|ride)$/.test(st)){const Q=newP();Q.ox=Q.oz=Q.fl=0;POSE.sit(Q,t,R);P.gr=0;P.air=0;P.y=Q.y;P.px=P.pz=P.pw=P.pr=0;P.gL=Q.gL;P.gR=Q.gR;P.fl=Q.fl;if(P.sp[0]>.34)P.sp[0]=.34;return P}
@@ -567,7 +573,36 @@ function solve(R,st,t,G){const P=raw(R,st,t,G);
   // shoulder, not a straight arm sweeping out through whoever stands in front
   const dR=A(P.Rr[1]-F.Rr[1])+A(P.Rr[0]-F.Rr[0])*.5,dL=A(P.L[1]-F.L[1])+A(P.L[0]-F.L[0])*.5,legs=!(G&&STAND.test(st)&&STAND.test(R._bfs||""));
   poseLerp(P,F,e,legs);const b=S(PI*e);if(dR>.6)P.eR=min(2.3,P.eR+b*min(1.6,(dR-.4)*.8));if(dL>.6)P.eL=min(2.3,P.eL+b*min(1.6,(dL-.4)*.8));if(e<.5){P.hL=F.hL||P.hL;P.hR=F.hR||P.hR}}}
+ // (his hands are busy with something real, or he carries something: how he stands to it is worked out from where it is, cine3d-reach.js)
+ if(R.rx&&!M.meas)R.rx(P,t,R);
  return P}
+/* ---------- a hand that goes to a real place ----------
+   arm of side s (1 left, −1 right): the palm on p, its flat against the surface whose outward normal is n; or, holding something long, the fist
+   on p with d the way the thing points out of it (at the thumb). All in the world. k: how much of it (0: the arm as the pose has it, 1: there).
+   Two bones, the elbow down and out; the wrist does the rest, as far as a wrist bends. Returns how far short of p the hand stays. */
+const AU=.66,AF=.5;let ax=null;
+function armTo(R,s,p,n,d,k,o){if(!ax)ax={M:new T.Matrix4(),B:new T.Matrix4(),p:new T.Vector3(),n:new T.Vector3(),d:new T.Vector3(),S:new T.Vector3(),W:new T.Vector3(),u:new T.Vector3(),v:new T.Vector3(),X:new T.Vector3(),Y:new T.Vector3(),Z:new T.Vector3(),E:new T.Vector3(),f:new T.Vector3(),a:new T.Vector3(),qs:new T.Quaternion(),qe:new T.Quaternion(),qw:new T.Quaternion(),q:new T.Quaternion()};
+ const a=s>0?R.aL:R.aR,q=ax;R.spine.updateWorldMatrix(true,false);q.M.copy(R.spine.matrixWorld).invert();q.p.copy(p).applyMatrix4(q.M);q.S.set(s*.6,.85,0);
+ if(n)q.n.copy(n).transformDirection(q.M).negate();if(d)q.d.copy(d).transformDirection(q.M);
+ q.f.copy(q.p).sub(q.S).normalize();let D=0,L=0;
+ for(let i=0;i<3;i++){// (which way the fingers go follows the forearm, and where the wrist is follows the fingers)
+  if(d){q.Z.copy(q.d);q.Y.copy(q.f).negate().addScaledVector(q.Z,q.f.dot(q.Z));if(q.Y.lengthSq()<.06)q.Y.set(0,.4,-1).addScaledVector(q.Z,-(q.Z.y*.4-q.Z.z));q.Y.normalize();q.X.crossVectors(q.Y,q.Z)}
+  else if(n){q.X.copy(q.n).multiplyScalar(-s);q.Y.copy(q.f).negate().addScaledVector(q.n,q.f.dot(q.n));if(q.Y.lengthSq()<.04){q.Y.set(0,-1,-.15);q.Y.addScaledVector(q.n,-q.Y.dot(q.n))}q.Y.normalize();q.Z.crossVectors(q.X,q.Y)}
+  else{q.Y.copy(q.f).negate();q.X.set(1,0,0).addScaledVector(q.Y,-q.Y.x).normalize();q.Z.crossVectors(q.X,q.Y)}
+  // the wrist: back from the palm (or the middle of the fist)
+  const px=d?-s*.055:n?-s*.045:0,py=d?-.165:n?-.13:-.24;q.W.copy(q.p).addScaledVector(q.X,-px).addScaledVector(q.Y,-py);
+  q.u.copy(q.W).sub(q.S);D=q.u.length();q.u.multiplyScalar(1/(D||1));L=cl(D,.24,AU+AF-.004);
+  q.v.set(s*(o&&o.out!=null?o.out:.7),-.75,-.3);q.v.addScaledVector(q.u,-q.v.dot(q.u)).normalize();
+  const ca=cl((AU*AU+L*L-AF*AF)/(2*AU*L),-1,1),sa=Math.sqrt(1-ca*ca);q.E.copy(q.S).addScaledVector(q.u,AU*ca).addScaledVector(q.v,AU*sa);
+  q.W.copy(q.S).addScaledVector(q.u,L);q.f.copy(q.W).sub(q.E).multiplyScalar(1/AF)}
+ q.B.makeBasis(q.X,q.Y,q.Z);q.qw.setFromRotationMatrix(q.B);
+ // upper arm down −y, the elbow folds toward its z
+ q.a.copy(q.E).sub(q.S).multiplyScalar(1/AU);const c=cl(q.a.dot(q.f),-1,1),e=Math.acos(c);q.Z.copy(q.f).addScaledVector(q.a,-c);if(q.Z.lengthSq()<1e-5)q.Z.copy(q.v).negate().addScaledVector(q.a,q.v.dot(q.a));q.Z.normalize();q.Y.copy(q.a).negate();q.X.crossVectors(q.Y,q.Z);
+ q.B.makeBasis(q.X,q.Y,q.Z);q.qs.setFromRotationMatrix(q.B);const e0=-a.el.rotation.x,e1=e0+(e-e0)*k;
+ q.qe.setFromAxisAngle(q.v.set(1,0,0),-e);q.q.copy(q.qs).multiply(q.qe).invert().multiply(q.qw);
+ // (a wrist bends so far and no farther)
+ const w=2*Math.acos(min(1,A(q.q.w))),wm=1.75;if(!d&&!n)q.q.identity();else if(w>wm)q.q.slerp(q.qe.identity(),1-wm/w);
+ a.sh.quaternion.slerp(q.qs,k);a.el.rotation.set(-e1,0,0);a.wr.quaternion.slerp(q.q,k);return max(0,D-L)}
 const M={meas:0};let q1,q2,q3,qz,qP,qF;
 const NOCANE=/^(sit|sitf|sleep|faint|hide|stuck|run|dance|sweep|fly|swim|crawl|ride)$/,LAG=.085;
 function pose(R,st,t,ph){t+=ph||0;
@@ -604,6 +639,6 @@ function boxes(R,f){for(const q of R.px)if(!q.v||q.v.visible)f(q.o.matrixWorld,q
  if(R._bP!==R._P){R._bP=R._P;R.skn=0;for(const c of R.cl)if(c.m.visible)R.skn+=clothBoxes(R._P,c,R._now,R._up,R.skb,R.skn)}for(let i=0;i<R.skn;i++)f(R.body.matrixWorld,R.skb[i])}
 /* a blanket (or whatever he is covered with) laid round his shoulders; it is there but not seen until it is put on him */
 function shawl(R,col,slim){if(R.cape||R.shawl)return null;const c=mkCloth(R.body,R.bisht?"wrapb":slim?"wraps":"wrap",col,mixC(col,0xffffff,.45),shade(col,-.2));c.m.visible=false;R.cl.push(c);return R.shawl=c.m}
-return Object.assign(M,{shawl,person,pose,face,LOOK,POSE,CLOTH,boxes,Bake,loft,mantle,label,vmat,lookOf,footAt,HY})})();
+return Object.assign(M,{shawl,person,armTo,handGeo,newP,poseCopy,poseLerp,feet,armL,armR,crouch,legPts,cl,pose,face,LOOK,POSE,CLOTH,boxes,Bake,loft,mantle,label,vmat,lookOf,footAt,HY})})();
 MD3.people(PPL);
 if(typeof module!=="undefined")module.exports=PPL;

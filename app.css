@@ -1648,3 +1648,19 @@ main{display:contents}
  .st-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.st-acts .btn{margin:0;padding:6px 8px;font-size:14px}.st-acts #sdone{grid-column:1/-1}
  .st-panel{min-height:0;display:flex;flex-direction:column}.st-body{flex:1 1 0}.st-rail{padding:10px 8px 6px}.st-rail button{padding:4px 7px 3px;min-width:58px}.st-rail button i{font-size:18px}
 }
+/* ===== glows: whole on every side (a glow is never cut by the box around it, nor painted over by whatever stands next to it) ===== */
+/* the menu's tab strip scrolls, so it clips: give it room at both ends too (the ✕ lies above it) */
+#ninner #tabs{padding-inline:20px;margin-inline:-18px}
+/* whatever is lit stands above its neighbours */
+.it.sel,.sbr.me,.btn.on,.jk.on,.st-t.on,.st-rail button.on,.pc.me,#vl .vc.pick,.awc.top,.wv.me{z-index:1}
+.it.sel,.sbr.me,.btn.on,.jk.on,.pc.me,.awc.top,.wv.me{position:relative}
+.it.sel{overflow:visible}
+/* the ballot on a phone is a scrolling list: its cards' frames and their light need room at the sides */
+@media (max-width:699px){#vl{width:calc(100% + 24px);max-width:none;margin-inline:-12px;padding:14px 12px 28px;box-sizing:border-box}}
+.st-rail{padding:16px 10px 12px}.st-rail button.on{box-shadow:0 4px 0 -1px rgba(0,0,0,.5),0 0 12px -3px var(--neon)}
+/* the studio's lamp swings from its own top and fades out before the floor; no hard-edged cone behind the picture */
+.st-spot{inset:-2% 0 12%;transform-origin:50% 0;-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}
+.pvs::before{display:none}
+/* sparks cut to a shape: a glow on the shape itself is cut with it, so the light is their layer's */
+.f9 i,.f15 i,.f20 i,.f21 i{filter:none}
+.f9,.f21{filter:drop-shadow(0 0 4px #ffe14d)}.f15{filter:drop-shadow(0 0 3px #bff8ff)}.f20{filter:drop-shadow(0 0 3px #00e676)}

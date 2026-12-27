@@ -36,7 +36,17 @@ function tex(name){if(TX[name])return TX[name];const S=128,cv=document.createEle
  else{R(0,0,S,S,"#ccc")}
  const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return TX[name]=t}
 /* ---------- pixel-art look: every lit material is cel-shaded (MeshToonMaterial, 3 hard light bands; shiny = 4 bands) ---------- */
-let GR=null;function grad(){if(GR)return GR;const mk=v=>{const t=new T.DataTexture(new Uint8Array(v),v.length,1,T.RedFormat);t.minFilter=t.magFilter=T.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;t.userData.keep=1;return t};return GR={d:mk([0,0,0,0,105,200,255,255]),s:mk([0,0,0,0,95,175,230,255])}}
+/* the sun falls on things in hard cel bands; a lamp or a fire does not: its light fades out softly all the way round. (In bands, its glow on
+   the floor was a flat disc with a cut edge.) */
+function softLamps(){const C=T.ShaderChunk,a="lights_toon_pars_fragment",b="lights_fragment_begin",call="RE_Direct( directLight, geometry, material, reflectedLight );";if(!C||C.fzLamps||!C[a]||!C[b]||C[b].indexOf(call)<0)return;C.fzLamps=1;
+ C[a]+=`
+void RE_Point_Toon( const in IncidentLight directLight, const in GeometricContext geometry, const in ToonMaterial material, inout ReflectedLight reflectedLight ) {
+	reflectedLight.directDiffuse += smoothstep( -.12, .9, dot( geometry.normal, directLight.direction ) ) * directLight.color * BRDF_Lambert( material.diffuseColor );
+}
+#define RE_Point RE_Point_Toon
+`;
+ C[b]="#ifndef RE_Point\n#define RE_Point RE_Direct\n#endif\n"+C[b].replace(call,call.replace("RE_Direct","RE_Point"))}
+let GR=null;function grad(){if(GR)return GR;softLamps();const mk=v=>{const t=new T.DataTexture(new Uint8Array(v),v.length,1,T.RedFormat);t.minFilter=t.magFilter=T.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;t.userData.keep=1;return t};return GR={d:mk([0,0,0,0,105,200,255,255]),s:mk([0,0,0,0,95,175,230,255])}}
 function std(p){const q=Object.assign({},p||{}),shiny=(q.metalness||0)>.3||(q.roughness!=null&&q.roughness<.3);["roughness","metalness","flatShading","envMapIntensity"].forEach(k=>delete q[k]);q.gradientMap=shiny?grad().s:grad().d;return new T.MeshToonMaterial(q)}
 /* ---------- materials: c colour, v variant ("" matte, s shiny, m metal, g glass, w water, e emissive, b unlit, t:tex) ---------- */
 function mat(c,v){v=v||"";const k=c+"|"+v;if(MC[k])return MC[k];const col=hex(c);let m;
@@ -55,7 +65,7 @@ function mat(c,v){v=v||"";const k=c+"|"+v;if(MC[k])return MC[k];const col=hex(c)
 /* ---------- cached geometries ---------- */
 const gk=(k,f)=>{if(!GC[k]){GC[k]=f();GC[k].userData.keep=1}return GC[k]};
 const GEO={
- box:(w,h,d)=>gk("b"+w+","+h+","+d,()=>new T.BoxGeometry(w,h,d)),
+ box:(w,h,d)=>gk("b"+w+","+h+","+d,()=>{const n=x=>x>12?Math.ceil(x/4):1;return new T.BoxGeometry(w,h,d,n(w),n(h),n(d))}),
  cyl:(a,b,h,s,open,ts,tl)=>gk("c"+[a,b,h,s,open,ts,tl],()=>new T.CylinderGeometry(a,b,h,s||18,1,!!open,ts||0,tl||Math.PI*2)),
  sph:(r,ws,hs,ps,pl,ts,tl)=>gk("s"+[r,ws,hs,ps,pl,ts,tl],()=>new T.SphereGeometry(r,ws||18,hs||12,ps||0,pl||Math.PI*2,ts||0,tl||Math.PI)),
  cone:(r,h,s)=>gk("k"+[r,h,s],()=>new T.ConeGeometry(r,h,s||18)),
@@ -65,7 +75,7 @@ const GEO={
   const b=Math.min(r*.6,d*.25),g=new T.ExtrudeGeometry(s,{depth:Math.max(.001,d-2*b),bevelEnabled:true,bevelThickness:b,bevelSize:b*.8,bevelSegments:2,curveSegments:4});g.translate(0,0,-(d-2*b)/2);g.computeVertexNormals();return g}),
  lathe:(pts,s)=>gk("l"+pts.join(";")+s,()=>new T.LatheGeometry(pts.map(p=>new T.Vector2(p[0],p[1])),s||20)),
  shape:(pts,d)=>gk("x"+pts.join(";")+d,()=>{const s=new T.Shape();pts.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false});g.translate(0,0,-d/2);return g}),
- plane:(w,h)=>gk("pl"+w+","+h,()=>new T.PlaneGeometry(w,h))};
+ plane:(w,h)=>gk("pl"+w+","+h,()=>new T.PlaneGeometry(w,h,w>12?Math.ceil(w/4):1,h>12?Math.ceil(h/4):1))};
 /* mesh helper: H.add(parent, geometry, colour, variant, [x,y,z], [rx,ry,rz], [sx,sy,sz]) */
 function add(par,geo,c,v,p,r,s){const m=new T.Mesh(geo,mat(c,v));if(p)m.position.set(p[0]||0,p[1]||0,p[2]||0);if(r)m.rotation.set(r[0]||0,r[1]||0,r[2]||0);if(s)typeof s==="number"?m.scale.setScalar(s):m.scale.set(s[0],s[1],s[2]);
  const tr=v==="g"||v==="b"||v==="bt"||v==="i";m.castShadow=!tr;m.receiveShadow=!tr&&v!=="e";par.add(m);return m}
@@ -212,7 +222,7 @@ const ELEC=new Set("tv ac lamp chandelier fan phone laptop printer keyboard moni
 let SEED=0;
 function inst(o,ctx){ctx=ctx||{};const sd=o.seed!=null?o.seed|0:++SEED;// a caller's seed makes the same scene look and move the same on every build and every device
  const k=o.k,fam=(typeof SSPEC!=="undefined"?SSPEC.FAMOF[k]:null)||(typeof PPL!=="undefined"&&PPL.LOOK[k]?"person":typeof ANI!=="undefined"&&ANI.SP[k]?"animal":null),wrap=grp(),I={o,k,fam,g:wrap,st:o.st,ph:rnd(sd)*10,emit:[],t0:0};
- let R=null,model;const opt={c:o.c,s:1,seed:sd,parts:o.parts,n:o.n,hero:o.hero,txt:o.txt,v:o.v,stain:o.stain,place:ctx.place};
+ let R=null,model;const opt={c:o.c,s:1,seed:sd,parts:o.parts,n:o.n,hero:o.hero,txt:o.txt,v:o.v,stain:o.stain,place:ctx.place,sun:o.sun};
  try{if(fam==="person"){R=person(k,opt);model=R.root}
   else if(fam==="animal"){R=animal(k,opt);model=R.root}
   else{const f=KB[k]||KB.crate;R=f(H,opt)||{};model=R.g;if(!model)throw new Error("no model")}}
@@ -234,7 +244,7 @@ function ground(I){if(isP(I)||isA(I)||!I.cor||NOGROUND.test(I.st))return;const m
 function clearLayer(I){const L=I.layer;while(L.children.length)L.remove(L.children[0]);I.emit.forEach(e=>e.on=false);I.emit=[];I.anim=null}
 function em(I,kind,off,opt){if(!I.ctx.fx)return null;const e=I.ctx.fx.emit(kind,opt&&opt.world?null:(opt&&opt.anchor)||I.g,off,opt);I.emit.push(e);return e}
 function mound(I,col,r,h){const m=add(I.layer,GEO.sph(1,20,10,0,Math.PI*2,0,Math.PI/2),col,"",[0,0,0],null,[r,h,r*.75]);m.castShadow=false;return m}
-function puddle(I,col,r,x,z){const m=add(I.layer,GEO.cyl(1,1,.03,26),col,col===0xf4f4ee?"s":"w",[x||0,.02,z||0],null);m.scale.set(r,1,r*.7);m.castShadow=false;return m}
+function puddle(I,col,r,x,z){const m=add(I.layer,GEO.cyl(1,1,.03,26),col,col===0xf4f4ee?"s":"w",[x||0,.02,z||0],null);m.scale.set(r,1,r*.7);m.castShadow=false;m.userData.wet=1;return m}
 function qmark(I,col){const q=grp(I.layer);add(q,GEO.tor(.28,.08,Math.PI*1.4),col,"e",[0,.45,0],[0,0,-Math.PI*.3]);add(q,GEO.cyl(.08,.08,.25,8),col,"e",[0,.05,0]);add(q,GEO.sph(.09,8,6),col,"e",[0,-.25,0]);q.position.y=I.h+.9;return q}
 function flipOver(I){const m=I.model,par=m.parent;if(par)par.remove(m);m.rotation.set(Math.PI,0,.05);m.position.set(0,0,0);const b=mbox(m);m.position.set(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);if(par)par.add(m)}
 /* a tall flat thing (curtain, door, wardrobe, shelf) falls FORWARD onto its face, toward whoever is in front of it, and comes to rest leaning on them (about 75 deg) */
@@ -247,6 +257,8 @@ function lyingRot(I,a){// rotate the model onto its side and lift it so its lowe
  const flat=h0>0&&bh>h0*1.25;   // a plate, a tray, a sheet of papers is already lying down: it spills where it is, only tilted, never stood on its rim
  m.rotation.set(0,flat?0:best,flat?Math.sign(z)*.09:z,"ZYX");m.position.set(0,0,0);mbox(m,b);if(!b.isEmpty()&&isFinite(b.min.y))m.position.set(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);if(par)par.add(m)}
 const isP=I=>I.fam==="person",isA=I=>I.fam==="animal",isV=I=>I.fam==="vehicle";
+// (a camp fire that is lit has flames: low ones round whatever is cooking on it)
+function hearth(I,anim){const L=new T.PointLight(0xffa83e,1.7,8,1.6);L.position.set(0,.9,.7);I.layer.add(L);anim.flick=L;[[-.42,.3],[0,.5],[.42,.3]].forEach(([x,z],i)=>em(I,"fire",[x,.2,z],{s:i===1?.62:.5}));em(I,"smoke",[0,1.7,-.2],{s:.5})}
 function setState(I,st){clearLayer(I);const R=I.R,m=I.model,h=I.h,w=I.w,bs=I.bs||1;I.st=st;m.position.set(0,0,0);m.rotation.set(0,0,0,"XYZ");m.scale.setScalar(bs);
  if(I.R.root)I.R.root.position.set(0,0,0);
  if(R.own)for(const k in R.own)R.own[k](0);
@@ -278,7 +290,7 @@ function setState(I,st){clearLayer(I);const R=I.R,m=I.model,h=I.h,w=I.w,bs=I.bs|
   case"flooded":{if(I.under){/* (up there: it pours down) */const q=I.under,s=I.g.scale.x||1;for(let i=-1;i<2;i++)em(I,"drip",[q.x/s+i*.5,q.y0/s,q.z/s],{col:I.liq,h:(q.fl-.1)/s,spread:.7/s});const p=puddle(I,I.liq,.5,q.x/s,q.z/s+.2);p.position.y=(q.y0-q.fl+.03)/s;anim.grow={m:p,to:2.3/s};break}
    // water stands round it: a pool with a wavy shore, foam along its edge, and rings that run outward
    const c=I.liq&&I.liq!==0x6fc3ff&&I.liq!==0x9fd8ff?I.liq:0x3a8fd8,rx=Math.max(1.6,w*.82),rz=Math.max(1.15,I.wz*.8+.45),q=I.ph,sh=k=>{const P=[];for(let i=0;i<30;i++){const a=i/30*6.2832,r=k*(1+.09*Math.sin(a*3+q)+.06*Math.sin(a*5+q*2.3)+.04*Math.sin(a*8+q));P.push([+(Math.cos(a)*r*rx).toFixed(3),+(Math.sin(a)*r*rz).toFixed(3)])}return P};
-   const fg=grp(I.layer),wv=add(fg,GEO.shape(sh(1),1),c,"w",[0,.5,0],[-Math.PI/2,0,0]),fm=add(fg,GEO.shape(sh(1.06),.3),0xe6f4ff,"",[0,.15,0],[-Math.PI/2,0,0]);wv.castShadow=fm.castShadow=false;
+   const fg=grp(I.layer),wv=add(fg,GEO.shape(sh(1),1),c,"w",[0,.5,0],[-Math.PI/2,0,0]),fm=add(fg,GEO.shape(sh(1.06),.3),0xe6f4ff,"",[0,.15,0],[-Math.PI/2,0,0]);wv.userData.wet=fm.userData.wet=1;wv.castShadow=fm.castShadow=false;
    const rg=[0,1,2].map(i=>{const m=add(I.layer,GEO.tor(1,.022),0xf4faff,"",[0,0,0],[-Math.PI/2,0,0]);m.castShadow=false;return m});anim.flood={m:fg,rg,rx:rx*.86,rz:rz*.86,to:Math.max(.16,Math.min(.95,h*.4))};em(I,"bubbles",[0,.2,0],{s:.9});break}
   case"frozen":{const ice=add(I.layer,GEO.rbox(I.wx*1.15+.3,h*1.1+.2,I.wz*1.15+.3,.12),0xbfe8ff,"i",[0,(h*1.1+.2)/2,0]);ice.castShadow=false;em(I,"breath",[0,h+.2,0],{s:2});break}
   case"floating":anim.float=1;break;
@@ -293,7 +305,7 @@ function setState(I,st){clearLayer(I);const R=I.R,m=I.model,h=I.h,w=I.w,bs=I.bs|
   case"empty":if(R.bare&&R.open)R.open(1);if(!R.nq)qmark(I,0xffd23a);break;
   case"hot":{const L=new T.PointLight(0xff3a1a,1.6,6,1.6);L.position.set(0,h*.6,.8);I.layer.add(L);em(I,"heat",[0,h,0],{s:1.2});em(I,"steam",[0,h,0],{s:.8});break}
   case"off":if(R.power)R.power(0);break;
-  case"on":if(R.power)R.power(1);break;
+  case"on":if(R.power)R.power(1);if(R.fireIdle)hearth(I,anim);break;
   case"jammed":anim.shake=.5;qmark(I,0xff4b5c);em(I,"smoke",[0,h,0],{s:.4});break;
   case"exploded":{m.visible=true;if(R.pop){em(I,"confetti",[0,0,0],{s:.55});break}/* (it bursts in its own way: tick) */const kids=[];
    // (a thing baked into one mesh is built once more in loose pieces, and those fly)

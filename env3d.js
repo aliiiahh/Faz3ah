@@ -162,8 +162,8 @@ MD3.env=function(scene,place,time,weather,fx,dark,has,view){const T=MD3.T,H=MD3.
  const light=(c,i,p,d)=>{const q=new T.PointLight(c,i,d||14,1.6);q.position.set(p[0],p[1],p[2]);root.add(q);E.lights.push([q,i]);return q};
  /* a thing of the props cupboard standing in the set (never the one the scene is about) */
  const put=(k,x,z,ry,s,opt)=>{const f=MD3.KB[k];if(!f||hs.has(k)&&!TWICE.test(k))return null;let R;try{R=f(H,Object.assign({},opt||{}))}catch(e){return null}const g=R.g;g.position.set(x,(opt&&opt.y)||0,z);g.rotation.y=ry||0;if(s)g.scale.setScalar(s);root.add(g);if(R.power)lamp(k=>R.power(k&&(night||(opt&&opt.on))?1:0));if(R.tick)E.ticks.push(t=>R.tick(t,"idle"));return R};
- const ground=(k,o)=>{o=o||{};const q=FLOOR[k],out=o.out,w=out?150:44,d=out?130:42,t=floorTex(T,k).clone();t.needsUpdate=true;t.repeat.set(w/q[0],d/q[1]);own.push(t);const m=MD3.std({map:t,color:o.c==null?0xffffff:o.c,roughness:o.shiny?.2:.9});own.push(m);const g=mesh(new T.PlaneGeometry(w,d),m,[0,0,out?-10:4],[-PI/2,0,0]);g.receiveShadow=true;return g};
- const strip=(k,w,d,x,y,z,c)=>{const q=FLOOR[k],t=floorTex(T,k).clone();t.needsUpdate=true;t.repeat.set(w/q[0],d/q[1]);own.push(t);const m=MD3.std({map:t,color:c==null?0xffffff:c});own.push(m);const g=mesh(new T.PlaneGeometry(w,d),m,[x,y,z],[-PI/2,0,0]);g.receiveShadow=true;return g};
+ const ground=(k,o)=>{o=o||{};const q=FLOOR[k],out=o.out,w=out?150:44,d=out?130:42,t=floorTex(T,k).clone();t.needsUpdate=true;t.repeat.set(w/q[0],d/q[1]);own.push(t);const m=MD3.std({map:t,color:o.c==null?0xffffff:o.c,roughness:o.shiny?.2:.9});own.push(m);const g=mesh(new T.PlaneGeometry(w,d,Math.ceil(w/11),Math.ceil(d/11)),m,[0,0,out?-10:4],[-PI/2,0,0]);g.receiveShadow=true;return g};
+ const strip=(k,w,d,x,y,z,c)=>{const q=FLOOR[k],t=floorTex(T,k).clone();t.needsUpdate=true;t.repeat.set(w/q[0],d/q[1]);own.push(t);const m=MD3.std({map:t,color:c==null?0xffffff:c});own.push(m);const g=mesh(new T.PlaneGeometry(w,d,Math.ceil(w/11),Math.ceil(d/11)),m,[x,y,z],[-PI/2,0,0]);g.receiveShadow=true;return g};
  /* outside: the sky, its sun or moon, birds, and the horizon */
  const sky=(far)=>{E.indoor=false;const m=new T.MeshBasicMaterial({map:skyTex(T,TI,weather),side:T.BackSide,fog:false,depthWrite:false});own.push(m);const s=mesh(new T.SphereGeometry(95,32,20),m,[0,0,0]);s.renderOrder=-2;E.ticks.push(t=>{s.rotation.y=t*.0016});
   const orb=(r,c,p)=>{const m2=new T.MeshBasicMaterial({color:c,fog:false});own.push(m2);mesh(new T.SphereGeometry(r,24,16),m2,p)};
@@ -368,6 +368,6 @@ MD3.env=function(scene,place,time,weather,fx,dark,has,view){const T=MD3.T,H=MD3.
  let on=1;E.dim=k=>{k=max(0,min(1,k));hemi.intensity=(LB.h+(LD.h-LB.h)*k)*wh;sun.intensity=(LB.s+(LD.s-LB.s)*k)*ws;fill.intensity=(ind?.36:.3)*(1-.45*k);rim.intensity=TM.ri*(1-.5*k);sun.color.copy(LB.c).lerp(LD.c,k);E.lights.forEach(([q,i])=>{q.intensity=i*(1-k)});BK3.IN.value=.36-.33*k;const o=k<.5?1:0;if(o!==on){on=o;E.off=!o;E.sw.forEach(f=>f(o))}};E.dim(dark?1:0);E.dark=!!dark;
  scene.fog=fogc&&!(ind&&weather==="rain")?new T.Fog(fogc,ind?9:weather==="fog"?13:12,ind?40:weather==="fog"?46:weather==="rain"?95:58):new T.Fog(ind?0x000000:TM.fog,ind?60:48,ind?120:150);
  E.update=t=>{E.ticks.forEach(f=>f(t))};
- E.dispose=()=>{scene.remove(root);own.forEach(o=>o.dispose&&o.dispose());scene.fog=null};
+ E.root=root;E.dispose=()=>{scene.remove(root);own.forEach(o=>o.dispose&&o.dispose());scene.fog=null};
  return E};
 })();

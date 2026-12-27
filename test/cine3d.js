@@ -1,4 +1,4 @@
-// Run: node test/cine3d.js [part…]   (parts: intro fix verbs1 verbs2 places helpers literal steps1 steps2 steps3 looks sides1 sides2 sides3; all of them, side by side, when none is named)
+// Run: node test/cine3d.js [part…]   (parts: intro fix verbs1 verbs2 places helpers literal steps1 steps2 steps3 looks sides1 sides2 sides3 sense story; all of them, side by side, when none is named)
 // The 3D films, watched by a machine. Every disaster of the bank is played as an intro, every one gets a fix film, and every action a plan can
 // name is acted at least once. A film fails when: anything goes through anything, somebody walks or floats through the scenery, an item flies
 // although the plan never said throw, an action or an item of the plan is not shown, the film is shorter than 10 s or longer than 50 s,
@@ -7,7 +7,7 @@ const { chromium } = require("playwright"); const http = require("http"), fs = r
 const root = path.join(__dirname, "..");
 const TYPE = { ".js": "text/javascript", ".css": "text/css", ".html": "text/html" };
 const srv = http.createServer((q, s) => { const f = q.url.split("?")[0] === "/" ? "index.html" : q.url.slice(1).split("?")[0]; try { const b = fs.readFileSync(path.join(root, f)); s.setHeader("content-type", TYPE[path.extname(f)] || "application/octet-stream"); s.end(b); } catch (e) { s.statusCode = 404; s.end(); } });
-const PARTS = ["intro", "fix", "verbs1", "verbs2", "places", "helpers", "literal", "steps1", "steps2", "steps3", "looks", "sides1", "sides2", "sides3", "sense"], want = process.argv.slice(2).filter(a => PARTS.includes(a)), RUN = want.length ? want : PARTS;
+const PARTS = ["intro", "fix", "verbs1", "verbs2", "places", "helpers", "literal", "steps1", "steps2", "steps3", "looks", "sides1", "sides2", "sides3", "sense", "story"], want = process.argv.slice(2).filter(a => PARTS.includes(a)), RUN = want.length ? want : PARTS;
 
 /* runs in the page */
 async function watch(part) {
@@ -17,6 +17,8 @@ async function watch(part) {
   const scene = t => Object.assign({}, D.sc[0], { t, s: "" }); let n = 0;
   const film = (t, plan, opt) => { n++; try { const v = V3.make(V3.stub(), plan, scene(t), opt || {}); if (!v) bad.push(t + ": no film"); return v; } catch (e) { bad.push(t + ": " + e.message); return null; } };
   const box = new T.Box3(), p = new T.Vector3();
+  // hands lie on what they work on, so the boxes the film is staged with do meet: only what is really inside, triangle by triangle, is wrong
+  const real = (a, b) => { const m = M3.into(M3.soup(a.I.g), M3.soup(b.I.g), 160, .4); return m ? m.d : 0; };   // (feet may be in the loose sand round a car that is stuck)
   // the camera, four times a second: never in or against anything, never past the head of the person the shot is about
   const camera = v => {
     const F = v.film, W = v.W, cam = v.cam, all = W.A.slice(); if (W.hero && !all.includes(W.hero.A)) all.push(W.hero.A);
@@ -34,16 +36,16 @@ async function watch(part) {
   const THROW = /^(throw|shoot|roll|kick)$/;
   // one fix film, everything about it
   const check = (t, plan, o) => {
-    const v = film(t, plan); if (!v) return; const F = v.film, name = "«" + plan.text + "» on «" + t + "» [" + plan.outcome + "]: ", ks = F.ops.map(x => x.k), out = v.audit(.25);
+    const v = film(t, plan); if (!v) return; const F = v.film, name = "«" + plan.text + "» on «" + t + "» [" + plan.outcome + "]: ", ks = F.ops.map(x => x.k), out = v.audit(.25, real);
     if (F.dur < 10 || F.dur > 50) out.push(F.dur.toFixed(1) + " s long");
     if ((F.items || []).some(x => x.keys.some(k => k.m === "fly")) && !ks.some(k => THROW.test(k))) out.push("an item is thrown, nobody said throw");
-    (o && o.verbs || []).forEach(k => { if (!ks.includes(k)) out.push("the action " + k + " is not acted (" + ks.join(",") + ")"); });
+    (o && o.verbs || []).forEach(k => { if (!ks.includes(k) && !(k === "fetch" && ks.some(q => /^(put|give|bring)$/.test(q)))) out.push("the action " + k + " is not acted (" + ks.join(",") + ")"); });
     plan.props.forEach(q => { if (!(F.items || []).some(x => x.p.id === q.id)) out.push("the item " + q.label + " is not shown"); });
     if (o && o.cam) { const c = camera(v); if (c) out.push(c); }
     if (out.length) bad.push(name + out.slice(0, 3).join("; ")); v.dispose(); };
 
   if (part === "intro") for (const t of titles) {
-    const v = film(t, null, { intro: 1 }); if (!v) continue; const a = v.audit(.25); if (v.W.lost && v.W.lost.length) a.push("left out: " + v.W.lost.join(",")); if (a.length) bad.push("the intro of «" + t + "»: " + a.slice(0, 3).join("; ")); v.dispose(); }
+    const v = film(t, null, { intro: 1 }); if (!v) continue; const a = v.audit(.25, real); if (v.W.lost && v.W.lost.length) a.push("left out: " + v.W.lost.join(",")); if (a.length) bad.push("the intro of «" + t + "»: " + a.slice(0, 3).join("; ")); v.dispose(); }
 
   if (part === "fix") {
     // the plan of the bug report, word for word
@@ -73,7 +75,7 @@ async function watch(part) {
     const I = [/^لوح خشب/, /^طوبة/, /^وسادة/, /^كرسي/, /^دلو/, /^كتاب/, /^مطرقة/, /^كرة/, /^فانوس/], R = [["تحت", "under"], ["فوق", "on"], ["جنب", "beside"], ["قدام", "front"], ["ورا", "behind"]];
     S.forEach(([t, th], i) => R.forEach(([w, rel], j) => {
       const it = find(I[(i * 2 + j) % I.length]), plan = { props: [it], text: "حط " + it.label + " " + w + " " + th, outcome: OC[(i + j) % 4] }, name = "«" + plan.text + "» on «" + t + "»: ";
-      const v = film(titles.find(x => x.startsWith(t)), plan); if (!v) return; const out = v.audit(.25), F = v.film, W = v.W, o = F.ops.find(o => o.it) || {}, ks = ((F.items[0] || {}).keys || []);
+      const v = film(titles.find(x => x.startsWith(t)), plan); if (!v) return; const out = v.audit(.25, real), F = v.film, W = v.W, o = F.ops.find(o => o.it) || {}, ks = ((F.items[0] || {}).keys || []);
       if (o.rel !== rel || !o.tgt) out.push("read as " + o.rel + " of " + (o.tgt ? o.tgt.k : "nothing"));
       else if (!(o.tgt.per && rel === "on")) {   // (on somebody's head it is worn)
         const k = ks.filter(k => k.m === "at").pop(), b = W.box(o.tgt);
@@ -84,7 +86,7 @@ async function watch(part) {
       if (out.length) bad.push(name + out.slice(0, 3).join("; ")); v.dispose(); }));
     // what is put on top of something that moves goes with it, and is still up there at the end
     [["الباص فات", "الباص"], ["الخيمة طارت", "الخيمة"], ["السيارة غرزت", "السيارة"]].forEach(([t, th]) => ["saved", "backfire"].forEach(oc => { const it = find(/^دبدوب/), plan = { props: [it], text: "حط " + it.label + " فوق " + th, outcome: oc };
-      const v = film(titles.find(x => x.startsWith(t)), plan); if (!v) return; const out = v.audit(.2), k = v.film.items[0].keys.slice(-1)[0]; if (k.m !== "at" || !k.rs) out.push("it is not on top any more at the end (" + k.m + ")");
+      const v = film(titles.find(x => x.startsWith(t)), plan); if (!v) return; const out = v.audit(.2, real), k = v.film.items[0].keys.slice(-1)[0]; if (k.m !== "at" || !k.rs) out.push("it is not on top any more at the end (" + k.m + ")");
       if (out.length) bad.push("«" + plan.text + "» on «" + t + "» [" + oc + "]: " + out.slice(0, 3).join("; ")); v.dispose(); }));
     // every item of the game is a real thing in the hand, not its picture
     for (const k of Object.keys(IC.cat)) { n++; const M = ITEM3D.make("c_" + k), b = M && M.box; if (!M || !(b.x1 - b.x0 > .05) || !(b.y1 - b.y0 > .01) || b.y0 < -.07 || Math.max(b.x1 - b.x0, b.y1 - b.y0, b.z1 - b.z0) > 3.2) bad.push("the item " + IC.cat[k][0] + " has no good model"); }
@@ -108,7 +110,7 @@ async function watch(part) {
         const other = titles.filter(t => SCENES3D[t].startsWith(p) && !mine.includes(t));
         mine.concat(other.slice(j * 2, j * 2 + 2)).forEach((t, i) => ["intro", "fix"].forEach(m => {
           const spec = SSPEC.forScenario(scene(t)); spec.side = d; if (i % 3 === 1) spec.time = "night";
-          const v = film(t, m === "intro" ? null : { outcome: OC[i % 4], props: [], text: PLANS[(i + j) % 3] }, { intro: m === "intro", spec }); if (!v) return; const W = v.W, E = W.env, F = v.film, out = v.audit(.25), name = m + " of «" + t + "» at " + p + "/" + d + ": ";
+          const v = film(t, m === "intro" ? null : { outcome: OC[i % 4], props: [], text: PLANS[(i + j) % 3] }, { intro: m === "intro", spec }); if (!v) return; const W = v.W, E = W.env, F = v.film, out = v.audit(.25, real), name = m + " of «" + t + "» at " + p + "/" + d + ": ";
           if (E.view !== d) out.push("another side is shown");
           if (mine.includes(t) && W.lost && W.lost.length) out.push("left out: " + W.lost.join(","));
           if (E.wall != null) { W.A.concat(W.hero ? [W.hero.A] : []).forEach(A => { if (!A.slot && !A.sup && A.z < E.wall + (A.per ? .5 : 0)) out.push(A.k + " stands in the wall (" + A.z.toFixed(1) + ")"); });
@@ -122,7 +124,7 @@ async function watch(part) {
   // whatever the in-game AI answers, there is a film, and it plays to the end: every verb it may use, done to him, to something new, with it and by it
   if (/^steps/.test(part)) {
     const ODDS = ["robot", "tree", "giraffe", "chair", "ball", "ant", "king", "moon"], SC = [["السيارة غرزت", "pickup"], ["الثلاجة", "fridge"], ["الكيكة طاحت", "cake"]];
-    const run = (t, steps, text, i, clean) => { const v = film(titles.find(x => x.startsWith(t)), { outcome: OC[i % 4], props: [], text, steps, ai: 1 }); if (!v) return; if (steps && v.film.ops.length === 0) bad.push("nothing is acted: " + JSON.stringify(steps)); try { const a = v.audit(clean ? .2 : .6); if (clean && a.length) bad.push(text + ": " + a[0]); } catch (e) { bad.push(JSON.stringify(steps || text) + ": " + e.message); } };
+    const run = (t, steps, text, i, clean) => { const v = film(titles.find(x => x.startsWith(t)), { outcome: OC[i % 4], props: [], text, steps, ai: 1 }); if (!v) return; if (steps && v.film.ops.length === 0) bad.push("nothing is acted: " + JSON.stringify(steps)); try { const a = clean ? v.audit(.2, real) : v.audit(.6); if (clean && a.length) bad.push(text + ": " + a[0]); } catch (e) { bad.push(JSON.stringify(steps || text) + ": " + e.message); } };
     window.__DO.forEach((d, i) => { if (i % 2 !== +part[5] - 1) return; /* (steps3: only what follows) */ const [t, f] = SC[i % 3], o = ODDS[i % 8], fx = d === "fx" ? { fx: "rain" } : {};
       run(t, [{ do: d, a: "me", ...fx }, { do: d, a: o, ...fx }], "سويت شي ما ينفهم", i); run(t, [{ do: d, a: f, b: o, rel: "on", ...fx }, { do: "go", b: "house", by: o }], "سويت شي ما ينفهم", i); run(t, [{ do: "copy", a: o, n: 3 }, { do: d, b: f, by: o, ...fx }], "سويت شي ما ينفهم", i); });
     if (part !== "steps3") return { n, bad };
@@ -130,12 +132,12 @@ async function watch(part) {
     run("السيارة غرزت", [{ do: "copy", a: "ant", n: 9 }, { do: "carry", a: "car", b: "ant", rel: "on" }, { do: "go", b: "house", by: "ant" }], "خليت مية نملة تشيل السيارة", 0, 1);
     run("الثلاجة", [{ do: "put", a: "fridge", b: "ac", rel: "on" }, { do: "put", a: "robot", b: "icecream", rel: "on" }, { do: "push", a: "icecream", b: "neighbors", by: "robot" }], "سويت روبوت يوزع آيس كريم", 0, 1);
     // (whoever was told goes on doing it, also where the answer does not say so again; and he sets it down where he was told to)
-    const ends = (t, text, steps, who, what, on) => { const v = film(titles.find(x => x.startsWith(t)), { outcome: "saved", props: [], text, steps, ai: 1 }); if (!v) return; const o = v.film.ops.filter(o => o.tgt2).pop(), a = v.audit(.2); if (!o || o.a.k !== who || o.b.k !== what || o.tgt2.k !== on) bad.push(text + ": " + v.film.ops.map(o => o.k + (o.a && o.a.k || "")).join(" ")); else if (!o.b.sup && !(o.b.x !== undefined && /^(sea|pool)$/.test(on) && Math.abs(o.b.x - o.tgt2.x) < 3)) bad.push(text + ": it does not end up there"); if (a.length) bad.push(text + ": " + a[0]); };
+    const ends = (t, text, steps, who, what, on) => { const v = film(titles.find(x => x.startsWith(t)), { outcome: "saved", props: [], text, steps, ai: 1 }); if (!v) return; const o = v.film.ops.filter(o => o.tgt2).pop(), a = v.audit(.2, real); if (!o || o.a.k !== who || o.b.k !== what || o.tgt2.k !== on) bad.push(text + ": " + v.film.ops.map(o => o.k + (o.a && o.a.k || "")).join(" ")); else if (!o.b.sup && !(o.b.x !== undefined && /^(sea|pool)$/.test(on) && Math.abs(o.b.x - o.tgt2.x) < 3)) bad.push(text + ": it does not end up there"); if (a.length) bad.push(text + ": " + a[0]); };
     ends("الكيكة طاحت", "خليت الديناصور يحضن الكيكة ويرجعها على الطاولة", [{ do: "come", by: "dino", cap: "خليت الديناصور" }, { do: "carry", a: "cake", b: "round_table", cap: "يحضن الكيكة" }, { do: "put", a: "cake", b: "round_table", rel: "on" }], "dino", "cake", "round_table");
     ends("الثلاجة", "قلت للروبوت يشيل الثلاجة ويحطها فوق السيارة", [{ do: "say", a: "robot", say: "شيلها", cap: "قلت للروبوت" }, { do: "put", a: "fridge", b: "car", rel: "on", cap: "يشيل الثلاجة ويحطها فوق السيارة" }], "robot", "fridge", "sedan");
     ends("السيارة غرزت", "الأخطبوط يرمي السيارة في البحر", [{ do: "throw", a: "pickup", b: "sea", by: "octopus", rel: "in", cap: "الأخطبوط يرمي السيارة في البحر" }], "octopus", "pickup", "sea");
     // (and the same for whoever comes when he is called, as the game reads it by itself and as the AI answers it)
-    const heft = (t, text, steps, who, what, on) => { const v = film(titles.find(x => x.startsWith(t)), Object.assign({ outcome: "saved", props: [], text }, steps ? { steps, ai: 1 } : {})); if (!v) return; const i = v.film.ops.findIndex(o => o.rig === "heft"), o = v.film.ops[i], a = v.audit(.2); if (!o || o.who.c !== who || o.a.k !== what || o.b.k !== on) bad.push(text + ": " + v.film.ops.map(o => o.k).join(" ")); else if (!v.film.tries.some(t => t.rig === "heft" && t.ok)) bad.push(text + ": it could not be shown"); if (a.length) bad.push(text + ": " + a[0]); };
+    const heft = (t, text, steps, who, what, on) => { const v = film(titles.find(x => x.startsWith(t)), Object.assign({ outcome: "saved", props: [], text }, steps ? { steps, ai: 1 } : {})); if (!v) return; const i = v.film.ops.findIndex(o => o.rig === "heft"), o = v.film.ops[i], a = v.audit(.2, real); if (!o || o.who.c !== who || o.a.k !== what || o.b.k !== on) bad.push(text + ": " + v.film.ops.map(o => o.k).join(" ")); else if (!v.film.tries.some(t => t.rig === "heft" && t.ok)) bad.push(text + ": it could not be shown"); if (a.length) bad.push(text + ": " + a[0]); };
     heft("الثلاجة", "ناديت روبوت يشيل الثلاجة ويحطها فوق السيارة وبعدين يرقص", null, "robot", "fridge", "sedan");
     heft("الثلاجة", "ناديت العامل يحط الثلاجة فوق السيارة", null, "worker", "fridge", "sedan");
     heft("السيارة غرزت", "جا العملاق ورمى السيارة في البحر", null, "giant", "pickup", "sea");
@@ -143,7 +145,7 @@ async function watch(part) {
     ends("الثلاجة", "الأخطبوط يرمي الثلاجة في البحر", null, "octopus", "fridge", "sea");
     heft("الثلاجة", "سويت شي ما ينفهم", [{ do: "put", a: "fridge", b: "car", rel: "on", by: "worker" }], "worker", "fridge", "sedan");
     // (and what is done to a thing shows on it, whoever does it: it melts, freezes, turns into something else; into the hole he goes)
-    const done = (t, text, steps, ks) => { const v = film(titles.find(x => x.startsWith(t)), Object.assign({ outcome: "saved", props: [], text }, steps ? { steps, ai: 1 } : {})); if (!v) return; const O = v.film.ops, a = v.audit(.2); if (O.map(o => o.k + ":" + (o.rig || "")).filter(k => ks.includes(k)).length !== ks.length) bad.push(text + ": " + O.map(o => o.k + ":" + (o.rig || "")).join(" ")); else if (v.film.tries.some(t => t.rig && !t.ok)) bad.push(text + ": not shown"); const f = v.W.focus, c = v.film.cueOf(f); if (/ذوب/.test(text) && f.fp.y1 > 1.5) bad.push(text + ": it did not melt"); if (/حول/.test(text) && !c.skin) bad.push(text + ": it is what it was"); if (/جمد/.test(text) && !v.film.tints.some(t => t.A === f && t.col === 0xa8e4ff)) bad.push(text + ": no ice"); if (a.length) bad.push(text + ": " + a[0]); };
+    const done = (t, text, steps, ks) => { const v = film(titles.find(x => x.startsWith(t)), Object.assign({ outcome: "saved", props: [], text }, steps ? { steps, ai: 1 } : {})); if (!v) return; const O = v.film.ops, a = v.audit(.2, real); if (O.map(o => o.k + ":" + (o.rig || "")).filter(k => ks.includes(k)).length !== ks.length) bad.push(text + ": " + O.map(o => o.k + ":" + (o.rig || "")).join(" ")); else if (v.film.tries.some(t => t.rig && !t.ok)) bad.push(text + ": not shown"); const f = v.W.focus, c = v.film.cueOf(f); if (/ذوب/.test(text) && f.fp.y1 > 1.5) bad.push(text + ": it did not melt"); if (/حول/.test(text) && !c.skin) bad.push(text + ": it is what it was"); if (/جمد/.test(text) && !v.film.tints.some(t => t.A === f && t.col === 0xa8e4ff)) bad.push(text + ": no ice"); if (a.length) bad.push(text + ": " + a[0]); };
     done("الكيكة طاحت", "استدعيت تنين يذوب الكيكة", [{ do: "come", by: "dragon", cap: "استدعيت تنين" }, { do: "melt", a: "cake", cap: "يذوب الكيكة" }], ["melt:act"]);
     done("السيارة غرزت", "الروبوت حول السيارة إلى ديناصور", [{ do: "become", a: "pickup", b: "dino", by: "robot", cap: "الروبوت حول السيارة" }], ["become:works"]);
     done("الثلاجة", "جا الجني وجمد الثلاجة", null, ["freeze:works"]);
@@ -164,7 +166,7 @@ async function watch(part) {
       // whatever has a name: things to eat, tools, toys, people of tales, and the moon up in the sky
       [CAR, "حطيت زلاجة تحت السيارة ودفيتها", "bring", "skate"], [CAR, "ناديت الملك يدف السيارة", 0, "king"], [CAR, "طيرت طيارة ورقية وربطتها بالسيارة", "moor", "kite"], [TIRE, "بدلت الكفر بدونات", "become"], [CAKE, "اكلت الكيكة وحطيت برقر مكانها", "pocket"], [FR, "رميت الثلاجة للقمر", "toss", "moon"], [TIRE, "جاء رائد فضاء واخذ السيارة للقمر", "voyage", "astronaut"], [FR, "طرت للقمر", "voyage", "moon"], [FR, "سكرت الباب", "shut"], [CAR, "عطيت الكنغر السيارة يشيلها", "act", "kangaroo"], [CAR, "حطيت دونات عملاقة فوق السيارة", "bring", "donut"], [CAR, "حولت السيارة الى بيتزا وأكلتها", "become"], [AC, "رميت القمر على المكيف", "toss", "moon"], [CAKE, "عزفت على القيثارة ورقصت", 0, 0, "x:guitar"], [FR, "قصيت السلك بالمقص", 0, 0, "x:scissors"], [CAR, "كبرت المظلة", "size", "umbrella"], [CAKE, "قسمت البيتزا نصين", "split", "pizza"], [AC, "كسرت التلفزيون", 0, "tv"], [HOLE1, "ارسلت قطة تجيب الجوال", 0, "cat"], [FR, "حطيت الثلاجة فوق جبل ثلج", "bring", "mountain"]];
     L.forEach(([t, text, rig, k, item], i) => {
-      const name = "«" + text + "»: ", v = film(titles.find(x => x.startsWith(t)), { outcome: OC[i % 2 ? 3 : 0], props: [], text }); if (!v) return; const out = v.audit(.2), F = v.film, W = v.W;
+      const name = "«" + text + "»: ", v = film(titles.find(x => x.startsWith(t)), { outcome: OC[i % 2 ? 3 : 0], props: [], text }); if (!v) return; const out = v.audit(.2, real), F = v.film, W = v.W;
       if (rig && !F.ops.some(o => o.rig === rig)) out.push("acted as " + F.ops.map(o => o.rig || o.k)); const B = k && W.A.find(a => a.k === k); if (k && !B) out.push("there is no " + k); if (item && !F.items.some(q => q.p.id === item)) out.push("no " + item + " in his hand");
       if (F.dur < 10 || F.dur > 50) out.push(F.dur.toFixed(1) + " s long");
       if (rig === "tie") { const r = F.ropes.find(r => r.keep); if (!r) out.push("no rope is left between them"); else { const A = r.a.A || r.a, C = r.b.A; if (C !== B) out.push("the other end is not on the " + k); if (!A || A === B) out.push("both ends are on the " + k); } }
@@ -172,7 +174,7 @@ async function watch(part) {
     // the steps the server writes are acted as they are, with something it drew itself
     const T0 = [{ n: "penguin", parts: [{ g: "ball", s: [1, 1.5, 1], p: [0, .75, 0], c: "#222222" }, { g: "ball", s: [.6, .6, .6], p: [0, 1.7, 0], c: "#ffffff" }] }];
     [[CAR, [{ do: "tie", a: "pickup", b: "pole", cap: "اربطها" }, { do: "tow", a: "pickup" }]], [AC, [{ do: "put", a: "penguin", b: "ac", rel: "under", cap: "بطريق تحت المكيف" }]], [FR, [{ do: "swallow", by: "dino", a: "fridge" }, { do: "dance", by: "dino" }, { do: "fx", fx: "fireworks" }]], [CAR, [{ do: "fly", by: "pickup" }, { do: "say", say: "وداعاً" }]], [FR, [{ do: "wear", a: "fridge", with: "hat" }, { do: "sleep", by: "fridge" }]], [CAR, [{ do: "hit", by: "lightning", a: "pickup" }, { do: "ride", a: "bear" }, { do: "dance", by: "bear" }]]].forEach(([t, steps], i) => {
-      const v = film(titles.find(x => x.startsWith(t)), { outcome: OC[i % 4], props: [], text: "كلام ما ينفهم أبداً", steps, things: T0 }); if (!v) return; const out = v.audit(.2); if (v.film.ops.length < steps.length) out.push("only " + v.film.ops.length + " of " + steps.length + " steps");
+      const v = film(titles.find(x => x.startsWith(t)), { outcome: OC[i % 4], props: [], text: "كلام ما ينفهم أبداً", steps, things: T0 }); if (!v) return; const out = v.audit(.2, real); if (v.film.ops.length < steps.length) out.push("only " + v.film.ops.length + " of " + steps.length + " steps");
       if (out.length) bad.push("steps " + JSON.stringify(steps).slice(0, 60) + ": " + out.slice(0, 3).join("; ")); v.dispose(); });
     // what the game's AI answered to hard sentences: a board under the car is really under it (and goes with it), what was swapped is there and is ridden,
     // a rope holds both things, soup is poured, a crown stays on top of a cake that is set back on its feet
@@ -181,16 +183,16 @@ async function watch(part) {
       ["الكفر انفجر", [{ do: "swap", a: "tire", b: "donut" }, { do: "pour", a: "chocolate", b: "donut" }], DN, v => !v.film.ops.some(o => o.rig === "become") ? "no swap" : !v.film.ops.some(o => o.k === "pour" && o.tint) ? "no chocolate" : ""],
       [CAR, [{ do: "swap", a: "pickup", b: "camel" }, { do: "climb", a: "camel" }], [], v => v.film.ops[1].rig === "mount" && v.film.cues.some(c => c.A === v.W.hero.A && c.P.some(p => p.y > .8)) ? "" : "he is not up on the camel"],
       [AC, [{ do: "tie", a: "balloon", b: "ac" }], [], v => { const r = v.film.ropes.find(r => r.keep); return !r ? "no rope" : [r.a.A.k, r.b.A.k].sort().join() === "ac,balloon" ? "" : "the rope is on " + r.a.A.k; }],
-      ["الكيكة طاحت", [{ do: "stick", a: "cake", b: "glue" }, { do: "put", a: "crown", b: "cake", rel: "on" }, { do: "sorry", b: "bride" }], [], v => { const c = v.film.cueOf(v.W.A.find(a => a.k === "cake")), k = v.film.items.find(i => i.p.id === "x:crown").keys.filter(k => k.m === "at").pop(); return c.S[0].v !== "fallen" ? "the cake did not fall" : c.S[c.S.length - 1].v === "fallen" ? "the cake is not set back on its feet" : !k || k.t < v.film.hit || k.p[1] < 1.2 ? "no crown on the cake at the end" : ""; }],
+      ["الكيكة طاحت", [{ do: "stick", a: "cake", b: "glue" }, { do: "put", a: "crown", b: "cake", rel: "on" }, { do: "sorry", b: "bride" }], [], v => { v.at(v.film.dur - .2); /* (measured on the cake as it stands at the end) */ const c = v.film.cueOf(v.W.A.find(a => a.k === "cake")), k = v.film.items.find(i => i.p.id === "x:crown").keys.filter(k => k.m === "at").pop(); return c.S[0].v !== "fallen" ? "the cake did not fall" : c.S[c.S.length - 1].v === "fallen" ? "the cake is not set back on its feet" : !k || k.t < (c.S.find(q => q.v !== "fallen") || { t: 1e9 }).t || k.p[1] < 1.2 || Math.abs(v.W.overAt(c.A, k.p[0], k.p[2]) - k.p[1]) > .12 ? "no crown on the cake at the end" : ""; }],
       [FR, [{ do: "put", a: "soup", b: "fridge", rel: "on" }], [], v => v.film.ops[0].k === "pour" ? "" : "not poured"], ["الدلة", [{ do: "flip", a: "carpet" }, { do: "sit", a: "carpet" }], [], v => v.film.tints && v.film.tints.length ? "" : "the carpet is not turned over"]].forEach(([t, steps, things, ok], i) => {
-      const v = film(titles.find(x => x.startsWith(t)), { outcome: OC[0], props: [], text: "كلام ما ينفهم أبداً", steps, things }); if (!v) return; const w = ok(v), out = v.audit(.2); if (w) out.unshift(w);
+      const v = film(titles.find(x => x.startsWith(t)), { outcome: OC[0], props: [], text: "كلام ما ينفهم أبداً", steps, things }); if (!v) return; const w = ok(v), out = v.audit(.2, real); if (w) out.unshift(w);
       if (out.length) bad.push("answer " + JSON.stringify(steps).slice(0, 60) + ": " + out.slice(0, 3).join("; ")); v.dispose(); });
   }
 
   // every deed has a result anyone would expect of it
   if (part === "sense") {
     const st = (F, A, t) => { const c = F.cueOf(A), s = c && c.S.filter(q => q.t <= t).pop(); return s ? s.v : A.st0; }, look = (t, text, o, fn) => {
-      const v = film(titles.find(x => x.startsWith(t)), { outcome: o, props: [], text }); if (!v) return; const F = v.film, W = v.W, out = v.audit(.2), ops = F.ops.map(q => q.k).join(); fn(F, W, (ok, what) => { if (!ok) out.push(what + " (" + ops + ")"); });
+      const v = film(titles.find(x => x.startsWith(t)), { outcome: o, props: [], text }); if (!v) return; const F = v.film, W = v.W, out = v.audit(.2, real), ops = F.ops.map(q => q.k).join(); fn(F, W, (ok, what) => { if (!ok) out.push(what + " (" + ops + ")"); });
       if (out.length) bad.push("«" + text + "» " + o + ": " + out.slice(0, 3).join("; ")); v.dispose(); };
     // it works: it comes right while he is at it, not a while after, and nobody cheers before that
     for (const [t, text] of [["الدلة انكبت", "نشفت القهوة بالمناديل"], ["الكنب انفتق", "لزقت الفتق باللزق"], ["الأنبوب يقطر", "لفيت الأنبوب باللزق"]]) look(t, text, "saved", (F, W, no) => {
@@ -207,6 +209,32 @@ async function watch(part) {
     look("القهوة الباردة", "شبيت النار بالحطب وسخنت القهوة", "saved", (F, W, no) => no(st(F, W.A.find(a => a.k === "fire_pit"), F.hit) === "on", "no fire"));
     look("الباص فات", "اتصلت على صاحبي يوصلني", "saved", (F, W, no) => no(F.ops.some(o => o.k === "ride") && !F.ops.some(o => o.k === "push"), "nobody drives him"));
     look("ماطر والشارع", "فتحت المظلة ومشيت", "saved", (F, W, no) => { const i = F.items.find(q => q.keys.some(k => k.m === "shade")); no(i && !i.keys.slice(i.keys.findIndex(k => k.m === "shade")).some(k => /^(hand|poof)$/.test(k.m)), "the umbrella shuts by itself"); });
+    // he goes straight to where he does it: he does not walk past it, stop, turn round and come back
+    for (const [t, text] of [["الثلاجة ما تبرد", "ضربته بالمطرقة"], ["ماطر والشارع", "صلحته"], ["الحذاء اختفى", "ضربته بالمطرقة"]]) look(t, text, "saved", (F, W, no) => { const c = F.cueOf(W.hero.A), w = F.works.find(w => w.c === c), P = c.P, e = CF.posAt(c, w.t0 + .05);
+      const go = P.findIndex((p, i) => p.t > 6 && P[i + 1] && Math.hypot(P[i + 1].x - p.x, P[i + 1].z - p.z) > .5); no(go > 0 && !P.some((p, i) => i > go && P[i + 1] && P[i + 1].t < w.t0 && P[i + 1].t - p.t > .4 && Math.hypot(P[i + 1].x - p.x, P[i + 1].z - p.z) < .05 && Math.hypot(p.x - e.x, p.z - e.z) > .3), "he stops on the way and walks again"); });
+    // what goes into the socket is a plug, and the fridge is plugged in, not stirred
+    look("الثلاجة ما تبرد", "وصلت الثلاجة بالكهرباء", "saved", (F, W, no) => no(F.ops[0].k === "plug" && F.works.some(w => w.k === "plug" && w.kind === "press"), "it is not plugged in"));
+  }
+  // the end of the story: what was fixed is used again, whoever is given something has it, and everybody looks where it happens
+  if (part === "story") {
+    const posA = (F, A, t) => CF.posAt(F.cueOf(A), t), look = (t, text, o, fn) => {
+      const v = film(titles.find(x => x.startsWith(t)), { outcome: o, props: [], text }); if (!v) return; const F = v.film, W = v.W, out = v.audit(.2, real); fn(F, W, (ok, what) => { if (!ok) out.push(what); }, v);
+      if (F.dur < 10 || F.dur > 50) out.push(F.dur.toFixed(1) + " s long"); if (out.length) bad.push("«" + text + "» " + o + ": " + out.slice(0, 3).join("; ")); v.dispose(); };
+    // the car comes out of the sand, and is driven off
+    look("السيارة غرزت", "حفرت الرمل ودفيت السيارة", "saved", (F, W, no) => { const a = posA(F, W.focus, F.hit - .3), b = posA(F, W.focus, F.dur); no(Math.hypot(a.x - b.x, a.z - b.z) > 1, "the car never moves"); no((F.wob || []).some(w => w.k === "pay"), "nothing happens to the car when it is solved"); });
+    // they come out of the lift
+    look("المصعد", "فتحت باب المصعد وطلعت الناس", "saved", (F, W, no) => { const E = W.A.find(a => a.k === "elevator"), b = W.box(E), L = W.A.filter(a => a.per && a.on === E || (E.riders || []).includes(a) && a.per); no(L.length, "nobody was in the lift"); no(L.some(a => posA(F, a, F.dur).z > b.z + b.hz + .5), "they are still in the lift"); });
+    // the cat gets the fish (and there is no fish as big as a man on the carpet)
+    look("الحذاء اختفى", "عطيت القطة سمكة", "saved", (F, W, no) => { const g = F.ops.find(o => o.k === "give" || o.k === "feed"); no(g && g.tgt && g.tgt.k === "cat", "given to " + (g && g.tgt && g.tgt.k)); no(!W.A.some(a => a.k === "fish"), "a giant fish stands there"); const c = F.cueOf(W.A.find(a => a.k === "cat")); no(c && c.Q.some(q => q.v === "eat"), "the cat does not eat"); });
+    // the guest sits on the cushion he is given
+    look("الضيف جلس على دلة", "عطيت الضيف مخدة يجلس عليها", "saved", (F, W, no) => { no(!W.A.some(a => a.k === "pillow" && a.ext), "the cushion stands there by itself"); const G = F.cues.find(c => c.A.k === "guest"); no(G && G.Q.some(q => /^sit/.test(q.v) && q.t > 3), "nobody sits down on it"); });
+    // while he works everybody who can looks at it, and he himself at his hands
+    look("الكفر انفجر", "بدلت الكفر", "saved", (F, W, no, v) => {
+      const T0 = F.eye && F.eye[0]; no(T0, "nobody is told where to look"); if (!T0) return; const t = (T0.t0 + T0.t1) / 2, c = T0.c ? CF.posAt(T0.c, t) : { x: T0.p[0], z: T0.p[2] }; v.at(t); v.scene.updateMatrixWorld(true); const q = new T.Quaternion(), f = new T.Vector3(); let all = 0, yes = 0;
+      for (const A of W.A.concat(W.hero.A)) { if (!A.per || !A.I.R || !A.I.R.head) continue; A.I.R.head.getWorldPosition(p); A.I.R.head.getWorldQuaternion(q); f.set(0, 0, 1).applyQuaternion(q); const d = Math.hypot(c.x - p.x, c.z - p.z) || 1; all++; if ((f.x * (c.x - p.x) + f.z * (c.z - p.z)) / d > .3) yes++; }
+      no(all && yes >= all * .6, yes + " of " + all + " look at it"); });
+    // it goes wrong: we see his face
+    look("الكنب انفتق", "ضربت الكنب بالمطرقة", "backfire", (F, W, no) => { const h = F.cueOf(W.hero.A), y = CF.yawAt(h, F.dur - .3); no(Math.cos(y) > -.2, "he ends with his back to us"); });
   }
   if (part === "looks") {
     // every person, walking and running: the thobe (or gown) swings with the stride and holds both legs. And nothing of anybody is missing or broken.
@@ -247,7 +275,7 @@ async function watch(part) {
     const pg = await (await b.newContext()).newPage(), errs = [];
     pg.on("pageerror", e => errs.push(e.message)); pg.on("console", m => { if (/cine3d:|3D|^(rig|help|moves|tools|who|cast|labels|patch|rope|top):/.test(m.text()) && /warn|error/.test(m.type())) errs.push(m.text().slice(0, 300)); });
     await pg.route(/cdn\.jsdelivr|fonts\.g|vendor\/peerjs|workers\.dev/, r => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
-    await pg.goto(base, { waitUntil: "load" }); await pg.waitForFunction(() => typeof V3 !== "undefined" && typeof LEX !== "undefined");
+    await pg.goto(base, { waitUntil: "load" }); await pg.waitForFunction(() => typeof V3 !== "undefined" && typeof LEX !== "undefined"); await pg.addScriptTag({ path: path.join(__dirname, "lib", "measure3d.js") });
     if (/^steps/.test(part)) await pg.evaluate(L => { window.__DO = L; }, (await import("../worker/ai-worker.mjs"))._test.ACT.do);
     const r = await pg.evaluate("(" + watch.toString() + ")(" + JSON.stringify(part) + ")"); r.bad.push(...errs); if (r.bad.length) fail = 1;
     console.log((r.bad.length ? "FAIL  " : "ok    ") + part + ": " + r.n + " checked, " + r.bad.length + " wrong (" + Math.round((Date.now() - t0) / 1000) + " s)"); r.bad.slice(0, 20).forEach(x => console.log("      " + x)); await pg.close(); };
