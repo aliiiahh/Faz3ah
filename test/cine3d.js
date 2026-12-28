@@ -1,4 +1,4 @@
-// Run: node test/cine3d.js [part…]   (parts: intro fix verbs1 verbs2 places helpers literal steps1 steps2 steps3 looks sides1 sides2 sides3 sense story motion; all of them, side by side, when none is named)
+// Run: node test/cine3d.js [part…]   (parts: intro fix verbs1 verbs2 places helpers literal steps1 steps2 steps3 looks sides1 sides2 sides3 sense deeds story motion; all of them, side by side, when none is named)
 // The 3D films, watched by a machine. Every disaster of the bank is played as an intro, every one gets a fix film, and every action a plan can
 // name is acted at least once. A film fails when: anything goes through anything, somebody walks or floats through the scenery, an item flies
 // although the plan never said throw, an action or an item of the plan is not shown, the film is shorter than 10 s or longer than 50 s,
@@ -7,7 +7,7 @@ const { chromium } = require("playwright"); const http = require("http"), fs = r
 const root = path.join(__dirname, "..");
 const TYPE = { ".js": "text/javascript", ".css": "text/css", ".html": "text/html" };
 const srv = http.createServer((q, s) => { const f = q.url.split("?")[0] === "/" ? "index.html" : q.url.slice(1).split("?")[0]; try { const b = fs.readFileSync(path.join(root, f)); s.setHeader("content-type", TYPE[path.extname(f)] || "application/octet-stream"); s.end(b); } catch (e) { s.statusCode = 404; s.end(); } });
-const PARTS = ["intro", "fix", "verbs1", "verbs2", "places", "helpers", "literal", "steps1", "steps2", "steps3", "looks", "sides1", "sides2", "sides3", "sense", "story", "motion"], want = process.argv.slice(2).filter(a => PARTS.includes(a)), RUN = want.length ? want : PARTS;
+const PARTS = ["intro", "fix", "verbs1", "verbs2", "places", "helpers", "literal", "steps1", "steps2", "steps3", "looks", "sides1", "sides2", "sides3", "sense", "deeds", "story", "motion"], want = process.argv.slice(2).filter(a => PARTS.includes(a)), RUN = want.length ? want : PARTS;
 
 /* runs in the page */
 async function watch(part) {
@@ -200,7 +200,7 @@ async function watch(part) {
     // it does not hold: right for a moment, then wrong again
     look("الكنب انفتق", "لزقت الفتق باللزق", "chaotic_fail", (F, W, no) => { no(F.mode === "fake" || F.mode === "worse", "mode " + F.mode); no(F.cueOf(W.hero.A).Q.some(q => /^(oops|cry)$/.test(q.v)), "he is not sorry"); });
     look("الأطفال حطوا لعبة", "طلعت اللعبة بالملعقة", "saved", (F, W, no) => { const A = W.A.find(a => a.k === "toy"); no(A && !A.sup, "the toy is still in the rice"); });
-    look("الجوال طاح", "نزلت المغناطيس وطلعت الجوال", "saved", (F, W, no) => no(F.ops.length === 1 && F.ops[0].k === "remove" && F.ops[0].it, "the magnet does not pull it out"));
+    look("الجوال طاح", "نزلت المغناطيس وطلعت الجوال", "saved", (F, W, no) => no(F.ops[0].k === "remove" && F.ops[0].it && (F.ops.length === 1 || F.ops.length === 2 && F.ops[1].k === "give" /* back to whoever lost it */), "the magnet does not pull it out"));
     look("الإشارة علقت", "اتصلت على البلدية", "saved", (F, W, no) => no(W.A.some(a => a.help), "nobody comes"));
     look("البالون الكبير", "طلعت السلم ومسكت البالون", "saved", (F, W, no) => no(F.ops.length === 1 && F.ops[0].then && F.items.some(q => /ladder/.test(q.p.id)), "no ladder under him"));
     look("الدبكة ما تمشي", "نشفت الأرض بالمنشفة", "saved", (F, W, no) => { const c = F.cueOf(W.A.find(a => a.k === "puddle")); no((c.hid || []).length, "the puddle is still there"); });
@@ -226,6 +226,35 @@ async function watch(part) {
     look("الثلاجة ما تبرد", "وصلت الثلاجة بالكهرباء", "saved", (F, W, no) => no(F.ops[0].k === "plug" && F.works.some(w => w.k === "plug" && w.kind === "press"), "it is not plugged in"));
   }
   // the end of the story: what was fixed is used again, whoever is given something has it, and everybody looks where it happens
+  // deeds that need more than "stand at it and work": each is acted the way it is really done
+  if (part === "deeds") {
+    const look = (t, text, fn) => { const v = film(titles.find(x => x.startsWith(t)), { outcome: "saved", props: [], text }); if (!v) return; const F = v.film, W = v.W, out = v.audit(.2, real), h = F.cueOf(W.hero.A);
+      try { fn(F, W, (ok, what) => { if (!ok) out.push(what + " (" + F.ops.map(q => q.k).join() + ")"); }, h, v); } catch (e) { out.push(e.message); } if (F.dur > 50) out.push(F.dur.toFixed(1) + " s long"); if (out.length) bad.push("«" + text + "»: " + out.slice(0, 3).join("; ")); v.dispose(); };
+    const faces = (c, t, x, z) => { const q = CF.posAt(c, t), y = CF.yawAt(c, t), dx = x - q.x, dz = z - q.z, d = Math.hypot(dx, dz) || 1; return (Math.sin(y) * dx + Math.cos(y) * dz) / d; }, poses = (c, re) => c.Q.some(q => re.test(q.v));
+    // a tent peg: set on its point, driven in blow by blow (once, however it was said), a rope from the tent to it
+    for (const text of ["أدق وتد للخيمة", "أثبت أطراف الخيمة بأوتاد قوية وأدقها بالشاكوش", "أغرز الأوتاد في الرمل"]) look("الخيمة طارت", text, (F, W, no, h) => {
+      const A = W.A.find(a => a.k === "peg"), c = A && F.cueOf(A); no(A && c, "no peg"); if (!c) return; const y = (c.tf || []).map(q => q.y); no(y.length > 4 && y.every((q, i) => !i || q <= y[i - 1] + 1e-6) && y[y.length - 1] < -.3, "it does not go in"); no(F.ropes.some(r => r.b.A === A), "no rope to it");
+      no(F.works.filter(w => w.c === h && w.k === "hammer").length === 1, "hammered twice"); const w = F.works.find(w => w.k === "hammer"); no(w && faces(h, w.t0 + .6, c.P[0].x, c.P[0].z) > .5, "he does not look at it"); });
+    // a car is pushed from behind, on its feet and with both hands on it, not from beside
+    look("السيارة غرزت", "أدف السيارة", (F, W, no, h) => { const w = F.works.find(w => w.c === h && w.kind === "push" || w.c === h && w.k === "push"), A = W.focus, b = W.box(A), p = w && CF.posAt(h, w.t0 + .3); no(w, "nobody pushes"); if (w) { const u = W.ext(b, 1, 0), v = Math.abs(p.x - b.x); no(v > u * .8, "he pushes from the side"); no(faces(h, w.t0 + .4, b.x, b.z) > .9, "he does not face it"); } });
+    // the people in the elevator walk out of it when the door is open
+    look("المصعد علق", "أفتح الباب بالعتلة", (F, W, no) => { const L = F.cues.filter(c => c.A.per && c.A.sup && c.A !== W.hero.A), e = W.focus, b = W.box(e); no(L.length, "nobody was in it"); no(L.filter(c => CF.posAt(c, F.dur - .5).z > b.z + W.ext(b, 0, 1)).length >= 1, "they stay in it"); });
+    // the civil defence brings no hose to what does not burn, and does to what does
+    look("المصعد علق", "أتصل على الدفاع المدني", (F, W, no) => no(!F.ops.some(o => /^(spray|extinguish)$/.test(o.k)), "they hose the elevator"));
+    look("الرز احترق", "أتصل على الدفاع المدني", (F, W, no) => no(F.ops.some(o => /^(spray|extinguish)$/.test(o.k)), "they do not put it out"));
+    // he looks at what he sweeps and puts the cream on
+    look("الكيكة طاحت", "أجمع الكيكة وأزينها بالكريمة", (F, W, no, h) => { const L = F.works.filter(w => w.c === h), c = F.cueOf(W.focus); no(L.length, "no work"); for (const w of L) { const t = (w.t0 + w.t1) / 2, q = CF.posAt(c, t), f = faces(h, t, q.x, q.z); no(f > .1, "his back to it while he does " + w.k + " " + f.toFixed(2)); } });
+    // a boat, a bicycle and a taxi carry him; what is lifted out of the drain is lifted out by hand; clothes go back into the bag
+    look("ماطر والشارع", "أركب القارب وأعدي", (F, W, no) => no(W.A.some(a => a.k === "boat") && F.ops[0].k === "ride", "no boat"));
+    look("الباص فات", "أوقف تاكسي وألحق الباص", (F, W, no) => no(W.A.some(a => a.k === "taxi") && F.ops.some(o => o.k === "ride"), "no taxi"));
+    look("الباص فات", "ألحقه بالدراجة", (F, W, no) => no(W.A.some(a => a.k === "bike"), "no bicycle"));
+    look("الشنطة طاحت", "ألم الملابس وأرجعها في الشنطة", (F, W, no) => no(F.ops.some(o => o.rig === "pack"), "nothing goes back into it"));
+    look("الجوال طاح", "أدخل البالوعة وأطلعه", (F, W, no) => no(F.ops[0].rig === "into" && F.ops.some(o => o.k === "give"), "he does not go in"));
+    look("الخيمة طارت", "أثبت الخيمة بالصخرة", (F, W, no) => no(F.items.some(i => /rock|صخر/.test(i.p.id + i.p.label)), "no rock"));
+    // life in the set is only looked at: nobody ever stands higher, wider or elsewhere because of it, and it is the same at the same moment
+    look("الخيمة طارت", "أربط الخيمة بالحبل", (F, W, no, h, v) => { const snap = t => { v.at(t); v.scene.updateMatrixWorld(true); const o = []; v.scene.traverseVisible(m => { if (m.isMesh && !m.isInstancedMesh) { const e = m.matrixWorld.elements; o.push(e[12] + e[13] * 7 + e[14] * 13 + e[0]); } }); return o; };
+      for (const t of [F.hit - 1, 9, F.dur - 1]) { const a = snap(t); snap(2); snap(F.dur - .1); const b = snap(t); no(a.length === b.length && a.every((q, i) => Math.abs(q - b[i]) < 1e-3), "not the same picture at " + t.toFixed(1) + " when he comes back to it"); } });
+  }
   if (part === "story") {
     const posA = (F, A, t) => CF.posAt(F.cueOf(A), t), look = (t, text, o, fn) => {
       const v = film(titles.find(x => x.startsWith(t)), { outcome: o, props: [], text }); if (!v) return; const F = v.film, W = v.W, out = v.audit(.2, real); fn(F, W, (ok, what) => { if (!ok) out.push(what); }, v);

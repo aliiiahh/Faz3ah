@@ -9,11 +9,11 @@
    The rules are those of all the others: nothing goes through anything, and whatever he builds or brings is one of the set from then on. */
 const CM=(()=>{
 const PI=Math.PI,hyp=Math.hypot,at2=Math.atan2,sgn=v=>v<0?-1:1;
-const KEYS=/^(hug|trip|fetch|build|write|ride|swim|crawl|move|expel)$/;
+const KEYS=/^(hug|trip|fetch|build|write|stake|ride|swim|crawl|move|expel)$/;
 /* where he sits (or stands) on it: [along it (its front is +x), how high his feet are, how high it is there, his pose, a hatch in its roof: where, how big] */
 const SEATS={sedan:[-.4,.75,2.13,"steer",-.4,1],taxi:[-.18,.75,2.13,"steer",-.2,.86],suv:[0,1.5,2.86,"steer",0,1],pickup:[-1.55,1.71,1.71,"steer"],bus:[3.2,2.3,3.68,"steer",3.2,1],truck:[2.55,2.05,3.4,"steer",2.55,1],tanker:[2.55,2.05,3.4,"steer",2.55,1],
  police_car:[1.7,1.36,1.4,"sitf"],firetruck:[1.9,1.85,3.22,"steer",1.7,1],ambulance:[-.6,1.68,3.05,"steer",-.6,1],towtruck:[1,1.3,2.68,"steer",1,1],bulldozer:[-.3,2.1,3.46,"steer",-.3,1],crane:[2.3,1.4,2.76,"steer",2.3,1],
- bike:[-.42,1.5,1.86,"ride"],motorbike:[-.45,1.32,1.7,"ride"],cart:[0,.75,.9,"sitf"],camel:[-.1,2.97,3.35,"ride"],horse:[-.2,2.2,2.56,"ride"],cow:[0,1.9,2.29,"ride"],lion:[-.3,1.38,1.75,"ride"],sheep:[0,1.05,1.43,"ride"],goat:[0,.95,1.3,"ride"],dog:[0,.8,1.17,"ride"]},
+ bike:[-.42,1.5,1.86,"ride"],motorbike:[-.45,1.32,1.7,"ride"],cart:[0,.75,.9,"sitf"],boat:[-.35,1.2,1.3,"sitf"],camel:[-.1,2.97,3.35,"ride"],horse:[-.2,2.2,2.56,"ride"],cow:[0,1.9,2.29,"ride"],lion:[-.3,1.38,1.75,"ride"],sheep:[0,1.05,1.43,"ride"],goat:[0,.95,1.3,"ride"],dog:[0,.8,1.17,"ride"]},
  AIRS=/^(helicopter|drone|rocket|balloon|ufo|cloud)$/;
 /* what he says as he goes, what they say while he is away, what he says as he comes back (Arabic is the source; English comes from scripts/i18n) */
 const BYE=["دقيقة وأرجع!","لا تتحركون، راجع لكم!","ثواني وأنا عندكم!"],WAITS=["وينه؟!","طوّل علينا!","وينه راح؟","لا يكون نسانا؟"],BACK=["رجعت لكم!","جيت جيت!","ما طوّلت عليكم!"];
@@ -136,6 +136,23 @@ function make(X,E){
   // (and then the sign alone, for as long as it takes to read it)
   const l=[q.x,2.3,q.z],y=cl(yaw0*.2,-7,7);F.shots.push({t0:ti,t1:tE,ins:1,key:[ti+.1,tE-.1],who:[A],co:[H],a:goodShot(W,l,y-2,1,5.2,32,[A,H]),b:goodShot(W,l,y+2,1,4.7,32,[A,H])});
   result(f,tE-.35,oi);X.t=tE;return true}
+ /* ============ a tent peg: set on its point at the corner, a rope to it, and driven in blow by blow ============ */
+ function stake(op,oi){const T=op.tgt&&!op.tgt.per&&!op.tgt.ani?op.tgt:f,p0=at(X.t);op.k="hammer";/* (no room for it: he hammers as anybody would) */if(!opt.thing||p0.y>.06||T.per||T.ani)return false;const A=opt.thing({k:"peg"});if(!A)return false;const it=op.it&&op.it.id,SL=W.actSl(H.I,"hammer"),B=W.box(T),ex=W.ext(B,1,0),ez=W.ext(B,0,1),V=[];
+  for(const s of p0.x>B.x?[1,-1]:[-1,1])for(const [dx,dz] of[[.75,ez*.55],[.6,ez*.8],[1.05,ez*.3],[.9,0],[.35,ez+.5]]){const x=B.x+s*(ex+dx),z=B.z+dz;if(Math.abs(x)>8.2||z>2.7||W.A.some(o=>o!==T&&!W.FLAT.test(o.k)&&W.cdist(W.box(o),x,z)<.35))continue;
+   for(const [hx,hz] of[[1.02,.42],[1.05,.1],[.95,.7],[1.05,-.3],[.55,-1]]){const h={x:x+s*hx,z:z+hz},yaw=at2(x-h.x,z-h.z);if(!W.posedFree(h.x,h.z,yaw,SL,[])||hyp(h.x-p0.x,h.z-p0.z)>.2&&!W.path({x:p0.x,z:p0.z},h,[]))continue;V.push({x,z,s,h:Object.assign(h,{act:{x:h.x,z:h.z,yaw}})});break}}
+  if(!V.length)return false;const hz=2.3,hp=.82,top=.95;
+  const r=best(Math.min(5,V.length),v=>{const q=V[v],t0=X.t;if(it)free(t0);const ta=goTo(H,hc,t0,q.h,false);if(ta==null)return null;const c=rise(A,q,ta+.3,ta+.5,null),tb=ta+1.15,te=tb+2.75;c.eng=[ta-.1,1e9];pose(hc,ta+.05,"put",1);pose(hc,tb,"hammer",1);pose(hc,te,"stand");return{bad:clean([hc],t0,te+.3),t0,ta,tb,te,q,c}});
+  if(!r)return false;const {t0,ta,tb,te,q,c}=r,p=[q.x,.1,q.z],put=(t,d,y,rz)=>(c.tf=c.tf||[]).push({s:[1,1,1],rx:0,rz:rz||0,y,t,d,ez:"out"});
+  if(it){X.ik(it,Math.max(t0,tb-.45),{m:"hand",c:hc,h:"R"});X.held=op.it.id;X.ik(it,te+.25,{m:"poof"});X.held=null}
+  put(ta+.3,0,.02,q.s*.2);F.snd(ta+.32,"pop");F.addFx("puff1",ta+.3,ta+1.1,{a:"world",p},{col:W.ctx.sand||W.ctx.dust||0xe8d8b0,s:.5});
+  // (blow after blow, as the hammer lands: a little deeper, and a little straighter, each time)
+  const HT=[];for(let n=Math.ceil((tb+.3)*hz-hp);(n+hp)/hz<te-.12;n++)HT.push((n+hp)/hz);HT.forEach((t,i)=>{const u=(i+1)/HT.length;put(t,.07,.02-.4*u,q.s*.2*(1-u));F.snd(t,"tick");F.snd(t+.02,"step");F.addFx("dust",t,t+.5,{a:"world",p},{col:W.ctx.sand||W.ctx.dust||0xd8c8a0,s:.42});if(i%2===0)F.addFx("burst",t,t+.25,{a:"world",p:[q.x,top-.4*u,q.z]},{s:.28,col:0xffe14d});F.shk.push([t,.05,.14])});
+  if(HT.length>1)F.pop(HT[1],word("hammer",oi,"طق طق!"),{a:"world",p:[q.x,1.5,q.z]},"#ffe14d");
+  F.works.push({c:hc,t0:ta+.12,t1:tb-.08,k:"put",kind:"press",p:"put",T:A,cp:[q.x,top,q.z],it:null,good:true},{c:hc,t0:tb,t1:te,k:"hammer",kind:"strike",p:"hammer",T:A,cp:[q.x,top-.1,q.z],it:it||null,hz,hp,good:true});
+  // the rope from the tent to it: slack at first, and as tight as a string by the last blow
+  if(T.k==="tent"){const k=q.s*q0(T,q),cx=B.x+k;F.ropes.push({t0:tb-.1,t1:1e9,a:{A:T,w:[cx,Math.min(B.y1*.5,1.6),Math.min(B.z+ez*.6,q.z)],tk:tb-.1},b:{A,w:[q.x,.68,q.z],tk:tb-.1},sl:[[tb-.1,.3],[HT[0]||tb,.3],[HT[HT.length-1]||te,.015]],col:0xd9c08a})}
+  shoot(t0,ta,te,te+.55,A,1);F.pop(te+.1,"ثابت!",{a:"world",p:[q.x,1.3,q.z]},"#3ddc84");result(f,te+.15,oi);X.t=te+.6;return true}
+ const q0=(T,q)=>Math.max(.4,W.ext(W.box(T),1,0)-.25);
  /* ============ along the floor: swimming, crawling ============ */
  function along(op,oi){const sw=op.k==="swim",v0=op.k,SL=W.actSl(H.I,v0),p0=at(X.t);if(p0.y>.06||sw&&!opt.thing)return false;const L=[];
   for(const len of[5,4.2,3.4,2.7])for(const z of[2.8,3.3,2.3,3.8,1.7,1,.2,-1,-2.4])for(let x=-8;x<=8;x+=.8)for(const s of[1,-1]){const x1=x+s*len;if(Math.abs(x1)>8.6)continue;const m=(x+x1)/2;L.push([(5-len)*2.2+hyp(x-p0.x,z-p0.z)*.55+Math.abs(m-f.x)*.3+(z<1.9?1:0),x,z,s,len])}
@@ -314,7 +331,7 @@ function make(X,E){
   if(T.per)F.bub(tb+.55,te+.35,T,one(win?["الله يسعدك!","يا حبيبي!","جاء بوقته!"]:["وش تسوي؟!","خلاص، خنقتني!","فكّني!"],oi));else F.pop(tb+.6,CH.CRY[T.k]||"",{a:T.I.R.head?"head":"top",c,dy:.7});
   let ts=t0;if(ta-t0>1.8){ts=ta-.4;follow(hc,t0,ts,mid(t0,ts),1)}const P=grpPts(W,T);tall(hc,ta,tE,P);P.push([(k.x+q0.x)/2,(low?3:big(H)+.2)+1.35,(k.z+q0.z)/2]);still(P,ts,tE,cl(k.nx>0?8:-8,-14,14),7,[H,T],T.sup?[T.sup]:[],[H,T,T.sup].filter(Boolean),1.02);F.shots[F.shots.length-1].key=[t1,te];
   result(f,te+.15,oi);X.t=tE;return true}
- const DO={hug,trip:away,fetch:away,build,write,swim:along,crawl:along,move,expel,ride};
+ const DO={hug,trip:away,fetch:away,build,write,stake,swim:along,crawl:along,move,expel,ride};
  return{step(op,oi){const t0=X.t,l=F.caps[F.caps.length-1];if(!(l&&l.txt===op.cap&&op.cap))F.caps.push({t0,t1:0,txt:op.cap||"",ic:op.it&&!op.it.quiet?op.it.id:null});const ok=DO[op.k](op,oi);if(!ok)return false;if(hc.eng&&hc.engT&&hc.eng[1]<1e8){(hc.engs=hc.engs||[]).push([hc.eng[0],hc.eng[1],hc.engT]);hc.eng=hc.engT=null}F.caps[F.caps.length-1].t1=X.t;X.prev=op;return true}}}
 const rides=k=>!!SEATS[k]||AIRS.test(k);
 return{KEYS,SEATS,AIRS,rides,make}})();

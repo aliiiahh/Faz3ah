@@ -129,6 +129,9 @@ const RC={r:null,o:null,d:null};
 function topAt(A,x,z){if(!RC.r){RC.r=new T.Raycaster();RC.o=new T.Vector3();RC.d=new T.Vector3(0,-1,0)}A.I.g.updateMatrixWorld(true);let y=-1;
  for(const [ox,oz] of [[0,0],[.18,0],[-.18,0],[0,.15],[0,-.15]]){RC.o.set(x+ox,30,z+oz);RC.r.set(RC.o,RC.d);const h=RC.r.intersectObject(A.I.model,true).find(q=>q.object.isMesh&&vis(q.object,A.I.g));if(h&&h.point.y>y)y=h.point.y}
  return y<0?A.y+A.fp.y1:y}
+/* how high most of it is (a smashed cake with one plate standing up in it is a low thing): over three quarters of its ground */
+function lowY(A){if(A.per||A.ani)return A.y+A.fp.y1;const k=(A.I.st||"")+"|"+A.x.toFixed(2)+","+A.z.toFixed(2)+","+A.yaw.toFixed(2);if(A.lwk===k)return A.lw;const B=body(A),L=[];for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const u=i*.42*B.hx,v=j*.42*B.hz;L.push(Math.max(A.y||0,overAt(A,B.x+u*B.c+v*B.s,B.z-u*B.s+v*B.c)))}
+ L.sort((a,b)=>a-b);A.lwk=k;return A.lw=Math.min(B.y1,L[18]+.02)}
 /* the same under exactly this one point: -9 where there is nothing of it */
 function overAt(A,x,z){if(!RC.r)topAt(A,x,z);A.I.g.updateMatrixWorld(true);RC.o.set(x,30,z);RC.r.set(RC.o,RC.d);const h=RC.r.intersectObject(A.I.model,true).find(q=>q.object.isMesh&&vis(q.object,A.I.g));return h?h.point.y:-9}
 /* where something small (hw: half its width; it stands facing us) can be set down on top of A: the place on its real surface that holds it best
@@ -227,9 +230,9 @@ function build(scene,spec,sc,fx,opt){T=MD3.T;opt=opt||{};
  W.actSl=(I,p)=>bigSl(I,p==="stand"?poseBox(I,p).sl:uniS(uniS(poseBox(I,p).sl,blendSl(I,"stand",p)),blendSl(I,p,"stand")));
  // (I.gk: he has grown (or shrunk) in the middle of the film, and from then on he is measured so. W.raw: as he was built)
  const bigSl=(I,sl)=>{const k=I.gk;if(!k||k===1||W.raw||!sl)return sl;return CF.tfSl(sl,{s:[k,k,k],rx:0,rz:0,y:0}).sl};W.obbR=obbR;
- W.stateSl=(A,st)=>{A.stc=A.stc||new Map();if(!A.stc.has(st)){const keep=A.I.st,t0=A.I.t0;A.stc.set(st,stateBox(A.I,st).sl);A.I.set(keep);A.I.t0=t0}return A.stc.get(st)};W.topAt=topAt;W.overAt=overAt;W.floorY=floorY;W.rideY=A=>rideY(W,A);W.sep=sep;W.cdist=cdist;W.ext=ext;W.obb=obb;
+ W.stateSl=(A,st)=>{A.stc=A.stc||new Map();if(!A.stc.has(st)){const keep=A.I.st,t0=A.I.t0;A.stc.set(st,stateBox(A.I,st).sl);A.I.set(keep);A.I.t0=t0}return A.stc.get(st)};W.topAt=topAt;W.lowY=lowY;W.overAt=overAt;W.floorY=floorY;W.rideY=A=>rideY(W,A);W.sep=sep;W.cdist=cdist;W.ext=ext;W.obb=obb;
  W.nav=null;W.grid=ign=>grid(W,ign);W.path=(a,b,ign,rr)=>path(W,a,b,ign,rr);W.reach=(a,b,ign)=>reach(W,a,b,ign);W.free=(x,z,r,ign)=>free(W,x,z,r,ign);W.spot=(A,o)=>spot(W,A,o);W.spots=(A,o)=>spots(W,A,o);W.seen=(x,z,ign)=>seen(W,x,z,ign);W.standOn=(T,psl,a,ign,sit)=>standOn(W,T,psl,a,ign,sit);W.morphSl=(A,a,b)=>morphSl(A,a,b);W.posedFree=(x,z,a,psl,ign,y)=>posedFree(W,x,z,a,psl,ign,y);W.clear=(x0,z0,x1,z1,r,ign)=>segClear(W,x0,z0,x1,z1,r,ign);
- W.room=HI=>room(W,HI);W.ray=ray;
+ W.room=(HI,push)=>room(W,HI,push);W.ray=ray;
  // (the top of everything that belongs to it at x, z, the sand heaped round it too)
  W.rayAll=(A,x,y,z)=>{if(!RC.r){RC.r=new T.Raycaster();RC.o=new T.Vector3();RC.d=new T.Vector3(0,-1,0)}A.I.g.updateMatrixWorld(true);RC.o.set(x,y,z);RC.r.set(RC.o,new T.Vector3(0,-1,0));const h=RC.r.intersectObject(A.I.g,true).find(q=>q.object.isMesh&&!q.object.isInstancedMesh&&vis(q.object,A.I.g));return h?h.point.y:null};
 W.put=[];/* what he put down on the floor (cine3d-film.js) */
@@ -310,7 +313,9 @@ const GC=.25,GX0=-11.4,GZ0=-4.9,GNX=92,GNZ=40;
 // (the slabs of somebody who has not moved are worked out once)
 const zb=W=>W.env&&W.env.wall!=null?W.env.wall+.62:ST.z0-.3;
 const low=A=>{const q=A._lo,y=A.y||0;if(q&&q.x===A.x&&q.z===A.z&&q.a===A.yaw&&q.y===y&&q.sl===A.sl)return q.v;const v=slabs(A).filter(s=>s.y0<3.62);A._lo={x:A.x,z:A.z,a:A.yaw,y,sl:A.sl,v};return v};
-const obst=(W,ign)=>{const B=[];for(const A of W.A)if(!FLAT.test(A.k)&&!(ign&&ign.includes(A)))for(const s of low(A))B.push(s);if(W.put)B.push(...W.put);B.zb=zb(W);B.fr=W.front;return B};
+/* (an open hole in the ground: flat, but nobody walks over it or stands on it) */
+const pit=A=>A.k==="manhole"&&(A.sat||A.st0)==="open"?{x:A.x,z:A.z,c:1,s:0,hx:.66,hz:.66,y0:0,y1:.5}:null;
+const obst=(W,ign)=>{const B=[];for(const A of W.A)if(!(ign&&ign.includes(A))){if(!FLAT.test(A.k))for(const s of low(A))B.push(s);else{const q=pit(A);if(q)B.push(q)}}if(W.put)B.push(...W.put);B.zb=zb(W);B.fr=W.front;return B};
 const rOf=(s,r)=>s.y0<3?r:s.y0<3.5?Math.min(r,.78):Math.min(r,.5);
 function grid(W,ign,rr){const r=(rr||ST.r)+.06,B=obst(W,ign),g=new Uint8Array(GNX*GNZ);
  for(let j=0;j<GNZ;j++)for(let i=0;i<GNX;i++){const x=GX0+(i+.5)*GC,z=GZ0+(j+.5)*GC;let b=x<-11.2||x>11.2||z<(B.fr?B.fr.z(x):B.zb)||z>4.6?1:0;if(!b)for(const q of B)if(cdist(q,x,z)<rOf(q,r)){b=1;break}g[j*GNX+i]=b}
@@ -350,10 +355,10 @@ function seen(W,x,z,ign,dirs){let n=0;dirs=dirs||[-26,-9,9,26];const L=[];for(co
  if(!L.length)return 1;for(const d of dirs){const a=d*Math.PI/180,sx=Math.sin(a),cz=Math.cos(a);
   for(const [y0,w] of[[1.5,.6],[.45,.4]]){let ok=true;for(let r=.7;r<6.6&&ok;r+=.45){const px=x+sx*r,pz=z+cz*r,h=y0+r*.25;for(const S of L){for(const s of S)if(s.y0<h&&s.y1>h&&cdist(s,px,pz)<.12){ok=false;break}if(!ok)break}}if(ok)n+=w}}
  return n/dirs.length}
-function spots(W,A,o){o=o||{};const B=body(A),d=o.d==null?.55:o.d,from=o.from,ign=o.ign||[],av=o.avoid||[],n=o.n||12,out=[];const C=[];
+function spots(W,A,o){o=o||{};const B=body(A),d=o.d==null?.55:o.d,from=o.from,ign=o.ign||[],av=o.avoid||[],n=o.n||12,out=[],hi=B.y1>1.35&&/^(broken|spill|fallen|dirty|exploded|torn)$/.test(A.I.st||"")?lowY(A):B.y1;const C=[];
  for(let k=0;k<24;k++){const a=k/24*Math.PI*2,dx=Math.sin(a),dz=Math.cos(a),e=ext(B,dx,dz)+ST.r+d,x=B.x+dx*e,z=B.z+dz*e;
   // (beside it, a touch behind if it is low: he works on it with his face to us, and it hides nothing of him)
-  let sc=Math.abs(dz-(B.y1<1.35?-.3:-.02))*2+(dz<-.6&&B.y1>1.35?B.y1>1.9?4:3:0)+(dz>.7?.8:0)+(o.side?-o.side*dx:0);if(from)sc+=Math.hypot(from.x-x,from.z-z)*.42+(B.y1>1.35&&dz<-.25?1.1:0);if(z>3.4)sc+=4;
+  let sc=Math.abs(dz-(hi<1.35?-.3:-.02))*2+(dz<-.6&&hi>1.35?hi>1.9?4:3:0)+(dz>.7?.8:0)+(o.side?-o.side*dx:0);if(from)sc+=Math.hypot(from.x-x,from.z-z)*.42+(hi>1.35&&dz<-.25?1.1:0);if(z>3.4)sc+=4;
   // (elbow room: not squeezed in next to somebody, if there is another place)
   for(const Q of W.A)if((Q.per||Q.ani)&&Q!==A&&Q.sup!==A&&!ign.includes(Q)){const q=cdist(body(Q),x,z);if(q<1.7)sc+=(1.7-Math.max(0,q))*2.4}
   // (seen from where the lens will stand: on the side he looks to)
@@ -365,21 +370,23 @@ function spots(W,A,o){o=o||{};const B=body(A),d=o.d==null?.55:o.d,from=o.from,ig
    next to it where he can work and be seen working. Only standing people and animals, only as far as it takes, and nobody at all if that opens no place. */
 /* (the stain it spreads on the floor: where, and how wide) */
 const pudOf=T=>{const g=T.I&&T.I.anim&&T.I.anim.grow;if(!g||!g.m)return null;const s=T.I.g.scale.x||1,m=g.m.position,c=Math.cos(T.yaw||0),n=Math.sin(T.yaw||0),lx=m.x*s,lz=m.z*s;return{x:T.x+lx*c+lz*n,z:T.z-lx*n+lz*c,hx:g.to*s,hz:g.to*.7*s,y:T.y||0}};
-function room(W,HI){const f=W.focus;if(!f||f.per||f.up>2.2||f.sup)return 0;const M=W.A.filter(A=>(A.per||A.ani)&&!A.sup&&!A.slot&&!A.fix&&!A.up&&!A.riders.length&&!LYING.test(A.st0)&&!/^(sit|sitf|stuck|climb)$/.test(A.st0)&&Math.hypot(A.x-f.x,A.z-f.z)<4.6+ext(body(f),1,0));if(!M.length)return 0;
+function room(W,HI,push){const f=W.focus;if(!f||f.per||f.up>2.2||f.sup)return 0;const M=W.A.filter(A=>(A.per||A.ani)&&!A.sup&&!A.slot&&!A.fix&&!A.up&&!A.riders.length&&!LYING.test(A.st0)&&!/^(sit|sitf|stuck|climb)$/.test(A.st0)&&Math.hypot(A.x-f.x,A.z-f.z)<4.6+ext(body(f),1,0));if(!M.length)return 0;
  const was=M.map(A=>[A.x,A.z,A.yaw]),from={x:Math.max(-9,f.x-5),z:ST.lane},arm=W.actSl(HI,"fan"),up=W.poseSl(HI,"stand"),set=(A,x,z,a)=>{A.x=x;A.z=z;A.yaw=a;A._lo=null;A.I.g.position.set(x,A.y,z);A.I.g.rotation.y=a};
  /* (and what is spilt is wiped up from beside it or behind it, not with his back to us) */
  const pud=pudOf(f),wipe=()=>!pud||[-.1,.3,-.5,-.9].some(uz=>[1,-1].some(sg=>{const ux=sg*Math.sqrt(1-uz*uz),d=Math.max(.78,Math.hypot(ux*pud.hx,uz*pud.hz)+.34),x=pud.x+ux*d,z=pud.z+uz*d;return posedFree(W,x,z,Math.atan2(-ux,-uz),up)&&reach(W,from,{x,z},[])}));
- const good=()=>{W.gen=(W.gen||0)+1;return wipe()&&spots(W,f,{d:.6,from,n:6}).some(c=>{if(c.z>f.z+1.7||seen(W,c.x,c.z,[f])<.85)return false;const r=approach(W,f,c,arm,.9,[]);return!!r&&r.short<=1&&r.z<f.z+2&&posedFree(W,r.x,r.z,r.yaw,up)})};
+ /* (and a car is pushed from behind it, or from its nose: somebody stands there who can step aside) */
+ const FB=body(f),ax=FB.hx>FB.hz?[FB.c,-FB.s,FB.hx]:[FB.s,FB.c,FB.hz],PS=push&&FB.hx>1.35&&FB.hx>FB.hz*1.5?W.actSl(HI,"push"):null,ends=()=>!PS||[-1,1].some(k=>[1.2,1.5,1.75].some(e=>{const x=FB.x+ax[0]*k*(ax[2]+e),z=FB.z+ax[1]*k*(ax[2]+e),c={x,z};if(Math.abs(x)>9.4||!free(W,x,z,.72,[]))return false;/* (and straight to it, not all the way round whoever stands there) */const pw=W.path(from,c,[]);if(!pw||pw.reduce((s,q,i)=>s+(i?Math.hypot(q.x-pw[i-1].x,q.z-pw[i-1].z):Math.hypot(q.x-from.x,q.z-from.z)),0)>Math.hypot(x-from.x,z-from.z)*1.3+.4)return false;const r=approach(W,f,c,PS,.16,[]);return!!r&&r.short<=.8&&posedFree(W,r.x,r.z,r.yaw,up)}));
+ const good=()=>{W.gen=(W.gen||0)+1;return wipe()&&(PS?ends():spots(W,f,{d:.6,from,n:6}).some(c=>{if(c.z>f.z+1.7||seen(W,c.x,c.z,[f])<.85)return false;const r=approach(W,f,c,arm,.9,[]);return!!r&&r.short<=1&&r.z<f.z+2&&posedFree(W,r.x,r.z,r.yaw,up)}))};
  if(good())return 0;
- for(let k=0;k<(pud?9:6);k++){let mv=0;M.forEach(A=>{const dx=A.x-f.x,dz=A.z-f.z,l=Math.hypot(dx,dz)||1,x0=A.x,z0=A.z,a0=A.yaw;for(const [ux,uz] of[[dx/l,dz/l*.5],[Math.sign(dx)||1,0]]){const x=x0+ux*.3,z=z0+uz*.3;if(x<ST.x0+.4||x>ST.x1-.4||z>ST.z1-.1||z<ST.z0+.2)continue;const a=A.per?W.faceYaw(A,x,z):a0,SP=slabs(A,0,x,z,a);
-    if(W.front&&W.front.hit(SP)||W.A.some(q=>{if(q===A||FLAT.test(q.k)||q.sup===A)return false;const m=sepA(null,q,0,.1,SP);return m&&m.o>0}))continue;set(A,x,z,a);mv=1;break}});
+ for(let k=0;k<(PS?14:pud?9:6);k++){let mv=0;M.forEach(A=>{const dx=A.x-f.x,dz=A.z-f.z,l=Math.hypot(dx,dz)||1,x0=A.x,z0=A.z,a0=A.yaw;for(const [ux,uz] of PS?[[Math.sign(dx)||1,-.12],[Math.sign(dx)||1,.2],[dx/l,dz/l]]:[[dx/l,dz/l*.5],[Math.sign(dx)||1,0]]){const x=x0+ux*.3,z=z0+uz*.3;if(x<ST.x0+.4||x>ST.x1-.4||z>ST.z1-.1||z<ST.z0+.2)continue;const a=A.per?W.faceYaw(A,x,z):a0,SP=slabs(A,0,x,z,a);
+    if(W.front&&W.front.hit(SP)||W.A.some(q=>{if(q===A||FLAT.test(q.k)||q.sup===A)return false;const m=sepA(null,q,0,.1,SP);if(!(m&&m.o>0))return false;/* (what he stands close to already does not keep him from stepping away from it) */const n=sepA(null,q,0,.1,slabs(A,0,x0,z0,a0));return!(n&&n.o>0&&m.o<n.o+.25)}))continue;set(A,x,z,a);mv=1;break}});
   if(!mv)break;if(good())return k+1}
  M.forEach((A,i)=>set(A,...was[i]));W.gen++;return 0}
 /* a posed body (slabs psl) at x,z turned to a: does it touch anything? */
 /* (what stands in the row of cupboards, or in the wall, is free where it stands: straight out to the front, or up over what is beside it) */
 const nook=(W,x,z,y)=>{const n=W.nook;return!!n&&z>=n.z-.05&&(Math.abs(x-n.x)<.25||(y||0)>1.7&&Math.abs(x-n.x)<4)};
 function posedFree(W,x,z,a,psl,ign,y){const HS=psl.map((b,k)=>b?Object.assign(obbR(b,x,z,a,0,y||0),{k}):null).filter(Boolean);if(x<-11.2||x>11.2||z<zb(W)&&!nook(W,x,z,y)||z>4.6)return false;if(W.front&&W.front.hit(HS))return false;
- for(const A of W.A){if(FLAT.test(A.k)||ign&&ign.includes(A))continue;const m=sepA(null,A,0,0,HS);if(m&&m.o>.005)return false}
+ for(const A of W.A){if(ign&&ign.includes(A))continue;if(FLAT.test(A.k)){const q=pit(A);if(q&&!y){const m=sepA(null,null,0,0,HS,[q]);if(m&&m.o>.005)return false}continue}const m=sepA(null,A,0,0,HS);if(m&&m.o>.005)return false}
  if(W.put&&W.put.length){const m=sepA(null,null,0,0,HS,W.put);if(m&&m.o>.005)return false}return true}
 /* is that body clear of the thing's real shape? (its open door sticks out on one side: its box would keep him away from all of its front) */
 function cloud(W,A){const k=A.x.toFixed(2)+"|"+A.z.toFixed(2)+"|"+A.I.st+"|"+(A.y||0).toFixed(2);if(A.cld&&A.cld.k===k)return A.cld.P;const P=[];for(const t of PATCH.tris(A))for(let i=0;i<t.length;i+=9){const e=Math.max(Math.hypot(t[i+3]-t[i],t[i+4]-t[i+1],t[i+5]-t[i+2]),Math.hypot(t[i+6]-t[i],t[i+7]-t[i+1],t[i+8]-t[i+2]),Math.hypot(t[i+6]-t[i+3],t[i+7]-t[i+4],t[i+8]-t[i+5])),n=Math.max(1,Math.min(14,Math.ceil(e/.16)));

@@ -140,7 +140,7 @@ function make(X){
   if(!o.quiet){F.pop(t0+.35,nameOf(k0),{a:A.I.R.head?"head":"top",c,dy:1.15},"#7ff0ff");F.snd(t0+.3,"pop")}
   // the walk in, then his face as he says what he came for
   const tS=Math.max(t0+1.2,tA-.1,tE-1);let te=Math.max(tS+1.45,tE+.1);follow(c,t0,tS,-34,in0.length>1?1.16:1);heLooks(tA-.9,A.x,A.z,"wave");
-  if(A.per){say(A,tS+.1,HELLO[k0],1.35);const fs=faceShot(F,W,A,tS,[posAt(hc,tS)].concat(W.A.filter(B=>B!==A&&(B.per||B.ani)).map(B=>posAt(cq(B),tS))),(A.y||0)+W.headY(A,"stand")-.14,A.I.g.scale.x>1.2?8:5.8,6,.5,.25);
+  if(A.per){say(A,tS+.1,ops.some(o=>o.cold)&&/^fire/.test(k0)?"أبشروا بالفزعة!":HELLO[k0],1.35);const fs=faceShot(F,W,A,tS,[posAt(hc,tS)].concat(W.A.filter(B=>B!==A&&(B.per||B.ani)).map(B=>posAt(cq(B),tS))),(A.y||0)+W.headY(A,"stand")-.14,A.I.g.scale.x>1.2?8:5.8,6,.5,.25);
    F.shots.push({t0:tS,t1:te,ins:1,cu:1,who:[A],a:fs.s,b:fs.e})}
   else{pose(c,tS,/lion|dog/.test(k0)?"angry":"happy");say(A,tS+.15,CRY[A.k]);F.addFx("wave1",tS+.1,tS+1.4,{a:"head",c},{s:.8});F.snd(tS+.15,/lion|dog|camel|cow/.test(k0)?"roar":"pop");pose(c,te-.1,"idle");
    const P=tall(c,tS,te,[]);pts3(W,A).forEach(q=>P.push(q));P.push([A.x,big(A)+1.1,A.z]);still(P,tS,te,cl(angL(0,headOf(c,te),1)*180/PI*.5,-38,38),9,[A],[],[A],1.14)}
@@ -177,7 +177,7 @@ function make(X){
   for(const s of S.slice(0,7))for(const w of[.3,.05]){const pts=W.path({x:p.x,z:p.z},s,[cu.A]);if(!pts)break;gaze(hc,t0+.02,PI/2,.25,"stand");const t1=walk(hc,t0+w,pts,4.6,"run",1.6);pose(hc,t1,"stand");gaze(hc,t1,at2(L.x-s.x,L.z-s.z),.35,"stand");
    if(t1<te&&!clean([hc,cu],t0,te+.2))return{x:s.x,z:s.z,t:t1};hc.P=bk[0].slice();hc.Q=bk[1].slice();hc.Y=bk[2].slice()}
   return null}
- function arriveCar(c,oi){if(IN)return false;const A=opt.help(c,0);if(!A||A.per)return false;const o1=nextOf(c,oi),T=tgt(o1,[A])||f,back=c==="towtruck"||o1&&PULLS.test(o1.k)&&!/crane|bulldozer|firetruck|ambulance/.test(c),yaw=back?0:PI,gap=c==="crane"?1.2:back?1.3:.9;
+ function arriveCar(c,oi){if(IN)return false;const A=opt.help(c,0);if(!A||A.per)return false;const o1=nextOf(c,oi),/* (a cab he is about to get into pulls up by him, not by what the trouble is) */RD=ops.slice(oi+1).some(o=>!o.by&&o.k==="ride"&&o.tgt&&o.tgt.c===c),T=RD?(withHim(()=>0),Object.assign({},ghost,{riders:[]})):tgt(o1,[A])||f,back=c==="towtruck"||o1&&PULLS.test(o1.k)&&!/crane|bulldozer|firetruck|ambulance/.test(c),yaw=back?0:PI,gap=c==="crane"?1.2:back?1.3:.9;
   A.help=c==="ambulance"?"ambulance:car":c;A.car=1;const t0=X.t,D=22,dt=back?2.8:2.5,te=t0+dt+.75;let L=null,cu=null,mv=null;
   const come1=q=>{cu=cue(A,q.x+D,q.z,yaw,null,0);cu.on=[t0,1e9];cu.P=[{t:t0,x:q.x+D,z:q.z,y:0},{t:t0+dt,x:q.x,z:q.z,y:0,eo:1}];F.cues.push(cu)};
   // first as if he were not there: is he in its way (or would it hide him)? then he has to have somewhere to go

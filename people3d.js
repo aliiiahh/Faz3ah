@@ -332,11 +332,12 @@ function person(kind,opt){T=MD3.T;opt=opt||{};const L=lookOf(kind,opt),sk=L.sk,r
  if(L.bag)px(aL.el,[-.09,.09,-.88,-.5,-.19,.19]);
  px(spine,[-.52,.52,-.02,1.12,-.4,.4]);
  /* head: what covers it, the face */
+ const hangs=(m,y0,y1,p)=>{const w=swayMat(m,[y0,y1]);R.sway={U:w.U,m:w.m,p};return w.m};
  const hw=L.head,cloth=(geo,m)=>{const q=new T.Mesh(geo,m);q.castShadow=q.receiveShadow=true;return q};
- if(hw==="shemagh"||hw==="ghutra"){const tx=hw==="shemagh",m=clothMat(tx?"shemagh":"white"),dr=grp(hd);dr.position.y=.5;const g=cloth(scarfGeo(L.tie?2:(opt.seed|0)%3===0?1:0),m);g.position.y=-.5;dr.add(g);R.drape=dr;hd.add(cloth(browGeo(),m));px(hd,[-.5,.5,-.02,.98,-.52,.5]);px(dr,[-.62,.62,-1.05,-.3,-.6,L.tie?.3:.54]);px(dr,[-.42,.42,-1.36,-.9,-.68,-.1]);if(L.bt==="long")px(hd,[-.3,.3,-.36,.1,.1,.52])}
- else if(hw==="hijab"){const dr=grp(hd);dr.position.y=.2;const k="hj"+L.hcol+(L.dots||0);if(!SG[k]){const g0=mantle(HTAB,{cols:40,fold:.07,nf:9}),b=new Bake(),c=L.hcol;b.add(g0,L.dots?(x,y,z)=>rnd(Math.round(x*9)*3.1+Math.round(y*9)*7.7+Math.round(z*9)*1.9)>.84?L.dots:c:c,[0,-.2,0],null,null,"d");SG[k]=b.geos().d}const g=cloth(SG[k],vmat("d"));dr.add(g);R.drape=dr;px(hd,[-.49,.49,-.02,.94,-.5,.46]);px(dr,[-.6,.6,-.86,-.1,-.52,.52])}
+ if(hw==="shemagh"||hw==="ghutra"){const tx=hw==="shemagh",m=clothMat(tx?"shemagh":"white"),dr=grp(hd);dr.position.y=.5;const g=cloth(scarfGeo(L.tie?2:(opt.seed|0)%3===0?1:0),hangs(m,.42,-.82,[0,-1.15,-.3]));g.position.y=-.5;dr.add(g);R.drape=dr;hd.add(cloth(browGeo(),m));px(hd,[-.5,.5,-.02,.98,-.52,.5]);px(dr,[-.62,.62,-1.05,-.3,-.6,L.tie?.3:.54]);px(dr,[-.42,.42,-1.36,-.9,-.68,-.1]);if(L.bt==="long")px(hd,[-.3,.3,-.36,.1,.1,.52])}
+ else if(hw==="hijab"){const dr=grp(hd);dr.position.y=.2;const k="hj"+L.hcol+(L.dots||0);if(!SG[k]){const g0=mantle(HTAB,{cols:40,fold:.07,nf:9}),b=new Bake(),c=L.hcol;b.add(g0,L.dots?(x,y,z)=>rnd(Math.round(x*9)*3.1+Math.round(y*9)*7.7+Math.round(z*9)*1.9)>.84?L.dots:c:c,[0,-.2,0],null,null,"d");SG[k]=b.geos().d}const g=cloth(SG[k],hangs(vmat("d"),-.05,-.86,[0,-.8,-.3]));dr.add(g);R.drape=dr;px(hd,[-.49,.49,-.02,.94,-.5,.46]);px(dr,[-.6,.6,-.86,-.1,-.52,.52])}
  else if(hw==="veil"){const dr=grp(hd);dr.position.y=.62;if(!SG.veil){const g=mantle([[78,[[.03,.985],[.3,.9],[.44,.72],[.5,.45],[.56,.0],[.67,-.42],[.74,-.75],[.8,-1.02]]],[120,[[.03,.985],[.32,.95],[.52,.8],[.62,.45],[.6,.0],[.69,-.42],[.77,-.8],[.85,-1.12]]],[180,[[.03,.985],[.36,.97],[.62,.82],[.72,.45],[.71,.0],[.71,-.42],[.8,-.84],[.89,-1.2]]]],{phi0:78,cols:30,fold:.09,nf:10});g.userData.keep=1;SG.veil=g}
-  const m=cloth(SG.veil,clothMat("veil"));m.position.y=-.62;m.castShadow=false;m.userData.nb=1;dr.add(m);R.drape=dr;px(hd,[-.47,.47,-.02,.96,-.5,.48]);px(dr,[-.86,.86,-1.85,-.2,-1.0,.05])}
+  const m=cloth(SG.veil,hangs(clothMat("veil"),.35,-1.2,[0,-1.7,-.5]));m.position.y=-.62;m.castShadow=false;m.userData.nb=1;dr.add(m);R.drape=dr;px(hd,[-.47,.47,-.02,.96,-.5,.48]);px(dr,[-.86,.86,-1.85,-.2,-1.0,.05])}
  else px(hd,L.hbox?L.hbox:hw==="toque"?[-.56,.56,-.02,1.38,-.55,.55]:hw==="helmet"?[-.6,.6,-.02,1.06,-.63,.73]:hw==="cap"?[-.47,.47,-.02,.98,-.5,.74]:hw==="hair"?[-.72,.72,-.02,.92,-.5,.48]:hw==="phones"?[-.56,.56,-.02,1.02,-.5,.5]:hw==="beret"?[-.5,.6,-.02,.98,-.52,.5]:[-.47,.47,-.02,.95,-.5,.5]);
  const fc=grp(hd),Q=faceParts(L),fm=(g,par)=>{const q=grp(par||fc);for(const v in g){const m=new T.Mesh(g[v],vmat(v));m.castShadow=false;m.receiveShadow=false;q.add(m)}return q};R.face=fc;
  R.F={eyes:fm(Q.eyes),iris:fm(Q.iris),shut:fm(Q.shut),xe:fm(Q.xe),happy:fm(Q.happy),brows:[fm(Q.brow),fm(Q.brow)],m:{n:fm(Q.n),smile:fm(Q.smile),frown:fm(Q.frown),o:fm(Q.o),grin:fm(Q.grin)}};R.F.brows[1].scale.x=-1;if(L.shades)R.F.eyes.scale.setScalar(.6);
@@ -357,13 +358,13 @@ function person(kind,opt){T=MD3.T;opt=opt||{};const L=lookOf(kind,opt),sk=L.sk,r
  /* what a pose may hold */
  const add=H.add,sm=(par,geo,c,v,p,r)=>{const m=add(par,geo,c,v,p,r);return m};
  if(L.cane){const c=grp(aL.wr);sm(c,GEO.cyl(.033,.028,1.06,8),0x6b4424,"",[0,-.55,.05]);sm(c,GEO.tor(.085,.033,PI),0x6b4424,"",[0,-.02,.135],[0,PI/2,0]);sm(c,GEO.cyl(.036,.04,.06,8),0x2a2a2e,"",[0,-1.07,.05]);R.cane=c;px(c,[-.05,.05,-1.1,.1,-.02,.24],c)}
- if(L.beads){const b=grp(aL.wr);for(let i=0;i<12;i++){const a=i/12*PI*2;sm(b,GEO.sph(.022,6,5),i?0xb5651d:0xd3262b,"s",[sin(a)*.03,-.28+cos(a)*.1,sin(a)*.085])}R.beads=b}
+ if(L.beads){const b=grp(aL.wr);for(let i=0;i<12;i++){const a=i/12*PI*2;sm(b,GEO.sph(.022,6,5),i?0xb5651d:0xd3262b,"s",[sin(a)*.03,-.28+cos(a)*.1,sin(a)*.085])}R.beads=b;R.sway=R.sway||{}}
  const ph=grp(aR.hd);sm(ph,GEO.rbox(.22,.42,.05,.035),0x23232a,"s",[0,0,.0]);sm(ph,GEO.box(.185,.35,.012),0x7fc8ff,"e",[0,.0,.032]);sm(ph,GEO.box(.12,.03,.014),0xffffff,"b",[0,.1,.034]);sm(ph,GEO.box(.15,.09,.014),0xffd23a,"b",[0,-.02,.034]);sm(ph,GEO.sph(.028,8,6),0x101018,"s",[.05,.14,-.03]);ph.visible=false;R.phone=ph;px(ph,[-.12,.12,-.22,.22,-.05,.05],ph);
  const bx=grp(root);sm(bx,GEO.rbox(.9,.66,.7,.03),0xc89a5b,"",[0,0,0]);sm(bx,GEO.box(.16,.67,.71),0xe8d6a8,"",[0,0,0]);sm(bx,GEO.box(.24,.12,.01),0x8a6236,"",[.24,-.12,.355]);bx.position.set(0,2.0,.78);bx.visible=false;R.box=bx;px(bx,[-.45,.45,-.33,.33,-.36,.36],bx);
  const ex=grp(hd);sm(ex,GEO.cyl(.085,.042,.42,8),0xff2a2a,"e",[0,.32,0]);sm(ex,GEO.sph(.07,8,6),0xff2a2a,"e",[0,0,0]);ex.position.set(.1,1.25,0);ex.visible=false;R.exc=ex;px(ex,[-.09,.09,-.07,.53,-.09,.09],ex);
  const sc=(L.scale||1)*(opt.s||1);root.scale.setScalar(sc);if(L.scale<1)hd.scale.setScalar(1.16);
  R.h=3.5*sc;R.top=3.5*sc;R.w=1.3*sc;R.dep=L.dress==="gown"?.8:.62;R.wid=L.dress==="gown"?.84:L.bisht?.86:.78;
- R.dispose=()=>{R.cl.forEach(c=>c.g.dispose())};if(L.rig)L.rig(R,put,px);
+ R.dispose=()=>{R.cl.forEach(c=>c.g.dispose());if(R.sway&&R.sway.m)R.sway.m.dispose()};if(L.rig)L.rig(R,put,px);
  pose(R,"stand",0,0);return R}
 const CMT={};
 function clothMat(k){if(CMT[k])return CMT[k];const m=k==="veil"?MD3.std({color:0xffffff,transparent:true,opacity:.34,depthWrite:false}):k==="shemagh"?MD3.std({color:0xffffff,map:MD3.tex("shemagh")}):MD3.std({color:0xf8f7f3});m.side=T.DoubleSide;m.userData.keep=1;return CMT[k]=m}
@@ -695,11 +696,35 @@ function pose(R,st,t,ph){t+=ph||0;R._ph=ph||0;
   q1.copy(aR.sh.quaternion).multiply(aR.el.quaternion).invert().multiply(R.head.quaternion).multiply(pr==="film"?qF:qP);R.phone.quaternion.copy(q1)}
  R.box.visible=pr==="box";R.exc.visible=pr==="exc";if(R.exc.visible)R.exc.position.y=1.25+A(S(t*6))*.12;
  if(!M.meas){const X=R.exo||P.ex;face(R,X[0],R.say>.02&&!/^(faint|sleep)$/.test(st)?"say":X[1],X[2],t)}R.fx=P.fx;return P}
+/* =====================================================================================
+   CLOTH THAT FOLLOWS: the tails of a shmagh (a hijab, a veil) and the beads hang on a spring. They stay behind when he sets off, swing past him
+   when he stops or turns, fly up when he drops, and ripple in the wind. Only drawn: what is measured (clear ways, touching) never depends on it
+   ===================================================================================== */
+const SWV="uniform vec3 uSwD;uniform vec4 uSwR;\n",SWB=`
+ float swk=smoothstep(uSwR.x,uSwR.y,position.y);swk*=swk*(1.6-.6*swk);
+ if(swk>0.){float swf=smoothstep(-.12,.12,position.z),swa=atan(position.x,position.z);
+  transformed.z+=swk*mix(min(uSwD.z,.03),max(uSwD.z,-.03),swf);
+  transformed.x+=swk*uSwD.x*(uSwD.x*position.x>0.?1.:.45);
+  transformed.y+=swk*uSwD.y*.75;
+  float swo=max(0.,uSwD.y)*.42+uSwR.w*(.5+.5*sin(swa*2.+position.y*6.5+uSwR.z*7.5))+uSwR.w*.35*sin(swa*5.-position.y*9.+uSwR.z*11.);
+  transformed.xz+=normalize(position.xz+vec2(1e-4))*swo*swk;}
+`;
+function swayMat(m,r){const y=m.clone(),b=m.onBeforeCompile,U={uSwD:{value:new T.Vector3()},uSwR:{value:new T.Vector4(r[0],r[1],0,0)}},k=m.customProgramCacheKey();
+ y.onBeforeCompile=(s,R)=>{if(b)b.call(m,s,R);Object.assign(s.uniforms,U);s.vertexShader=SWV+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n"+SWB)};y.customProgramCacheKey=()=>k+"|sway";y.userData.keep=0;return{m:y,U}}
+let sP,sR,sQ,sI,sV;
+/* one spring: where the end of the cloth would hang (o.p in j's frame), and where it still is */
+function spring(o,j,t,K,C,lim){sP||(sP=new T.Vector3(),sR=new T.Vector3(),sQ=new T.Quaternion(),sI=new T.Quaternion(),sV=new T.Vector3());sR.set(o.p[0],o.p[1],o.p[2]);j.localToWorld(sR);const dt=t-(o.t==null?-9:o.t);o.t=t;
+ if(!o.x||dt<-1e-4||dt>.34||sR.distanceTo(o.r)>2.2){o.x=sR.clone();o.v=new T.Vector3();o.r=sR.clone()}
+ else if(dt>1e-5){const n=Math.ceil(dt/.012),h=dt/n;for(let i=1;i<=n;i++){sP.lerpVectors(o.r,sR,i/n);sV.subVectors(sP,o.x).multiplyScalar(K).addScaledVector(o.v,-C);o.v.addScaledVector(sV,h);o.x.addScaledVector(o.v,h)}o.r.copy(sR)}
+ sV.subVectors(o.x,sR);const l=sV.length();if(l>lim){sV.multiplyScalar(lim/l);o.x.copy(sR).add(sV)}j.getWorldQuaternion(sI).invert();sV.applyQuaternion(sI);return sV}
+function sway(R,t,wind){const S0=R.sway;if(!S0)return;const s=R.root.scale.x*(R.root.parent?R.root.parent.scale.x:1)||1;
+ if(S0.U){const d=spring(S0,R.drape,t,95,5.4,.5*s).multiplyScalar(1/s),v=min(1.6,S0.v.length()/s);S0.U.uSwD.value.set(cl(d.x,-.34,.34),cl(d.y,-.08,.5),cl(d.z,-.46,.4));S0.U.uSwR.value.z=(t+R._ph*1.7)%1000;S0.U.uSwR.value.w=.012+.03*(wind||0)+.03*v}
+ if(R.beads&&R.beads.visible){const b=S0.b||(S0.b={p:[0,-.55,0]}),j=R.beads.parent;R.beads.rotation.set(0,0,0);const d=spring(b,j,t,70,3.2,.4*s).multiplyScalar(1/s);R.beads.position.set(0,0,0);const ax=cl(-d.z*1.7,-.9,.9),az=cl(d.x*1.7,-.9,.9);R.beads.rotation.set(ax,0,az);sV.set(0,-.2,0);R.beads.position.copy(sV).sub(sV.set(0,-.2,0).applyEuler(R.beads.rotation))}}
 /* the boxes a person is made of, for the checks: f(node's matrix, [x0,x1,y0,y1,z0,z1]) */
 function boxes(R,f){for(const q of R.px)if(!q.v||q.v.visible)f(q.o.matrixWorld,q.b);
  if(R._bP!==R._P){R._bP=R._P;R.skn=0;for(const c of R.cl)if(c.m.visible)R.skn+=clothBoxes(R._P,c,R._now,R._up,R.skb,R.skn)}for(let i=0;i<R.skn;i++)f(R.body.matrixWorld,R.skb[i])}
 /* a blanket (or whatever he is covered with) laid round his shoulders; it is there but not seen until it is put on him */
 function shawl(R,col,slim){if(R.cape||R.shawl)return null;const c=mkCloth(R.body,R.bisht?"wrapb":slim?"wraps":"wrap",col,mixC(col,0xffffff,.45),shade(col,-.2));c.m.visible=false;R.cl.push(c);return R.shawl=c.m}
-return Object.assign(M,{shawl,person,armTo,handGeo,newP,poseCopy,poseLerp,feet,armL,armR,crouch,BT,btOf,jumps,jump,legPts,cl,pose,face,LOOK,POSE,CLOTH,boxes,Bake,loft,mantle,label,vmat,lookOf,footAt,HY})})();
+return Object.assign(M,{shawl,sway,person,armTo,handGeo,newP,poseCopy,poseLerp,feet,armL,armR,crouch,BT,btOf,jumps,jump,legPts,cl,pose,face,LOOK,POSE,CLOTH,boxes,Bake,loft,mantle,label,vmat,lookOf,footAt,HY})})();
 MD3.people(PPL);
 if(typeof module!=="undefined")module.exports=PPL;

@@ -39,7 +39,8 @@ function make(X){const {T,W,F,items,base}=X,V=()=>new T.Vector3(),UP=new T.Vecto
   let b=null;for(const h of L)if(h.face&&(!b||h.distance<b.distance))b=h;if(!b)return null;NM.getNormalMatrix(b.object.matrixWorld);const n=b.face.normal.clone().applyMatrix3(NM).normalize();if(n.dot(d)>0)n.negate();return{p:b.point.clone(),n}}
  const VX=V(),VN=V(),VT=V();
  function skin(roots,c,from){let b=1e9;const P=V();for(const r of roots)r.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||m.userData.nb||!seen(m,r))return;const a=m.geometry.attributes.position;if(!a)return;const st=Math.max(1,Math.floor(a.count/1500));for(let i=0;i<a.count;i+=st){VX.fromBufferAttribute(a,i).applyMatrix4(m.matrixWorld);const d=VX.distanceTo(c)+VX.distanceTo(from)*.35;if(d<b){b=d;P.copy(VX)}}});if(b>1e8)return null;const n=from.clone().sub(P).setY(0);if(n.lengthSq()<1e-4)n.set(0,0,1);return{p:P,n:n.normalize()}}
- const rootsOf=A=>{const L=[A.I.g];return L};
+ // (k: what is done to it. A car sunk in the sand is pushed by its tailgate, not by the sand heaped up round it)
+ const rootsOf=(A,k)=>!A.per&&!A.ani&&A.I.model&&/^(push|grip|lift|strike|press|wind)$/.test(k||"")?[A.I.model]:[A.I.g];
  /* a place on a thing, that goes where the thing goes */
  const node=A=>A.per||A.ani?A.I.g:A.I.model||A.I.g;
  const pin=(A,h)=>{const o=node(A);o.updateWorldMatrix(true,false);MI.copy(o.matrixWorld).invert();return{A,o,p:h.p.clone().applyMatrix4(MI),n:h.n.clone().transformDirection(MI)}};
@@ -270,14 +271,16 @@ function make(X){const {T,W,F,items,base}=X,V=()=>new T.Vector3(),UP=new T.Vecto
     // (it lies there low, or in pieces: he works right on it, on the near side)
     if(hi<(w.kind==="sweep"?1:.6)||w.kind==="sweep"&&W.FLAT.test(Tg.k)){const e=W.ext(B,dx/l,dz/l),far=w.M&&LONG.test(w.M.key)?1.15:.75,q=Math.max(-e*.6,Math.min(l-far,e*(w.kind==="sweep"?.45:.8)));p.set(B.x+dx/l*q,y0,B.z+dz/l*q)}
     else if(L0.z>1.7){const e=W.ext(B,dx/l,dz/l)+.15;p.set(B.x+dx/l*e,y0,B.z+dz/l*e)}}const h=Tg?cast(rootsOf(Tg),A1.set(p.x,g.position.y+1.6,p.z),A2.set(0,-1,0),1.62):null;w.at=h&&h.p.y<.6&&h.n.y>.5?pin(Tg,h):free({p,n:new T.Vector3(0,1,0)})}
-  else{let h=w.re||null;const pd0=Tg&&Tg.I.anim&&Tg.I.anim.grow&&Tg.I.anim.grow.m,/* (turned over, it has no stain left lying on it) */pud=pd0&&(()=>{pd0.updateWorldMatrix(true,false);if(!pd0.geometry.boundingBox)pd0.geometry.computeBoundingBox();const b=pd0.geometry.boundingBox.clone().applyMatrix4(pd0.matrixWorld);return b.max.y-b.min.y<.3&&b.max.y-g.position.y<.8})()?pd0:null,roots=Tg?rootsOf(Tg):[];
+  else{let h=w.re||null;const pd0=Tg&&Tg.I.anim&&Tg.I.anim.grow&&Tg.I.anim.grow.m,/* (turned over, it has no stain left lying on it) */pud=pd0&&(()=>{pd0.updateWorldMatrix(true,false);if(!pd0.geometry.boundingBox)pd0.geometry.computeBoundingBox();const b=pd0.geometry.boundingBox.clone().applyMatrix4(pd0.matrixWorld);return b.max.y-b.min.y<.3&&b.max.y-g.position.y<.8})()?pd0:null,roots=Tg?rootsOf(Tg,w.kind):[];
    if(!h&&w.kind==="rub"&&pud&&pud.visible){// the stain itself: the part of it he can get at
     pud.updateWorldMatrix(true,false);if(!pud.geometry.boundingBox)pud.geometry.computeBoundingBox();const bb=pud.geometry.boundingBox.clone().applyMatrix4(pud.matrixWorld),q=bb.getCenter(V()),r=Math.min(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2;q.y=bb.max.y;const L=toL(c,q),d=hyp(L.x,L.z);if(d>1.02){const m=Math.min(r*.8,d-1.02);A0.copy(g.position).sub(q).setY(0).normalize();q.addScaledVector(A0,m)}h={p:q,n:new T.Vector3(0,1,0)};w.pud=pud;w.rr=Math.min(.24,r*.5)}
    if(!h&&Tg){const B=W.box(Tg),top=B.y1-g.position.y,flat=B.y1-B.y0<.4;
     if(/^(rub|cut|stir)$/.test(w.kind)&&top<2.35||flat||w.kind==="strike"&&top<1.15){// from above, as near to him as it is still well on it
      const cc=new T.Vector3(B.x,0,B.z),d=V().copy(g.position).sub(cc).setY(0),l=d.length()||1;d.multiplyScalar(1/l);const e=W.ext(B,d.x,d.z);for(const k of w.kind==="stir"?[0,.3]:[Math.max(0,1-.34/Math.max(.35,e)),.5,.2,0]){const q=cc.clone().addScaledVector(d,e*k);h=cast(roots,A1.set(q.x,B.y1+.6,q.z),A2.set(0,-1,0),B.y1-B.y0+.7);if(h&&h.n.y>.35&&h.p.y>B.y0+(B.y1-B.y0)*.35)break;h=null}}
     if(!h){// from his shoulder straight to it
-     for(const q of[cp,new T.Vector3(B.x,cl(cp.y,B.y0+.1,B.y1-.1),B.z),new T.Vector3(B.x,(B.y0+B.y1)/2,B.z),new T.Vector3((B.x+cp.x)/2,cl(1.5,B.y0+.1,B.y1-.1),(B.z+cp.z)/2)]){const o=A1.set(sh.x,mix(q.y,sh.y,.35),sh.z),d=A2.copy(q).sub(o).normalize();h=cast(roots,o,d,4);if(h)break}}}
+     // (he pushes at the height of his chest, or as near to it as it goes: at the top of the tailgate, not at the bumper)
+     if(w.kind==="push"&&!Tg.per&&!Tg.ani){const gy=g.position.y,f0=fwd(c,V()),b0=V().copy(g.position);for(const y of[1.5,1.32,1.14,.96,.8,.64]){let ok=null;for(const s of[0,.2,-.2]){const o=A1.set(b0.x-f0.x*.1+f0.z*s,gy+y,b0.z-f0.z*.1-f0.x*s),r=cast(roots,o,f0,1.7);if(r&&r.n.dot(f0)<-.5){ok=r;break}}if(ok){h=ok;break}}}
+     if(!h)for(const q of[cp,new T.Vector3(B.x,cl(cp.y,B.y0+.1,B.y1-.1),B.z),new T.Vector3(B.x,(B.y0+B.y1)/2,B.z),new T.Vector3((B.x+cp.x)/2,cl(1.5,B.y0+.1,B.y1-.1),(B.z+cp.z)/2)]){const o=A1.set(sh.x,mix(q.y,sh.y,.35),sh.z),d=A2.copy(q).sub(o).normalize();h=cast(roots,o,d,4);if(h)break}}}
    if(!h&&Tg)h=skin(roots,cp,sh);
    if(!h&&!Tg)h={p:cp,n:fwd(c,V()).negate()};if(!h)return false;
    w.at=Tg&&!w.pud?pin(Tg,h):free(h);frameOf(w,FR);const C=FR.C.clone(),N=FR.N.clone(),U=FR.U.clone(),S=FR.S.clone(),near=(x,y)=>{const p=C.clone().addScaledVector(S,x).addScaledVector(U,y);const q=Tg&&!w.pud?cast(roots,A1.copy(p).addScaledVector(N,.5),A2.copy(N).negate(),1.1):null;return q&&q.n.dot(N)>.3?q:null};
@@ -313,7 +316,9 @@ function make(X){const {T,W,F,items,base}=X,V=()=>new T.Vector3(),UP=new T.Vecto
  const names=[],f0x=c=>Math.sin(c.A.I.g.rotation.y),f0z=c=>Math.cos(c.A.I.g.rotation.y),PE=1e-3;
  const moves=(c,w)=>{const a=CF.posAt(c,w.t0+.05),b=CF.posAt(c,w.t1-.05);return hyp(a.x-b.x,a.z-b.z)>.03||(a.y||0)>.05};
  // (behind something as high as he is when he kneels, nobody sees what he does)
- const hideQ=(w,x,z)=>{if(!w.T||w.T.per||w.T.ani)return 0;const B=W.box(w.T);return B.y1-(w.T.y||0)>1.2&&z<B.z-.15?1.6:0};
+ const hideQ=(w,x,z)=>{if(!w.T||w.T.per||w.T.ani)return 0;const B=W.box(w.T);return (/^(broken|spill|fallen|dirty|exploded|torn)$/.test(w.T.I.st||"")?W.lowY(w.T):B.y1)-(w.T.y||0)>1.2&&z<B.z-.15?1.6:0};
+ // (and what he works on is before him, not behind his back: the floor right at his feet would do for his hands wherever he looked)
+ const offQ=(w,x,z,a)=>{if(!w.T||w.T.per||w.T.ani||!/^(sweep|dig|rub)$/.test(w.kind))return 0;const B=W.box(w.T),d=W.cdist(B,x,z);if(d<-.2)return 0;return Math.max(0,Math.abs(Math.atan2(Math.sin(a-Math.atan2(B.x-x,B.z-z)),Math.cos(a-Math.atan2(B.x-x,B.z-z))))-.75)*2.6};
  const blocked=(x,z)=>{const m=(HN-1)/2,u=(x-HF.x)/HG+m,v=(z-HF.z)/HG+m;for(let j=Math.max(0,Math.ceil(v-2));j<=Math.min(HN-1,v+2);j++)for(let i=Math.max(0,Math.ceil(u-2));i<=Math.min(HN-1,u+2);i++)if(HF.f[j*HN+i]>.3)return true;return false};
  /* a step nearer (or to the side) if his arms do not get there, or he has no room to bend */
  function closer(w,c,g,bad){const p0=CF.posAt(c,w.t0+.05),x0=g.position.x,z0=g.position.z,yw=g.rotation.y,C=w.TG[w.TG.length>>1];let tx=0,tz=0;C.forEach(q=>{tx+=q.p.x/C.length;tz+=q.p.z/C.length});const a0=Math.atan2(tx-x0,tz-z0),D=hyp(tx-x0,tz-z0),SS=W.poseSl(c.A.I,"stand"),/* (never with his back to us, if there is a way) */inW=w.T&&(w.T.slot||w.T.sup&&w.T.sup.slot),bk=a=>inW?0:Math.max(0,-.1-Math.cos(a))*2.4;let best={q:bad(w.St)-.15+bk(yw),St:w.St};
@@ -325,7 +330,7 @@ function make(X){const {T,W,F,items,base}=X,V=()=>new T.Vector3(),UP=new T.Vecto
    if(!W.posedFree(x,z,a,SS,own))continue;if(!W.clear(x0,z0,x,z,.3,own.concat(w.T||[])))continue;g.position.x=x;g.position.z=z;g.rotation.y=a;g.updateMatrixWorld(true);map(c,x+Math.sin(a)*.5,z+Math.cos(a)*.5);
    // (its box is much bigger than it is: a tent and its ropes. There is room for him where there is nothing of it above his ankles)
    if(nT){if(w.T.per){const q=w.T.I.g.position;if(hyp(q.x-x,q.z-z)<1.42)continue}else if(blocked(x,z))continue}
-   const St=w.TG.map((C,i)=>Object.assign({t:w.St[i].t},stance(c,C.map(q=>({s:q.s,p:toL(c,q.p)})),[],{}))),q=bad(St)+st*.12+bk(a);if(q+hideQ(w,x,z)<best.q)best={q:q+hideQ(w,x,z),St,x,z,a,own}}}
+   const St=w.TG.map((C,i)=>Object.assign({t:w.St[i].t},stance(c,C.map(q=>({s:q.s,p:toL(c,q.p)})),[],{}))),q=bad(St)+st*.12+bk(a)+hideQ(w,x,z)+offQ(w,x,z,a);if(q<best.q)best={q,St,x,z,a,own}}}
   g.position.x=x0;g.position.z=z0;g.rotation.y=yw;if(best.x==null)return;
   for(const o of mv)if(hyp(o.fr.p.x-best.x,o.fr.p.z-best.z)<1.15&&!aside(o.d,w,o.fr,(x,z)=>hyp(x-best.x,z-best.z)<1.3||hyp(x-x0,z-z0)<.9))return;
   w.St=best.St;

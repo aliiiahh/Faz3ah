@@ -367,7 +367,8 @@ MD3.env=function(scene,place,time,weather,fx,dark,has,view){const T=MD3.T,H=MD3.
  if(weather==="wind"&&!ind)fx.emit("leaves",null,[0,0,0]);
  let on=1;E.dim=k=>{k=max(0,min(1,k));hemi.intensity=(LB.h+(LD.h-LB.h)*k)*wh;sun.intensity=(LB.s+(LD.s-LB.s)*k)*ws;fill.intensity=(ind?.36:.3)*(1-.45*k);rim.intensity=TM.ri*(1-.5*k);sun.color.copy(LB.c).lerp(LD.c,k);E.lights.forEach(([q,i])=>{q.intensity=i*(1-k)});BK3.IN.value=.36-.33*k;const o=k<.5?1:0;if(o!==on){on=o;E.off=!o;E.sw.forEach(f=>f(o))}};E.dim(dark?1:0);E.dark=!!dark;
  scene.fog=fogc&&!(ind&&weather==="rain")?new T.Fog(fogc,ind?9:weather==="fog"?13:12,ind?40:weather==="fog"?46:weather==="rain"?95:58):new T.Fog(ind?0x000000:TM.fog,ind?60:48,ind?120:150);
- E.update=t=>{E.ticks.forEach(f=>f(t))};
+ const air=ind?.4:({wind:2.6,dust:2.1,rain:1.5}[weather]||1);E.air=air;
+ E.update=t=>{BK3.AIR.t.value=t%600;BK3.AIR.a.value=air;E.ticks.forEach(f=>f(t))};
  E.root=root;E.dispose=()=>{scene.remove(root);own.forEach(o=>o.dispose&&o.dispose());scene.fog=null};
  return E};
 })();

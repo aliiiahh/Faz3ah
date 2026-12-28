@@ -25,21 +25,28 @@ const glow=(m,k,key)=>{m.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.r
 function vmat(v){need();if(!VM[v]){const m=v==="e"?new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}):MD3.std({color:0xffffff,vertexColors:true,roughness:/s/.test(v)?.2:.8});if(/d/.test(v))m.side=T.DoubleSide;if(v!=="e")glow(m,".11","ppl");m.userData.keep=1;VM[v]=m}return VM[v]}
 /* things ("i": the side walls and the ceiling of a room stand in the shade of the sun, so they get light of their own; a power cut takes it away) */
 const IN={value:.36};
+/* what hangs or grows moves in the air: leaves from their stalk outwards, curtains and flags from the top down (the attribute "sw": how far each point
+   may go), t the time and a how much air there is. Nothing measured depends on it */
+const AIR={t:{value:0},a:{value:0}};
+const breeze=(m,key)=>{const b=m.onBeforeCompile;m.onBeforeCompile=(q,r)=>{if(b)b(q,r);q.uniforms.uAt=AIR.t;q.uniforms.uAa=AIR.a;q.vertexShader="attribute float sw;uniform float uAt;uniform float uAa;\n"+q.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+ if(sw>0.){vec3 wq=(modelMatrix*vec4(position,1.)).xyz;float wa=sw*uAa,wp=wq.x*.55+wq.z*.4,wg=.65+.35*sin(uAt*.47+wq.x*.13);
+  transformed+=wa*wg*vec3(sin(uAt*1.5+wp)+.35*sin(uAt*4.1+wp*3.+position.y*2.),.5*sin(uAt*2.1+wp*1.7+position.x),.9*sin(uAt*1.8+wp*1.3+position.y*1.4)+.3*sin(uAt*5.3+position.x*4.));}`)};m.customProgramCacheKey=()=>key;return m};
 function omat(v){need();if(OM[v])return OM[v];const tx=v.startsWith("t:")?v.split(":")[1]:null;let m;
  if(v==="e")m=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
  else if(v==="g")m=MD3.std({color:0xffffff,vertexColors:true,roughness:.1,transparent:true,opacity:.42,depthWrite:false});
  else if(v==="w")m=MD3.std({color:0xffffff,vertexColors:true,roughness:.1,transparent:true,opacity:.82});
  else m=MD3.std(Object.assign({color:0xffffff,vertexColors:true,roughness:!tx&&/s/.test(v)?.2:.8},tx?{map:MD3.tex(tx)}:{}));
- if(!tx&&/d/.test(v))m.side=T.DoubleSide;if(v==="i"){m.onBeforeCompile=q=>{q.uniforms.uIn=IN;q.fragmentShader="uniform float uIn;\n"+q.fragmentShader.replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.08,.93,.74)*uIn;")};m.customProgramCacheKey=()=>"objIn"}else if(v!=="e")glow(m,".045","obj");m.userData.keep=1;return OM[v]=m}
+ if(!tx&&/d/.test(v))m.side=T.DoubleSide;if(v==="i"){m.onBeforeCompile=q=>{q.uniforms.uIn=IN;q.fragmentShader="uniform float uIn;\n"+q.fragmentShader.replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.08,.93,.74)*uIn;")};m.customProgramCacheKey=()=>"objIn"}else if(v!=="e")glow(m,".045","obj");if(v==="d")breeze(m,"objAir");m.userData.keep=1;return OM[v]=m}
 /* ---------- the baker ---------- */
 let bM,bN,bQ,bE,bP,bS,bV;
 class Bake{
  constructor(){need();this.v={};if(!bM){bM=new T.Matrix4();bN=new T.Matrix3();bQ=new T.Quaternion();bE=new T.Euler();bP=new T.Vector3();bS=new T.Vector3();bV=new T.Vector3()}}
  /* g: any geometry; c: a colour, or a function of the finished point (x,y,z) */
  add(g,c,p,r,s,v){v=v||"";let us=0;if(v[0]==="t"){const q=v.split(":");us=+q[2]||1;v="t:"+q[1]}
-  const B=this.v[v]||(this.v[v]={p:[],n:[],c:[],i:[],u:us?[]:null,b:[]});bE.set(r?r[0]||0:0,r?r[1]||0:0,r?r[2]||0:0,r&&r[3]||"XYZ");bQ.setFromEuler(bE);bP.set(p?p[0]||0:0,p?p[1]||0:0,p?p[2]||0:0);
+  const B=this.v[v]||(this.v[v]={p:[],n:[],c:[],i:[],u:us?[]:null,w:v==="d"?[]:null,b:[]});bE.set(r?r[0]||0:0,r?r[1]||0:0,r?r[2]||0:0,r&&r[3]||"XYZ");bQ.setFromEuler(bE);bP.set(p?p[0]||0:0,p?p[1]||0:0,p?p[2]||0:0);
   if(s==null)bS.set(1,1,1);else if(typeof s==="number")bS.set(s,s,s);else bS.set(s[0],s[1],s[2]);bM.compose(bP,bQ,bS);bN.getNormalMatrix(bM);
   const a=g.attributes.position,n=g.attributes.normal,o=B.p.length/3,fn=typeof c==="function"?c:null,k=fn?null:lc(c),flip=bM.determinant()<0,q0=B.i.length,b=[1e9,-1e9,1e9,-1e9,1e9,-1e9];
+  if(B.w){const w=g.attributes.sw,k=(bS.x+bS.y+bS.z)/3;for(let i=0;i<a.count;i++)B.w.push(w?w.getX(i)*k:0)}
   for(let i=0;i<a.count;i++){bV.fromBufferAttribute(a,i).applyMatrix4(bM);const x=bV.x,y=bV.y,z=bV.z;B.p.push(x,y,z);if(x<b[0])b[0]=x;if(x>b[1])b[1]=x;if(y<b[2])b[2]=y;if(y>b[3])b[3]=y;if(z<b[4])b[4]=z;if(z>b[5])b[5]=z;
    const q=k||lc(fn(x,y,z));B.c.push(q[0],q[1],q[2]);bV.fromBufferAttribute(n,i).applyMatrix3(bN).normalize();B.n.push(bV.x,bV.y,bV.z);
    if(us){const ax=abs(bV.x),ay=abs(bV.y),az=abs(bV.z);if(ay>=ax&&ay>=az)B.u.push(x*us,z*us);else if(ax>az)B.u.push(z*us,y*us);else B.u.push(x*us,y*us)}}   // (textures are laid on from the side each face looks to: the same grain everywhere)
@@ -59,7 +66,7 @@ class Bake{
  lf(l,w,b,c,p,r,v){return this.add(leaf(l,w,b),c,p,r,null,v||"d")}
  sh(w,h,n,d,k,c,p,r,v){return this.add(sheet(w,h,n,d,k),c,p,r,null,v||"d")}
  lo(rings,seg,c,o,p,r,v){const g=loft(rings,seg,o);this.add(g,c,p,r,null,v);if(!this.loose)g.dispose();return this}
- geos(){const out={};for(const v in this.v){const B=this.v[v],g=new T.BufferGeometry(),A=(k,n,a)=>g.setAttribute(k,new T.Float32BufferAttribute(a,n));A("position",3,B.p);A("normal",3,B.n);A("color",3,B.c);if(B.u)A("uv",2,B.u);g.setIndex(B.i);g.computeBoundingBox();g.computeBoundingSphere();const U=g.userData;U.keep=1;U.rg=B.b;U.pb=prune(B.b);out[v]=g}return out}}
+ geos(){const out={};for(const v in this.v){const B=this.v[v],g=new T.BufferGeometry(),A=(k,n,a)=>g.setAttribute(k,new T.Float32BufferAttribute(a,n));A("position",3,B.p);A("normal",3,B.n);A("color",3,B.c);if(B.u)A("uv",2,B.u);if(B.w&&B.w.some(w=>w))A("sw",1,B.w);g.setIndex(B.i);g.computeBoundingBox();g.computeBoundingSphere();const U=g.userData;U.keep=1;U.rg=B.b;U.pb=prune(B.b);out[v]=g}return out}}
 /* the boxes that matter: a part wholly inside another one's box tells nothing new */
 function prune(L){const S=L.slice().sort((a,b)=>(b[1]-b[0])*(b[3]-b[2])*(b[5]-b[4])-(a[1]-a[0])*(a[3]-a[2])*(a[5]-a[4])),o=[];
  for(const q of S)if(!o.some(b=>q[0]>=b[0]-.004&&q[1]<=b[1]+.004&&q[2]>=b[2]-.004&&q[3]<=b[3]+.004&&q[4]>=b[4]-.004&&q[5]<=b[5]+.004))o.push(q.slice(0,6));return o}
@@ -144,10 +151,10 @@ function lump(seed,k,smooth){need();const n="m"+[seed,k,smooth?1:0];if(GS[n])ret
 const cap=(r,l)=>{need();const k="q"+r+","+l;if(GS[k])return GS[k];const n=r<.05?[2,6]:r<.12?[3,9]:[4,14],g=new T.CapsuleGeometry(r,l,n[0],n[1]);g.userData.keep=1;return GS[k]=g};
 /* a leaf (a petal, a feather): l long along +x, w wide, bent down by b at its tip, folded along the middle */
 function leaf(l,w,b){need();const n="f"+[l,w,b];if(GS[n])return GS[n];const P=[],I=[],m=6;for(let i=0;i<=m;i++){const u=i/m,x=l*u*(1-.15*abs(b)*u),y=-b*l*u*u,q=w/2*sin(PI*Math.pow(u,.72))*(1-.12*u)+(i===m?0:.004);P.push(x,y,0,x,y+q*.34,q,x,y+q*.34,-q)}
- for(let i=0;i<m;i++){const a=i*3,c=a+3;I.push(a,a+1,c,a+1,c+1,c,a,c,a+2,a+2,c,c+2)}const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();g.userData.keep=1;return GS[n]=g}
+ for(let i=0;i<m;i++){const a=i*3,c=a+3;I.push(a,a+1,c,a+1,c+1,c,a,c,a+2,a+2,c,c+2)}const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setAttribute("sw",new T.Float32BufferAttribute(P.filter((_,i)=>i%3===0).map((_,i)=>{const u=(i/3|0)/m;return u*u*Math.min(.16,l*.055)}),1));g.setIndex(I);g.computeVertexNormals();g.userData.keep=1;return GS[n]=g}
 /* a sheet hanging in folds: w wide, h high, n folds d deep, gathered to the share k of its width at the height u (0 top, 1 bottom) */
 function sheet(w,h,n,d,k){need();const q="h"+[w,h,n,d,k];if(GS[q])return GS[q];const P=[],I=[],N=n*6,M=k?8:1,z=u=>k?1-(1-k)*Math.pow(sin(PI*min(1,u*1.25)*.5+(u>.6?(u-.6)*.9:0)),2):1;for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){const v=i/N,u=j/M;P.push(-w/2+w*v*z(u),-h*u,d*sin(v*n*2*PI)*(.55+.45*u)/(k?.6+.4*z(u):1))}
- for(let j=0;j<M;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;I.push(a,b,a+1,a+1,b,b+1)}const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();g.userData.keep=1;return GS[q]=g}
+ for(let j=0;j<M;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;I.push(a,b,a+1,a+1,b,b+1)}const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setAttribute("sw",new T.Float32BufferAttribute(P.filter((_,i)=>i%3===0).map((_,i)=>{const u=(i/(N+1)|0)/M;return u*u*Math.min(.13,h*.03)}),1));g.setIndex(I);g.computeVertexNormals();g.userData.keep=1;return GS[q]=g}
 /* a pipe, a handle, a cable: round, r thick, through the points */
 function tube(pts,r,n,m){need();const k="u"+JSON.stringify([pts,r,n,m]);if(GS[k])return GS[k];const closed=pts.closed,g=new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(p[0],p[1],p[2]||0)),!!closed,"catmullrom",.5),n||max(6,pts.length*4),r,m||7,!!closed);g.userData.keep=1;return GS[k]=g}
 const two=f=>{f(1);f(-1)};
@@ -172,4 +179,4 @@ function dune(seed){need();const k="d"+seed;if(GS[k])return GS[k];const N=34,M=2
  for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){const a=-1+2*i/N,b=-1+2*j/M,x=a*Math.sqrt(1-b*b/2),z=b*Math.sqrt(1-a*a/2),r=x*x+z*z,e=Math.pow(max(0,1-r),.85),s=x-cr(z)*(1-r),h=e*(s<0?1-.42*Math.pow(-s,1.5):max(.04,1-1.55*Math.pow(s,.85)));P.push(x,h+.03*sin(z*19+x*5+q)*e*(s<0?1:.2)-.015,z)}
  for(let j=0;j<M;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;I.push(a,b,a+1,a+1,b,b+1)}
  const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();g.userData.keep=1;return GS[k]=g}
-return{IN,lc,Bake,Loose,vmat,omat,part,lit,scr,lump,leaf,sheet,raw,kind,decal,write,label,prof,tube,rbox,loft,mantle,dune,duneC,mixC,gy,ez,mix,cl,two}})();
+return{IN,AIR,lc,Bake,Loose,vmat,omat,part,lit,scr,lump,leaf,sheet,raw,kind,decal,write,label,prof,tube,rbox,loft,mantle,dune,duneC,mixC,gy,ez,mix,cl,two}})();
