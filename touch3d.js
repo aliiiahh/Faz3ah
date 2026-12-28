@@ -21,9 +21,12 @@ const rad=(t,a,j)=>{const i=Math.floor(a),f=a-i,o=cl(j,0,NY)*NA;return t.R[o+((i
 /* a ball (p, r) against such a part: how deep it is in it, and which way is out (o: x y z, in the frame of the part) */
 function inPart(t,px,py,pz,r,o){if(py<t.y0-r||py>t.y1+r)return 0;const X=px-t.cx,Z=pz-t.cz,h=Math.hypot(X,Z);if(h>t.far+r)return 0;const a=Math.atan2(X,Z)/PI2*NA+NA,yy=cl((py-t.y0)/t.dy,0,NY),j=Math.min(NY-1,Math.floor(yy)),f=yy-j,r0=rad(t,a,j),r1=rad(t,a,j+1),R=r0+(r1-r0)*f;if(R<.02)return 0;
  const sl=cl((r1-r0)/t.dy,-3,3),n=1/Math.sqrt(1+sl*sl),d=(R-h)*n+r;if(d<=0)return 0;const u=h>1e-4?1/h:0;o.x=(u?X*u:0)*n;o.z=(u?Z*u:1)*n;o.y=-sl*n;return Math.min(d,.6)}
-/* the same ball against a cloth as it hangs now */
-function inCloth(C,px,py,pz,r,o){const p=C.g.attributes.position.array,q=C.g.attributes.normal.array;let b=.2,k=-1;for(let i=0;i<p.length;i+=3){const y=p[i+1]-py;if(y>.4||y<-.4)continue;const X=p[i]-px,Z=p[i+2]-pz,d=X*X+y*y+Z*Z;if(d<b){b=d;k=i}}if(k<0)return 0;
- let nx=q[k],ny=q[k+1],nz=q[k+2];if(nx*p[k]+nz*p[k+2]<0){nx=-nx;ny=-ny;nz=-nz}const d=(p[k]-px)*nx+(p[k+1]-py)*ny+(p[k+2]-pz)*nz+r;if(d<=0)return 0;o.x=nx;o.y=ny;o.z=nz;return Math.min(d,.5)}
+/* the same ball against a cloth as it hangs now: the cloth round it, the nearer the more it counts (one point of it alone would send the hand
+   another way at every fold), and out is sideways, not under the hem */
+function inCloth(C,px,py,pz,r,o){const p=C.g.attributes.position.array,q=C.g.attributes.normal.array;let S=0,cx=0,cy=0,cz=0,nx=0,ny=0,nz=0;for(let i=0;i<p.length;i+=3){const y=p[i+1]-py;if(y>.45||y<-.45)continue;const X=p[i]-px,Z=p[i+2]-pz,d=X*X+y*y+Z*Z;if(d>=.2)continue;let w=1-d*5;w*=w;w*=w;w*=w;const s=q[i]*p[i]+q[i+2]*p[i+2]<0?-w:w;S+=w;cx+=X*w;cy+=y*w;cz+=Z*w;nx+=q[i]*s;ny+=q[i+1]*s;nz+=q[i+2]*s}
+ if(S<1e-7)return 0;const h=Math.hypot(nx,nz);if(h<1e-3*S)return 0;ny=cl(ny,-.35*h,.35*h);const n=1/Math.hypot(h,ny);nx*=n;ny*=n;nz*=n;cx/=S;cy/=S;cz/=S;const e=cx*nx+cy*ny+cz*nz;let d=e+r;if(d<=0)return 0;
+ // (the front of a cloak is open: what is beside its edge is not under it)
+ const l=Math.sqrt(Math.max(0,cx*cx+cy*cy+cz*cz-e*e));if(l>.14)d*=l>.24?0:1-(l-.14)/.1;if(d<=0)return 0;o.x=nx;o.y=ny;o.z=nz;return Math.min(d,.5)}
 const TB={};
 function parts(R){if(R._tch)return R._tch;const key=R.mk+"|"+(R.L.key||"")+"|"+(R.L.bag?1:0);if(!TB[key]){const s=new Set([R.head,R.aL.sh,R.aR.sh]),h=new Set([R.drape,R.face,R.exc,R.phone].filter(Boolean));TB[key]={sp:table(R.spine,s),hd:table(R.head,h),dr:R.drape?table(R.drape,new Set()):null}}return R._tch=TB[key]}
 /* where along the arm it is felt: how far from the elbow, how thick it is there */
@@ -36,7 +39,7 @@ function arm(R,s,t,O){const a=s>0?R.aL:R.aR,q=x,wide=R.L.dress==="abaya"||R.L.dr
    if(t.sp&&l>.2)go(inPart(t.sp,p.x,p.y,p.z,r-.02,q.n));
    q.v.copy(p).applyMatrix4(q.Hi);if(t.hd)go(inPart(t.hd,q.v.x,q.v.y,q.v.z,r-.01,q.n),0,q.H);
    if(t.dr){q.v.copy(p).applyMatrix4(q.Di);go(inPart(t.dr,q.v.x,q.v.y,q.v.z,r-.02,q.n),0,q.D)}
-   if(p.y<.35&&R.cl.length){q.v.copy(p).applyMatrix4(q.B);for(const c of R.cl)if(c.m.visible)go(inCloth(c,q.v.x,q.v.y,q.v.z,r-.02,q.n),0,q.Bi)}
+   if(p.y<.45&&R.cl.length){const k=Math.min(1,(.45-p.y)*10);q.v.copy(p).applyMatrix4(q.B);for(const c of R.cl)if(c.m.visible)go(inCloth(c,q.v.x,q.v.y,q.v.z,r-.02,q.n)*k,0,q.Bi)}
    // (nor in anybody who stands close by)
    for(const o of O){q.v.copy(p).applyMatrix4(o.S);const k=o.k;if(o.t.sp)go(inPart(o.t.sp,q.v.x,q.v.y,q.v.z,(r-.02)/k,q.n)*k,0,o.Si);q.v.copy(p).applyMatrix4(o.H);if(o.t.hd)go(inPart(o.t.hd,q.v.x,q.v.y,q.v.z,(r-.02)/k,q.n)*k,0,o.Hi);if(o.t.dr){q.v.copy(p).applyMatrix4(o.D);go(inPart(o.t.dr,q.v.x,q.v.y,q.v.z,(r-.02)/k,q.n)*k,0,o.Di)}}
    if(d>D){D=d;at=l;q.d.copy(q.o)}};
