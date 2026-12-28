@@ -154,7 +154,14 @@ const GAITS={walk:{p:[.25,.75,0,.5],d:.64},gallop:{p:[.5,.6,0,.1],d:.36},pace:{p
 const FG={s:0,S:1e9,v:0,run:1,at:null},FO={x:0,z:0,a:0};
 const free=(t,run,q)=>{FG.s=50+t*(run?4:1.6)/q.s;FG.S=1e9;FG.run=run?1:0;FG.at=(s,x,z)=>{FO.x=x+s-FG.s;FO.z=z;FO.a=0;return FO};return FG};
 const S0={};
-function pose(R,st,t,ph){if(R.kind==="ants")return antPose(R,st,t+(ph||0));if(R.bird)return birdPose(R,st,t+(ph||0));
+/* from one mood to the next (R.from: {st: the mood before, k: 0…1 how far it is gone}) every joint glides: a dog does not have its nose on the ground from
+   one moment to the next */
+function joints(R){if(R._J)return R._J;const L=[R.body,R.fr,R.bk,R.neck,R.head,R.jaw,R.tl].concat(R.ears||[],R.tail||[],...R.legs.map(l=>[l.g1,l.g2,l.g3,l.g4]),...(R.wings||[]).map(w=>[w.a,w.b,w.d])).filter(o=>o&&o.isObject3D);
+ return R._J=L.map(o=>({o,p:o.position.clone(),q:o.quaternion.clone()}))}
+function pose(R,st,t,ph){const f=R.from;if(!f||R.meas||f.k>=1||f.st===st||R.kind==="ants")return pose1(R,st,t,ph);const J=joints(R),e=ez(cl(f.k,0,1));
+ pose1(R,f.st,t,ph);for(const j of J){j.p.copy(j.o.position);j.q.copy(j.o.quaternion)}const fx=pose1(R,st,t,ph);
+ for(const j of J){j.o.position.lerpVectors(j.p,j.o.position,e);j.o.quaternion.slerp(j.q,1-e)}return fx}
+function pose1(R,st,t,ph){if(R.kind==="ants")return antPose(R,st,t+(ph||0));if(R.bird)return birdPose(R,st,t+(ph||0));
  t+=ph||0;const q=R.q,k=R.kind,hoofed=!!q.kneel;let G=R.G,fx=null;if(R.meas)G=st==="run"||st==="walk"?free(t,st==="run",q):null;
  // what the mood says: height, pitch, bend of the spine, neck, head, jaw, ears, tail
  let y=0,x=0,pt=0,fl=0,na=q.na,hp=q.hp,hy=sin(t*.7)*.22,hr=0,jw=0,er=sin(t*1.9)*.04,ta=q.ta,tw=sin(t*2.2)*.12,tb=.12,eyes=(t*.31+(R.sc*7)%1)%1>.965?"c":"o",br=0,jit=0;

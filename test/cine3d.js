@@ -1,13 +1,13 @@
-// Run: node test/cine3d.js [part…]   (parts: intro fix verbs1 verbs2 places helpers literal steps1 steps2 steps3 looks sides1 sides2 sides3 sense story; all of them, side by side, when none is named)
+// Run: node test/cine3d.js [part…]   (parts: intro fix verbs1 verbs2 places helpers literal steps1 steps2 steps3 looks sides1 sides2 sides3 sense story motion; all of them, side by side, when none is named)
 // The 3D films, watched by a machine. Every disaster of the bank is played as an intro, every one gets a fix film, and every action a plan can
 // name is acted at least once. A film fails when: anything goes through anything, somebody walks or floats through the scenery, an item flies
 // although the plan never said throw, an action or an item of the plan is not shown, the film is shorter than 10 s or longer than 50 s,
-// the camera sits inside something or cuts off the head of the person it is about, or a thobe does not follow the legs under it.
+// somebody jerks, slides or freezes while he moves, the camera sits inside something or cuts off the head of the person it is about, or a thobe does not follow the legs under it.
 const { chromium } = require("playwright"); const http = require("http"), fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..");
 const TYPE = { ".js": "text/javascript", ".css": "text/css", ".html": "text/html" };
 const srv = http.createServer((q, s) => { const f = q.url.split("?")[0] === "/" ? "index.html" : q.url.slice(1).split("?")[0]; try { const b = fs.readFileSync(path.join(root, f)); s.setHeader("content-type", TYPE[path.extname(f)] || "application/octet-stream"); s.end(b); } catch (e) { s.statusCode = 404; s.end(); } });
-const PARTS = ["intro", "fix", "verbs1", "verbs2", "places", "helpers", "literal", "steps1", "steps2", "steps3", "looks", "sides1", "sides2", "sides3", "sense", "story"], want = process.argv.slice(2).filter(a => PARTS.includes(a)), RUN = want.length ? want : PARTS;
+const PARTS = ["intro", "fix", "verbs1", "verbs2", "places", "helpers", "literal", "steps1", "steps2", "steps3", "looks", "sides1", "sides2", "sides3", "sense", "story", "motion"], want = process.argv.slice(2).filter(a => PARTS.includes(a)), RUN = want.length ? want : PARTS;
 
 /* runs in the page */
 async function watch(part) {
@@ -245,6 +245,39 @@ async function watch(part) {
       no(all && yes >= all * .6, yes + " of " + all + " look at it"); });
     // it goes wrong: we see his face
     look("الكنب انفتق", "ضربت الكنب بالمطرقة", "backfire", (F, W, no) => { const h = F.cueOf(W.hero.A), y = CF.yawAt(h, F.dur - .3); no(Math.cos(y) > -.2, "he ends with his back to us"); });
+  }
+  // how they move, thirty times a second: no hand, head or foot is ever suddenly somewhere else, nobody spins round in one frame, a standing foot
+  // stays where it stands, nobody is one pose for ever, whoever leaves the ground went into his knees first
+  if (part === "motion") {
+    const FIX = [["الكلب طارد", "أرمي له عظمة"], ["السيارة غرزت", "أدف السيارة"], ["الكفر انفجر", "أنفخ الكفر بالمنفاخ", /منفاخ/], ["الباص", "أركض ورا الباص وأوقفه"], ["الميكروفون", "أطلع فوق السلم وأنزله"], ["المكيف مات", "أهوي عليهم بالمروحة", /مروحة/], ["الشنطة طاحت", "أصلحه بالمفك"], ["الكيك احترق", "أرمي عليه موية"], ["الجوال طاح", "أسحبه بالحبل"], ["عربة التسوق", "أدفها بقوة"], ["الطفل ضاع", "أرقص وأصفق"]], INTRO = ["الدبكة", "موظف المحل", "الأطفال حطوا", "الخيمة", "الكيكة"];
+    const dt = 1 / 30, V = () => new T.Vector3(), sum = { stand: 0, skate: 0 };
+    for (const [t0, x, it] of FIX.concat(INTRO.map(t => [t]))) {
+      const t = titles.find(k => k.startsWith(t0)); if (!t) { bad.push("no scene " + t0); continue; }
+      const v = film(t, x ? { outcome: "saved", props: it ? [find(it)] : [], text: x } : null, x ? {} : { intro: 1 }); if (!v) continue;
+      const F = v.film, D = x ? F.dur : Math.min(16, F.acted + 3), P = F.cues.filter(c => c.A.per && c.A.I.R && c.A.I.R.hand), H = new Map(), say = (c, w, at) => bad.push(t.slice(0, 22) + (x ? " (" + x + ")" : " intro") + " at " + at.toFixed(2) + ": " + c.A.k + " " + w);
+      for (let at = 0; at < D; at += dt) {
+        v.at(at); v.scene.updateMatrixWorld(true);
+        for (const c of P) {
+          const I = c.A.I, R = I.R; if (!I.g.visible) { H.delete(c); continue; } let h = H.get(c); if (!h) H.set(c, h = []);
+          h.push({ t: at, head: R.head.getWorldPosition(V()), "right hand": R.hand.getWorldPosition(V()), "left hand": R.handL.getWorldPosition(V()), hips: R.body.getWorldPosition(V()), "left foot": R.gL.a.getWorldPosition(V()), "right foot": R.gR.a.getWorldPosition(V()), yaw: I.g.rotation.y, v: (CF.stepAt(c.Q, at) || {}).v }); if (h.length > 4) h.shift(); if (h.length < 4) continue; const [a, b, q, r] = h;
+          for (const k of ["head", "hips", "right hand", "left hand", "left foot", "right foot"]) { const d0 = a[k].distanceTo(b[k]), d1 = b[k].distanceTo(q[k]), d2 = q[k].distanceTo(r[k]); if (d1 > (/hand|foot/.test(k) ? .45 : .22) && d1 > 3 * Math.max(d0, d2, .02)) say(c, "(" + b.v + " > " + q.v + "): the " + k + " jumps " + d1.toFixed(2), q.t); }
+          let y = q.yaw - b.yaw, y0 = b.yaw - a.yaw; y = Math.atan2(Math.sin(y), Math.cos(y)); y0 = Math.atan2(Math.sin(y0), Math.cos(y0)); if (Math.abs(y) > .6 && Math.abs(y) > 3 * Math.abs(y0)) say(c, "is turned round in one frame", q.t);
+          const g = I.g.scale.x; if (!c.A.sup && !(c.ride && c.ride.length)) for (const [k, o] of [["left foot", "right foot"], ["right foot", "left foot"]]) if (q[k].y < .16 * g + .02 && q[k].y <= q[o].y + .015 && b[k].y < .16 * g + .02) { sum.stand += dt; if (Math.hypot(q[k].x - b[k].x, q[k].z - b[k].z) / dt > .45) sum.skate += dt; }
+        }
+      }
+      // animals and things too: no head that is on the ground from one frame to the next, no car that is out of the sand all at once
+      { const Z = F.cues.filter(c => !c.A.per && c.A.I.g), H2 = new Map(), dz = 1 / 60;
+        for (let at = 0; at < D; at += dz) { v.at(at); v.scene.updateMatrixWorld(true);
+          for (const c of Z) { const I = c.A.I, o = c.A.ani ? I.R.head : I.model; if (!o || !I.g.visible || I.st === "exploded") { H2.delete(c); continue; } let h = H2.get(c); if (!h) H2.set(c, h = []); h.push(o.getWorldPosition(V())); if (h.length > 4) h.shift(); if (h.length < 4) continue;
+            const d0 = h[0].distanceTo(h[1]), d1 = h[1].distanceTo(h[2]), d2 = h[2].distanceTo(h[3]); if (d1 > .5 && d1 > 4 * Math.max(d0, d2, .02)) say(c, "(" + (I.mood || I.st) + ") jumps " + d1.toFixed(2), at - dz); } } }
+      for (const c of P) {
+        const Q = c.Q; if (!c.A.sup) for (let i = 0; i < Q.length; i++) { const e = Math.min(D, i + 1 < Q.length ? Q[i + 1].t : D); if (/^(panic|laugh|angry|shocked|cheer|clap)$/.test(Q[i].v) && !Q[i].lock && e - Q[i].t > 14) say(c, "does nothing but " + Q[i].v + " for " + (e - Q[i].t).toFixed(0) + " s", Q[i].t); }
+      }
+      v.dispose();
+    }
+    if (sum.skate / sum.stand > .07) bad.push("feet slide over the floor " + (100 * sum.skate / sum.stand).toFixed(1) + "% of the time they stand on it");
+    // a leap has a crouch before it, a flight and a landing, and they are as long as gravity makes them
+    n++; { const J = PPL.jumps([.4], .24); let up = 0, low = 0, h0 = 0; for (let x = 0; x < J.T; x += .01) { const j = PPL.jump(J, x); up = Math.max(up, j.h); low = Math.max(low, j.c); if (Math.abs(j.h - h0) > .08) bad.push("a leap is not smooth"); h0 = j.h; } if (Math.abs(up - .4) > .01) bad.push("a leap of .4 is " + up.toFixed(2)); if (low < .08) bad.push("nobody crouches before a leap"); }
   }
   if (part === "looks") {
     // every person, walking and running: the thobe (or gown) swings with the stride and holds both legs. And nothing of anybody is missing or broken.

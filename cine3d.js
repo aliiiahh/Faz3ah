@@ -195,7 +195,9 @@ function cine(T,plan,sc,opt){
  // after the update: glide from where it was to where the new state has it now
  const MP=new T.Vector3(),MQ=new T.Quaternion(),MS=new T.Vector3();
  function morph(c,t){const mo=c.mo;if(!mo)return;const u=(t-mo.t0)/mo.d;if(u>=1||u<0){c.mo=null;return}const I=c.A.I,m=I.model,e=1-Math.pow(1-u,3);
-  MP.copy(m.position);MQ.copy(m.quaternion);MS.copy(m.scale);m.position.lerpVectors(mo.p0,MP,e);m.quaternion.slerpQuaternions(mo.q0,MQ,e);m.scale.lerpVectors(mo.s0,MS,e);if(MD3.ground)MD3.ground(I)}
+  MP.copy(m.position);MQ.copy(m.quaternion);MS.copy(m.scale);m.position.lerpVectors(mo.p0,MP,e);m.quaternion.slerpQuaternions(mo.q0,MQ,e);m.scale.lerpVectors(mo.s0,MS,e);if(MD3.ground)MD3.ground(I);
+  // (up out of the sand it was in: it is not on top of it all at once)
+  if(mo.p0.y<-.1&&m.position.y>mo.p0.y)m.position.y=mo.p0.y+(m.position.y-mo.p0.y)*e}
  /* ---- effects: each lives in its window ---- */
  const FXE=(F.fx||[]).map(e=>({e,em:null}));
  const SHD=typeof LURE!=="undefined"?(F.fx||[]).filter(e=>e.kind==="chalk").map(e=>LURE.shade(T,e)).filter(Boolean):[];SHD.forEach(s=>{scene.add(s.m);own.push(s.g,s.mt)});
@@ -253,7 +255,9 @@ function cine(T,plan,sc,opt){
    const r=REACH&&REACH.held(x);if(r){if(r.hide){g.visible=false;x.last.copy(P);return}
     if(r.k>=.999){P.copy(r.p);Q.copy(r.q);lay(x,r.lay,O)}else{const b=M.box;HA.set((b.x0+b.x1)/2,(b.y0+b.y1)/2,(b.z0+b.z1)/2).add(O).applyQuaternion(Q).multiplyScalar(s).add(P);lay(x,r.lay,HC);HB.set((b.x0+b.x1)/2,(b.y0+b.y1)/2,(b.z0+b.z1)/2).add(HC).applyQuaternion(r.q).add(r.p);P.lerpVectors(HA,HB,r.k);Q.copy(JB.copy(Q).slerp(r.q,r.k));lay(x,"mid",O)}
     sq=r.sq||1}
-   if(REACH&&!(r&&r.k>=.999)&&s>.9)REACH.keep(c,x,P,Q,r?"mid":"grip")}
+   if(REACH&&!(r&&r.k>=.999)&&s>.9)REACH.keep(c,x,P,Q,r?"mid":"grip");
+   // (into another hand, or up from where it stood: it gets there, it is not there all at once)
+   if(k.m==="hand"&&t-k.t<.24){const K=x.it.keys,p=K[K.indexOf(k)-1];if(p&&(/^(at|set|rest|drop)$/.test(p.m)||(p.m==="hand"?p.c:p.m==="pop"?hc:c)!==c)){const f=start(),e=smooth(0,1,(t-k.t)/.24);P.lerpVectors(f,P,e);glide(e)}}}
   else if(k.m==="fly"){const f=start(),u=Math.min(1,(t-k.t)/((k.t1-k.t)||.5));P.set(f.x+(k.to[0]-f.x)*u,f.y+(k.to[1]-f.y)*u+4*(k.h||1)*u*(1-u),f.z+(k.to[2]-f.z)*u);Q.setFromEuler(EU.set(u*9,u*6,0));lay(x,"mid",O);const e=Math.min(1,u*5);if(e<1)glide(e)}
   else if(k.m==="drop"){const f=k.from&&!k.from.isVector3?{x:k.from[0],y:k.from[1],z:k.from[2]}:(k._f||(k._f=x.last.clone())),u=Math.min(1,(t-k.t)/((k.t1-k.t)||.45)),h=(M.box.y1-M.box.y0)/2;const b=Math.abs(Math.sin(u*Math.PI*1.5))*(1-u)*.6;if(!k.fq){k.fq=x.lq.clone();k.fo=x.lo.clone()}
    P.set(f.x+(k.to[0]-f.x)*u,Math.max(k.to[1]+h*u,f.y+(k.to[1]+h-f.y)*u)+b,f.z+(k.to[2]-f.z)*u);yawQ(.5+u*.4,Q);lay(x,"mid",O);glide(smooth(.1,.9,u))}
@@ -359,7 +363,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
     acts.push({A,S:sl,key,alt,top,foot,lie,per:!!A.per||!!A.ani})}
    return SM[i]={acts,wk:REACH?REACH.touch(hcue,t):null}};
   // how high a pose throws the whole body by itself (a hop bounces a metre, a cheer a quarter), also while it blends out
-  const LIFT={hop:.95,cheer:.24},lift=(c,t)=>{let cur=null,prv=null;for(const q of c.Q){if(q.t>t)break;if(cur&&cur.v!==q.v)prv=cur;cur=q}
+  const LIFT={hop:.62,cheer:.27},lift=(c,t)=>{let cur=null,prv=null;for(const q of c.Q){if(q.t>t)break;if(cur&&cur.v!==q.v)prv=cur;cur=q}
    const nm=q=>q&&(typeof q.v==="string"?q.v:q.v&&q.v.p)||"";return Math.max(LIFT[nm(cur)]||0,cur&&t-cur.t<.4?LIFT[nm(prv)]||0:0)};
   // a shot's subjects; whoever rides on one or carries one belongs with it (the guest on the dallah is part of the dallah's shot)
   const GS=new Map(),subjOf=sh=>{if(GS.has(sh))return GS.get(sh);const main=new Set(sh.who||[]),fol=sh.fol||sh.a.fol;if(fol)main.add(fol.A);const all=new Set(main);
@@ -517,6 +521,9 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
  const healAt=t=>{const M=F.meter;if(intro||!M.length)return 1;let v=M[0][1],p=v;for(const m of M)if(m[0]<=t){p=v;v=t-m[0]<1.1?p+(m[1]-p)*(k=>k*k*(3-2*k))((t-m[0])/1.1):m[1]}return Math.max(.3,Math.min(1.25,.3+.7*v/9))};
  // how far it has driven by then, round every bend of its way
  function odo(c,t){let s=0;const P=c.P;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],d=Math.hypot(b.x-a.x,b.z-a.z);if(t>=b.t)s+=d;else{s+=d*Math.max(0,(t-a.t)/((b.t-a.t)||1));break}}return s}
+ // (whoever says something moves his mouth for as long as it takes to say it)
+ const SAYS=new Map();F.bubs.forEach(b=>{if(!b.who||!b.who.per)return;const n=String(b.txt||"").replace(/[^\p{L}\p{N}]/gu,"").length;if(!n)return;if(!SAYS.has(b.who))SAYS.set(b.who,[]);SAYS.get(b.who).push([b.t0+.06,Math.min(b.t1-.12,b.t0+.35+n*.085)])});
+ const saying=(A,t)=>{let k=0;for(const s of SAYS.get(A))if(t>s[0]&&t<s[1])k=Math.max(k,Math.min(1,(t-s[0])/.12,(s[1]-t)/.12));return k};
  function actAt(t){const hl=healAt(t);
   unwob();
   for(const c of F.cues){const A=c.A,I=A.I,p=CF.posAt(c,t);I.g.position.set(p.x,p.y,p.z);if(A.sup||c.ride||c.tf)I.g.rotation.set(0,CF.yawAt(c,t),0);else I.g.rotation.y=CF.yawAt(c,t);
@@ -532,15 +539,18 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
    if(A.per){// the pose (and the blend into it from the pose before) is a pure function of time: seeking shows the same frame as playing
     const Q=c.Q;let qi=0;for(let i=0;i<Q.length;i++){if(Q[i].t<=t)qi=i;else break}const q=Q[qi],R=I.R,nm=v=>v==="sit"&&I.sitF?"sitf":v;I.mood=q.v;
     // (what the rig is told: how high above the floor he is, and his steps, now and a moment ago: his clothes follow his legs)
-    const rig=tt=>{R.seat=W.seatOf(A,CF.posAt(c,tt).y);R.G=CF.gait(c,tt);R.G2=CF.gait(c,tt-.085,1)};
-    if(qi>0&&t-q.t<.32&&t>=q.t){c._sn=c._sn||{};let sn=c._sn[qi];if(!sn){rig(q.t-.001);R._ps=nm(Q[qi-1].v);R._bf=null;R._qt=Q[qi-1].t+(I.ph||0);MD3.pose(R,nm(Q[qi-1].v),q.t,I.ph);sn=c._sn[qi]=R._lp}R._ps=nm(q.v);R._bf=sn;R._bt=q.t+I.ph;R._bfs=nm(Q[qi-1].v)}
-    else{R._ps=nm(q.v);R._bf=null}
-    R._qt=q.t+(I.ph||0);rig(t)}
-   else if(A.ani){const q=CF.stepAt(c.Q,t);I.mood=q?q.v:I.st;I.R.G=CF.trot(c,t)}
+    const rig=tt=>{R.seat=W.seatOf(A,CF.posAt(c,tt).y);R.G=CF.gait(c,tt);R.G2=CF.gait(c,tt-.085,1);R.J=CF.leap(c,tt)};
+    // (while he changes from one thing to the next, the one before goes on underneath, and the one before that if it was still fading)
+    const ph=I.ph||0,was=i=>i>0&&Q[i-1].v!=null?{st:nm(Q[i-1].v),qt:Q[i-1].t+ph,bt:Q[i].t+ph,mv:(g=>!!g&&!g.tn)(CF.gait(c,Q[i].t-.01)),was:i>1&&Q[i].t-Q[i-1].t<PPL.btOf(nm(Q[i-2].v),nm(Q[i-1].v))?was(i-1):null}:null;
+    R._ps=nm(q.v);R._bf=null;R._bl=qi>0&&t>=q.t&&t-q.t<PPL.btOf(nm(Q[qi-1].v),nm(q.v))?was(qi):null;
+    R._qt=q.t+(I.ph||0);rig(t);R.exo=q.ex||null;R.say=SAYS.has(A)?saying(A,t):0}
+   else if(A.ani){const q=CF.stepAt(c.Q,t),b=q&&t-q.t<.4?c.Q[c.Q.indexOf(q)-1]:null;I.mood=q?q.v:I.st;I.R.G=CF.trot(c,t);
+    // (and out of the mood before: where it had come to a stop it stands)
+    if(b&&b.v!=null&&b.v!==q.v){const st=/^(run|walk)$/.test(b.v)&&!I.R.G&&CF.trot(c,q.t-.05)?"idle":b.v;I.R.from={st,k:(t-q.t)/.4}}else I.R.from=null}
    if(!A.per&&!A.ani){premorph(c);if(!intro&&!A.gear&&!A.help){// what is wrong with it shows as much as the meter says: right steps make a fire, smoke or a leak die down before our eyes, wrong ones feed it
      const hl=/* (the camp fire is no part of what went wrong: it burns on) */I.R.fireIdle?1:healAt(t)*(c.hush&&t>=c.hush[0]&&t<=c.hush[1]?.3:1);I.heal=hl;for(const e of I.emit){if(!e)continue;if(e.s1==null)e.s1=e.s;e.s=e.s1*hl}}}
    if(I.R.can)I.R.air=Math.max(0,Math.min(1,(p.y-.25)/1.1));   // (his parachute, as long as he is in the air)
-   MD3.upd(I,t);if(c.noBox&&I.R.box)I.R.box.visible=false;if(!A.per&&!A.ani)morph(c,t);if(A.help)machine(c,t,p);else if(c.roll!=null&&I.R.wheels&&I.R.wr){const a=CF.posAt(c,c.roll),y=I.g.rotation.y,d=c.odo?odo(c,t):(p.x-a.x)*Math.cos(y)-(p.z-a.z)*Math.sin(y);if(t>=c.roll&&(c.rollT==null||t<c.rollT))I.R.wheels.forEach(w=>{w.rotation.z=-d/(I.R.wr*(I.g.scale.x||1))})}if(I.heal!=null&&I.anim&&I.anim.flick)I.anim.flick.intensity*=hl}
+   MD3.upd(I,t);if(c.noBox&&I.R.box)I.R.box.visible=false;if(!A.per&&!A.ani)morph(c,t);if(A.help)machine(c,t,p);else if(c.roll!=null&&I.R.wheels&&I.R.wr){const a=CF.posAt(c,c.roll),y=I.g.rotation.y,d=c.odo?odo(c,CF.ramp(c,t)):(p.x-a.x)*Math.cos(y)-(p.z-a.z)*Math.sin(y);if(t>=c.roll&&(c.rollT==null||t<c.rollT))I.R.wheels.forEach(w=>{w.rotation.z=-d/(I.R.wr*(I.g.scale.x||1))})}if(I.heal!=null&&I.anim&&I.anim.flick)I.anim.flick.intensity*=hl}
   // whoever is up on something that rocks or skids goes with it, tilt and all (the man on the slipping ladder)
   for(const c of RID){const A=c.A,S=A.sup,a=S.I.anim;const kf=c.off?Math.max(0,Math.min(1,1-(t-c.offT+.5)/.2)):1;if(!a||!(a.slip||a.shake)||!kf)continue;/* (he lets go of it as he jumps) */const m=S.I.model,g=A.I.g,sg=S.I.g,ya=g.rotation.y,sy=sg.rotation.y;
    TV.copy(g.position).sub(sg.position).applyAxisAngle(YUP,-sy).applyEuler(m.rotation).add(m.position).applyAxisAngle(YUP,sy).add(sg.position);g.position.lerp(TV,kf);
@@ -561,10 +571,11 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
  const SHP=F.cues.filter(c=>c.tf&&c.tf.length||c.skin||c.cut||c.wk);
  SHP.forEach(c=>{const g=c.A.I.g;if(c.skin){const q=c.skin.A.I.g;scene.remove(q);const k=q.scale.x/(c.A.s0||g.scale.x||1);q.scale.setScalar(k);q.position.set(0,0,0);q.rotation.set(0,0,0);q.visible=false;g.add(q);c.sg=q}
   if(c.cut){const m=c.A.I.model,tw=m.clone(true),pl=[new T.Plane(),new T.Plane()];[m,tw].forEach((M,i)=>M.traverse(o=>{if(!o.isMesh)return;const f=x=>{const y=x.clone();y.onBeforeCompile=x.onBeforeCompile;y.customProgramCacheKey=x.customProgramCacheKey;y.userData.keep=0;y.side=T.DoubleSide;y.clippingPlanes=[pl[i]];y.clipShadows=true;own.push(y);return y};o.material=Array.isArray(o.material)?o.material.map(f):f(o.material)}));tw.visible=false;g.add(tw);c.tw=tw;c.pl=pl}});
+ for(const c of SHP)if(c.A.per&&c.tf)for(const v of new Set(c.Q.map(q=>q.v).concat("stand","walk")))W.poseSl(c.A.I,v);
  function shapeAt(t){for(const c of SHP){const A=c.A,I=A.I,g=I.g;if(!g.visible)continue;
   if(c.sg){const on=t>=c.skin.t;c.sg.visible=on;I.model.visible=!on;if(on){const u=Math.min(1,(t-c.skin.t)/.45),e=1+2.7*Math.pow(u-1,3)+1.7*Math.pow(u-1,2);c.sg.scale.setScalar((c.sg.k0=c.sg.k0||c.sg.scale.x)*Math.max(.05,e));for(const x of I.emit)if(x&&x.s1!=null)x.s=0}}
   if(c.wk&&I.R.wheels){const k=1+(c.wk.k-1)*sm01((t-c.wk.t)/c.wk.d);I.R.wheels.forEach(w=>w.scale.setScalar(k));g.position.y+=(I.R.wr||.6)*(k-1)*g.scale.y*.92}
-  const v=CF.tfAt(c,t);if(!v&&A.k0)g.scale.setScalar(A.k0);if(v){const S=c.S;let st=A.st0;for(const q of S)if(q.t<=t)st=q.v;const sl=c.skin&&t>=c.skin.t?c.skin.A.sl:A.per?W.poseSl(I,(CF.stepAt(c.Q,t)||{v:"stand"}).v):A.ani?W.stateSl(A,(CF.stepAt(c.Q,t)||{v:A.st0}).v):W.stateSl(A,st),o=CF.tfSl(sl,v).o;
+  /* (measured at his real size: a squashed man is no new man to be measured in the middle of a frame) */const v=CF.tfAt(c,t);if(A.k0&&(!v||!(c.shr||c.on&&(A.gear||c.pop))))g.scale.setScalar(A.k0);if(v){const S=c.S;let st=A.st0;for(const q of S)if(q.t<=t)st=q.v;const sl=c.skin&&t>=c.skin.t?c.skin.A.sl:A.per?W.poseSl(I,(CF.stepAt(c.Q,t)||{v:"stand"}).v):A.ani?W.stateSl(A,(CF.stepAt(c.Q,t)||{v:A.st0}).v):W.stateSl(A,st),o=CF.tfSl(sl,v).o;
    const k=c.shr||c.on&&(A.gear||c.pop)?g.scale.x:(A.k0=A.k0||g.scale.x);g.scale.set(k*v.s[0],k*v.s[1],k*v.s[2]);g.position.add(TO.set(o[0],o[1],o[2]).applyAxisAngle(YUP,g.rotation.y));
    if(v.rx||v.rz){TQ1.setFromAxisAngle(YUP,CF.yawAt(c,t)).multiply(TQ2.setFromAxisAngle(XA,v.rx)).multiply(TQ2.setFromAxisAngle(ZA,v.rz));g.quaternion.copy(TQ1)}}
   if(c.cut){const u=sm01((t-c.cut.t)/c.cut.d),on=t>=c.cut.t,m=I.model,tw=c.tw;tw.visible=on&&m.visible;if(on){tw.position.copy(m.position);tw.quaternion.copy(m.quaternion);tw.scale.copy(m.scale);const d=c.cut.w*u/(g.scale.x||1);m.position.x-=d;tw.position.x+=d;g.updateMatrixWorld(true);
@@ -751,12 +762,13 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
  ITM.forEach(x=>{if(x.M)x.it.keys.forEach(k=>{if(k.m!=="at"||!k.T||!(k.rs||k.pr)||k.T.per||k.t>1e8)return;try{actAt(k.t+(k.d||.24));if(k.T.I.model){k.T.I.model.updateWorldMatrix(true,false);k.mi=k.T.I.model.matrixWorld.clone().invert()}if(k.rs&&k.p)k.ry=topUnder(k.T,x,k,new T.Vector3(k.p[0],k.p[1],k.p[2]))}catch(e){console.warn("top: "+e.message)}})});
  // (where a rope is tied: that very point of the thing, as it stands when the knot is made)
  (F.ropes||[]).forEach(r=>[r.a,r.b].forEach(e=>{if(e.on==="head"){e.par=e.A.I.R.head;e.lo=new T.Vector3(e.lo[0],e.lo[1],e.lo[2]);return}if(!e.A||!e.w)return;try{actAt(e.tk+.02);const I=e.A.I,par=e.A.per?I.R.spine:I.model;par.updateWorldMatrix(true,false);e.lo=par.worldToLocal(new T.Vector3(e.w[0],e.w[1],e.w[2]));e.par=par}catch(q){console.warn("rope: "+q.message)}}));
- if(!intro&&typeof CRH!=="undefined")try{const r=CRH.make({T,W,F,items:ITM,base:q=>{actAt(q);scene.updateMatrixWorld()},hero:()=>hcA});r.prep();REACH=r}catch(e){console.warn("reach: "+(e&&e.stack||e))}
+ if(!intro&&typeof CRH!=="undefined")try{const r=CRH.make({T,W,F,items:ITM,base:q=>{actAt(q);scene.updateMatrixWorld()},hero:()=>hcA});r.prep();REACH=r;F.cues.forEach(CF.turnsOk)}catch(e){console.warn("reach: "+(e&&e.stack||e))}
  try{reframe()}catch(e){console.warn("reach: "+(e&&e.stack||e))}
  if(REACH&&hcue){const mid=w=>(w.t0+w.t1)/2;try{REACH.room(w=>{const r=camRaw(mid(w));return r&&r.E})}catch(e){console.warn("reach: "+(e&&e.stack||e))}
   PL=mkPL();
   // (from where the lens has ended up somebody is in the way after all: he steps aside too, and the shots are planned anew)
-  try{if(REACH.room(w=>{const r=camRaw(mid(w));return r&&xf(r.E,r.L,GFX.get(r.s))})){GFX.clear();PL=mkPL()}}catch(e){console.warn("reach: "+(e&&e.stack||e))}}
+  try{if(REACH.room(w=>{const r=camRaw(mid(w));return r&&xf(r.E,r.L,GFX.get(r.s))})){GFX.clear();PL=mkPL()}}catch(e){console.warn("reach: "+(e&&e.stack||e))}
+  F.cues.forEach(CF.turnsOk)}
  else PL=mkPL();
  if(typeof CEYE!=="undefined")try{EYES=CEYE.make({T,W,F,intro,reach:REACH})}catch(e){console.warn("eyes: "+(e&&e.stack||e))}
  PPL.meas=1;/* (only where heads and hands are: no cloth, no faces) */try{planLabels()}catch(e){console.warn("labels: "+e.message)}finally{PPL.meas=0}

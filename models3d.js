@@ -347,7 +347,8 @@ function upd(I,t){const R=I.R,a=I.anim||{},m=I.model,u=t+I.ph;
  if(a.fly){const S=Math.sin;if(R.fly==="up"){const r=ramp(2.2);m.position.set(S(v*.7)*.35*r,1.7*r+S(v*1.1)*.16*r,0);m.rotation.set(0,S(v*.5)*.3*r,S(v*.9)*.08*r)}
   else if(I.w>3){const r=ramp(1.4);m.position.set(S(v*.8)*.45*r,r*(1.55+S(v*1.15-1)*.55),0);m.rotation.set(S(v*.9+.6)*.16*r,S(v*.55)*.28*r,S(v*1.05)*.24*r)}
   else{const r=ramp(1.2);m.position.set(S(v*.9)*.8*r,r*(1.45-Math.cos(v*.8)*.85),S(v*.6)*.25*r);m.rotation.set(S(v*1.3)*.7*r,v*.7,S(v)*.55*r)}}
- if(a.shake){m.position.x=(rnd(Math.floor(u*40))-.5)*.12*a.shake;m.rotation.z=Math.sin(u*40)*.04*a.shake}
+ if(a.shake){// (in fits, stronger and weaker; a tall thing tilts less, or its top would fly to and fro)
+  const e=(.66+.34*Math.sin(u*2.7))*a.shake;m.position.x=(Math.sin(u*33)*.6+Math.sin(u*51+1)*.4)*.055*e;m.rotation.z=Math.sin(u*37+.6)*.04*Math.min(1,2.4/(I.h||2))*e}
  // (a ladder that is slipping: it rocks from foot to foot and skids a little to the side with each jerk)
  if(a.slip){const r=ramp(.4),w=Math.sin(v*2.7),j=Math.sin(v*2.7-.9);m.position.x=r*(j*.17+Math.sin(v*21)*.012);m.rotation.z=r*(-w*.085+Math.sin(v*31)*.006)}
  if(a.spinY)m.rotation.y=v*5;

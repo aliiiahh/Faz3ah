@@ -26,9 +26,31 @@ function tfSl(sl,v){const cx=Math.cos(v.rx),sx=Math.sin(v.rx),cz=Math.cos(v.rz),
  for(const b of sl){if(!b){O.push(null);continue}b0=gr(b0,b);const q={x0:1e9,x1:-1e9,y0:1e9,y1:-1e9,z0:1e9,z1:-1e9};for(let i=0;i<8;i++){let x=(i&1?b.x1:b.x0)*v.s[0],y=(i&2?b.y1:b.y0)*v.s[1],z=(i&4?b.z1:b.z0)*v.s[2];const y1=x*sz+y*cz;x=x*cz-y*sz;y=y1*cx-z*sx;z=y1*sx+z*cx;q.x0=Math.min(q.x0,x);q.x1=Math.max(q.x1,x);q.y0=Math.min(q.y0,y);q.y1=Math.max(q.y1,y);q.z0=Math.min(q.z0,z);q.z1=Math.max(q.z1,z)}O.push(q);b1=gr(b1,q)}
  if(!b0)return{sl:O,o:[0,v.y,0]};const w=Math.min(1,4*Math.max(Math.abs(Math.sin(v.rx/2)),Math.abs(Math.sin(v.rz/2)))),bot=b0.y0*v.s[1]*(b0.y0<0?1-w:1),o=[((b0.x0+b0.x1)*v.s[0]-b1.x0-b1.x1)/2*w,bot-b1.y0+v.y,((b0.z0+b0.z1)*v.s[2]-b1.z0-b1.z1)/2*w];
  O.forEach(q=>{if(q){q.x0+=o[0];q.x1+=o[0];q.y0+=o[1];q.y1+=o[1];q.z0+=o[2];q.z1+=o[2]}});return{sl:O,o}}
+/* every turn of his begins facing the way he really faces then (steps that were put in later, a pace aside or nearer, have turns of their own),
+   and nobody spins round in a tenth of a second */
+function turnsOk(c){if(!c.A.per)return;const Y=c.Y;Y.sort((a,b)=>a.t-b.t);for(let i=1;i<Y.length;i++){const p=Y[i-1],k=Y[i],f0=p.f!=null?p.f:p.v,cur=p.d>0?f0+(p.v-f0)*(p.lin?cl((k.t-p.t)/p.d,0,1):ease((k.t-p.t)/p.d)):p.v,v0=k.f!=null?k.f:p.v,d=angL(v0,cur,1)-v0;
+  if(!(k.d>0))continue;if(Math.abs(d)>.04){k.v=angL(cur,k.v,1);k.f=cur}else{k.v+=cur-(v0+d);k.f=cur}
+  const n=i+1<Y.length?Y[i+1].t-k.t:9,m=Math.min(n,.12+Math.abs(k.v-k.f)*.13);if(k.d<m)k.d=m}c.gs=null}
 // (sh: half a step back while his hands are at it, so that he stands before it and not in it: cine3d-reach.js)
 function posAt(c,t){const p=pos0(c,t);if(!c.sh)return p;let x=0,z=0;for(const s of c.sh){const u=s.in||.3,o=s.out||.35;if(t<=s.t0-u||t>=s.t1+o)continue;const e=ease(t<s.t0?(t-s.t0+u)/u:t>s.t1?1-(t-s.t1)/o:1),X=s.x*e,Z=s.z*e;if(Math.hypot(X,Z)>Math.hypot(x,z)){x=X;z=Z}}return x||z?Object.assign({},p,{x:p.x+x,z:p.z+z}):p}
-function pos0(c,t){const P=c.P;if(t<=P[0].t)return P[0];let i=P.length-1;while(i>0&&P[i].t>t)i--;const a=P[i],b=P[i+1];if(!b)return a;
+/* nobody (and nothing) is at full speed at once, nor stops dead: the first and the last half second of every way on the floor are eased, the
+   rest of it is on time. ramp(c, t): the moment of his plan he has really got to */
+const RMP=.45,onWay=(a,b)=>!b.arc&&!b.g&&b.t-a.t>.015&&onFloor(a)&&onFloor(b)&&Math.abs(b.x-a.x)+Math.abs(b.z-a.z)>.02;
+function ramp(c,t){const P=c.P,n=P.length;if(n<2||t<=P[0].t||t>=P[n-1].t)return t;let i=n-1;while(i>0&&P[i].t>t)i--;if(!onWay(P[i],P[i+1]))return t;let j=i,k=i+1;
+ while(j>0&&t-P[j].t<RMP*2&&onWay(P[j-1],P[j]))j--;while(k+1<n&&P[k].t-t<RMP*2&&onWay(P[k],P[k+1]))k++;
+ const t0=P[j].t,t1=P[k].t,r=Math.min(RMP,(t1-t0)/2),b0=P[j+1],b1=P[k],f=u=>u*u*(2-u);
+ if(t-t0<r&&!b0.ez&&!b0.ei&&!b0.lin)return t0+r*f((t-t0)/r);if(t1-t<r&&!b1.ez&&!b1.eo&&!b1.lin)return t1-r*f((t1-t)/r);return t}
+/* is he in the middle of a leap (u: 0..1 of it), about to (d: how deep he goes into his knees for it) or just down from one? */
+const LEAP={u:-1,d:0,back:0};
+function leap(c,t){const P=c.P;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(!(b.arc>.12))continue;if(a.t-t>.3)break;if(t-b.t>.42)continue;const h=b.arc+Math.max(0,(a.y||0)-(b.y||0))*.35,k=cl(.12+h*.3,0,.42);LEAP.u=-1;LEAP.d=LEAP.back=0;
+  if(t<a.t){const u=(t-a.t+.3)/.3;if(!onFloor(a)&&!b.up)return null;LEAP.d=k*.8*Math.sin(PI*Math.pow(u,.8)*.86);LEAP.back=1;return LEAP}
+  if(t<b.t){LEAP.u=(t-a.t)/(b.t-a.t);return LEAP}
+  const u=(t-b.t)/.42;LEAP.d=k*Math.sin(PI*Math.pow(u,.55));return LEAP}
+ return null}
+function pos0(c,t){const P=c.P;if(t<=P[0].t)return P[0];let i=P.length-1;while(i>0&&P[i].t>t)i--;if(P[i+1]&&onWay(P[i],P[i+1])){t=ramp(c,t);while(i>0&&P[i].t>t)i--;while(P[i+1]&&P[i+1].t<t)i++;
+  // (round a corner, not through a point)
+  const a=P[i],b=P[i+1],z=P[i-1],y=P[i+2],pl=q=>!q.ez&&!q.eo&&!q.ei,k=!pl(b)?0:t-a.t<b.t-t?z&&onWay(z,a)&&pl(a)?i:0:y&&onWay(b,y)&&pl(y)?i+1:0;if(k){const K=P[k],A=P[k-1],B=P[k+1],h=Math.min(.17,(K.t-A.t)/2,(B.t-K.t)/2),s=(t-K.t)/h;if(s>-1&&s<1){const u=(s+1)/2,v0=h/(K.t-A.t),v1=h/(B.t-K.t),q=n=>{const p=lerp(K[n],A[n],v0),e=lerp(K[n],B[n],v1);return(1-u)*(1-u)*p+2*u*(1-u)*K[n]+u*u*e};return{x:q("x"),z:q("z"),y:lerp(a.y,b.y,(t-a.t)/(b.t-a.t))}}}}
+ const a=P[i],b=P[i+1];if(!b)return a;
  const u=(t-a.t)/((b.t-a.t)||1),e=b.ez?ease(u):b.eo?1-(1-u)*(1-u):b.ei?u*u:u;return{x:lerp(a.x,b.x,e),z:lerp(a.z,b.z,e),y:lerp(a.y,b.y,b.g?u*u:e)+(b.arc?4*b.arc*u*(1-u):0)}}
 function yawAt(c,t){const Y=c.Y;let i=Y.length-1;while(i>0&&Y[i].t>t)i--;const k=Y[i],v0=k.f!=null?k.f:i?Y[i-1].v:k.v;return k.d>0?v0+(k.v-v0)*(k.lin?cl((t-k.t)/k.d,0,1):ease((t-k.t)/k.d)):k.v}   // (f: the way he faced as the turn began, perhaps in the middle of another; the turn goes the way it was planned, short or long)
 const stepAt=(L,t)=>{let r=null;for(const k of L){if(k.t<=t)r=k;else break}return r};
@@ -62,7 +84,7 @@ function trot(c,t){const P=c.P,key=P.length+"|"+P[P.length-1].t+"|"+c.Y.length;i
    if(!g){g={t0:a.t,t1:b.t,K:[],S:0};out.push(g)}g.K.push({t0:a.t,t1:b.t,a,b,s0:g.S,s1:g.S+d});g.S+=d;g.t1=b.t}
   out.forEach(g=>{g.run=g.S/Math.max(.05,g.t1-g.t0)>2.1*Math.sqrt(c.A.I.R.sc||1)?1:0});c.ga=out}
  const sc=(c.A.I.g.scale.x||1)*(c.A.I.R.sc||1),g=c.ga.find(q=>t>=q.t0&&t<q.t1);
- if(g){const K=g.K,k=K.find(q=>t<q.t1)||K[K.length-1],u=cl((t-k.t0)/((k.t1-k.t0)||1),0,1),e=k.b.ez?ease(u):k.b.eo?1-(1-u)*(1-u):u,px=lerp(k.a.x,k.b.x,e),pz=lerp(k.a.z,k.b.z,e),yw=yawAt(c,t),cs=Math.cos(yw),sn=Math.sin(yw);
+ if(g){const K=g.K,tr=ramp(c,t),k=K.find(q=>tr<q.t1)||K[K.length-1],u=cl((tr-k.t0)/((k.t1-k.t0)||1),0,1),e=k.b.ez?ease(u):k.b.eo?1-(1-u)*(1-u):u,px=lerp(k.a.x,k.b.x,e),pz=lerp(k.a.z,k.b.z,e),yw=yawAt(c,t),cs=Math.cos(yw),sn=Math.sin(yw);
   TROT.s=lerp(k.s0,k.s1,e)/sc;TROT.S=g.S/sc;TROT.run=g.run;TROT.v=(k.s1-k.s0)/((k.t1-k.t0)||1)/sc;const o={x:0,z:0};
   TROT.at=(d,x,z)=>{d*=sc;let q=K[0];for(const w of K){q=w;if(d<=w.s1+1e-9)break}const w=cl((d-q.s0)/((q.s1-q.s0)||1),0,1),tt=q.t0+(q.t1-q.t0)*(q.b.ez?unease(w):q.b.eo?1-Math.sqrt(Math.max(0,1-w)):w),ya=yawAt(c,d<=0?g.t0:d>=g.S?g.t1:tt),ca=Math.cos(ya),sa=Math.sin(ya);
    const wx=lerp(q.a.x,q.b.x,w)+(x*ca+z*sa)*sc-px,wz=lerp(q.a.z,q.b.z,w)+(-x*sa+z*ca)*sc-pz;o.x=(wx*cs-wz*sn)/sc;const sd=(wx*sn+wz*cs)/sc-z;o.z=z+.5*Math.tanh(sd/.5);return o};/* (round a sharp corner a long beast crosses its legs, it does not fling them out sideways) */
@@ -72,10 +94,10 @@ function trot(c,t){const P=c.P,key=P.length+"|"+P[P.length-1].t+"|"+c.Y.length;i
 const GAIT={s:0,n:1,l:1,run:0,first:1,v:0,at:null},GAITB={s:0,n:1,l:1,run:0,first:1,v:0,at:null},TURN={tn:1,u:0,a0:0,a1:0},TURNB={tn:1,u:0,a0:0,a1:0};
 /* what the rig needs to know at time t: his steps (or his turn on the spot), in his own frame and units; null when his feet stand still or he is in the air */
 function gait(c,t,B){const W=walks(c),sc=W.sc;let g=null;for(const q of W)if(t>=q.t0&&t<q.t1){g=q;break}
- if(g){const K=g.K,k=K.find(q=>t<q.t1)||K[K.length-1],u=cl((t-k.t0)/((k.t1-k.t0)||1),0,1),b=k.b,e=b.ez?ease(u):b.eo?1-(1-u)*(1-u):u,de=b.ez?6*u*(1-u):b.eo?2*(1-u):1,G=B?GAITB:GAIT,
+ if(g){const K=g.K,tr=ramp(c,t),k=K.find(q=>tr<q.t1)||K[K.length-1],u=cl((tr-k.t0)/((k.t1-k.t0)||1),0,1),b=k.b,e=b.ez?ease(u):b.eo?1-(1-u)*(1-u):u,de=b.ez?6*u*(1-u):b.eo?2*(1-u):1,G=B?GAITB:GAIT,
    px=lerp(k.a.x,b.x,e),pz=lerp(k.a.z,b.z,e),yw=yawAt(c,t),cs=Math.cos(yw),sn=Math.sin(yw),L=Math.hypot(b.x-k.a.x,b.z-k.a.z);
   const runAt=tt=>{let r=0;for(const o of[-.16,-.08,0,.08,.16]){const q=stepAt(c.Q,tt+o);r+=q&&q.v==="run"?.2:0}return r};
-  G.s=lerp(k.s0,k.s1,e);G.n=g.n;G.first=g.first;G.run=runAt(t);G.v=L/((k.t1-k.t0)||1)*de/sc;G.l=L/((k.s1-k.s0)||1)/sc;
+  G.s=lerp(k.s0,k.s1,e);G.n=g.n;G.t0=g.t0;G.first=g.first;G.run=runAt(t);G.v=L/((k.t1-k.t0)||1)*de/sc;G.l=L/((k.s1-k.s0)||1)/sc;
   const o={x:0,z:0,yaw:0};G.at=(i,side)=>{let q=K[0];for(const w of K){q=w;if(i<=w.s1+1e-9)break}
    const w=cl((i-q.s0)/((q.s1-q.s0)||1),0,1),qb=q.b,tt=q.t0+(q.t1-q.t0)*(qb.ez?unease(w):qb.eo?1-Math.sqrt(Math.max(0,1-w)):w),ya=i<=0?yawAt(c,g.t0):i>=g.n?yawAt(c,g.t1):yawAt(c,tt),end=i<=0||i>=g.n,
     ox=side*(end?.2:lerp(.13,.1,runAt(tt)))*sc,oz=end?side*.03*sc:0,ca=Math.cos(ya),sa=Math.sin(ya),
@@ -382,6 +404,7 @@ function faceShot(F,W,A,t,O,ly,dist,pitch,turn,lead){const c=F.cueOf(A),p=posAt(
 const FALL={ouch:["cry","shocked","stand"],open:["give","stand"],stiff:["stand"],hugk:["sitf","stand"],give:["stand"],sitf:["oops","stand"],faint:["sitf","stand"],sleep:["sitf","stand"],shocked:["cry","angry","sweat","stand"],panic:["sweat","cry","stand"],cheer:["clap","laugh","stand"],clap:["laugh","stand"],kick:["angry","stand"],
  wave:["phone","stand"],hop:["stand"],film:["phone","stand"],point:["angry","stand"],laugh:["stand"],dance:["dance2","clap","stand"],hammer:["angry","stand"],angry:["stand"],
  seek:["look","stand"],wait:["stand"],talk:["give","stand"],sorry:["pray","stand"],hug:["give","clap","stand"],bite:["shout","stand"],write:["read","stand"],stop:["push","stand"],whistle:["phone","stand"],ears:["oops","stand"],fly:["float","stand"],swim:["sitf","stand"],crawl:["sitf","stand"],
+ cross:["clasp","stand"],hips:["clasp","cross","stand"],clasp:["stand"],chin:["clasp","stand"],scratch:["stand"],watch:["clasp","stand"],
  breathe:["pray","stand"],smell:["give","stand"],think:["phone","stand"],ride:["cheer","stand"],sew:["tie","stand"],tickle:["give","stand"],look:["point","stand"],
  cry:["stand"],sweat:["stand"],phone:["stand"],spin:["stand"],shout:["stand"],oops:["stand"],hide:["stand"],cough:["stand"],shiver:["stand"],sing:["stand"],scare:["shout","stand"]};
 /* the checker: where every actor's real body is at any moment (a person in its pose or on its way between two poses, an animal in its mood,
@@ -408,6 +431,44 @@ function mkCheck(F,W){const H=W.hero&&W.hero.A,cues=F.cues,nm=(A,v,y)=>v==="sit"
    if((c.A===H||d.A===H)&&!(strict&&(d.A===strict||c.A===strict))){const hp=posAt(c.A===H?c:d,t),o=c.A===H?d.A:c.A;if(hp.y>.05&&!o.per&&W.cdist(W.box(o),hp.x,hp.z)<.3)continue}
    const o=at(d,t);if(!o||FLAT0(o)||FLAT0(me))continue;const m=W.sepA(null,null,0,0,me,o);if(m&&m.o>(lax||.05)){if(soft&&d.A.per&&!d.A.sup){const q=stepAt(d.Q,t);if(q&&!/^(stand|walk|run|sit|sitf|faint|sleep|stuck)$/.test(q.v)){const m2=W.sepA(null,null,0,0,me,at(d,t,"stand"));if(!m2||m2.o<=.05)continue}}return d.A.k||true}}return false};
  return{H,cues,nm,at,clash}}
+/* whoever has nothing to do for a while does not hang there like a coat on a hook: he folds his arms, puts his hands on his hips, strokes his chin,
+   scratches his head, looks what time it is, and lets them down again; everybody at his own time. Whoever says something says it with his hands.
+   (Only somebody who just stands, his hands empty, going nowhere, with room for it; asked last of all, when what everybody really does is settled.) */
+const REST={man:["cross","hips","watch","clasp","chin","scratch"],woman:["clasp","chin","hips","clasp"],kid:["clasp","scratch","hips","cross"],cane:["scratch"]},RSTD={cross:5.2,hips:4.4,clasp:5,chin:4,scratch:2.3,watch:1.9},
+ // a feeling that goes on and on shows in more than one way (his face keeps it)
+ MOOD={panic:["oops","shocked"],laugh:["clap","hips"],angry:["wait","hips"],cry:["oops"],sweat:["oops","scratch"],shocked:["oops","chin","clasp"],oops:["chin","panic"],dance:["clap","dance2"],clap:["laugh"],wait:["hips","watch"]},
+ FACE={panic:["w","o","up"],laugh:["h","grin","up"],angry:["o","frown","angry"],sweat:["w","frown","sad"],shocked:["w","o","up"],cry:["o","frown","sad"],oops:["w","frown","sad"],wait:["o","frown","n"]};
+function idles(F,W,CK){const H=W.hero&&W.hero.A,far=F.dur>1e8?(F.acted||0)+4:1e9,end=F.dur>1e8?(F.acted||F.dur)+TAIL:F.dur,used=[],intro=F.kind==="intro",from=intro?(F.hit||1.6)+2.6:0,late=intro?(F.acted||6)+5:0;let chat=0;
+ F.cues.forEach((c,ci)=>{const A=c.A,R=A.I&&A.I.R;if(!A.per||!R||R.seated||A.sup||A.gear||A.help||A===H&&!intro||(A.riders||[]).length)return;
+  const L=R.L||{},set=REST[L.cane?"cane":(A.I.h*(A.I.g.scale.y||1)<2.1)?"kid":/abaya|dress|gown/.test(L.dress||"")?"woman":"man"],s=hsh(A.k+ci+(F.seed||"")),add=[];let n=s%set.length;
+  // (his hands are full, or somebody is at him)
+  const busy=[];(F.items||[]).forEach(x=>(x.keys||[]).forEach((k,i,K)=>{if(k.c===c&&k.m==="hand"||k.m==="pop"&&A===H)busy.push([k.t-.6,K[i+1]?K[i+1].t+.5:1e9])}));for(const w of F.works||[])if(w.c===c||w.T===A)busy.push([w.t0-.8,w.t1+.6]);if(c.eng)busy.push([c.eng[0]-.4,c.eng[1]+.4]);for(const e of c.engs||[])busy.push([e[0]-.4,e[1]+.4]);if(c.off)busy.push([c.offT-.6,c.offT+1.4]);
+  // (and he is not on his way anywhere)
+  const P=c.P;for(let i=1;i<P.length;i++)if(Math.hypot(P[i].x-P[i-1].x,P[i].z-P[i-1].z)>.02||Math.abs((P[i].y||0)-(P[i-1].y||0))>.02)busy.push([P[i-1].t-.5,P[i].t+.45]);
+  for(const h of c.hid||[])busy.push([h[0]-.3,h[1]+.5]);if(c.on){busy.push([-1,c.on[0]+.5]);busy.push([c.on[1]-.5,1e9])}
+  const free=(a,b)=>!busy.some(q=>q[0]<b&&q[1]>a),Q=c.Q,seen={};
+  // (is there room for his elbows? when nothing moves any more, once is enough)
+  const fits=(v,a,b,from)=>{const late=a>far&&seen[v];if(late!=null&&late!==false)return late===1;let ok=true;for(const f of[.35,.7,1])if(ok&&CK.clash(c,a+f*.32,CK.at(c,a+f*.32,v,from||"stand",f)))ok=false;for(let x=a+.5;ok&&x<b+.3;x+=.4)if(CK.clash(c,x,CK.at(c,x,v)))ok=false;if(a>far)seen[v]=ok?1:2;return ok};
+  // (before it happens they are having a nice time: one is talking, another has his hands folded)
+  if(intro&&Q[0].t===0&&Q[0].v==="stand"&&!Q[0].lock&&Q[1]&&Q[1].t>1&&!L.cane){const v=chat%2?set[0]==="cross"?"clasp":set[0]:"talk",e=Q[1].t;if(free(0,e)&&fits(v,0,e-.4)&&![.12,.3,.5,.7,.9].some(f=>CK.clash(c,e+f*.32,CK.at(c,e+f*.32,Q[1].v,v,f)))){Q[0].v=v;Q[0].rest=1;chat++}}
+  for(let i=0;i<Q.length;i++){const k=Q[i];if(k.lock)continue;const e=Math.min(end,i+1<Q.length?Q[i+1].t:end);
+   const kin=MOOD[k.v];if(kin&&!L.cane&&e-k.t>6.6){let t=k.t+3.6+((s>>>2)%9)*.2,m=s%kin.length;
+    for(let g=0;g<30&&t<e-3.4;g++){const v=kin[m++%kin.length],d=2.3+((s>>>(g%12))%5)*.25;if(!free(t-.1,t+d+.1)||!fits(v,t,t+d,k.v)){t+=.9;continue}add.push({t,v,z:t+d,back:k.v,ex:FACE[k.v]});t+=d+3.1+((s>>>(g%9))%6)*.35}continue}
+   if(k.v!=="stand")continue;
+   // (what he says, he says with his hands)
+   const say=F.bubs.filter(b=>b.who===A&&b.t0>=k.t-.05&&b.t1<=e+.1&&free(b.t0-.1,b.t1)).sort((a,b)=>a.t0-b.t0);for(const b of say)if(b.t1-b.t0>.7&&!add.some(q=>Math.abs(q.t-b.t0)<1.2)&&fits("talk",b.t0,b.t1)){add.push({t:Math.max(k.t+.02,b.t0-.05),v:"talk",z:b.t1-.1})}
+   if(e-Math.max(from,k.t)<3.2)continue;let t=Math.max(from,k.t+.9)+((s>>>3)%17)*.11;
+   for(let g=0;g<40&&t<e-1.6;g++){if(set[n%set.length]==="watch"&&t<late)n++;const v=set[n%set.length],d=Math.min(e-.55-t,RSTD[v]*(.85+((s>>>(g%11))%7)*.05));if(d<1.2)break;const hit=add.find(q=>q.v==="talk"&&q.t<t+d+.5&&q.z>t-.5);if(hit){t=hit.z+.7;continue}
+    if(!free(t-.1,t+d+.1)){t+=.7;continue}
+    // (not the same thing at the same time as the one next to him)
+    if(set.length>1&&used.some(q=>q.v===v&&q.t0<t+d&&q.t1>t)){n++;if(set.some(x=>!used.some(q=>q.v===x&&q.t0<t+d&&q.t1>t)))continue}
+    if(!fits(v,t,t+d)){n++;t+=g%set.length===set.length-1?1.5:.02;continue}
+    add.push({t,v,z:t+d});used.push({v,t0:t,t1:t+d});n++;t+=d+1.1+((s>>>(g%13))%5)*.35}}
+  if(!add.length)return;for(const q of add){Q.push({t:q.t,v:q.v,rest:1,ex:q.ex});if(!Q.some(k=>k.t>q.t+.05&&k.t<=q.z+.05))Q.push({t:q.z,v:q.back||"stand",rest:1})}Q.sort((a,b)=>a.t-b.t)})}
+const TAIL=70;
+/* the ground takes notice: a puff where he lands from a leap, and where he pulls up out of a run */
+function landings(F,W){const col=W.ctx.dust||W.ctx.sand||0xd8d0c0;for(const c of F.cues){if(!c.A.per)continue;const P=c.P;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if((b.y||0)>.05||b.t>F.dur)continue;const s=Math.hypot(b.x-a.x,b.z-a.z),v=s/Math.max(.05,b.t-a.t),n=P[i+1],on=n&&Math.hypot(n.x-b.x,n.z-b.z)>.05&&n.t-b.t<3&&!(n.arc>.12);
+  if(b.arc>.12&&(b.arc>.3||(a.y||0)>.25))F.addFx("puff1",b.t-.02,b.t+.75,{a:"world",p:[b.x,.06,b.z]},{col,s:.45,d:.75});else if(!on&&v>3.4&&s>1.2)F.addFx("puff1",b.t-.12,b.t+.6,{a:"world",p:[b.x+(b.x-a.x)/s*.2,.05,b.z+(b.z-a.z)/s*.2]},{col,s:.32,d:.7})}}}
 function legalize(F,W){const T1=F.dur>1e8?F.acted+4:F.dur,CK=mkCheck(F,W),{H,cues,nm,at}=CK;
  // the hero does what the plan says: in the first pass, somebody who is only in his way because of a gesture of theirs does not
  // change what HE does — it is they who hold back (their own turn comes after his)
@@ -448,6 +509,7 @@ function legalize(F,W){const T1=F.dur>1e8?F.acted+4:F.dur,CK=mkCheck(F,W),{H,cue
    if(!done&&prev&&c.A!==H)done=calm(c,i,"stand",tn);
    // nothing new is clean: he stays as he was, if THAT is clean the whole time; else whatever touches the least
    if(!done&&prev){if(ok(c,prev,k.t,tn,null))k.v=prev;else{let bv=prev,bn=cnt(c,prev,k.t,tn,null);for(const v of chain){const n=cnt(c,v,k.t,tn,prev);if(n<bn){bn=n;bv=v}}k.v=bv}}}}
+ landings(F,W);try{idles(F,W,CK)}catch(e){console.warn("rest: "+(e&&e.stack||e))}
  return F}
 /* what is on his clothes: it is there from t on (v: is it there already); links: the cloth on his head is caught on a nail */
 function stains(F,W,t,v){W.A.forEach(A=>{if(A.I.R&&A.I.R.stain)F.tracks.push({A,k:"stain",L:v?[[0,1],[t,1],[t+.7,0]]:[[0,0],[t,0],[t+.35,1]]})})}
@@ -671,7 +733,7 @@ function readPlan(plan,W,props){const text0=String(plan&&plan.text||"").slice(0,
  const shape=R=>{const g=i=>(ws[i]||{}).w||"",mine=o=>o&&!o.by&&!o.rig&&o.k!=="come"&&o.w>=0&&o.w<1e4;
   for(let i=0;i<R.length;i++){const o=R[i],n=R[i+1];
    // «نزلتهم بالحبل», «أنزل الناس من السلم», «نزلت المصعد»: it is them (or it) that he brings down, not himself
-   if(!o.by&&o.w>=0&&o.w<1e4&&/^(enter|trip|go|climb)$/.test(o.k)){const at=Math.floor(o.w+.001),m=/^[وف]?(?:ا?نزل(?:ت|نا)?|ننزل)(هم|هن|ه|ها)?$/.exec(g(at)),n1=g(at+1);if(m&&(m[1]||/^(?:ال)?(?:رجال|رجل|رجاجيل|ناس|شباب|شخص|ضيف|ضيوف|عيال|اطفال|طفل|ولد|بنت|حرمه|عايله|عم|شايب|مدير|موظفين|زباين|ركاب|عالقين|مصعد|اصنصير|لفت|ثريا|مكيف)$/.test(n1))){o.k="pull";o.rig=null;o.rel=null;o.tgt=W.A.find(A=>(A.riders||[]).some(r=>r.per))||f}}
+   if(!o.by&&o.w>=0&&o.w<1e4&&/^(enter|trip|go|climb)$/.test(o.k)){const at=Math.floor(o.w+.001),m=/^[وف]?(?:ا?نزل(?:ت|نا)?|ننزل)(هم|هن|ه|ها)?$/.exec(g(at)),n1=g(at+1);if(m&&(m[1]||/^(?:ال)?(?:رجال|رجل|رجاجيل|ناس|شباب|شخص|ضيف|ضيوف|عيال|اطفال|طفل|ولد|بنت|حرمه|عايله|عم|شايب|مدير|موظفين|زباين|ركاب|عالقين|مصعد|اصنصير|لفت|ثريا|مكيف)$/.test(n1))){o.k="pull";o.rig=null;o.rel=null;o.tgt=W.A.find(A=>(A.riders||[]).some(r=>r.per))||W.focus}}
    if(!mine(o))continue;const at=Math.floor(o.w+.001);
    // «سويت نفسي اقرا»: he reads
    if(o.k==="distract"&&/^[وف]?(?:سوي|عمل)ت$/.test(g(at))&&g(at+1)==="نفسي"&&mine(n)){n.cap=[o.cap,n.cap].filter(Boolean).join(" ");R.splice(i--,1);continue}
@@ -1564,6 +1626,6 @@ function fix(W,plan,sc,opt){opt=opt||{};plan=plan||{};WW=W;const F=(FF=Film(W,"f
 /* before the film: is there anything in his plan that it would not know how to show? {miss: the words, n: how many steps it reads, cast} */
 function unread(sc,text,props,spec){const sp=spec&&spec.objects?spec:SSPEC.forScenario(sc),fam=k=>SSPEC.FAMOF[k],W={A:sp.objects.map((o,i)=>({i,k:o.k,fam:fam(o.k),per:fam(o.k)==="person",ani:fam(o.k)==="animal",st0:o.st,riders:[],o})),spec:sp,hero:null,env:{indoor:!/^(street|desert|park|beach|farm|parking)$/.test(sp.place)}};W.focus=W.A[sp.focus|0]||W.A[0];
  const R=readPlan({text,props},W,props);return{miss:R.miss||[],sure:R.sure?1:0,n:R.filter(o=>!o.un).length,cast:[...new Set(sp.objects.map(o=>o.k+(o.st&&/^[a-z]+$/.test(o.st)&&!/^(idle|stand)$/.test(o.st)?":"+o.st:"")))]}}
-return{TALL,unread,TF0,tfAt,tfSl,wheelOf,state,intro,fix,readPlan,legalize,mkCheck,FALL,VB,FX2,SAY,OUT,cue,posAt,yawAt,stepAt,walks,gait,trot,aim,fitD,blocked,goodShot,nature,hsh,
+return{TALL,unread,TF0,tfAt,tfSl,wheelOf,state,intro,fix,readPlan,legalize,mkCheck,FALL,VB,FX2,SAY,OUT,cue,posAt,yawAt,turnsOk,ramp,leap,stepAt,walks,gait,trot,aim,fitD,blocked,goodShot,nature,hsh,
  // (what cine3d-help.js builds with)
  K:{face,gaze,pose,state,walk,hop,holdP,lastP,turnWay,actShot,faceShot,pts3,grpPts,grpC,faceY,castPts,angL,ease,cl,lerp,FW,bodySl}}})();

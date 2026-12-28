@@ -262,8 +262,8 @@ const okv = (v, m) => ok(v === true, v === true ? m : m + "\n      got: " + Stri
     await w(480); const av = pv.querySelector(".av"), cs = getComputedStyle(av), ok1b = parseFloat(cs.borderTopLeftRadius) > 20 && /px/.test(cs.boxShadow) && getComputedStyle(pv.querySelector(".avx>img")).filter !== "none" && getComputedStyle(av).animationName === "mv19";
     $("#sundo").click(); const ok2 = Prof.d.e === 2 && !$("#sundo").disabled; $("#sundo").click(); const ok2b = Prof.d.m === 3;
     /* random: always public, and it changes the look */
-    const before = JSON.stringify(Prof.d); $("#srnd").click(); await w(1500); const a = Prof.d;
-    const ok3 = JSON.stringify(a) !== before && Object.entries(PF).every(([f, k]) => a[f] < 0 || !LK.isDv(k, a[f])) && $("#spv .pvn").textContent === (a.n || "لاعب");
+    const before = JSON.stringify(Prof.d); $("#srnd").click(); await w(300); for (let i = 0; i < 160 && N.rndT; i++) await w(50); /* (the reel spins ten times before it stops: about 1.2 s, more on a busy machine) */ const a = Prof.d;
+    const ok3 = !N.rndT && JSON.stringify(a) !== before && Object.entries(PF).every(([f, k]) => a[f] < 0 || !LK.isDv(k, a[f])) && $("#spv .pvn").textContent === (a.n || "لاعب");
     /* outfits: save the current look, change it, put it back on */
     document.querySelector('#srail [data-c="fit"]').click(); const keep = JSON.stringify(Prof.d);
     document.querySelectorAll("#sfits .st-fit")[0].querySelectorAll("button")[0].click(); Prof.save({ m: 5, e: 0, u: 0 }); document.querySelectorAll("#sfits .st-fit")[0].querySelectorAll("button")[1].click();

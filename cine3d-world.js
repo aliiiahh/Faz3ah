@@ -70,8 +70,8 @@ const uni=(a,b)=>a?{x0:Math.min(a.x0,b.x0),x1:Math.max(a.x1,b.x1),z0:Math.min(a.
 /* (someone sitting on something: how high it is decides where his feet are) */
 const sitH=(I,p)=>p==="sit"?Math.round((I.R.seat||0)*20)/20:/(^|>)sit(>|$)/.test(p)?Math.round((I.R.seat||0)*5)/5:0,
  pkey=(I,p)=>I.R.mk+"|"+(I.g.scale.x*I.bs).toFixed(2)+"|"+sitH(I,p)+"|"+p,
- meas=(I,p,f)=>{const R=I.R,g=I.g,y=g.rotation.y,x0=g.position.x,y0=g.position.y,z0=g.position.z,s=[R._ps,R._lp,R._bf,R._bt,R._bfs,R.G,R.G2,R.seat];R.seat=sitH(I,p);g.rotation.y=0;g.position.set(0,0,0);R.G=R.G2=null;PPL.meas=1;
-  try{return f(R)}finally{PPL.meas=0;[R._ps,R._lp,R._bf,R._bt,R._bfs,R.G,R.G2,R.seat]=s;g.rotation.y=y;g.position.set(x0,y0,z0)}};
+ meas=(I,p,f)=>{const R=I.R,g=I.g,y=g.rotation.y,x0=g.position.x,y0=g.position.y,z0=g.position.z,s=[R._ps,R._lp,R._bf,R._bt,R._bfs,R.G,R.G2,R.seat,R._bl,R.J];R._bl=R.J=null;R.seat=sitH(I,p);g.rotation.y=0;g.position.set(0,0,0);R.G=R.G2=null;PPL.meas=1;
+  try{return f(R)}finally{PPL.meas=0;[R._ps,R._lp,R._bf,R._bt,R._bfs,R.G,R.G2,R.seat,R._bl,R.J]=s;g.rotation.y=y;g.position.set(x0,y0,z0)}};
 function poseBox(I,p){const k=pkey(I,p);if(PB.has(k))return PB.get(k);return meas(I,p,R=>{let all=null,sl=null;
  // a pose moves: measure it over its whole cycle
  for(const tt of TSP(p)){R._ps=p;R._bf=null;PPL.pose(R,p,tt,0);all=uni(all,lb(boxOf(I)));sl=uniS(sl,slabsOf(I))}
@@ -80,11 +80,11 @@ function poseBox(I,p){const k=pkey(I,p);if(PB.has(k))return PB.get(k);return mea
 const HY=new Map();
 function headP(I,p){const k=pkey(I,p);if(HY.has(k))return HY.get(k);const y=meas(I,p,R=>{const s=[0,0,0];let n=0;const v=new T.Vector3();for(const tt of TSP(p)){R._ps=p;R._bf=null;PPL.pose(R,p,tt,0);I.g.updateMatrixWorld(true);v.set(0,.5,0);R.head.localToWorld(v);s[0]+=v.x;s[1]+=v.y;s[2]+=v.z;n++}return s.map(q=>q/n)});HY.set(k,y);return y}
 const headY=(I,p)=>headP(I,p)[1];
-/* the rig on its way from pose a to pose b: everywhere its arms, legs and props pass through during the .32 s blend (one envelope) */
+/* the rig on its way from pose a to pose b: everywhere its arms, legs and props pass through during the blend (one envelope) */
 function blendSl(I,a,b){const key=pkey(I,a+">"+b);if(PB.has(key))return PB.get(key);return meas(I,a+">"+b,R=>{let sl=null;
  // (densely: a hand crosses a half-metre band in a few hundredths of a second of the blend)
  const TB=TSB(a,b),SN=TB.map(tt=>{R._ps=a;R._bf=null;PPL.pose(R,a,tt,0);return R._lp});
- for(const k of BK)for(let i=0;i<TB.length;i++){const tt=TB[i];R._ps=b;R._bf=k<1?SN[i]:null;R._bfs=a;R._bt=tt-k*.32;PPL.pose(R,b,tt,0);sl=uniS(sl,slabsOf(I))}
+ for(const k of BK)for(let i=0;i<TB.length;i++){const tt=TB[i];R._ps=b;R._bf=k<1?SN[i]:null;R._bfs=a;R._bt=tt-k*PPL.BT;PPL.pose(R,b,tt,0);sl=uniS(sl,slabsOf(I))}
  PB.set(key,sl);return sl})}
 /* a thing on its way from state s0 to s1: the film glides its model between the two (a cupboard falling sweeps an arc) */
 function morphSl(A,s0,s1){const I=A.I,m=I.model,key=s0+">"+s1;A.mc=A.mc||new Map();if(A.mc.has(key))return A.mc.get(key);
@@ -416,8 +416,8 @@ function standOn(W,T,psl,a,ign,sitting){T.I.g.updateMatrixWorld(true);const B=bo
   const sc=Math.hypot(lx,lz)*.3-(B.s*lx*0+(-lx*B.s+lz*B.c)*0)-(z-B.z)*.6;if(!best||sc<best.sc)best={x,z,y:top,sc}}
  return best}
 /* the same for a person: the boxes he is made of, in his own pose */
-function surfP(A,x,y,z){const I=A.I,p=A.st0==="sit"&&!A.sup?"sitf":A.st0,g=I.g,L=Math.hypot(A.x-x,A.z-z)||1,dx=(A.x-x)/L,dz=(A.z-z)/L,s=[I.R._ps,I.R._lp,I.R._bf,I.R.G,I.R.G2];let best=1e9;
- I.R._ps=p;I.R._bf=I.R.G=I.R.G2=null;PPL.meas=1;PPL.pose(I.R,p,.2,0);PPL.meas=0;[I.R._ps,I.R._lp,I.R._bf,I.R.G,I.R.G2]=s;g.position.set(A.x,A.y||0,A.z);g.rotation.y=A.yaw;
+function surfP(A,x,y,z){const I=A.I,p=A.st0==="sit"&&!A.sup?"sitf":A.st0,g=I.g,L=Math.hypot(A.x-x,A.z-z)||1,dx=(A.x-x)/L,dz=(A.z-z)/L,s=[I.R._ps,I.R._lp,I.R._bf,I.R.G,I.R.G2,I.R._bl];let best=1e9;
+ I.R._ps=p;I.R._bf=I.R.G=I.R.G2=I.R._bl=null;PPL.meas=1;PPL.pose(I.R,p,.2,0);PPL.meas=0;[I.R._ps,I.R._lp,I.R._bf,I.R.G,I.R.G2,I.R._bl]=s;g.position.set(A.x,A.y||0,A.z);g.rotation.y=A.yaw;
  const N=new T.Matrix4(),o=new T.Vector3(),d=new T.Vector3();eachBox(I,(m,q)=>{N.copy(m).invert();o.set(x,y,z).applyMatrix4(N);d.set(x+dx,y,z+dz).applyMatrix4(N).sub(o);let a=-1e9,b=1e9;
   for(const[k,i]of[["x",0],["y",2],["z",4]]){if(Math.abs(d[k])<1e-9){if(o[k]<q[i]||o[k]>q[i+1])return;continue}let u=(q[i]-o[k])/d[k],v=(q[i+1]-o[k])/d[k];if(u>v)[u,v]=[v,u];a=Math.max(a,u);b=Math.min(b,v)}
   if(a<=b&&b>0&&a<best)best=Math.max(0,a)});return best<L+3?{d:best,p:[x+dx*best,y,z+dz*best]}:null}

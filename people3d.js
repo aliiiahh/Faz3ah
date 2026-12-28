@@ -204,7 +204,8 @@ function face(R,e,m,b,t){const F=R.F;if(!F)return;
  const bl=(t*.31+.2)%1;if((e==="o"||e==="w")&&bl<.035)e="c";
  F.eyes.visible=F.iris.visible=e==="o"||e==="w";F.shut.visible=e==="c";F.xe.visible=e==="x";F.happy.visible=e==="h";
  if(F.eyes.visible){const s=e==="w"?1.22:1,g=.018*sin(t*.9)+.012*sin(t*2.1);F.eyes.scale.set(s,s,1);F.eyes.position.y=.48*(1-s);const q=e==="w"?.86:1;F.iris.scale.set(q,q,1);F.iris.position.set(g,.474*(1-q)+(e==="w"?.004:0),0)}
- const k=m==="talk"?(sin(t*14)>0?"o":"n"):m;for(const q in F.m)F.m[q].visible=q===k;if(F.m.o.visible){const v=m==="talk"?.7:1;F.m.o.scale.set(1,v,1);F.m.o.position.y=.23*(1-v)}
+ // (talking: open, half open, wide, shut, never the same twice)
+ const w=sin(t*15)+.8*sin(t*23.7+1),k=m==="say"||m==="talk"?(w>.9?"grin":w>-.25?"o":"n"):m;for(const q in F.m)F.m[q].visible=q===k;if(F.m.o.visible){const v=m==="talk"||m==="say"?.45+.4*cl(w,0,1):1;F.m.o.scale.set(1,v,1);F.m.o.position.y=.23*(1-v)}
  const by=BROW[b]||BROW.n;F.brows.forEach((br,i)=>{const s=i?-1:1;br.position.set(s*.155,by[0],.405);br.rotation.set(-.12,s*.18,s*by[1])})}
 /* =====================================================================================
    CLOTH
@@ -375,7 +376,7 @@ const PKEYS=["eL","eR","y","px","pz","pw","pr","rx","rz","lx","ly","gr","air","l
 /* arms that reach a place: [out, forward, inward twist, forearm twist], elbow. (worked out from where the hand should be) */
 const ARM={hip:[[.77,-.25,1.04,0],1.83],belly:[[.17,.34,1.03,0],1.69],mouth:[[.03,1.63,.9,0],1.66],mic:[[.05,1.53,.93,0],1.68],ear:[[.63,2.19,.66,0],2.04],brow:[[.3,2.43,.98,0],1.23],eye:[[-.03,1.77,.61,0],1.54],cheek:[[.38,1.79,.62,0],1.97],
  temple:[[.68,2.47,.9,0],1.81],cup:[[.25,1.71,.84,0],1.73],dua:[[.01,.93,.71,1.35],1.83],pad:[[.02,.59,.72,0],1.71],box:[[.18,.35,.39,0],1.71],press:[[.04,1.05,.97,0],1.61],lap:[[.15,.14,.69,0],1.5],knee:[[.37,-.07,.43,0],1.45],hug:[[-.37,1.05,1.16,0],1.48],hug2:[[-.3,.84,1.24,0],1.34],
- clap0:[[-.1,.98,.9,0],1.54],clap1:[[.14,.88,.73,0],1.77],film:[[-.08,1.95,.92,0],.82],film2:[[-.03,1.89,.94,0],.93],bite:[[-.09,1.52,.83,0],1.61],plate:[[-.05,.66,.8,.6],1.72],dish:[[-.03,.41,.73,.9],1.84],stir:[[-.06,.79,.81,0],1.31],bowl:[[.02,.58,.72,.6],1.42]};
+ clap0:[[-.1,.98,.9,0],1.54],clap1:[[.14,.88,.73,0],1.77],film:[[-.08,1.95,.92,0],.82],film2:[[-.03,1.89,.94,0],.93],bite:[[-.09,1.52,.83,0],1.61],plate:[[-.05,.66,.8,.6],1.72],dish:[[-.03,.41,.73,.9],1.84],stir:[[-.06,.79,.81,0],1.31],bowl:[[.02,.58,.72,.6],1.42],clasp:[[0,.35,1.25,0],1.06],clasp2:[[0,.41,1.2,0],1.06]};
 const armL=(P,k,h)=>{const a=ARM[k];P.L=a[0].slice();P.eL=a[1];if(h)P.hL=h},armR=(P,k,h)=>{const a=ARM[k];P.Rr=a[0].slice();P.eR=a[1];if(h)P.hR=h},arms=(P,k,h)=>{armL(P,k,h);armR(P,k,h)},
  armMix=(P,sd,k0,k1,u)=>{const a=ARM[k0],b=ARM[k1],v=a[0].map((x,i)=>x+(b[0][i]-x)*u),e=a[1]+(b[1]-a[1])*u;if(sd>0){P.L=v;P.eL=e}else{P.Rr=v;P.eR=e}};
 const newP=()=>({sp:[0,0,0],hd:[0,0,0],L:[.1,.02,0,0,0],Rr:[.1,.02,0,0,0],gL:[0,0,0,1,0,0,.14],gR:[0,0,0,1,0,0,-.14],eL:.16,eR:.16,y:0,px:0,pz:0,pw:0,pr:0,rx:0,rz:0,lx:0,ly:0,lz:0,gr:1,air:0,lap:0,jit:0,hL:"r",hR:"r",ex:["o","n","n"],fx:null,prop:null});
@@ -405,8 +406,10 @@ function feet(P,xl,zl,xr,zr,y,hl,hr,bl,br){P.y=y;const f=(s,x,z,h,b)=>{const g=s
 function footAt(s,n,p,du,o){let a=0,b=p?1:2;for(;;){const end=b>n;if(end)b=n;if(b<=a){o.a=o.b=a;o.u=-1;o.e=s-a;return o}const up=a===0&&p?0:a+du,dn=end?n:b-du;if(s<up){o.a=o.b=a;o.u=-1;o.e=s-a;return o}if(s<dn){o.a=a;o.b=b;o.u=(s-up)/(dn-up);o.e=0;o.end=end;return o}a=b;b+=2}}
 const FA={a:0,b:0,u:0,e:0,end:false};
 /* walking: the legs and hips from the steps on the floor (G: s steps so far, n in all, l a step's length, run 0..1, at(k,side) where step k lands) */
-function gaitLegs(P,G){const run=G.run||0,n=G.n,s=G.s,sg=G.first||1,du=mix(.6,.38,run),w=min(1,max(0,min(s,n-s)/.5)),l=G.l,zl=.6*l-.014,yl=Math.sqrt(max(.2,2.002-zl*zl))+.1-HY,c2=(1-cos(2*PI*s))/2;
+function gaitLegs(P,G,B){const run=G.run||0,n=G.n,s=G.s,sg=G.first||1,du=mix(.6,.38,run),w=min(1,max(0,min(s,n-s)/.5)),l=G.l,zl=.6*l-.014,yl=Math.sqrt(max(.2,2.002-zl*zl))+.1-HY,c2=(1-cos(2*PI*s))/2;
  P.y=mix(-.02+(min(-.03,yl)+.02)*c2,mix(-.02,-.17+.1*c2,w),run);P.px=-sg*.036*cos(PI*s)*w*(1-run*.5);P.pw=-sg*sin(PI*s)*w*mix(.13,.2,run)*min(1,l);P.pr=sg*cos(PI*s)*w*.025;P.gr=0;P.air=0;
+ // (B: how his hips were before his first step, or will be after his last one: the feet stay where they are on the floor, the hips come over from there)
+ if(B){const e=ez(min(1,min(s,n-s)/.55));for(const q of["y","px","pr","pz","pw"])P[q]=mix(B[q]||0,P[q],e);P.air=B.air*(1-e)}
  for(const sd of[1,-1]){const p=sd===sg?1:0,f=footAt(s,n,p,du,FA),g=sd>0?P.gL:P.gR,A=G.at(f.a,sd);let x=A.x,z=A.z,yw=A.yaw,b=0,yb=0;
   if(f.u<0){if(f.a>0&&f.a<n){const q=(f.e+du)/.17;if(q<1)b=-mix(.26,.12,run)*(1-ez(q))}if(f.e>.18&&f.a<n)b=mix(.95,1.1,run)*ez((f.e-.18)/(du-.18));if(b<0)yb=(BALL+HEEL)*sin(-b)}
   else{const u=f.u,B=G.at(f.b,sd),q=ez(u),b0=f.a===0&&p?0:mix(.95,1.1,run),b1=f.end?0:-mix(.26,.12,run);x=mix(x,B.x,q);z=mix(z,B.z,q);yw=mix(yw,B.yaw,q);
@@ -420,11 +423,34 @@ const GW={x:0,z:0,yaw:0};
 /* walking with no path given (measuring a walk): straight ahead */
 const freeGait=(t,run)=>{const l=run?1.5:1.08,s=1+t*(run?2.8:2.4);return{s,n:1e6,l,run:run?1:0,first:1,at:(k,sd)=>{GW.x=sd*(run?.1:.13);GW.z=(k-s)*l;GW.yaw=0;return GW}}};
 const S=sin,A=abs,mx=v=>v>0?v:0;
+/* real jumps: he sinks, pushes off, flies as far as his push takes him (gravity is the same for everybody), lands in his knees and pushes off
+   again. L: how high each of a round of them is, tg: how long he is down between two. jump(J, seconds since he began) → h: how high he is, c: how deep in his knees */
+const GRV=21,jumps=(L,tg)=>{let t=0;const K=L.map((h,i)=>{const ta=Math.sqrt(8*h/GRV),v=4*h/ta,p=L[(i+L.length-1)%L.length],v0=4*p/Math.sqrt(8*p/GRV),k={t0:t,t1:t+tg,t2:t+tg+ta,h,v,v0,ta};t=k.t2;return k});return{K,T:t,tg}},
+ JR={h:0,c:0,q:0},jump=(J,t)=>{const first=t>=0&&t<J.tg;t=((t%J.T)+J.T)%J.T;const k=J.K.find(q=>t<q.t2)||J.K[0];JR.h=JR.c=JR.q=0;
+  if(t<k.t1){const s=(t-k.t0)/J.tg;JR.c=J.tg*s*(1-s)*((first?k.v*.55:k.v0)*(1-s)+k.v*s)}else{const s=(t-k.t1)/k.ta;JR.h=4*k.h*s*(1-s);JR.q=4*s*(1-s)}return JR},
+ JC=jumps([.24,.2,.27,.08],.22),JH=jumps([.62,.55],.24),JO=jumps([.24,.18,.21],.2),
+ // (everybody at his own pace, or a row of people jumps like one man)
+ since=(R,t)=>(R&&R._qt!=null&&!M.meas?t-R._qt:t)*(R&&R._ph?1-.09*(R._ph*1.7%1):1),
+ // the legs of it: folded under him in the air, straight again before he lands
+ leapLegs=(P,J,p1,p2,k1,k2,y)=>{feet(P,.21,.03,.21,-.03,y);const k=ez(J.q);if(k<=0)return;const a=P.gL.slice(),b=P.gR.slice();legA(P,1,p1,.08,k1,.5);legA(P,-1,p2,.08,k2,.6);P.gL=legMix(a,P.gL,k);P.gR=legMix(b,P.gR,k)},
+ // -1..1: which leg his weight is on. He stays on one for a while, then moves over
+ shift=t=>{const q=S(t*.55)*2.6+S(t*.23+1)*.8;return q/Math.sqrt(1+q*q)};
+/* a pose of somebody waiting: "stand" with more of it */
+const rest=(P,t)=>{POSE.stand(P,t);const w=shift(t*1.15+.4);P.px=w*.065;P.pr=w*.045;P.sp[2]=-w*.06;P.sp[1]=S(t*.41)*.08;P.hd[1]=S(t*.63)*.2+S(t*.29)*.12;feet(P,.2,.03,.2,-.03,-.026-A(w)*.014+S(t*1.7)*.004)},REST=/^(cross|clasp|hips|chin|scratch|watch)$/;
 /* ---------- every pose: (P, t, R, h) with h.f = feet on the floor ---------- */
 const POSE={
  // (ready to work: what his hands then do is cine3d-reach.js's)
  work(P,t){POSE.stand(P,t);P.L=[.14,.3,0];P.Rr=[.14,.3,0];P.eL=P.eR=.75;P.hd=[.16,0,0]},
- stand(P,t){const b=S(t*1.7);P.L=[.1+b*.012,.02,0];P.Rr=[.1+b*.012,.02,0];P.eL=.18;P.eR=.18;P.hd=[0,S(t*.8)*.16,0];P.sp=[b*.012,0,-S(t*.45)*.012];P.px=S(t*.45)*.025;P.pr=S(t*.45)*.014;feet(P,.2,.03,.2,-.03,-.02)},
+ stand(P,t){// (his weight goes from one leg to the other every few seconds, his hips and his shoulders with it; his chest rises and falls, his arms hang and sway)
+  const b=S(t*1.7),w=shift(t);P.L=[.1+b*.02,.02+S(t*.9)*.035+w*.02,0];P.Rr=[.1+b*.02,.02+S(t*.9+1.3)*.035-w*.02,0];P.eL=.19+S(t*.7)*.04-w*.02;P.eR=.19+S(t*.7+2)*.04+w*.02;P.hd=[-b*.012,S(t*.8)*.16,w*.035];P.sp=[b*.016,S(t*.37)*.05,-w*.05];P.px=w*.05;P.pr=w*.034;feet(P,.2,.03,.2,-.03,-.024-A(w)*.012+b*.004)},
+ /* waiting, watching: nobody stands with his arms hanging for long. The same feet as "stand" (none of these moves a foot), the arms at rest somewhere, the weight from leg to leg */
+ cross(P,t){rest(P,t);const b=S(t*1.7);armL(P,"hug","f");armR(P,"hug2","f");P.L[1]+=b*.018;P.Rr[1]+=b*.018;P.sp[0]-=.035},
+ clasp(P,t){rest(P,t);const b=S(t*1.7);armL(P,"clasp","o");armR(P,"clasp2","o");P.L[1]+=b*.015;P.Rr[1]+=b*.015},
+ hips(P,t){rest(P,t);arms(P,"hip","f");P.sp[0]-=.05;P.hd[0]+=.03},
+ chin(P,t){rest(P,t);const q=S(t*1.3);armR(P,"mouth","f");P.Rr[1]-=.17+q*.02;armL(P,"belly","o");P.sp[0]+=.07;P.hd[0]+=.06;P.hd[2]+=.07},
+ scratch(P,t){rest(P,t);const on=cl(S(t*1.5)*3+1.2,0,1),q=S(t*17)*on;armR(P,"temple","o");P.Rr[1]+=.1+q*.05;P.eR+=q*.07;P.hd[2]-=.1;P.hd[0]+=.05;P.ex=["o","n","up"]},
+ // (what time is it?)
+ watch(P,t){rest(P,t);armL(P,"dish","f");P.L[1]+=.16;P.L[3]=-.5;armR(P,"hip","f");P.hd=[.3,.22,.04];P.ex=["o","frown","n"]},
  panic(P,t){const k=S(t*20)*.32;P.L=[2.45+k,.2,0,1.2];P.Rr=[2.45-k,.2,0,1.2];P.eL=P.eR=.4+S(t*20)*.2;P.hL=P.hR="o";P.hd[1]=S(t*12)*.3;P.sp=[-.04,S(t*8)*.12,S(t*16)*.05];const q=S(t*16);feet(P,.19,.02,.19,-.02,-.08+A(q)*.03,mx(q)*.3,mx(-q)*.3,mx(q)*.5,mx(-q)*.5);P.ex=["w","o","up"];P.fx="sweat"},
  cry(P,t){arms(P,"eye","f");const q=S(t*7)*.09;P.L[0]+=q;P.Rr[0]+=q;P.hd=[.32,0,S(t*6)*.05];P.sp=[.16+S(t*9)*.03,0,S(t*18)*.03];P.toe=0;feet(P,.14,.02,.14,-.02,-.07+S(t*9)*.015);P.ex=["c","frown","sad"];P.fx="tears"},
  laugh(P,t){const q=A(S(t*7));P.sp=[-.14+q*.18,0,S(t*3.5)*.05];P.hd=[-.24+q*.12,0,S(t*3.5)*.08];arms(P,"belly","o");P.L[1]+=q*.06;P.Rr[1]+=q*.06;feet(P,.24,.05,.24,-.05,-.05-q*.08);P.ex=["h","grin","up"]},
@@ -477,13 +503,16 @@ const POSE={
  pray(P,t){const q=S(t*2)*.04;arms(P,"dua","o");P.L[1]+=q;P.Rr[1]+=q;P.hd[0]=-.26;P.sp[0]=-.06;P.toe=.08;feet(P,.18,.0,.18,.0,-.02);P.ex=["c","smile","up"]},
  scare(P,t){const q=S(t*12);P.L=[.75,2.3,.2,.8];P.Rr=[.75,2.3,.2,.8];P.eL=P.eR=1.25+q*.12;P.hL=P.hR="o";P.sp[0]=.34+S(t*6)*.05;P.hd[0]=-.12;feet(P,.28,.24,.28,-.2,-.17);P.ex=["w","grin","angry"]},
  // (that hurt: up and down on one foot, the other in his hands)
- ouch(P,t){const h=mx(S(t*8)),c=mx(-S(t*8));P.air=h*.5;P.L=[.0,.98,.2];P.Rr=[.0,.98,.2];P.eL=P.eR=.5;P.hL=P.hR="f";P.sp=[.34+c*.1,0,S(t*4)*.09];P.hd=[-.42,0,S(t*4)*.12];feet(P,.12,.04,.2,.1,-.05-c*.12);legA(P,1,1.35,.1,1.75,.5);P.ex=["w","o","sad"];P.fx="stars"},
- hop(P,t){const h=mx(S(t*7)),c=mx(-S(t*7));P.air=h*.95;P.L=[.65,2.3,0,.8];P.Rr=[.65,2.3,0,.8];P.eL=P.eR=.35;P.hL=P.hR="o";P.sp[0]=.12+c*.16;const k=ez(h/.35);feet(P,.21,.04,.21,-.04,-.05-c*.22-k*.02);if(k>0){const q=k*(.55+.45*(1-h)),a=[P.gL,P.gR].map(g=>g.slice());legA(P,1,.62*q,.08,1.15*q,.5*k);legA(P,-1,.4*q,.08,1.3*q,.6*k);P.gL=legMix(a[0],P.gL,k);P.gR=legMix(a[1],P.gR,k)}P.ex=["h","grin","up"]},
+ ouch(P,t,R){const J=jump(JO,since(R,t));P.air=J.h;P.L=[.0,.98,.2];P.Rr=[.0,.98,.2];P.eL=P.eR=.5;P.hL=P.hR="f";P.sp=[.34+J.c*.5,0,S(t*4)*.09];P.hd=[-.42,0,S(t*4)*.12];feet(P,.12,.04,.2,.1,-.05-J.c);legA(P,1,1.35,.1,1.75,.5);P.ex=["w","o","sad"];P.fx="stars"},
+ hop(P,t,R){// (through the air from one place to another: the leap itself is his path (R.J); on the spot: he jumps)
+  // (he has just landed: what is still fading out is the end of that leap, not a jump on the spot)
+  if(R&&R.J){const u=R.J.u>=0?R.J.u:R.J.back?0:1,k=S(PI*cl(u,0,1)),q=k*.95;P.gr=0;P.y=-.05;P.L=[.75,mix(1.5,2.4,k),0,.8];P.Rr=[.75,mix(1.5,2.4,k),0,.8];P.eL=P.eR=.4;P.hL=P.hR="o";P.sp[0]=.16+u*.12;legA(P,1,mix(-.1,.95,k)+u*.12,.08,1.35*q+.12,.5*k);legA(P,-1,mix(-.3,.6,k)+u*.3,.08,1.5*q+.12,.6*k);P.ex=["h","grin","up"];return}
+  const J=jump(JH,since(R,t));P.air=J.h;P.L=[.65,mix(2.45,1.5,min(1,J.c*2.4)),0,.8];P.Rr=[.65,mix(2.45,1.5,min(1,J.c*2.4)),0,.8];P.eL=P.eR=.35+J.c;P.hL=P.hR="o";P.sp[0]=.08+J.c*.75;P.hd[0]=-J.c*.5;leapLegs(P,J,.62,.4,1.15,1.3,-.05-J.c);P.ex=["h","grin","up"]},
  climb(P,t){const k=t*5,a=S(k);P.L=[.15,2.7+a*.3,0];P.Rr=[.15,2.7-a*.3,0];P.eL=P.eR=.55;P.hL=P.hR="f";P.gr=0;P.y=-.12+A(a)*.05;P.sp[0]=.16;P.hd[0]=-.3;legA(P,1,.75+a*.5,.06,1.15+a*.5,.1);legA(P,-1,.75-a*.5,.06,1.15-a*.5,.1);P.air=.16;P.ex=["c","frown","up"];P.fx="sweat"},
  tie(P,t){const c=cos(t*9)*.24,q=S(t*9)*.26;P.L=[.24+c,1.2+q,.2];P.Rr=[.24-c,1.2-q,.2];P.eL=P.eR=.85;P.hL=P.hR="f";P.sp[0]=.28;P.hd[0]=.24;feet(P,.22,.16,.22,-.12,-.1);P.ex=["o","n","angry"]},
  give(P,t){P.L=[.08,1.15,.16,1.1];P.Rr=[.08,1.15,.16,1.1];P.eL=P.eR=.42;P.hL=P.hR="o";P.sp[0]=.16;P.hd[0]=.04;feet(P,.2,.16,.2,-.12,-.05);P.ex=["h","smile","up"]},
  put(P,t){P.Rr=[.1,.95,.05];P.L=[.1,.9,.05];P.eL=P.eR=.3;P.hL=P.hR="o";P.sp[0]=.72;P.hd[0]=-.16;P.pz=-.3;feet(P,.25,.12,.25,-.04,-.44,0,0,0,.25);P.ex=["o","n","n"]},
- cheer(P,t){const q=A(S(t*9));P.L=[.5,2.75,0,.8];P.Rr=[.5,2.75,0,.8];P.eL=P.eR=.2+(1-q)*.35;P.hL=P.hR="f";P.air=q*.24;const c=1-q;P.sp[0]=c*.08;const k=ez(q/.5);feet(P,.21,.03,.21,-.03,-.04-c*c*.16);if(k>0){const a=[P.gL,P.gR].map(g=>g.slice());legA(P,1,.3,.1,.62,.5);legA(P,-1,.16,.1,.7,.6);P.gL=legMix(a[0],P.gL,k);P.gR=legMix(a[1],P.gR,k)}P.ex=["h","grin","up"]},
+ cheer(P,t,R){const J=jump(JC,since(R,t)),up=cl(.55+J.h*2.2-J.c*2.6,0,1);P.L=[.5,mix(2.15,2.86,up),0,.8];P.Rr=[.5,mix(2.15,2.86,up),0,.8];P.eL=P.eR=mix(.85,.16,up);P.hL=P.hR="f";P.air=J.h;P.sp=[J.c*.55-.02,0,S(t*2.3)*.04];P.hd=[-.08-J.c*.3,0,S(t*2.3)*.05];leapLegs(P,J,.3,.16,.62,.7,-.04-J.c);P.ex=["h","grin","up"]},
  /* ---- real tools in real hands (cine3d-tools.js) ---- */
  // the handle of a pump, both hands on it: down with his weight on it, up again (PUMPT strokes a second)
  pump(P,t){const k=(t*1.35)%1,d=k<.42?ez(k/.42):1-ez((k-.42)/.58);P.L=[-.05,mix(.98,.42,d),mix(.5,.2,d)];P.Rr=[-.05,mix(.98,.42,d),mix(.5,.2,d)];P.eL=P.eR=mix(1.32,.28,d);P.hL=P.hR="f";P.sp[0]=mix(.14,.5,d);P.hd[0]=mix(.1,.2,d);P.pz=-.04-d*.16;feet(P,.26,.06,.26,-.06,-.05-d*.12);P.ex=[d>.5?"c":"o","grin","angry"];P.fx="sweat"},
@@ -541,13 +570,16 @@ const POSE={
  look(P,t){const q=S(t*1.7);arms(P,"eye","f");P.sp=[.12,q*.22,0];P.hd=[0,q*.26,0];feet(P,.22,.18,.22,-.12,-.06);P.ex=["o","o","up"]},
  oops(P,t){const q=S(t*10);arms(P,"temple","o");P.sp=[.12,0,q*.02];P.hd=[.14,S(t*5)*.1,0];P.toe=0;feet(P,.18,.03,.18,-.03,-.09-A(q)*.02);P.ex=["w","o","sad"];P.fx="sweat"}};
 /* walking and running: the arms swing against the legs (as far as the steps are long: a little shuffle hardly moves them), the shoulders turn against the hips */
-function gaitPose(P,G,t){const q=gaitLegs(P,G),r=G.run||0,a=q.a*mix(min(1,G.l*G.l*1.9),1,r),k=mix(.5,1.05,r);P.L=[mix(.1,.16,r*q.w),.02-a*k+r*.12*q.w,r*.2*q.w];P.Rr=[mix(.1,.16,r*q.w),.02+a*k+r*.12*q.w,r*.2*q.w];P.eL=mix(.18,mix(.3-a*.18,1.5,r),q.w);P.eR=mix(.18,mix(.3+a*.18,1.5,r),q.w);
- P.sp=[mix(.0,mix(.045,.26,r),q.w),a*mix(.2,.32,r)-P.pw,-P.pr*1.2];P.hd=[mix(0,-.12,r*q.w),-a*mix(.09,.12,r),0];if(r>.5){P.hL=P.hR="f";P.ex=["w","o","up"];P.fx="sweat"}else P.ex=["o","smile","n"]}
+function gaitPose(P,G,t,B){const q=gaitLegs(P,G,B),r=G.run||0,a=q.a*mix(min(1,G.l*G.l*1.9),1,r),k=mix(.5,1.05,r);P.L=[mix(.1,.16,r*q.w),.02-a*k+r*.12*q.w,r*.2*q.w];P.Rr=[mix(.1,.16,r*q.w),.02+a*k+r*.12*q.w,r*.2*q.w];P.eL=mix(.18,mix(.3-a*.18,1.5,r),q.w);P.eR=mix(.18,mix(.3+a*.18,1.5,r),q.w);
+ // (he leans into his first step, and back against his last one)
+ const go=S(PI*cl(G.s/1.5,0,1))*.085*(1+r*1.1),br=G.n<1e5?S(PI*cl((G.n-G.s)/1.6,0,1))*.1*(1+r*1.3):0;
+ P.sp=[mix(.0,mix(.045,.26,r),q.w)+go-br,a*mix(.2,.32,r)-P.pw,-P.pr*1.2];P.hd=[mix(0,-.12,r*q.w)-go*.6+br*.7,-a*mix(.09,.12,r),0];if(r>.5){P.hL=P.hR="f";P.ex=["w","o","up"];P.fx="sweat"}else P.ex=["o","smile","n"]}
 const STAND=/^(stand|walk|run)$/;
 /* everything a pose says at time t, before it is blended and stood on the floor */
 function raw(R,st,t,G){const P=newP();P.ox=P.oz=P.fl=0;
- if(G&&G.tn&&STAND.test(st)){POSE.stand(P,t,R);P.px=P.pr=0;turnLegs(P,G);return P}
- if(G&&!G.tn&&STAND.test(st)){gaitPose(P,G,t);if(st==="run"&&G.run<.5)P.fx="sweat";return P}
+ if(G&&G.tn&&(STAND.test(st)&&st!=="run"||REST.test(st))){(REST.test(st)?POSE[st]:POSE.stand)(P,t,R);const k=1-ez(min(1,min(G.u,1-G.u)/.22));P.px*=k;P.pr*=k;turnLegs(P,G);return P}
+ // (his first step grows out of how he stood, or ran on the spot, and his last one ends in how he will stand)
+ if(G&&!G.tn&&STAND.test(st)){const e=G.n<1e5?ez(min(1,min(G.s,G.n-G.s)/.55)):1,Q=e<1?raw(R,st==="run"&&G.s<1&&G.t0+(R._ph||0)-(R._qt||0)>.12?"run":"stand",t,null):null;gaitPose(P,G,t,Q);if(st==="run"&&G.run<.5)P.fx="sweat";if(Q){const s0=Q.sp[0]>.12&&G.s<1?ez(G.s/.4):1;/* (his knees were up) */if(s0<1){P.gL=legMix(Q.gL,P.gL,s0);P.gR=legMix(Q.gR,P.gR,s0)}poseLerp(P,Q,e,0)}return P}
  if(st==="walk"||st==="run"){if(M.meas){gaitPose(P,freeGait(t,st==="run"),t);return P}if(st==="walk"){POSE.stand(P,t,R);return P}
   // running on the spot: knees up, the feet come down where they were
   const q=S(t*11);P.L=[.16,-q*1.0,.2];P.Rr=[.16,q*1.0,.2];P.eL=P.eR=1.5;P.hL=P.hR="f";P.sp=[.16,q*.2,0];feet(P,.16,.02,.16,-.02,-.08+A(q)*.04,mx(q)*.46,mx(-q)*.46,mx(q)*.7,mx(-q)*.7);P.ex=["w","o","up"];P.fx="sweat";return P}
@@ -557,7 +589,9 @@ function raw(R,st,t,G){const P=newP();P.ox=P.oz=P.fl=0;
  // (he is in a seat, at the wheel, on a saddle: whatever the rest of him does, he sits)
  if(R.seated&&!/^(sit|sitf|sleep|faint|ride)$/.test(st)){const Q=newP();Q.ox=Q.oz=Q.fl=0;POSE.sit(Q,t,R);P.gr=0;P.air=0;P.y=Q.y;P.px=P.pz=P.pw=P.pr=0;P.gL=Q.gL;P.gR=Q.gR;P.fl=Q.fl;if(P.sp[0]>.34)P.sp[0]=.34;return P}
  // doing something else on the move (a box in his arms, a phone at his ear): the legs walk, the rest does it
- if(G&&!G.tn&&P.gr&&!P.air){const px=P.pz;gaitLegs(P,G);P.pz=px*.5}
+ if(G&&!G.tn&&P.gr){const m=G.n<1e5?min(G.s,G.n-G.s):1,Q=m<.55?poseCopy(P):null,dp=cl((-P.y-.14)/.2,0,1);P.pz*=.5;gaitLegs(P,G,Q);
+  // (he was down on one knee: he comes up out of it into the step, and goes down again after it)
+  if(Q&&dp>0){const k=1-(1-ez(min(1,m/.5)))*dp;P.gL=legMix(Q.gL,P.gL,k);P.gR=legMix(Q.gR,P.gR,k);P.gr=1-k;P.pz=mix(Q.pz,P.pz,k)}}
  return P}
 /* stand him on the floor: the lowest point of the lower foot comes down (or up) to it */
 /* "tickle_k": the same as "tickle", down beside something small */
@@ -565,14 +599,37 @@ function crouch(P){P.sp[0]=min(1.02,P.sp[0]+.38);P.hd[0]-=.24;P.pz=-.16;feet(P,.
 const LP=new Float64Array(9),LQ=new Float64Array(9);
 function footLow(P,g,o){let x=o[6],y=o[7];if(P.pr)y=x*sin(P.pr)+y*cos(P.pr);const b=g[5],c=-AN*cos(b);return HY+P.y+y+min(c+HEEL*sin(b),c-TOE*sin(b))}
 function settle(P){if(P.gr<=0)return;legPts(P.gL,1,LP);legPts(P.gR,-1,LQ);const lo=min(footLow(P,P.gL,LP),footLow(P,P.gR,LQ));P.y-=lo*P.gr}
-/* the pose at time t: what it says, blended out of the pose before it (.32 s) */
-function solve(R,st,t,G){const P=raw(R,st,t,G);
- if(R.L.stoop&&st!=="faint"&&st!=="sleep")P.sp[0]+=R.L.stoop;
- if(R._bf){if(t<R._bt)P._k=0;const k=cl((t-R._bt)/.32,0,1);if(k<1){const F=R._bf,e=k*k*(3-2*k);
-  // an arm swung through a big arc folds at the elbow on the way, the way people move: a fist coming down from overhead passes the
-  // shoulder, not a straight arm sweeping out through whoever stands in front
-  const dR=A(P.Rr[1]-F.Rr[1])+A(P.Rr[0]-F.Rr[0])*.5,dL=A(P.L[1]-F.L[1])+A(P.L[0]-F.L[0])*.5,legs=!(G&&STAND.test(st)&&STAND.test(R._bfs||""));
-  poseLerp(P,F,e,legs);const b=S(PI*e);if(dR>.6)P.eR=min(2.3,P.eR+b*min(1.6,(dR-.4)*.8));if(dL>.6)P.eL=min(2.3,P.eL+b*min(1.6,(dL-.4)*.8));if(e<.5){P.hL=F.hL||P.hL;P.hR=F.hR||P.hR}}}
+/* one pose out of another, the way a body does it: not every joint at once. His head and his hips go first, his back follows, then the
+   shoulders, the elbows and at last the wrists; each goes a touch too far and settles back. k: 0..1 of BT seconds (it is all but there at .32 s) */
+const BT=.5,LIES=/^(faint|sleep)$/,btOf=(a,b)=>LIES.test(a)!==LIES.test(b)?.78:BT,over=(k,a,b,o)=>{const q=(k-a)/(b-a);return q<=0?0:q>=1?1:q<.68?ez(q/.68)*(1+o):1+o*(1-ez((q-.68)/.32))},
+ BW=[0,0,0,0,0,0];   // (hips and feet, back, head, shoulders, elbows, wrists)
+function blend(P,F,k,legs){const w=BW,L0=A(F.rz)+A(F.rx)>1,L1=A(P.rz)+A(P.rx)>1;w[0]=ez(k/.62);
+ // (nobody lies down in a third of a second: his knees give, he goes over faster and faster, hits the floor and gives a little)
+ if(L1&&!L0){const q=k/.74;w[0]=q<1?.18*ez(q/.5)*(1-q)+Math.pow(q,2.3):1-.035*S(PI*cl((q-1)/.3,0,1))}else if(L0&&!L1)w[0]=ez(k/.9);
+w[1]=over(k,.03,.86,.05);w[2]=over(k,0,.72,.07);w[3]=over(k,.05,.92,.055);w[4]=over(k,.1,.97,.07);w[5]=over(k,.16,1,.1);
+ const dR=A(P.Rr[1]-F.Rr[1])+A(P.Rr[0]-F.Rr[0])*.5,dL=A(P.L[1]-F.L[1])+A(P.L[0]-F.L[0])*.5,m=(p,f,e)=>f+(p-f)*e;
+ for(const q of PKEYS)if(legs||!LEGK.includes(q))P[q]=m(P[q],F[q],q==="eL"||q==="eR"?w[4]:w[0]);
+ for(let i=0;i<3;i++){P.sp[i]=m(P.sp[i]||0,F.sp[i]||0,w[1]);P.hd[i]=m(P.hd[i]||0,F.hd[i]||0,w[2])}
+ for(const a of["L","Rr"])for(let i=0;i<5;i++)P[a][i]=m(P[a][i]||0,F[a][i]||0,i<3?w[3]:w[5]);
+ if(legs){P.gL=legMix(F.gL,P.gL,w[0]);P.gR=legMix(F.gR,P.gR,w[0])}
+ // an arm swung through a big arc folds at the elbow on the way, the way people move: a fist coming down from overhead passes the
+ // shoulder, not a straight arm sweeping out through whoever stands in front
+ const b=S(PI*min(1,w[3]));if(dR>.6)P.eR=min(2.3,P.eR+b*min(1.6,(dR-.4)*.8));if(dL>.6)P.eL=min(2.3,P.eL+b*min(1.6,(dL-.4)*.8));
+ if(w[5]<.5){P.hL=F.hL||P.hL;P.hR=F.hR||P.hR}}
+const said=(R,st,t,G)=>{const P=raw(R,st,t,G);if(R.L.stoop&&st!=="faint"&&st!=="sleep")P.sp[0]+=R.L.stoop;
+ // (whatever he does, he breathes, and no head is ever quite still)
+ if(st!=="stand"&&!(G&&!G.tn)){const b=S(t*1.9);P.sp[0]+=b*.013;P.sp[2]+=S(t*.71+1)*.014;P.hd[0]+=S(t*1.13)*.018;P.hd[2]+=S(t*.53)*.022;P.L[1]+=S(t*1.9-.7)*.016;P.Rr[1]+=S(t*1.9-.4)*.016}
+ return P};
+/* deeper in his knees, his feet where they are: before a leap (his arms go back) and as he lands */
+function dip(P,d,back){if(P.gr<=0)return;const c1=cos(P.pr),s1=sin(P.pr),c2=cos(P.pw),s2=sin(P.pw),q=[];for(const s of[1,-1]){legPts(s>0?P.gL:P.gR,s,LP);const x=LP[6]*c1-LP[7]*s1,y=LP[6]*s1+LP[7]*c1,z=LP[8];q.push([x*c2+z*s2+P.px,HY+P.y+y,-x*s2+z*c2+P.pz])}
+ P.y-=d;P.pz-=d*.12;ik(P,1,...q[0]);ik(P,-1,...q[1]);P.sp[0]+=d*.8;P.hd[0]-=d*.45;for(const a of[P.L,P.Rr])a[1]+=back?-d*1.9:d*.9}
+/* what he was doing before (b: {st, qt: since when, bt: until when, mv: he was walking as he did it, was: and before that}) goes on while he turns to the next thing: nothing
+   freezes for a moment, and a change in the middle of a change starts from where he really is */
+function before(R,b,t,G){if(!b.mv)G=null;const q=R._qt;R._qt=b.qt;const F=said(R,b.mv&&(!G||G.tn)&&STAND.test(b.st)?"stand":b.st,t,G);const B1=b.was?btOf(b.was.st,b.st):0;if(b.was&&t<b.was.bt+B1)blend(F,before(R,b.was,t,G),cl((t-b.was.bt)/B1,0,1),!(G&&STAND.test(b.st)&&STAND.test(b.was.st)));R._qt=q;return F}
+/* the pose at time t: what it says, blended out of the pose before it */
+function solve(R,st,t,G){const P=said(R,st,t,G);
+ const bt=R._bl?R._bl.bt:R._bf?R._bt:1e9,k=cl((t-bt)/(R._bl?btOf(R._bl.st,st):BT),0,1);if(bt<1e9&&k<1)blend(P,R._bl?before(R,R._bl,t,G):R._bf,k,!(G&&STAND.test(st)&&STAND.test((R._bl?R._bl.st:R._bfs)||"")));
+ if(R.J&&R.J.d>.004)dip(P,R.J.d,R.J.back);
  // (his hands are busy with something real, or he carries something: how he stands to it is worked out from where it is, cine3d-reach.js)
  if(R.rx&&!M.meas)R.rx(P,t,R);
  return P}
@@ -581,13 +638,16 @@ function solve(R,st,t,G){const P=raw(R,st,t,G);
    on p with d the way the thing points out of it (at the thumb). All in the world. k: how much of it (0: the arm as the pose has it, 1: there).
    Two bones, the elbow down and out; the wrist does the rest, as far as a wrist bends. Returns how far short of p the hand stays. */
 const AU=.66,AF=.5;let ax=null;
+// (a forearm in line with what the hand is on says nothing about which way the hand is turned: the nearer it comes to that, the more a fixed
+// direction (x, y, z) decides, so that the hand never flips over from one moment to the next)
+function turnY(q,N,x,y,z,w){const e=x*N.x+y*N.y+z*N.z,k=w*w*(3-2*w)*.75;q.Y.x+=(x-N.x*e)*k;q.Y.y+=(y-N.y*e)*k;q.Y.z+=(z-N.z*e)*k;if(q.Y.lengthSq()<1e-6)q.Y.set(N.y,N.z,N.x);q.Y.normalize()}
 function armTo(R,s,p,n,d,k,o){if(!ax)ax={M:new T.Matrix4(),B:new T.Matrix4(),p:new T.Vector3(),n:new T.Vector3(),d:new T.Vector3(),S:new T.Vector3(),W:new T.Vector3(),u:new T.Vector3(),v:new T.Vector3(),X:new T.Vector3(),Y:new T.Vector3(),Z:new T.Vector3(),E:new T.Vector3(),f:new T.Vector3(),a:new T.Vector3(),qs:new T.Quaternion(),qe:new T.Quaternion(),qw:new T.Quaternion(),q:new T.Quaternion()};
  const a=s>0?R.aL:R.aR,q=ax;R.spine.updateWorldMatrix(true,false);q.M.copy(R.spine.matrixWorld).invert();q.p.copy(p).applyMatrix4(q.M);q.S.set(s*.6,.85,0);
  if(n)q.n.copy(n).transformDirection(q.M).negate();if(d)q.d.copy(d).transformDirection(q.M);
  q.f.copy(q.p).sub(q.S).normalize();let D=0,L=0;
  for(let i=0;i<3;i++){// (which way the fingers go follows the forearm, and where the wrist is follows the fingers)
-  if(d){q.Z.copy(q.d);q.Y.copy(q.f).negate().addScaledVector(q.Z,q.f.dot(q.Z));if(q.Y.lengthSq()<.06)q.Y.set(0,.4,-1).addScaledVector(q.Z,-(q.Z.y*.4-q.Z.z));q.Y.normalize();q.X.crossVectors(q.Y,q.Z)}
-  else if(n){q.X.copy(q.n).multiplyScalar(-s);q.Y.copy(q.f).negate().addScaledVector(q.n,q.f.dot(q.n));if(q.Y.lengthSq()<.04){q.Y.set(0,-1,-.15);q.Y.addScaledVector(q.n,-q.Y.dot(q.n))}q.Y.normalize();q.Z.crossVectors(q.X,q.Y)}
+  if(d){q.Z.copy(q.d);q.Y.copy(q.f).negate().addScaledVector(q.Z,q.f.dot(q.Z));turnY(q,q.Z,0,.37,-.93,cl(1-q.Y.lengthSq()/.3,0,1));q.X.crossVectors(q.Y,q.Z)}
+  else if(n){q.X.copy(q.n).multiplyScalar(-s);q.Y.copy(q.f).negate().addScaledVector(q.n,q.f.dot(q.n));turnY(q,q.n,0,-.99,-.15,cl(1-q.Y.lengthSq()/.2,0,1));q.Z.crossVectors(q.X,q.Y)}
   else{q.Y.copy(q.f).negate();q.X.set(1,0,0).addScaledVector(q.Y,-q.Y.x).normalize();q.Z.crossVectors(q.X,q.Y)}
   // the wrist: back from the palm (or the middle of the fist)
   const px=d?-s*.055:n?-s*.045:0,py=d?-.165:n?-.13:-.24;q.W.copy(q.p).addScaledVector(q.X,-px).addScaledVector(q.Y,-py);
@@ -605,15 +665,16 @@ function armTo(R,s,p,n,d,k,o){if(!ax)ax={M:new T.Matrix4(),B:new T.Matrix4(),p:n
  a.sh.quaternion.slerp(q.qs,k);a.el.rotation.set(-e1,0,0);a.wr.quaternion.slerp(q.q,k);return max(0,D-L)}
 const M={meas:0};let q1,q2,q3,qz,qP,qF;
 const NOCANE=/^(sit|sitf|sleep|faint|hide|stuck|run|dance|sweep|fly|swim|crawl|ride)$/,LAG=.085;
-function pose(R,st,t,ph){t+=ph||0;
+function pose(R,st,t,ph){t+=ph||0;R._ph=ph||0;
  // a new pose blends in from the last one shown (no snapping: the fainting man falls over, the crying boy lifts his head)
  if(R._ps!==st){if(R._lp&&R._ps!=null){R._bf=R._lp;R._bt=t;R._bfs=R._ps}R._ps=st}
- if(R._bf&&(t<R._bt||t-R._bt>=.32))R._bf=null;
+ if(R._bf&&(t<R._bt||t-R._bt>=BT))R._bf=null;
  const P=solve(R,st,t,R.G);R._lp=poseCopy(P);R._lp.hL=P.hL;R._lp.hR=P.hR;settle(P);
  const j=P.jit&&!M.meas?(rnd(Math.floor(t*30))-.5)*P.jit*2:0,sc=R.root.scale.x;
  if(!q1){q1=new T.Quaternion();q2=new T.Quaternion();q3=new T.Quaternion();qz=new T.Euler()}
  R.root.rotation.set(P.rx,0,P.rz);R.root.position.set(P.lx*sc,P.ly*sc,(P.lz||0)*sc);R.body.position.set(P.px+j,HY+P.y+P.air,P.pz);R.body.rotation.set(0,P.pw,P.pr);
  R.spine.rotation.set(P.sp[0],P.sp[1]||0,P.sp[2]||0);R.head.rotation.set(P.hd[0],P.hd[1]||0,P.hd[2]||0);
+ if(R.say>.02&&!M.meas&&A(P.rz)<.4){R.head.rotation.x+=(A(S(t*5.3))*.07-.02)*R.say;R.head.rotation.z+=S(t*3.1)*.045*R.say}   // (his head goes with his words)
  const aL=R.aL,aR=R.aR,L=P.L,Q=P.Rr;aL.sh.rotation.set(-L[1],-(L[2]||0),L[0]);aR.sh.rotation.set(-Q[1],Q[2]||0,-Q[0]);aL.el.rotation.set(-P.eL,0,0);aR.el.rotation.set(-P.eR,0,0);aL.wr.rotation.set(-(L[4]||0),L[3]||0,0);aR.wr.rotation.set(-(Q[4]||0),-(Q[3]||0),0);
  for(const g of[[R.gL,P.gL],[R.gR,P.gR]]){const n=g[0],v=g[1];n.h.quaternion.set(v[0],v[1],v[2],v[3]);n.k.rotation.x=v[4];
   // the foot keeps its own angle to the floor, whatever the leg above it does
@@ -628,17 +689,17 @@ function pose(R,st,t,ph){t+=ph||0;
    const fl=(P.ly||0)+(R.seat||0)*(1-P.lap)*(1-P.gr)+P.air;for(const c of R.cl)if(c.m.visible)drape(R,c,P,now,old,up,fl,t,c.D.cape?.05+v*.95:0)}}
  R._P=P;if(R.L.anim)R.L.anim(R,t);
  // the cane: only in the hand of someone standing (and not while still getting up from the floor), and only while that arm is down
- if(R.cane)R.cane.visible=!NOCANE.test(st)&&!(R._bf&&NOCANE.test(R._bfs||""))&&A(L[1])<=.5&&L[0]<=.45&&P.eL<=.7;
+ if(R.cane)R.cane.visible=!NOCANE.test(st)&&!(R._bf&&NOCANE.test(R._bfs||""))&&!(R._bl&&t<R._bl.bt+btOf(R._bl.st,st)&&NOCANE.test(R._bl.st))&&A(L[1])<=.5&&L[0]<=.45&&P.eL<=.7;
  if(R.beads)R.beads.visible=P.hL==="r";
  const pr=P.prop;R.phone.visible=pr==="phone"||pr==="film";if(R.phone.visible){if(!qP){qP=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0,-.5,-.866),new T.Vector3(0,.866,-.5),new T.Vector3(1,0,0)));qF=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0,1,0),new T.Vector3(1,0,0),new T.Vector3(0,0,-1)))}
   q1.copy(aR.sh.quaternion).multiply(aR.el.quaternion).invert().multiply(R.head.quaternion).multiply(pr==="film"?qF:qP);R.phone.quaternion.copy(q1)}
  R.box.visible=pr==="box";R.exc.visible=pr==="exc";if(R.exc.visible)R.exc.position.y=1.25+A(S(t*6))*.12;
- if(!M.meas)face(R,P.ex[0],P.ex[1],P.ex[2],t);R.fx=P.fx;return P}
+ if(!M.meas){const X=R.exo||P.ex;face(R,X[0],R.say>.02&&!/^(faint|sleep)$/.test(st)?"say":X[1],X[2],t)}R.fx=P.fx;return P}
 /* the boxes a person is made of, for the checks: f(node's matrix, [x0,x1,y0,y1,z0,z1]) */
 function boxes(R,f){for(const q of R.px)if(!q.v||q.v.visible)f(q.o.matrixWorld,q.b);
  if(R._bP!==R._P){R._bP=R._P;R.skn=0;for(const c of R.cl)if(c.m.visible)R.skn+=clothBoxes(R._P,c,R._now,R._up,R.skb,R.skn)}for(let i=0;i<R.skn;i++)f(R.body.matrixWorld,R.skb[i])}
 /* a blanket (or whatever he is covered with) laid round his shoulders; it is there but not seen until it is put on him */
 function shawl(R,col,slim){if(R.cape||R.shawl)return null;const c=mkCloth(R.body,R.bisht?"wrapb":slim?"wraps":"wrap",col,mixC(col,0xffffff,.45),shade(col,-.2));c.m.visible=false;R.cl.push(c);return R.shawl=c.m}
-return Object.assign(M,{shawl,person,armTo,handGeo,newP,poseCopy,poseLerp,feet,armL,armR,crouch,legPts,cl,pose,face,LOOK,POSE,CLOTH,boxes,Bake,loft,mantle,label,vmat,lookOf,footAt,HY})})();
+return Object.assign(M,{shawl,person,armTo,handGeo,newP,poseCopy,poseLerp,feet,armL,armR,crouch,BT,btOf,jumps,jump,legPts,cl,pose,face,LOOK,POSE,CLOTH,boxes,Bake,loft,mantle,label,vmat,lookOf,footAt,HY})})();
 MD3.people(PPL);
 if(typeof module!=="undefined")module.exports=PPL;

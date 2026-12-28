@@ -579,7 +579,7 @@ function make(X,E){
 
   let ok=false;const r=craft(op,oi,{p:"work",u:3.1,at:.35,hands:1,d:.25},(t,r)=>{const ta=r.ta,p=at(ta+.2),y0=yawAt(hc,ta+.3);let b=null;for(const da of[1.4,-1.4,1.7,-1.7,1.15,-1.15,2.1,-2.1,2.5,-2.5])for(const g of[.95,1.1,.8,1.25]){const a=y0+da,x=p.x+Math.sin(a)*(hB+g),z=p.z+Math.cos(a)*(hB+g);if(Math.abs(x)>9.2||z>3.3||z<-4||!W.posedFree(x,z,0,B.sl,[B,H]))continue;const q=Math.abs(da)*.3+Math.abs(g-.95)*2+(z<p.z-.2?(p.z-z)*.9:0);if(!b||q<b.q)b={q,x,z,da}}
    if(!b){const a=y0+1.6;b={x:p.x+Math.sin(a)*(hB+.6),z:p.z+Math.cos(a)*(hB+.6),da:1.6}}
-   B.x=b.x;B.z=b.z;B.yaw=0;cB.P=[{t:0,x:b.x,z:b.z,y:0}];cB._sn=null;cB.hid=[[0,ta-.2]];bump();
+   B.x=b.x;B.z=b.z;B.yaw=0;cB.P=[{t:0,x:b.x,z:b.z,y:0}];cB.hid=[[0,ta-.2]];bump();
    F.addFx("puff1",ta-.25,ta+1,{a:"world",p:[b.x,.35,b.z]},{col:0xffffff,s:1});F.snd(ta-.2,"pop");tk(cB,ta-.2,.01,{s:[.3,.3,.3]});tk(cB,ta-.18,.4,{s:[1,1,1]},"pop");
    (cB.engs=cB.engs||[]).push([ta-.3,1e9,[H,A]]);(hc.engs=hc.engs||[]).push([ta-.3,ta+3.4,[A,B]]);(cA.engs=cA.engs||[]).push([ta-.3,1e9,[H,B]]);
    const g0=ta+.8,Y=1.02,rr=.5+dA*k/2,yb=y0+b.da,P=(a,y)=>[p.x+Math.sin(a)*rr-A.x,y-(A.y||0),p.z+Math.cos(a)*rr-A.z],q0=P(y0,Y),rl=rail([A],g0);
@@ -599,7 +599,7 @@ function make(X,E){
    if(!L)L={x:p.x+1.4,z:p.z+1};
    F.works.push({c:hc,t0:r.ta+.1,t1:t+.1,k:"remove",kind:"grip",p:"pull",T:B,cp:M.slice(),it:op.it&&op.it.id||null,good:true});
    for(const d of[.7,1.3])if(r.ta+d<t-.2){squish(B,r.ta+d,.06);F.snd(r.ta+d,"boom");F.addFx("debris",r.ta+d,r.ta+d+.8,{a:"world",p:M.slice()},{s:.4,col:0xd8d0c0})}
-   A.x=M[0];A.y=0;A.z=M[2];A.yaw=0;cA.P=[{t:0,x:M[0],y:M[1],z:M[2]}];cA._sn=null;cA.hid=[[0,t]];bump();
+   A.x=M[0];A.y=0;A.z=M[2];A.yaw=0;cA.P=[{t:0,x:M[0],y:M[1],z:M[2]}];cA.hid=[[0,t]];bump();
    (cA.engs=cA.engs||[]).push([t-.1,t+1.2,[B,H]]);(hc.engs=hc.engs||[]).push([t-.1,t+1.2,[A]]);(cB.engs=cB.engs||[]).push([t-.1,t+1.2,[A]]);
    tk(cA,t-.02,.01,{s:s0.map(v=>v*.35)});tk(cA,t,.4,{s:s0},"pop");const rl=rail([A],t);rl.to(.34,(L.x-M[0])*.35,.75,(L.z-M[2])*.35+.1).to(.46,L.x-M[0],-M[1],L.z-M[2],.8);const tL=rl.t;stay(A,L.x-M[0],0,L.z-M[2]);A.y=0;
    squish(A,tL,.14);F.snd(t,"pop");F.snd(tL,"boom");F.addFx("sparkle",t,t+1.1,{a:"world",p:M.slice()},{s:.9});F.addFx("puff1",tL-.03,tL+.7,{a:"world",p:[L.x,.1,L.z]},{col:0xffffff,s:.6});F.pop(t+.12,"طلعت!",{a:"world",p:[M[0],M[1]+1.1,M[2]]},"#3ddc84");

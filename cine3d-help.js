@@ -285,15 +285,16 @@ function MORE(E){
    else if(b){hc.P.push({t:t0+.04,x:p.x,z:p.z,y:0},{t:t0+.62,x:b.x,z:b.z,y:0,ez:1});face(hc,t0+.3,Math.atan2(S[0]-b.x,S[1]-b.z),.4);if(H.x!=null&&H!==A){H.x=b.x;H.z=b.z}bump()}}};
   if(T&&A!==H){room(X.t,[T.x,T.z],X.t);X.t+=.3}
   const PUT=W.put;if(pd){W.put=PUT.filter(q=>hyp(q.x-pd.p[0],q.z-pd.p[2])>.05);bump()}
-  const r=best(6,v=>{const t0=X.t;let t=t0+.1;if(lying(A)){pose(c,t,"stand");t+=.75}const p=posAt(c,t),h0=headOf(c,t);
+  const go=pd=>best(6,v=>{const t0=X.t;let t=t0+.1;if(lying(A)){pose(c,t,"stand");t+=.75}const p=posAt(c,t),h0=headOf(c,t);
    if(!pd){// he lets it down at his own feet, and himself onto it: a hop, and it is under him
     const a=[cl(angL(0,h0,1),-.5,.5),h0,0,.8,-.8,PI][v],back=a+PI;if(!around(A,()=>W.posedFree(p.x,p.z,a,sl,[A],0)))return null;const tw=around(A,()=>turnWay(c,t,h0,angL(h0,a,1)));face(c,t,angL(h0,a,1),.4);t+=.55;pose(c,t,"hop",1);X.ik(op.it.id,t+.06,{m:"at",p:[p.x,0,p.z],a,d:.26,h:.06,s:gs,y0:0});const te=hop(c,t,.5,p.x,p.z,yy0,.62);F.snd(t+.3,"pop");pose(c,te,P0,1);return{bad:clean([c],t0,te+.3)+(tw==null?1:0),t0,ta:t,te,S:[p.x,p.z,a],yy:yy0,st:null}}
    const UP=pd.on&&pd.T?[pd.T].concat(pd.T.sup||[]):[],TB=UP.length?W.box(UP[UP.length-1]):null,YW=pd.a||0,yy=pd.on&&!low?Math.max(0,pd.p[1]+top-U*.38):pd.on?pd.p[1]+yy0:yy0,yA=(chair?[0]:[0,.35,-.35,.7,-.7,1.05,-1.05]).find(d=>around(A,()=>W.posedFree(pd.p[0],pd.p[2],YW+d,sl,[A].concat(UP),yy))),S=[pd.p[0],pd.p[2],YW+(yA||0)],fx=Math.sin(S[2]),fz=Math.cos(S[2]);
    // (he stands in front of it, his back to it)
-   const st=[[0,.72],[.5,.72],[-.5,.72],[0,1],[1.1,.8],[-1.1,.8]].slice(v).map(([o,g])=>{const x=fx*Math.cos(o)+fz*Math.sin(o),z=fz*Math.cos(o)-fx*Math.sin(o),e=(TB?Math.max(big*.5,W.ext(TB,x,z)):big*.5)+g;return{x:S[0]+x*e,z:S[1]+z*e,yaw:S[2]+(Math.abs(o)>1?o:0)}}).find(q=>around(A,()=>W.posedFree(q.x,q.z,q.yaw,W.poseSl(A.I,"stand"),[A])));if(!st)return null;
+   const st=[[0,.72],[.5,.72],[-.5,.72],[0,1],[1.1,.8],[-1.1,.8],[1.6,.85],[-1.6,.85],[0,1.4],[2.2,.9],[-2.2,.9],[PI,.9]].slice(v).map(([o,g])=>{const x=fx*Math.cos(o)+fz*Math.sin(o),z=fz*Math.cos(o)-fx*Math.sin(o),e=(TB?Math.max(big*.5,W.ext(TB,x,z)):big*.5)+g;return{x:S[0]+x*e,z:S[1]+z*e,yaw:S[2]+(Math.abs(o)>1?o:0)}}).find(q=>around(A,()=>W.posedFree(q.x,q.z,q.yaw,W.poseSl(A.I,"stand"),[A])));if(!st)return null;
    if(hyp(st.x-p.x,st.z-p.z)>.08){W.put=PUT;bump();const pts=around(A,()=>W.path({x:p.x,z:p.z},{x:st.x,z:st.z},[A]));W.put=PUT.filter(q=>hyp(q.x-pd.p[0],q.z-pd.p[2])>.05);bump();if(!pts)return null;t=walk(c,t,pts,2.2,"walk");pose(c,t,"stand")}
    face(c,t,angL(headOf(c,t),S[2],1),.4);t+=.55;pose(c,t,"hop",1);const te=hop(c,t,.5,S[0],S[1],yy,.3+yy*.35);pose(c,te,P0,1);return{bad:clean([c],t0,te-.1)+(yA==null?1:0),t0,ta:t,te,S,yy,st}});
-  W.put=PUT;bump();
+  // (no way to where it lies, or no room there: he pulls it over to where he is)
+  let r=go(pd);W.put=PUT;bump();if(!r&&pd&&!T)r=go(null);
   if(!r)return false;const {t0,te,S,yy,st}=r,at={x:S[0],z:S[1]},me=A===H;
   // (he who set it down for him steps back out of the way first: nobody sits down with another man's face in his)
   if(!me&&!T)room(t0,S,r.ta);
