@@ -393,6 +393,10 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
    let t0=.3/len,t1=1-.3/len;for(const [o,d,lo,hi] of[[u0,u1-u0,-q.hx,q.hx],[v0,v1-v0,-q.hz,q.hz],[E[1],K[1]-E[1],q.y0,q.y1]]){
     if(Math.abs(d)<1e-9){if(o<lo||o>hi)return false;continue}let a=(lo-o)/d,b=(hi-o)/d;if(a>b){const w=a;a=b;b=w}t0=Math.max(t0,a);t1=Math.min(t1,b);if(t0>t1)return false}
    return true};
+  // somebody right behind him in the picture: two men look like one with four arms
+  const behind=(sm,P,A)=>{const h=sm.acts.find(a=>a.A===A);if(!h||!h.foot||h.lie)return false;const p=P.c(h.key[0],h.key[1],h.key[2]);if(p[2]<.5)return false;const w=A.I.g.scale.x;
+   for(const a of sm.acts){if(a===h||!a.A.per||a.lie||a.A.sup)continue;const q=P.c(a.key[0],a.key[1],a.key[2]);if(q[2]<p[2]||q[2]>p[2]+8)continue;
+    const y0=P.c(a.foot[0],a.foot[1],a.foot[2]),y1=P.c(h.top[0],h.top[1],h.top[2]);if(y0[2]>.5&&y0[1]/y0[2]>y1[1]/y1[2])continue;if(Math.abs(q[0]/q[2]-p[0]/p[2])*p[2]<.5*w+.4*a.A.I.g.scale.x*p[2]/q[2])return true}return false};
   // what is wrong with the picture at sample i, if the shot is moved by tf (0: nothing)
   const bad=(i,tf,sh,lv)=>{const r=raw(i);if(!r)return 0;const L=r.L,E=xf(r.E,L,tf);
    if(E[1]<.59)return 1;const hx=E[0]-L[0],hz=E[2]-L[2],hh=Math.hypot(hx,hz);
@@ -441,7 +445,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
     // (the last picture of the film is about him, all of him: not a face over somebody's shoulder)
     if(sh.full&&a.A===G.first&&a.foot&&!a.lie){const hx2=L[2]-E[2],hz2=E[0]-L[0],hl=Math.hypot(hx2,hz2)||1,sx=hx2/hl*.26,sz=hz2/hl*.26,y0=a.foot[1],hh=a.top[1]-y0;let n=0;
      for(const [h,w] of FULL)if(hid([a.key[0]+sx*w,y0+hh*h,a.key[2]+sz*w]))n++;if(n>(lv>1?5:lv?3:2))return 7}}
-   return own?11:0};
+   return own?11:sh.full&&behind(sm,P,G.first)?12:0};
   const FULL=[[.76,-1],[.76,1],[.6,0],[.46,-1],[.46,1],[.3,0],[.16,0]],SOFT=new Set([5,7,8,10]),NONE={},groups=new Map();for(let i=0;i<GN;i++){const r=raw(i);if(!r)continue;if(!groups.has(r.s))groups.set(r.s,[]);groups.get(r.s).push(i)}
   const plan=(sh,idx)=>{const G=subjOf(sh),one=G.main.size===1&&!(sh.fol||sh.a.fol)?[...G.main][0]:null,oc=one&&one.per&&F.cueOf(one);
    // (how far round from his face the lens is, in the middle of the shot)
@@ -453,11 +457,11 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
    // the moment the shot is there for (sh.key) must be in plain sight from first to last; on the way to it (and for a blink in any other shot)
    // somebody may pass in front of him or be cut at the edge: that is only life, and better than watching it all from a bad place
    const inKey=i=>sh.key?i*GD>=sh.key[0]-.06&&i*GD<=sh.key[1]+.06:false,most=sh.key?.5:.1,
-    rate=(tf,lv,top)=>{let s=0,n=0;for(const i of order){const b=bad(i,tf,sh,lv);if(!b)continue;if(b===11){s+=5.2;if(s/idx.length>=top)return 1e9;continue}if(sh.ent&&(b===6||b===10)&&i*GD<sh.key[0]-.06){s+=.3;continue}/* (he drops into the picture) */if(!SOFT.has(b)||inKey(i)||bad(i,tf,sh,3))return 1e9;n++;s+=b===10?4:2.4;if(n>idx.length*most||s/idx.length>=top)return 1e9}return s/idx.length};
+    rate=(tf,lv,top)=>{let s=0,n=0;for(const i of order){const b=bad(i,tf,sh,lv);if(!b)continue;if(b>10){s+=b===11?5.2:3.4;if(s/idx.length>=top)return 1e9;continue}if(sh.ent&&(b===6||b===10)&&i*GD<sh.key[0]-.06){s+=.3;continue}/* (he drops into the picture) */if(!SOFT.has(b)||inKey(i)||bad(i,tf,sh,3))return 1e9;n++;s+=b===10?4:2.4;if(n>idx.length*most||s/idx.length>=top)return 1e9}return s/idx.length};
    for(const lv of[0,1,2]){let bc=1e9;if(!lv){const c=rate(null,0,1e9)+back(null);if(c<1e9){bc=c;pick=NONE}}
     for(const [tf,c0] of cams){if(c0>=bc)break;const c=c0+rate(tf,lv,bc-c0);if(c<bc){bc=c;pick=Object.assign(lv?{lv}:{},tf)}}if(pick)break}
    if(pick===NONE){if(sh.cu&&away(null)>1.25)return{drop:1};return null}
-   if(!pick){let bn=1e9;const go=tf=>{let n=0;for(const i of idx){const b=bad(i,tf,sh,2);if(b)n+=b===11?.8:b===6||b===2?2.5:b===3||b===4||b===1?4:1;if(n>=bn)break}if(n<bn){bn=n;pick=Object.assign({},tf,{n})}};for(let j=0;j<cams.length;j+=3)go(cams[j][0]);if(bn>2)for(let j=0;j<cams.length;j++)if(j%3)go(cams[j][0]);
+   if(!pick){let bn=1e9;const go=tf=>{let n=0;for(const i of idx){const b=bad(i,tf,sh,2);if(b)n+=b>10?.8:b===6||b===2?2.5:b===3||b===4||b===1?4:1;if(n>=bn)break}if(n<bn){bn=n;pick=Object.assign({},tf,{n})}};for(let j=0;j<cams.length;j+=3)go(cams[j][0]);if(bn>2)for(let j=0;j<cams.length;j++)if(j%3)go(cams[j][0]);
     // (nothing passes: the least bad, and that one from a step or two further back if it is better so)
     if(pick&&pick.n&&!pick.fr){const p0=pick;for(const m of[1.12,1.25,1.4,1.6])for(const dp of[0,8])go(Object.assign({},p0,{k:(p0.k||1)*m,dp:(p0.dp||0)+dp}))}}
    if(sh.cu&&(pick.n||away(pick)>1.25))pick.drop=1;

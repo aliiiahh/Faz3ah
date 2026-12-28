@@ -270,6 +270,11 @@ async function watch(part) {
         for (let at = 0; at < D; at += dz) { v.at(at); v.scene.updateMatrixWorld(true);
           for (const c of Z) { const I = c.A.I, o = c.A.ani ? I.R.head : I.model; if (!o || !I.g.visible || I.st === "exploded") { H2.delete(c); continue; } let h = H2.get(c); if (!h) H2.set(c, h = []); h.push(o.getWorldPosition(V())); if (h.length > 4) h.shift(); if (h.length < 4) continue;
             const d0 = h[0].distanceTo(h[1]), d1 = h[1].distanceTo(h[2]), d2 = h[2].distanceTo(h[3]); if (d1 > .5 && d1 > 4 * Math.max(d0, d2, .02)) say(c, "(" + (I.mood || I.st) + ") jumps " + d1.toFixed(2), at - dz); } } }
+      // the last picture: nobody stands right behind the hero (two men would look like one with four arms)
+      if (x && v.W.hero) { const H = v.W.hero.A, sh = F.shots[F.shots.length - 1], X = V(), Z = V(), at3 = A => A.I.g.getWorldPosition(V()).sub(v.cam.position); let all = 0, two = 0;
+        for (let at = sh.t0 + .3; at < F.dur - .2; at += .25) { v.at(at); v.scene.updateMatrixWorld(true); v.cam.updateMatrixWorld(); X.setFromMatrixColumn(v.cam.matrixWorld, 0); Z.setFromMatrixColumn(v.cam.matrixWorld, 2).negate(); const h = at3(H), zh = h.dot(Z), xh = h.dot(X) / zh; all++;
+          if (P.some(c => { if (c.A === H || c.A.sup || !c.A.I.g.visible || /^(faint|sleep)$/.test((CF.stepAt(c.Q, at) || {}).v)) return false; const p = at3(c.A), z = p.dot(Z); return z > zh && z < zh + 8 && Math.abs(p.dot(X) / z - xh) * zh < .44 + .34 * zh / z; })) two++; }
+        if (two > all * .4) bad.push(t.slice(0, 22) + " (" + x + "): somebody stands right behind the hero in the last picture"); }
       for (const c of P) {
         const Q = c.Q; if (!c.A.sup) for (let i = 0; i < Q.length; i++) { const e = Math.min(D, i + 1 < Q.length ? Q[i + 1].t : D); if (/^(panic|laugh|angry|shocked|cheer|clap)$/.test(Q[i].v) && !Q[i].lock && e - Q[i].t > 14) say(c, "does nothing but " + Q[i].v + " for " + (e - Q[i].t).toFixed(0) + " s", Q[i].t); }
       }
