@@ -334,10 +334,10 @@ function person(kind,opt){T=MD3.T;opt=opt||{};const L=lookOf(kind,opt),sk=L.sk,r
  /* head: what covers it, the face */
  const hangs=(m,y0,y1,p)=>{const w=swayMat(m,[y0,y1]);R.sway={U:w.U,m:w.m,p};return w.m};
  const hw=L.head,cloth=(geo,m)=>{const q=new T.Mesh(geo,m);q.castShadow=q.receiveShadow=true;return q};
- if(hw==="shemagh"||hw==="ghutra"){const tx=hw==="shemagh",m=clothMat(tx?"shemagh":"white"),dr=grp(hd);dr.position.y=.5;const g=cloth(scarfGeo(L.tie?2:(opt.seed|0)%3===0?1:0),hangs(m,.42,-.82,[0,-1.15,-.3]));g.position.y=-.5;dr.add(g);R.drape=dr;hd.add(cloth(browGeo(),m));px(hd,[-.5,.5,-.02,.98,-.52,.5]);px(dr,[-.62,.62,-1.05,-.3,-.6,L.tie?.3:.54]);px(dr,[-.42,.42,-1.36,-.9,-.68,-.1]);if(L.bt==="long")px(hd,[-.3,.3,-.36,.1,.1,.52])}
- else if(hw==="hijab"){const dr=grp(hd);dr.position.y=.2;const k="hj"+L.hcol+(L.dots||0);if(!SG[k]){const g0=mantle(HTAB,{cols:40,fold:.07,nf:9}),b=new Bake(),c=L.hcol;b.add(g0,L.dots?(x,y,z)=>rnd(Math.round(x*9)*3.1+Math.round(y*9)*7.7+Math.round(z*9)*1.9)>.84?L.dots:c:c,[0,-.2,0],null,null,"d");SG[k]=b.geos().d}const g=cloth(SG[k],hangs(vmat("d"),-.05,-.86,[0,-.8,-.3]));dr.add(g);R.drape=dr;px(hd,[-.49,.49,-.02,.94,-.5,.46]);px(dr,[-.6,.6,-.86,-.1,-.52,.52])}
+ if(hw==="shemagh"||hw==="ghutra"){const tx=hw==="shemagh",m=clothMat(tx?"shemagh":"white"),dr=grp(hd);dr.position.y=.5;const g=cloth(scarfGeo(L.tie?2:(opt.seed|0)%3===0?1:0),hangs(m,.42,-.82,[0,-1.15,-.3]));g.position.y=-.5;dr.add(g);R.drape=dr;R.sway.mesh=g;hd.add(cloth(browGeo(),m));px(hd,[-.5,.5,-.02,.98,-.52,.5]);px(dr,[-.62,.62,-1.05,-.3,-.6,L.tie?.3:.54]);px(dr,[-.42,.42,-1.36,-.9,-.68,-.1]);if(L.bt==="long")px(hd,[-.3,.3,-.36,.1,.1,.52])}
+ else if(hw==="hijab"){const dr=grp(hd);dr.position.y=.2;const k="hj"+L.hcol+(L.dots||0);if(!SG[k]){const g0=mantle(HTAB,{cols:40,fold:.07,nf:9}),b=new Bake(),c=L.hcol;b.add(g0,L.dots?(x,y,z)=>rnd(Math.round(x*9)*3.1+Math.round(y*9)*7.7+Math.round(z*9)*1.9)>.84?L.dots:c:c,[0,-.2,0],null,null,"d");SG[k]=b.geos().d}const g=cloth(SG[k],hangs(vmat("d"),-.05,-.86,[0,-.8,-.3]));dr.add(g);R.drape=dr;R.sway.mesh=g;px(hd,[-.49,.49,-.02,.94,-.5,.46]);px(dr,[-.6,.6,-.86,-.1,-.52,.52])}
  else if(hw==="veil"){const dr=grp(hd);dr.position.y=.62;if(!SG.veil){const g=mantle([[78,[[.03,.985],[.3,.9],[.44,.72],[.5,.45],[.56,.0],[.67,-.42],[.74,-.75],[.8,-1.02]]],[120,[[.03,.985],[.32,.95],[.52,.8],[.62,.45],[.6,.0],[.69,-.42],[.77,-.8],[.85,-1.12]]],[180,[[.03,.985],[.36,.97],[.62,.82],[.72,.45],[.71,.0],[.71,-.42],[.8,-.84],[.89,-1.2]]]],{phi0:78,cols:30,fold:.09,nf:10});g.userData.keep=1;SG.veil=g}
-  const m=cloth(SG.veil,hangs(clothMat("veil"),.35,-1.2,[0,-1.7,-.5]));m.position.y=-.62;m.castShadow=false;m.userData.nb=1;dr.add(m);R.drape=dr;px(hd,[-.47,.47,-.02,.96,-.5,.48]);px(dr,[-.86,.86,-1.85,-.2,-1.0,.05])}
+  const m=cloth(SG.veil,hangs(clothMat("veil"),.35,-1.2,[0,-1.7,-.5]));m.position.y=-.62;m.castShadow=false;m.userData.nb=1;dr.add(m);R.drape=dr;R.sway.mesh=m;px(hd,[-.47,.47,-.02,.96,-.5,.48]);px(dr,[-.86,.86,-1.85,-.2,-1.0,.05])}
  else px(hd,L.hbox?L.hbox:hw==="toque"?[-.56,.56,-.02,1.38,-.55,.55]:hw==="helmet"?[-.6,.6,-.02,1.06,-.63,.73]:hw==="cap"?[-.47,.47,-.02,.98,-.5,.74]:hw==="hair"?[-.72,.72,-.02,.92,-.5,.48]:hw==="phones"?[-.56,.56,-.02,1.02,-.5,.5]:hw==="beret"?[-.5,.6,-.02,.98,-.52,.5]:[-.47,.47,-.02,.95,-.5,.5]);
  const fc=grp(hd),Q=faceParts(L),fm=(g,par)=>{const q=grp(par||fc);for(const v in g){const m=new T.Mesh(g[v],vmat(v));m.castShadow=false;m.receiveShadow=false;q.add(m)}return q};R.face=fc;
  R.F={eyes:fm(Q.eyes),iris:fm(Q.iris),shut:fm(Q.shut),xe:fm(Q.xe),happy:fm(Q.happy),brows:[fm(Q.brow),fm(Q.brow)],m:{n:fm(Q.n),smile:fm(Q.smile),frown:fm(Q.frown),o:fm(Q.o),grin:fm(Q.grin)}};R.F.brows[1].scale.x=-1;if(L.shades)R.F.eyes.scale.setScalar(.6);
@@ -700,7 +700,7 @@ function pose(R,st,t,ph){t+=ph||0;R._ph=ph||0;
    CLOTH THAT FOLLOWS: the tails of a shmagh (a hijab, a veil) and the beads hang on a spring. They stay behind when he sets off, swing past him
    when he stops or turns, fly up when he drops, and ripple in the wind. Only drawn: what is measured (clear ways, touching) never depends on it
    ===================================================================================== */
-const SWV="uniform vec3 uSwD;uniform vec4 uSwR;\n",SWB=`
+const SWV="uniform vec3 uSwD;uniform vec4 uSwR;uniform vec3 uSwA[4];uniform float uSwK;\n",SWB=`
  float swk=smoothstep(uSwR.x,uSwR.y,position.y);swk*=swk*(1.6-.6*swk);
  if(swk>0.){float swf=smoothstep(-.12,.12,position.z),swa=atan(position.x,position.z);
   transformed.z+=swk*mix(min(uSwD.z,.03),max(uSwD.z,-.03),swf);
@@ -708,17 +708,22 @@ const SWV="uniform vec3 uSwD;uniform vec4 uSwR;\n",SWB=`
   transformed.y+=swk*uSwD.y*.75;
   float swo=max(0.,uSwD.y)*.42+uSwR.w*(.5+.5*sin(swa*2.+position.y*6.5+uSwR.z*7.5))+uSwR.w*.35*sin(swa*5.-position.y*9.+uSwR.z*11.);
   transformed.xz+=normalize(position.xz+vec2(1e-4))*swo*swk;}
+ // (it lies over his shoulders and his arms, wherever they are: never through them)
+ if(uSwK>0.)for(int i=0;i<2;i++){vec3 a=uSwA[i*2],b=uSwA[i*2+1]-a,d=transformed-a;float h=clamp(dot(d,b)/dot(b,b),0.,1.);d-=b*h;float l=length(d),r=uSwK*(1.-.12*h)*(1.-smoothstep(uSwR.x-.1,uSwR.x+.12,position.y));
+  if(l<r){vec3 o=normalize(vec3(position.x*.5,.55,position.z*.9)+vec3(0.,1e-3,0.));o=normalize(o-b*dot(o,b)/dot(b,b)*.8);vec3 n=normalize(mix(o,d/max(l,1e-4),smoothstep(.45,1.,l/r)));transformed=a+b*h+n*r;}}
 `;
-function swayMat(m,r){const y=m.clone(),b=m.onBeforeCompile,U={uSwD:{value:new T.Vector3()},uSwR:{value:new T.Vector4(r[0],r[1],0,0)}},k=m.customProgramCacheKey();
+function swayMat(m,r){const y=m.clone(),b=m.onBeforeCompile,U={uSwA:{value:[0,1,2,3].map(()=>new T.Vector3())},uSwK:{value:0},uSwD:{value:new T.Vector3()},uSwR:{value:new T.Vector4(r[0],r[1],0,0)}},k=m.customProgramCacheKey();
  y.onBeforeCompile=(s,R)=>{if(b)b.call(m,s,R);Object.assign(s.uniforms,U);s.vertexShader=SWV+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n"+SWB)};y.customProgramCacheKey=()=>k+"|sway";y.userData.keep=0;return{m:y,U}}
-let sP,sR,sQ,sI,sV;
+let sP,sR,sQ,sI,sV,sM;
 /* one spring: where the end of the cloth would hang (o.p in j's frame), and where it still is */
 function spring(o,j,t,K,C,lim){sP||(sP=new T.Vector3(),sR=new T.Vector3(),sQ=new T.Quaternion(),sI=new T.Quaternion(),sV=new T.Vector3());sR.set(o.p[0],o.p[1],o.p[2]);j.localToWorld(sR);const dt=t-(o.t==null?-9:o.t);o.t=t;
  if(!o.x||dt<-1e-4||dt>.34||sR.distanceTo(o.r)>2.2){o.x=sR.clone();o.v=new T.Vector3();o.r=sR.clone()}
  else if(dt>1e-5){const n=Math.ceil(dt/.012),h=dt/n;for(let i=1;i<=n;i++){sP.lerpVectors(o.r,sR,i/n);sV.subVectors(sP,o.x).multiplyScalar(K).addScaledVector(o.v,-C);o.v.addScaledVector(sV,h);o.x.addScaledVector(o.v,h)}o.r.copy(sR)}
  sV.subVectors(o.x,sR);const l=sV.length();if(l>lim){sV.multiplyScalar(lim/l);o.x.copy(sR).add(sV)}j.getWorldQuaternion(sI).invert();sV.applyQuaternion(sI);return sV}
 function sway(R,t,wind){const S0=R.sway;if(!S0)return;const s=R.root.scale.x*(R.root.parent?R.root.parent.scale.x:1)||1;
- if(S0.U){const d=spring(S0,R.drape,t,95,5.4,.5*s).multiplyScalar(1/s),v=min(1.6,S0.v.length()/s);S0.U.uSwD.value.set(cl(d.x,-.34,.34),cl(d.y,-.08,.5),cl(d.z,-.46,.4));S0.U.uSwR.value.z=(t+R._ph*1.7)%1000;S0.U.uSwR.value.w=.012+.03*(wind||0)+.03*v}
+ if(S0.U){const d=spring(S0,R.drape,t,95,5.4,.5*s).multiplyScalar(1/s),v=min(1.6,S0.v.length()/s);S0.U.uSwD.value.set(cl(d.x,-.34,.34),cl(d.y,-.08,.5),cl(d.z,-.46,.4));S0.U.uSwR.value.z=(t+R._ph*1.7)%1000;S0.U.uSwR.value.w=.012+.03*(wind||0)+.03*v;
+  // (where his two upper arms are, as the cloth sees them)
+  const m=S0.mesh;if(m){m.updateWorldMatrix(true,false);sM||(sM=new T.Matrix4());sM.copy(m.matrixWorld).invert();[R.aL,R.aR].forEach((a,i)=>{a.sh.updateWorldMatrix(true,false);const A=S0.U.uSwA.value;a.sh.localToWorld(A[i*2].set(0,-.02,0)).applyMatrix4(sM);a.sh.localToWorld(A[i*2+1].set(0,-.52,0)).applyMatrix4(sM)});S0.U.uSwK.value=.255}}
  if(R.beads&&R.beads.visible){const b=S0.b||(S0.b={p:[0,-.55,0]}),j=R.beads.parent;R.beads.rotation.set(0,0,0);const d=spring(b,j,t,70,3.2,.4*s).multiplyScalar(1/s);R.beads.position.set(0,0,0);const ax=cl(-d.z*1.7,-.9,.9),az=cl(d.x*1.7,-.9,.9);R.beads.rotation.set(ax,0,az);sV.set(0,-.2,0);R.beads.position.copy(sV).sub(sV.set(0,-.2,0).applyEuler(R.beads.rotation))}}
 /* the boxes a person is made of, for the checks: f(node's matrix, [x0,x1,y0,y1,z0,z1]) */
 function boxes(R,f){for(const q of R.px)if(!q.v||q.v.visible)f(q.o.matrixWorld,q.b);

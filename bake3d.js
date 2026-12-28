@@ -31,42 +31,90 @@ const AIR={t:{value:0},a:{value:0}};
 const breeze=(m,key)=>{const b=m.onBeforeCompile;m.onBeforeCompile=(q,r)=>{if(b)b(q,r);q.uniforms.uAt=AIR.t;q.uniforms.uAa=AIR.a;q.vertexShader="attribute float sw;uniform float uAt;uniform float uAa;\n"+q.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
  if(sw>0.){vec3 wq=(modelMatrix*vec4(position,1.)).xyz;float wa=sw*uAa,wp=wq.x*.55+wq.z*.4,wg=.65+.35*sin(uAt*.47+wq.x*.13);
   transformed+=wa*wg*vec3(sin(uAt*1.5+wp)+.35*sin(uAt*4.1+wp*3.+position.y*2.),.5*sin(uAt*2.1+wp*1.7+position.x),.9*sin(uAt*1.8+wp*1.3+position.y*1.4)+.3*sin(uAt*5.3+position.x*4.));}`)};m.customProgramCacheKey=()=>key;return m};
+/* ---------- what a part is made of ----------
+   Every baked part carries where each of its points is on it (sf: -1..1 along its three sides) and what it is (sg: its half sizes, and its kind).
+   The shader draws the rest: grain along a plank, brushed steel and gold that mirror the sky, speckled stone, mottled plaster, woven cloth, leaves
+   that are not all the same green, a line of light on every edge that faces up. No triangle is spent on it. A pattern finer than a pixel fades out.
+   kinds: 1 wood · 2 metal · 3 plaster, stone, concrete · 4 cloth · 5 leaves · 6 varnish, glaze, paint that shines · 7 cardboard; +16 a box, +32 a cylinder */
+const hsv=h=>{h=hex(h);const r=(h>>16&255)/255,g=(h>>8&255)/255,b=(h&255)/255,M=max(r,g,b),m=min(r,g,b),d=M-m;return[d?(M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4)*60:0,M?d/M:0,M]};
+const HV={};
+function stuff(c,v,how,h){const k=typeof c==="number"||typeof c==="string"?c:null;if(k==null)return how==="lu"?3:how==="bx"&&max(h[0],h[1],h[2])>1.4?3:0;const [H,S,V]=HV[k]||(HV[k]=hsv(k)),big=max(h[0],h[1],h[2]),s=/s/.test(v);
+ if(how==="lf"||how==="lu")return H>62&&H<165&&S>.25?5:how==="lu"&&!s?3:0;if(how==="sh")return 4;
+ if(s)return(S<.26&&V>.42&&V<.97)||(H>34&&H<52&&S>.55&&V>.55)?2:6;
+ if(how==="sp"||how==="to"||how==="tu"||how==="la"||how==="cp"||how==="cn")return 0;
+ if(H>=14&&H<=42&&S>.38&&S<.74&&V>.3&&(V<.8||S>.62)&&V<.93)return 1;
+ if(big>1.1&&S<.45&&V>.35)return 3;return 0}
+const SFV="attribute vec4 sf;attribute vec4 sg;varying vec3 vSf;varying vec4 vSg;\n",
+SFF=`varying vec3 vSf;varying vec4 vSg;
+float sfH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float sfN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(sfH(i),sfH(i+vec2(1.,0.)),f.x),mix(sfH(i+vec2(0.,1.)),sfH(i+vec2(1.,1.)),f.x),f.y);}
+float sfF(float x){return 1.-smoothstep(.22,.62,fwidth(x));}
+`,SFM=`
+ {float kd=floor(vSg.w+.5);vec3 hs=vSg.xyz;if(kd>.5&&hs.x+hs.y+hs.z>0.){float shp=floor(kd/16.);kd-=shp*16.;float sd=fract(shp*0.+dot(hs,vec3(3.71,5.13,7.77)));
+  vec3 p=vSf*hs;float lg=max(hs.x,max(hs.y,hs.z)),a,b,w;
+  if(hs.x>=lg){a=p.x;b=p.y+p.z*.73;w=max(hs.y,hs.z);}else if(hs.y>=lg){a=p.y;b=p.x+p.z*.73;w=max(hs.x,hs.z);}else{a=p.z;b=p.y+p.x*.73;w=max(hs.x,hs.y);}
+  if(kd<.5){}
+  else if(kd<1.5){float f=clamp(3.4/max(w,.02),5.,70.),n=sfN(vec2(a*1.7+sd*31.,b*f*.55+sd*9.)),q=(b+.035/f*30.*(n-.5))*f+sfN(vec2(a*.9+sd*17.,b*f*.3))*2.2,l=smoothstep(.62,.98,abs(fract(q*.5)*2.-1.));
+   float k=sfF(q*.5);diffuseColor.rgb*=mix(1.,.8+.36*n-.27*l,.35+.65*k);
+   vec2 kn=vec2(a*1.1+sd*13.,b*f*.16+.5);vec2 ki=floor(kn);if(sfH(ki+sd)>.8){vec2 kf=fract(kn)-.5;float r=length(kf*vec2(2.6,1.));diffuseColor.rgb*=1.-.34*(1.-smoothstep(.1,.17,r))*k;}}
+  else if(kd>6.5){float r=p.y*46.,k=sfF(r);diffuseColor.rgb*=1.-.07*k*step(.5,fract(r));vec2 g=floor(vec2(a+b*.3,b)*30.);float h=sfH(g);diffuseColor.rgb*=1.-.14*step(.95,h)*sfF(a*30.);diffuseColor.rgb*=.95+.09*sfN(vec2(a,b)*2.3);}
+  else if(kd<2.5||kd>5.5){vec3 vd=normalize(vViewPosition);vec3 rf=reflect(-vd,normal);float m=rf.y,x=rf.x+rf.y*.12,sg2=kd<2.5?1.:.4;
+   float up=smoothstep(.02,.1,m),hz=smoothstep(-.1,.0,m)*(1.-smoothstep(.1,.26,m)),dk=smoothstep(-.8,-.25,m)*(1.-smoothstep(-.14,.0,m)),wn=smoothstep(.52,.58,m)*(1.-smoothstep(.72,.8,m))*step(.12,abs(fract(rf.x*1.6)-.5));
+   float br=smoothstep(-.66,-.58,x)*(1.-smoothstep(-.36,-.28,x))+.6*smoothstep(.8,.86,x),d2=smoothstep(.22,.32,x)*(1.-smoothstep(.62,.74,x))+smoothstep(-.98,-.8,x)*(1.-smoothstep(-.76,-.7,x))*.7,fl=1.-smoothstep(.9,.99,abs(normal.z));
+   diffuseColor.rgb*=mix(1.,.6+.22*up,sg2)*(1.-(.3*dk+.36*d2*fl)*sg2);totalEmissiveRadiance+=(diffuseColor.rgb*.6+.09)*(hz*.4+wn*.42+br*fl*.75)*sg2;
+   if(kd<2.5){float q=b*46./max(w*4.,.5);diffuseColor.rgb*=1.+.2*(sfN(vec2(a*2.,q))-.5)*sfF(q*.7);}}
+  else if(kd<3.5){vec3 an=abs(normalize(vSf*0.+cross(dFdx(p),dFdy(p))));vec2 u=an.y>an.x&&an.y>an.z?p.xz:an.x>an.z?p.zy:p.xy;u+=sd*7.;float n=sfN(u*.8)*.55+sfN(u*2.7)*.45;vec2 g=u*13.;float s=sfH(floor(g)),k=sfF(g.x)*sfF(g.y);
+   float am=lg>4.?.3:1.;diffuseColor.rgb*=1.-am*(.1-.19*n);diffuseColor.rgb*=1.-k*am*(.17*step(.93,s)-.12*step(s,.05));}
+  else if(kd<4.5){float q=a*34.,r=b*34.;diffuseColor.rgb*=1.-.1*sfF(q)*step(.5,fract(q))*sfF(r)*step(.5,fract(r));diffuseColor.rgb*=.93+.13*sfN(vec2(a*1.3,b*5.));}
+  else{diffuseColor.rgb*=mix(vec3(.82,.9,.86),vec3(1.2,1.14,.86),fract(sd*57.3+sfN(p.xz*2.6+p.y)*.6));diffuseColor.rgb*=1.+.22*(sfN(vec2(a*7.,b*9.))-.5);}
+  // (a line of light along the edges that look up, a darker one along the feet)
+  if(shp>.5&&lg<5.){vec3 e=abs(vSf),fw=fwidth(vSf);vec3 t=step(1.-fw*1.25,e)*step(fw,vec3(.34));float ed;float yy=vSf.y;
+   if(shp<1.5)ed=step(1.5,t.x+t.y+t.z);else{float r=length(vSf.xz);ed=step(1.-fwidth(r)*1.3,r)*t.y;}
+   diffuseColor.rgb*=1.+ed*(yy>0.?.42:-.2);}
+ }}
+`;
+const surf=(m,key)=>{const b=m.onBeforeCompile;m.onBeforeCompile=(q,r)=>{if(b)b(q,r);q.vertexShader=SFV+q.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n vSf=sf.xyz;vSg=sg;");q.fragmentShader=SFF+q.fragmentShader.replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>"+SFM)};const k0=m.customProgramCacheKey();m.customProgramCacheKey=()=>key||k0+"|sf";return m};
 function omat(v){need();if(OM[v])return OM[v];const tx=v.startsWith("t:")?v.split(":")[1]:null;let m;
  if(v==="e")m=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
  else if(v==="g")m=MD3.std({color:0xffffff,vertexColors:true,roughness:.1,transparent:true,opacity:.42,depthWrite:false});
  else if(v==="w")m=MD3.std({color:0xffffff,vertexColors:true,roughness:.1,transparent:true,opacity:.82});
  else m=MD3.std(Object.assign({color:0xffffff,vertexColors:true,roughness:!tx&&/s/.test(v)?.2:.8},tx?{map:MD3.tex(tx)}:{}));
- if(!tx&&/d/.test(v))m.side=T.DoubleSide;if(v==="i"){m.onBeforeCompile=q=>{q.uniforms.uIn=IN;q.fragmentShader="uniform float uIn;\n"+q.fragmentShader.replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.08,.93,.74)*uIn;")};m.customProgramCacheKey=()=>"objIn"}else if(v!=="e")glow(m,".045","obj");if(v==="d")breeze(m,"objAir");m.userData.keep=1;return OM[v]=m}
+ if(!tx&&/d/.test(v))m.side=T.DoubleSide;if(v==="i"){m.onBeforeCompile=q=>{q.uniforms.uIn=IN;q.fragmentShader="uniform float uIn;\n"+q.fragmentShader.replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.08,.93,.74)*uIn;")};m.customProgramCacheKey=()=>"objIn"}else if(v!=="e")glow(m,".045","obj");if(v==="d")breeze(m,"objAir");if(!tx&&v!=="e"&&v!=="w"&&v!=="g")surf(m);m.userData.keep=1;return OM[v]=m}
 /* ---------- the baker ---------- */
 let bM,bN,bQ,bE,bP,bS,bV;
 class Bake{
  constructor(){need();this.v={};if(!bM){bM=new T.Matrix4();bN=new T.Matrix3();bQ=new T.Quaternion();bE=new T.Euler();bP=new T.Vector3();bS=new T.Vector3();bV=new T.Vector3()}}
  /* g: any geometry; c: a colour, or a function of the finished point (x,y,z) */
- add(g,c,p,r,s,v){v=v||"";let us=0;if(v[0]==="t"){const q=v.split(":");us=+q[2]||1;v="t:"+q[1]}
-  const B=this.v[v]||(this.v[v]={p:[],n:[],c:[],i:[],u:us?[]:null,w:v==="d"?[]:null,b:[]});bE.set(r?r[0]||0:0,r?r[1]||0:0,r?r[2]||0:0,r&&r[3]||"XYZ");bQ.setFromEuler(bE);bP.set(p?p[0]||0:0,p?p[1]||0:0,p?p[2]||0:0);
+ add(g,c,p,r,s,v,how){v=v||"";let us=0;if(v[0]==="t"){const q=v.split(":");us=+q[2]||1;v="t:"+q[1]}
+  const B=this.v[v]||(this.v[v]={p:[],n:[],c:[],i:[],u:us?[]:null,w:v==="d"?[]:null,b:[],sf:[],sg:[]});bE.set(r?r[0]||0:0,r?r[1]||0:0,r?r[2]||0:0,r&&r[3]||"XYZ");bQ.setFromEuler(bE);bP.set(p?p[0]||0:0,p?p[1]||0:0,p?p[2]||0:0);
   if(s==null)bS.set(1,1,1);else if(typeof s==="number")bS.set(s,s,s);else bS.set(s[0],s[1],s[2]);bM.compose(bP,bQ,bS);bN.getNormalMatrix(bM);
   const a=g.attributes.position,n=g.attributes.normal,o=B.p.length/3,fn=typeof c==="function"?c:null,k=fn?null:lc(c),flip=bM.determinant()<0,q0=B.i.length,b=[1e9,-1e9,1e9,-1e9,1e9,-1e9];
+  if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox,cx=(bb.min.x+bb.max.x)/2,cy=(bb.min.y+bb.max.y)/2,cz=(bb.min.z+bb.max.z)/2,gx=max(1e-5,(bb.max.x-bb.min.x)/2),gy2=max(1e-5,(bb.max.y-bb.min.y)/2),gz=max(1e-5,(bb.max.z-bb.min.z)/2),
+   hs=[gx*abs(bS.x),gy2*abs(bS.y),gz*abs(bS.z)],kd=(this.sf!=null?this.sf:stuff(c,v,how,hs))+(min(hs[0],hs[1],hs[2])>.012?how==="bx"||how==="rb"?16:how==="cy"?32:0:0);
+  for(let i=0;i<a.count;i++){B.sf.push((a.getX(i)-cx)/gx,(a.getY(i)-cy)/gy2,(a.getZ(i)-cz)/gz,0);B.sg.push(hs[0],hs[1],hs[2],kd)}
   if(B.w){const w=g.attributes.sw,k=(bS.x+bS.y+bS.z)/3;for(let i=0;i<a.count;i++)B.w.push(w?w.getX(i)*k:0)}
   for(let i=0;i<a.count;i++){bV.fromBufferAttribute(a,i).applyMatrix4(bM);const x=bV.x,y=bV.y,z=bV.z;B.p.push(x,y,z);if(x<b[0])b[0]=x;if(x>b[1])b[1]=x;if(y<b[2])b[2]=y;if(y>b[3])b[3]=y;if(z<b[4])b[4]=z;if(z>b[5])b[5]=z;
    const q=k||lc(fn(x,y,z));B.c.push(q[0],q[1],q[2]);bV.fromBufferAttribute(n,i).applyMatrix3(bN).normalize();B.n.push(bV.x,bV.y,bV.z);
    if(us){const ax=abs(bV.x),ay=abs(bV.y),az=abs(bV.z);if(ay>=ax&&ay>=az)B.u.push(x*us,z*us);else if(ax>az)B.u.push(z*us,y*us);else B.u.push(x*us,y*us)}}   // (textures are laid on from the side each face looks to: the same grain everywhere)
   const I=g.index,m=I?I.count:a.count,at=i=>o+(I?I.getX(i):i);for(let i=0;i<m;i+=3)flip?B.i.push(at(i),at(i+2),at(i+1)):B.i.push(at(i),at(i+1),at(i+2));
   b.push(q0,B.i.length);B.b.push(b);return this}
- bx(w,h,d,c,p,r,v){return this.add(GEO.box(w,h,d),c,p,r,null,v)}
- rb(w,h,d,q,c,p,r,v){return this.add(rbox(w,h,d,q),c,p,r,null,v)}
- cy(a,b,h,c,p,r,v,n){return this.add(GEO.cyl(a,b,h,n||12),c,p,r,null,v)}
- sp(q,c,p,s,v,r){return this.add(GEO.sph(1,q>.2?18:q>.07?12:8,q>.2?12:q>.07?8:6),c,p,r,s?[q*s[0],q*s[1],q*s[2]]:q,v)}
- cp(q,l,c,p,r,v){return this.add(cap(q,l),c,p,r,null,v)}
- cn(q,h,c,p,r,v,n){return this.add(GEO.cone(q,h,n||12),c,p,r,null,v)}
- to(R,q,c,p,r,arc,v,s){return this.add(GEO.tor(R,q,arc,6,18),c,p,r,s,v)}
- la(pts,c,p,v,n,r,s){return this.add(GEO.lathe(pts,n||20),c,p,r,s,v)}
- tu(pts,q,c,p,r,v,n,m){return this.add(tube(pts,q,n,m),c,p,r,null,v)}
- pr(pts,d,b,c,p,r,v,o){return this.add(prof(pts,d,b,o),c,p,r,null,v)}
- lu(seed,k,c,p,s,r,v,smooth){return this.add(lump(seed,k,smooth),c,p,r,s,v)}
- lf(l,w,b,c,p,r,v){return this.add(leaf(l,w,b),c,p,r,null,v||"d")}
- sh(w,h,n,d,k,c,p,r,v){return this.add(sheet(w,h,n,d,k),c,p,r,null,v||"d")}
+ /* what the next parts are made of, said outright (null: told from their colour) */
+ as(k){this.sf=k;return this}
+ bx(w,h,d,c,p,r,v){return this.add(GEO.box(w,h,d),c,p,r,null,v,"bx")}
+ rb(w,h,d,q,c,p,r,v){return this.add(rbox(w,h,d,q),c,p,r,null,v,"rb")}
+ cy(a,b,h,c,p,r,v,n){return this.add(GEO.cyl(a,b,h,n||12),c,p,r,null,v,"cy")}
+ sp(q,c,p,s,v,r){return this.add(GEO.sph(1,q>.2?18:q>.07?12:8,q>.2?12:q>.07?8:6),c,p,r,s?[q*s[0],q*s[1],q*s[2]]:q,v,"sp")}
+ cp(q,l,c,p,r,v){return this.add(cap(q,l),c,p,r,null,v,"cp")}
+ cn(q,h,c,p,r,v,n){return this.add(GEO.cone(q,h,n||12),c,p,r,null,v,"cn")}
+ to(R,q,c,p,r,arc,v,s){return this.add(GEO.tor(R,q,arc,6,18),c,p,r,s,v,"to")}
+ la(pts,c,p,v,n,r,s){return this.add(GEO.lathe(pts,n||20),c,p,r,s,v,"la")}
+ tu(pts,q,c,p,r,v,n,m){return this.add(tube(pts,q,n,m),c,p,r,null,v,"tu")}
+ pr(pts,d,b,c,p,r,v,o){return this.add(prof(pts,d,b,o),c,p,r,null,v,"pr")}
+ lu(seed,k,c,p,s,r,v,smooth){return this.add(lump(seed,k,smooth),c,p,r,s,v,"lu")}
+ lf(l,w,b,c,p,r,v){return this.add(leaf(l,w,b),c,p,r,null,v||"d","lf")}
+ sh(w,h,n,d,k,c,p,r,v){return this.add(sheet(w,h,n,d,k),c,p,r,null,v||"d","sh")}
  lo(rings,seg,c,o,p,r,v){const g=loft(rings,seg,o);this.add(g,c,p,r,null,v);if(!this.loose)g.dispose();return this}
- geos(){const out={};for(const v in this.v){const B=this.v[v],g=new T.BufferGeometry(),A=(k,n,a)=>g.setAttribute(k,new T.Float32BufferAttribute(a,n));A("position",3,B.p);A("normal",3,B.n);A("color",3,B.c);if(B.u)A("uv",2,B.u);if(B.w&&B.w.some(w=>w))A("sw",1,B.w);g.setIndex(B.i);g.computeBoundingBox();g.computeBoundingSphere();const U=g.userData;U.keep=1;U.rg=B.b;U.pb=prune(B.b);out[v]=g}return out}}
+ geos(){const out={};for(const v in this.v){const B=this.v[v],g=new T.BufferGeometry(),A=(k,n,a)=>g.setAttribute(k,new T.Float32BufferAttribute(a,n));A("position",3,B.p);A("normal",3,B.n);A("color",3,B.c);{const w=new Int16Array(B.sf.length);for(let i=0;i<w.length;i++)w[i]=Math.round(cl(B.sf[i],-1,1)*32767);g.setAttribute("sf",new T.BufferAttribute(w,4,true));A("sg",4,B.sg)}if(B.u)A("uv",2,B.u);if(B.w&&B.w.some(w=>w))A("sw",1,B.w);g.setIndex(B.i);g.computeBoundingBox();g.computeBoundingSphere();const U=g.userData;U.keep=1;U.rg=B.b;U.pb=prune(B.b);out[v]=g}return out}}
 /* the boxes that matter: a part wholly inside another one's box tells nothing new */
 function prune(L){const S=L.slice().sort((a,b)=>(b[1]-b[0])*(b[3]-b[2])*(b[5]-b[4])-(a[1]-a[0])*(a[3]-a[2])*(a[5]-a[4])),o=[];
  for(const q of S)if(!o.some(b=>q[0]>=b[0]-.004&&q[1]<=b[1]+.004&&q[2]>=b[2]-.004&&q[3]<=b[3]+.004&&q[4]>=b[4]-.004&&q[5]<=b[5]+.004))o.push(q.slice(0,6));return o}
@@ -84,7 +132,7 @@ function rayParts(rc,out){const g=this.geometry,L=g.userData.rg;if(!L||!this.mat
 let RAW=false,CUR="";const PG={};
 /* a kind's builder: what it bakes is remembered under its name and colour */
 const kind=(k,f)=>(h,o)=>{o=o||{};const keep=CUR;CUR=k+"|"+(o.c==null?"":o.c);try{return f(h,o)}finally{CUR=keep}};
-function part(par,name,f,p,r){need();const q=grp(par);if(p)q.position.set(p[0],p[1],p[2]);if(r)q.rotation.set(r[0]||0,r[1]||0,r[2]||0);
+function part(par,name,f,p,r){need();const q=grp(par);q.name=name;if(p)q.position.set(p[0],p[1],p[2]);if(r)q.rotation.set(r[0]||0,r[1]||0,r[2]||0);
  if(RAW){f(new Loose(q));return q}
  const k=CUR+"|"+name;let G=PG[k];if(!G){const B=new Bake();f(B);G=PG[k]=B.geos()}
  for(const v in G){const m=new T.Mesh(G[v],omat(v)),see=v==="g"||v==="e";m.castShadow=!see&&v!=="w";m.receiveShadow=!see;m.raycast=rayParts;q.add(m)}return q}
@@ -114,7 +162,7 @@ const SIGN={"عائلة فزعة":"THE FAZ3AH FAMILY","مواقف السيارا
  "دي جي فزعة":"DJ FAZ3AH","أم العيال":"Wifey","وينك؟؟":"where r u??","بالطريق":"omw","من ساعة!!":"an hour ago!!","زحمة":"traffic","كذاب 😤":"LIAR 😤","الميزانية":"BUDGET","جاهزة":"READY","مستعجل":"URGENT","عطلان":"BROKEN",
  "صراف":"ATM","مغلق":"CLOSED","بلعت بطاقتك!":"I ATE YOUR CARD!","إلى: الكل (٣١٢)":"To: EVERYONE (312)","تم الإرسال ✓":"Sent ✓","فاتورة":"BILL","٩٩٩٬٩٩٩":"999,999","ريال!!":"RIYALS!!","١٪":"1%","١ ⇅ ٢":"1 ⇅ 2","صرّاف":"ATM","اختر المبلغ":"PICK AMOUNT","الكاشير":"CASHIER","المجموع":"TOTAL","عروض":"DEALS","عروض نهاية الشهر":"MONTH-END DEALS","الملف مو موجود!":"FILE NOT FOUND!","الدور الأول":"FLOOR 1","ف":"F","نظافة":"TRASH",
  "٢٠ فولت":"20 VOLT","عدة":"TOOLS","العدّة":"TOOLS","خطر":"DANGER","قابل للكسر":"FRAGILE","بنك الفزعة":"FAZ3AH BANK","أبو سعد":"Abu Saad","دليل":"RESCUE","الفزعة":"GUIDE","ش":"S","ق":"Q","غ":"G","أمن":"SECURITY","الدفاع المدني":"FIRE DEPT","٩٩٨ د م ن":"998 FIRE","٩٩٨":"998","٩٩٧":"997","إسعاف":"AMBULANCE","٩٩٧ س ع ف":"997 EMS","سطحة فزعة":"FAZ3AH TOWING","١١٢ و ن ش":"112 TOW","فزعة للرافعات":"FAZ3AH CRANES","شيول فزعة":"FAZ3AH DIGGERS","إنقاذ":"RESCUE","فزعة وصلت!":"FAZ3AH IS HERE!","تاكسي":"TAXI","المطلوب":"WANTED","جدار":"WALL","تنبيه: فزعة شغّالة!":"CAUTION: FAZ3AH AT WORK!","٩:٤١":"9:41",
- "ديوانية أبو سعود":"ABU SAUD'S PLACE","يا هلا ومرحبا":"COME ON IN","الرياض":"RIYADH","الدمام":"DAMMAM","النشامى ٣ - ٢":"CHAMPS 3 - 2","حافلات":"BUS","لا يفوتك":"DON'T MISS","الباص!":"THE BUS!","مكتبة الحي":"HOOD BOOKS","عصيرات الفزعة":"FAZ3AH JUICE","برج المدينة":"CITY TOWER","مغسلة الثياب":"THOBE LAUNDRY","بوفية ٢٤ ساعة":"24H SNACKS","دولار":"USD","لا تقدر بثمن":"PRICELESS","قرارات الاجتماع":"MEETING NOTES","نجتمع مرة ثانية":"Meet again","القهوة أولاً":"Coffee first","الفزعة للجميع":"Help everyone","ندرس الموضوع":"Study it","نأجل الموضوع":"Delay it","ننسى الموضوع":"Forget it","أفكار":"IDEAS","قهوة":"COFFEE","غداء":"LUNCH","نوم":"NAP","الوقت":"TIME IS","من ذهب":"MONEY","دليل المبنى":"DIRECTORY","المدير":"BOSS","الموظفين":"STAFF","القهوة":"COFFEE","النوم":"NAPS","١٢ ▲":"12 ▲","قائمة القهوة":"COFFEE MENU","سعودية":"Saudi","تركية":"Turkish","موية":"Water","استراحة ٥ دقايق":"5 MIN BREAK","اغسل":"WASH","كوبك!":"YOUR CUP!","بالعافية يا ضيوفنا":"DIG IN, EVERYBODY","البوفيه":"BUFFET","مندي":"Mandi","جريش":"Jareesh","مرقوق":"Marqooq","كنافة":"Kunafa","حفلة الفزعة":"FAZ3AH PARTY","سوق الفزعة":"FAZ3AH MARKET","ألبان":"DAIRY","خضار":"VEGGIES","معلبات":"CANS","حلويات":"SWEETS","٥٠٪":"50%","كنافة وبس":"JUST KUNAFA","كان هنا باب":"A DOOR WAS HERE","سكر المحبس":"Shut the valve","خطر · كهرباء":"DANGER · POWER","البيت: بعيد":"HOME: FAR","الفزعة: قريبة":"HELP: CLOSE","دور الصحون":"DISH DUTY","السبت: أنت":"Sat: you","الأحد: أنت":"Sun: you","الاثنين: أنت":"Mon: you","بعده: أنت":"After: you","صحنك؟":"YOUR PLATE?","غسّله أنت!":"WASH IT!","كلوا":"EAT","من طيبات":"THE GOOD STUFF"},sg=s=>typeof I18N!=="undefined"&&I18N.en()?(SIGN[s]||s).replace("٪","%"):s;
+ "ديوانية أبو سعود":"ABU SAUD'S PLACE","يا هلا ومرحبا":"COME ON IN","الرياض":"RIYADH","الدمام":"DAMMAM","النشامى ٣ - ٢":"CHAMPS 3 - 2","حافلات":"BUS","لا يفوتك":"DON'T MISS","الباص!":"THE BUS!","مكتبة الحي":"HOOD BOOKS","عصيرات الفزعة":"FAZ3AH JUICE","برج المدينة":"CITY TOWER","مغسلة الثياب":"THOBE LAUNDRY","بوفية ٢٤ ساعة":"24H SNACKS","دولار":"USD","لا تقدر بثمن":"PRICELESS","قرارات الاجتماع":"MEETING NOTES","نجتمع مرة ثانية":"Meet again","القهوة أولاً":"Coffee first","الفزعة للجميع":"Help everyone","ندرس الموضوع":"Study it","نأجل الموضوع":"Delay it","ننسى الموضوع":"Forget it","أفكار":"IDEAS","قهوة":"COFFEE","غداء":"LUNCH","نوم":"NAP","الوقت":"TIME IS","من ذهب":"MONEY","دليل المبنى":"DIRECTORY","المدير":"BOSS","الموظفين":"STAFF","القهوة":"COFFEE","النوم":"NAPS","١٢ ▲":"12 ▲","قائمة القهوة":"COFFEE MENU","سعودية":"Saudi","تركية":"Turkish","موية":"Water","استراحة ٥ دقايق":"5 MIN BREAK","اغسل":"WASH","كوبك!":"YOUR CUP!","بالعافية يا ضيوفنا":"DIG IN, EVERYBODY","البوفيه":"BUFFET","مندي":"Mandi","جريش":"Jareesh","مرقوق":"Marqooq","كنافة":"Kunafa","حفلة الفزعة":"FAZ3AH PARTY","سوق الفزعة":"FAZ3AH MARKET","ألبان":"DAIRY","خضار":"VEGGIES","معلبات":"CANS","حلويات":"SWEETS","٥٠٪":"50%","كنافة وبس":"JUST KUNAFA","كان هنا باب":"A DOOR WAS HERE","سكر المحبس":"Shut the valve","خطر · كهرباء":"DANGER · POWER","البيت: بعيد":"HOME: FAR","الفزعة: قريبة":"HELP: CLOSE","دور الصحون":"DISH DUTY","السبت: أنت":"Sat: you","الأحد: أنت":"Sun: you","الاثنين: أنت":"Mon: you","بعده: أنت":"After: you","صحنك؟":"YOUR PLATE?","غسّله أنت!":"WASH IT!","كلوا":"EAT","من طيبات":"THE GOOD STUFF","٣٦٠ مم":"360 mm","نفخ":"AIR","أبوي":"DAD","مويه":"WATER","علك":"GUM","٥٠ م":"50 m","تموينات":"GROCERIES","الأفعى":"SNAKE","أغاني":"HITS","عود":"OUD","منشار أبو ناصر":"ABU NASSER'S SAW","طفاية":"FIRE","فول":"FUL","مدمس":"BEANS","غراء":"GLUE","قوي":"STRONG","توربو":"TURBO","نداء":"CALL","أخبار فزعة":"FAZ3AH NEWS","عاجل!":"BREAKING!","زيت":"OIL","منظف":"CLEANER","سكر":"SUGAR","عسل سدر":"SIDR HONEY","مناديل":"TISSUES","خشب ٤×٢":"WOOD 2×4","18V فزعة":"18V FAZ3AH","ر":"R","د":"D","س":"EMS"},sg=s=>typeof I18N!=="undefined"&&I18N.en()?(SIGN[s]||s).replace("٪","%").replace(/٫/g,"."):s;
 /* writing in a drawing, as big as fits */
 function write(x,s,cx,cy,w,h,col,o){o=o||{};s=sg(s);let z=Math.floor(h);x.direction=/[\u0600-\u06ff]/.test(s)?"rtl":"ltr";x.textAlign="center";x.textBaseline="middle";const f=()=>x.font=(o.b||"900")+" "+z+"px "+(o.f||"sans-serif");f();while(z>6&&x.measureText(s).width>w){z--;f()}if(o.o){x.lineWidth=max(2,z*.16);x.strokeStyle=o.o;x.lineJoin="round";x.strokeText(s,cx,cy+z*.04)}x.fillStyle=col;x.fillText(s,cx,cy+z*.04)}
 /* writing on a thing (a patch, a shirt number) */
@@ -179,4 +227,4 @@ function dune(seed){need();const k="d"+seed;if(GS[k])return GS[k];const N=34,M=2
  for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){const a=-1+2*i/N,b=-1+2*j/M,x=a*Math.sqrt(1-b*b/2),z=b*Math.sqrt(1-a*a/2),r=x*x+z*z,e=Math.pow(max(0,1-r),.85),s=x-cr(z)*(1-r),h=e*(s<0?1-.42*Math.pow(-s,1.5):max(.04,1-1.55*Math.pow(s,.85)));P.push(x,h+.03*sin(z*19+x*5+q)*e*(s<0?1:.2)-.015,z)}
  for(let j=0;j<M;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;I.push(a,b,a+1,a+1,b,b+1)}
  const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();g.userData.keep=1;return GS[k]=g}
-return{IN,AIR,lc,Bake,Loose,vmat,omat,part,lit,scr,lump,leaf,sheet,raw,kind,decal,write,label,prof,tube,rbox,loft,mantle,dune,duneC,mixC,gy,ez,mix,cl,two}})();
+return{IN,AIR,surf,lc,Bake,Loose,vmat,omat,part,lit,scr,lump,leaf,sheet,raw,kind,decal,write,label,prof,tube,rbox,loft,mantle,dune,duneC,mixC,gy,ez,mix,cl,two}})();

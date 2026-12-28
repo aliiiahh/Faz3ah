@@ -34,7 +34,7 @@ const SCENES3D={
 "المكيف مات والاجتماع في أحر وقت":"office/meeting day clear | ac@off 0,-2.8 v=wall; table .2,-.4; boss@sweat 3.1,.1; man@sweat -2.9,.5; papers .2,-.4 on=1 | ac@off person@sweat | boss say «مين طفاه؟!»; man sweat; & boss angry",
 "القهوة انسكبت على القميص":"office/pantry day clear | man@shocked -.2,.3 stain=coffee; cup@spill 1.2,.8 v=mug s=1.2; boss@laugh 3.4,0; clock 2.6,-1.8 | man@shocked cup@spill | ^cup hand man; man say «قميصي!»; man cry",
 "الملف اختفى من الجهاز":"office day clear | screen@empty 1.9,-1.9; desk -1.7,-.8; laptop@on -1.7,-.8 on=1; man@sweat -4,.5; boss@angry 3.4,.5 | screen/laptop/monitor",
-"المصعد علق بين الدورين":"office day clear | elevator@stuck 0,-1.3 v=between; man@cry 0,-1.3 on=0 at=-.66,0,-.75; guest@sweat 0,-1.3 on=0 at=.66,0,-1.05; boss@angry 3.3,.4 | elevator@stuck | man say «طلعونا!»; boss point elevator; man cry",
+"المصعد علق بين الدورين":"office day clear | elevator@stuck 0,-1.3 v=between; man@cry 0,-1.3 on=0 at=-.74,0,-.75; guest@sweat 0,-1.3 on=0 at=.74,0,-1.05; boss@angry 3.3,.4 | elevator@stuck | man say «طلعونا!»; boss point elevator; man cry",
 "الإيميل انرسل للجميع بالغلط":"office day clear | desk 0,-.8; laptop@ringing 0,-.8 on=0 v=sent s=1.2; man@hide -3,.6; boss@angry 3.2,.1; guest@phone 4.8,.8 | laptop | boss point man; & boss say «وش هذا؟!»; man hide",
 "الميكروفون ما يشتغل في العرض":"office/meeting day clear | mic@off 0,0; screen@on -1.8,-2.2; man@panic .9,.5; boss@angry 3,-.2 | mic@off",
 "الكرسي انكسر تحتك في الاجتماع":"office/meeting day clear | chair@broken 0,-.1 s=1.15; man@faint 1.2,1.1; table -3.4,-1.6; boss@shocked 3.6,-.4; guest@laugh -2.6,.6 | chair@broken | ^man sit chair; guest laugh; boss shocked",

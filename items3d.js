@@ -18,7 +18,7 @@ const INK=0x23242c,DARK=0x3a3b45,STEEL=0xbfc6cf,CHROME=0xe2e7ee,WHITE=0xf6f7f9,W
 // a thing of the sets that is an item too: the same model, at the size it has in a hand
 const K=(key,k,s,hold,grip,o)=>{L[key]=Object.assign({k,s,hold,grip},o||{})};
 // a thing made for the hand
-const I=(key,hold,grip,f,o)=>{L[key]=Object.assign({hold,grip,f},o||{})};
+const I=(key,hold,grip,f,o)=>{const m=typeof FINE!=="undefined"&&FINE[key];L[key]=Object.assign({hold,grip,f:m?(B,g,q)=>{f(B,g,q);m(B,g,q)}:f},o||{})};
 K("dallah","dallah",.42,"up",[-.22,.4,0]);K("coffee","finjan",.8,"up",[.1,.14,0]);K("dates","dates",.5,"up",[.28,.06,0]);K("alarm","clock",.4,"up",[.2,.3,0]);K("milk","milk",.42,"up",[.12,.3,0]);
 K("stove","stove",.42,"up",[.42,.3,.2]);K("oven","oven",.48,"up",[.4,.3,.2]);K("bucket","bucket",.55,"bag",[0,.68,0]);K("hammer","hammer",.64,"tool",[-.3,.05,0]);K("jack","jack",.44,"up",[-.2,.2,0]);
 K("wrench","wrench",.48,"tool",[-.28,.03,0]);K("briefcase","bag",.48,"bag",[0,.68,0]);K("box","box",.62,"up",[.4,.32,.2]);K("ball","ball",.56,"up",[.2,.26,0]);K("teddy","toy",.46,"up",[.24,.4,0]);K("book","book",.42,"card",[.18,.05,.1],{face:1});
@@ -64,7 +64,7 @@ I("cardamom","up",[.12,.1,0],B=>{B.la([[0,0],[.12,.01],[.2,.09],[.22,.14],[.2,.1
 I("honey","up",[.18,.2,0],B=>{B.la([[0,0],[.18,0],[.21,.05],[.21,.26],[.16,.32],[.16,.34]],0xf0a020,null,"s");B.cy(.18,.18,.07,WOOD2,[0,.37,0],null,"",18);B.rb(.24,.15,.02,.01,CREAM,[0,.16,.205]);B.sp(.05,YEL,[0,.17,.22],[1.2,1,.5]);[-.02,.03].forEach(x=>B.bx(.015,.09,.03,INK,[x,.17,.232]))});
 I("cream","up",[.12,.14,0],B=>{B.la([[0,0],[.1,0],[.17,.18],[.17,.22]],0xf4a0b8,null,"");[[.17,.24],[.13,.31],[.085,.375],[.04,.43]].forEach(([r,y],i)=>B.sp(r,WHITE,[0,y,0],[1,.45,1]));B.sp(.045,RED,[0,.48,0],null,"s")});
 I("onion","up",[.12,.16,0],B=>{B.sp(.2,(x,y,z)=>sin(Math.atan2(z,x)*9)>0?0xb84a9a:0x9a3480,[0,.18,0],[1,.88,1],"s");B.cn(.06,.16,0xd8b46a,[0,.4,0]);for(let i=0;i<5;i++)B.cy(.008,.004,.06,CREAM,[sin(i)*.03,.01,cos(i)*.03],[0,0,sin(i*3)*.6])});
-I("egg","up",[.08,.12,0],B=>{B.la([[0,0],[.08,.015],[.13,.08],[.14,.14],[.11,.24],[.06,.31],[0,.335]],0xf6e6cf,null,"s")});
+I("egg","up",[.08,.12,0],B=>{B.la([[0,0],[.08,.015],[.13,.08],[.14,.14],[.11,.24],[.06,.31],[0,.335]],0xf6e6cf,null,"",26)});
 I("rice","up",[.36,.08,0],B=>{B.la([[0,0],[.22,.01],[.4,.08],[.42,.1],[.4,.1],[.2,.04],[0,.04]],GOLD,null,"s",24);B.sp(.3,(x,y,z)=>sin(x*60)*sin(z*70)>0?0xf6d07a:0xfbe8b8,[0,.1,0],[1.05,.5,1.05]);[[0,.24,0],[.14,.2,.06],[-.13,.2,-.04]].forEach(([x,y,z],i)=>B.sp(.09,0x9a5628,[x,y,z],[1.3,.7,.9],"s",[0,i,0]));[[.05,.25,.13],[-.08,.24,.12],[.2,.18,-.08]].forEach(p=>B.sp(.025,GREEN,p))});
 I("kglove","up",[0,.08,0],B=>{B.rb(.24,.12,.12,.04,WHITE,[0,.07,0]);B.sp(.18,0xe0553c,[0,.32,0],[.85,1.15,.5]);B.sp(.075,0xe0553c,[.17,.26,0],[.8,1.3,.8],"",[0,0,-.6]);[[-.05,.3],[.05,.38],[-.03,.43]].forEach(([x,y])=>B.sp(.025,YEL,[x,y,.088]))},{wear:"hands"});
 I("gum","card",[0,.05,.08],B=>{B.rb(.42,.1,.16,.03,0xff6fa8,[0,.05,0]);B.rb(.1,.102,.162,.01,WHITE,[-.12,.05,0]);[0,.07].forEach(z=>B.rb(.2,.03,.055,.01,0xffc0d8,[.24,.05,z-.035],[0,.1,0]))},{face:1});

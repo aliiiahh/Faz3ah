@@ -3,7 +3,7 @@
    - Files with ?v= in their address, fonts, pictures: they never change under the same address, so the kept copy is used first.
    - Everything else (the AI, the rooms, other sites) is never touched here.
    scripts/set-version.mjs writes the version, and a new version drops the copies of the one before it. */
-const V = "6.10.0", C = "faz3ah-" + V;
+const V = "6.11.0", C = "faz3ah-" + V;
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith("faz3ah-") && k !== C) await caches.delete(k);

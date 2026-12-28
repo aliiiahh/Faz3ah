@@ -192,7 +192,8 @@ function find(word,place,ind,next){const M=map(),w=N(word);let k=null;if(next)fo
 const KINDS=new Set(T.filter(q=>q[0][0]!=="=").map(q=>q[0]).concat("column"));
 if(typeof BK3!=="undefined"&&typeof MD3!=="undefined"&&MD3.def)(()=>{
 const {part,decal,write,kind,mixC,two,wheel,ring,ez,cl}=BK3,{grp,shade,hex,rnd}=MD3.H,PI=Math.PI,sin=Math.sin,cos=Math.cos;
-const D=(k,f)=>{KINDS.add(k);MD3.def(k,kind(k,f))};
+/* (and the small things on it: odds3d-fine.js) */
+const D=(k,f)=>{KINDS.add(k);MD3.def(k,kind(k,function(){const R=f.apply(this,arguments),q=MD3.FK&&MD3.FK[k];if(q&&R)part(R.g,"fine",q);return R}))};
 const GEO=MD3.H.GEO;
 const INK=0x23242c,STEEL=0xb9c0ca,DK=0x59606f,WOOD=0x9a6b3c,WD=0x6f4a28,WHITE=0xf4f1e8,RED=0xd3262b,GOLD=0xd9a834,STONE=0xb9b0a0,GREEN=0x4f9a4a,CON=0xc9c4b8;
 /* ---- posts ---- */

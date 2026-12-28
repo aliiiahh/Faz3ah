@@ -300,7 +300,7 @@ function make(X){const {T,W,F,items,base}=X,V=()=>new T.Vector3(),UP=new T.Vecto
    w.TG=w.TG||[];w.TG.push(tg.map(q=>({s:q.s,p:toW(c,q.p.x,q.p.y,q.p.z,V())})));if(!w.St.length)map(c,c.A.I.g.position.x+f0x(c)*.5,c.A.I.g.position.z+f0z(c)*.5);
    const S=stance(c,tg,[],LEG[w.kind]||{});w.St.push(Object.assign({t},S))}
   w.short=Math.max(...w.St.map(s=>s.sh));const bad=q=>Math.max(...q.map(s=>s.co));
-  if((w.short>.1||bad(w.St)>2.2||c===X.hero()&&Math.cos(g.rotation.y)<-.45&&!(w.T&&(w.T.slot||w.T.sup&&w.T.sup.slot)))&&!w.re&&!c.A.sup&&!moves(c,w))closer(w,c,g,bad);
+  if((w.short>.1||bad(w.St)>2.2||bowQ(w,w.St)>.12||c===X.hero()&&Math.cos(g.rotation.y)<-.45&&!(w.T&&(w.T.slot||w.T.sup&&w.T.sup.slot)))&&!w.re&&!c.A.sup&&!moves(c,w))closer(w,c,g,bad);
   w.S=w.St[0];w.short=Math.max(...w.St.map(s=>s.sh));
   // (what he fits up there goes on the near side of it, not in the middle, where nobody gets to from a ladder)
   // (on top of it is on top of it: the last bit it goes by itself, in a small arc out of his hands)
@@ -321,7 +321,9 @@ function make(X){const {T,W,F,items,base}=X,V=()=>new T.Vector3(),UP=new T.Vecto
  const offQ=(w,x,z,a)=>{if(!w.T||w.T.per||w.T.ani||!/^(sweep|dig|rub)$/.test(w.kind))return 0;const B=W.box(w.T),d=W.cdist(B,x,z);if(d<-.2)return 0;return Math.max(0,Math.abs(Math.atan2(Math.sin(a-Math.atan2(B.x-x,B.z-z)),Math.cos(a-Math.atan2(B.x-x,B.z-z))))-.75)*2.6};
  const blocked=(x,z)=>{const m=(HN-1)/2,u=(x-HF.x)/HG+m,v=(z-HF.z)/HG+m;for(let j=Math.max(0,Math.ceil(v-2));j<=Math.min(HN-1,v+2);j++)for(let i=Math.max(0,Math.ceil(u-2));i<=Math.min(HN-1,u+2);i++)if(HF.f[j*HN+i]>.3)return true;return false};
  /* a step nearer (or to the side) if his arms do not get there, or he has no room to bend */
- function closer(w,c,g,bad){const p0=CF.posAt(c,w.t0+.05),x0=g.position.x,z0=g.position.z,yw=g.rotation.y,C=w.TG[w.TG.length>>1];let tx=0,tz=0;C.forEach(q=>{tx+=q.p.x/C.length;tz+=q.p.z/C.length});const a0=Math.atan2(tx-x0,tz-z0),D=hyp(tx-x0,tz-z0),SS=W.poseSl(c.A.I,"stand"),/* (never with his back to us, if there is a way) */inW=w.T&&(w.T.slot||w.T.sup&&w.T.sup.slot),bk=a=>inW?0:Math.max(0,-.1-Math.cos(a))*2.4;let best={q:bad(w.St)-.15+bk(yw),St:w.St};
+ // (to somebody who stands there he goes up close, and does not lay himself across him from a step away)
+ const bowQ=(w,St)=>w.T&&w.T.per&&w.at&&at(w.at,BW).y-w.c.A.I.g.position.y>1.15?Math.max(0,Math.max(...St.map(s=>s.b))-.3)*2.6:0,BW=V();
+ function closer(w,c,g,bad){const p0=CF.posAt(c,w.t0+.05),x0=g.position.x,z0=g.position.z,yw=g.rotation.y,C=w.TG[w.TG.length>>1];let tx=0,tz=0;C.forEach(q=>{tx+=q.p.x/C.length;tz+=q.p.z/C.length});const a0=Math.atan2(tx-x0,tz-z0),D=hyp(tx-x0,tz-z0),SS=W.poseSl(c.A.I,"stand"),/* (never with his back to us, if there is a way) */inW=w.T&&(w.T.slot||w.T.sup&&w.T.sup.slot),bk=a=>inW?0:Math.max(0,-.1-Math.cos(a))*2.4;let best={q:bad(w.St)-.15+bk(yw)+bowQ(w,w.St),St:w.St};
   // (first where there is room, then among the thing itself, and then where somebody stands who can step aside)
   const busy=busyOf(),mv=c===X.hero()?F.cues.map(d=>({d,fr:idle(d,w,busy)})).filter(o=>o.fr&&hyp(o.fr.p.x-tx,o.fr.p.z-tz)<2.4):[];
   // (no further than he gets to at a walk, or a trot, in the time there is before it)
@@ -330,7 +332,7 @@ function make(X){const {T,W,F,items,base}=X,V=()=>new T.Vector3(),UP=new T.Vecto
    if(!W.posedFree(x,z,a,SS,own))continue;if(!W.clear(x0,z0,x,z,.3,own.concat(w.T||[])))continue;g.position.x=x;g.position.z=z;g.rotation.y=a;g.updateMatrixWorld(true);map(c,x+Math.sin(a)*.5,z+Math.cos(a)*.5);
    // (its box is much bigger than it is: a tent and its ropes. There is room for him where there is nothing of it above his ankles)
    if(nT){if(w.T.per){const q=w.T.I.g.position;if(hyp(q.x-x,q.z-z)<1.42)continue}else if(blocked(x,z))continue}
-   const St=w.TG.map((C,i)=>Object.assign({t:w.St[i].t},stance(c,C.map(q=>({s:q.s,p:toL(c,q.p)})),[],{}))),q=bad(St)+st*.12+bk(a)+hideQ(w,x,z)+offQ(w,x,z,a);if(q<best.q)best={q,St,x,z,a,own}}}
+   const St=w.TG.map((C,i)=>Object.assign({t:w.St[i].t},stance(c,C.map(q=>({s:q.s,p:toL(c,q.p)})),[],{}))),q=bad(St)+st*.12+bk(a)+hideQ(w,x,z)+offQ(w,x,z,a)+bowQ(w,St);if(q<best.q)best={q,St,x,z,a,own}}}
   g.position.x=x0;g.position.z=z0;g.rotation.y=yw;if(best.x==null)return;
   for(const o of mv)if(hyp(o.fr.p.x-best.x,o.fr.p.z-best.z)<1.15&&!aside(o.d,w,o.fr,(x,z)=>hyp(x-best.x,z-best.z)<1.3||hyp(x-x0,z-z0)<.9))return;
   w.St=best.St;
@@ -393,7 +395,7 @@ function make(X){const {T,W,F,items,base}=X,V=()=>new T.Vector3(),UP=new T.Vecto
   return m}
  /* people3d asks, for every pose it works out: how does he stand to it */
  function body(c,P,t){const t0=t-(c.A.I.ph||0),n=now(c,t0);if(!n||!on)return;const {w,k}=n,S=stAt(w,t0),B=PPL.poseCopy(P),hL=P.hL,hR=P.hR,N0=PPL.newP();N0.ox=N0.oz=N0.fl=0;
-  const m=mech(w,t0,S);N0.px=m.px;bend(N0,{y:cl(S.y+m.y,-1.02,.06),b:cl(S.b+m.b,-.42,1.3),pz:S.pz+m.pz,q:S.q,sf:S.sf},{tw:m.tw,lk:.3+m.lk,hy:m.hy});N0.sp[2]=m.rl;
+  const m=mech(w,t0,S);N0.px=m.px;const bk=c.back||0;bend(N0,{y:cl(S.y+m.y,-1.02,.06),b:cl(S.b+m.b-bk*.42,-.42,1.3),pz:S.pz+m.pz-bk*.42,q:S.q,sf:S.sf},{tw:m.tw,lk:.3+m.lk,hy:m.hy});N0.sp[2]=m.rl;
   if(!w.lh&&/^(strike|cut|wind|sew|stir)$/.test(w.kind)&&S.q<.6){N0.L=w.kind==="strike"?[.62-m.tw*.5,.18-m.tw*.55,.1]:[.42+m.b*-.6,.5-m.tw*1.1,.15];N0.eL=P.eL=.85}
   for(const f of["sp","hd","L","Rr","gL","gR"])P[f]=N0[f];["y","px","pz","pw","pr","rx","rz","lx","ly","lap"].forEach(f=>{P[f]=N0[f]});P.gr=1;P.air=B.air;if(w.kind==="free"){const T=IMP.arms(w.mv,t0-w.t0,N0);for(const f of["L","Rr"])P[f]=N0[f];P.eL=N0.eL;P.eR=N0.eR;P.ex=T.ex}if(k<1)PPL.poseLerp(P,B,k,1);P.hL=hL;P.hR=hR;if(w.kind==="free"&&k>.5){P.hL=N0.hL;P.hR=N0.hR}P.prop=null}
  /* a free arm (s: R or L) that would go into T stops where it meets it, the palm flat on it */
@@ -414,7 +416,11 @@ function make(X){const {T,W,F,items,base}=X,V=()=>new T.Vector3(),UP=new T.Vecto
  function passes(c,t){for(const x of items){if(!x.M)continue;const K=x.it.keys;for(let i=1;i<K.length;i++){const k=K[i],p=K[i-1];if(k.t-t>.65)break;if(t-k.t>.6||k.m!=="hand"||k.h==="L"||k.h==="2"||k.h==="B")continue;
     const c0=p.m==="pop"?X.hero():p.m==="hand"?p.c:null;if(!c0||c0===k.c||p.h==="L"||p.h==="2"||p.h==="B"&&p.m==="hand"||c!==c0&&c!==k.c||!c0.A.per||!k.c.A.per||works.some(w=>w.kind==="give"&&w.x===x&&Math.abs(w.tk-k.t)<.4))continue;
     const a=CF.posAt(c0,k.t),b=CF.posAt(k.c,k.t);if(hyp(a.x-b.x,a.z-b.z)>2.5)continue;return{out:c===c0,x,M:x.M,tk:k.t,key:k,mt:{p:PM.set((a.x+b.x)/2,((a.y||0)+(b.y||0))/2+Math.min(2.05,Math.min(H1(c0.A),H1(k.c.A))*.6),(a.z+b.z)/2)}}}}return null}
- function frame(t){if(!on)return;HO.clear();
+ // (his back bends down to the work only as far as there is room for his head: not into whoever or whatever he is bending over)
+ const HDF=V();
+ function headRoom(t){if(typeof TOUCH==="undefined")return;for(const c of cars()){const I=c.A.I,g=I.g,R=I.R;c.back=0;if(!g.visible||R.seated||!R.spine)continue;const n=now(c,t);if(!n)continue;const T=n.w.T;fwd(c,HDF);const d=TOUCH.back(I,X.F.cues.filter(q=>q!==c&&q.A.per&&q.A.I.g.visible&&q.A.I.R.spine&&hyp(q.A.I.g.position.x-g.position.x,q.A.I.g.position.z-g.position.z)<2.6),T&&!T.per&&T.I.g.visible?T:null,HDF);
+   if(d>.015){c.back=d/((g.scale.x||1)*Math.max(.25,n.k));MD3.upd(I,t);c.back=0}}}
+ function frame(t){if(!on)return;HO.clear();headRoom(t);
   // (what he wipes goes, under his cloth)
   for(const w of works)if(w.pud&&t>w.t0){const u=cl((t-w.t0-.25)/(w.t1-w.t0-.4),0,1),f=1-u*(w.good===false?.4:.96);w.pud.scale.x*=f;w.pud.scale.z*=f}for(const c of cars()){const g=c.A.I.g,R=c.A.I.R;if(!g.visible||R.seated)continue;const n=now(c,t);
    // (an arm that is not aimed at anything does not go through the thing he works on, or has just worked on: it comes to rest on it)
@@ -442,10 +448,12 @@ function make(X){const {T,W,F,items,base}=X,V=()=>new T.Vector3(),UP=new T.Vecto
  /* ---- what is in his hands is never in his body ----
     he himself, roughly: his head, his chest, the skirt of his thobe. A long thing turns about the end that is where it has to be (the hammer's face
     on the nail, the broom's bristles on the floor, the string of a balloon in his fist) until the rest of it passes beside him; a lump is moved out */
- const BP=Array.from({length:6},V),BQ=V(),BD=V(),BN=V(),BR=V(),BE=V(),BF=V(),BU=V(),BV=V(),QT=new T.Quaternion();
- function bodyOf(c){const R=c.A.I.R,g=c.A.I.g,m=R.spine.matrixWorld.elements,k=hyp(m[4],m[5],m[6]);R.spine.localToWorld(BP[0].set(0,.12,0));R.spine.localToWorld(BP[1].set(0,.95,.02));R.head.localToWorld(BP[2].set(0,.42,0));R.head.localToWorld(BP[3].set(0,.62,0));BP[4].copy(BP[0]);BP[5].copy(g.position);BP[5].y+=.3;const a=g.rotation.y;BR.set(-Math.cos(a),0,Math.sin(a));return k}
+ const BM=V(),BP=Array.from({length:6},V),BQ=V(),BD=V(),BN=V(),BR=V(),BE=V(),BF=V(),BU=V(),BV=V(),QT=new T.Quaternion();
+ let BC=null;function bodyOf(c){const R=c.A.I.R,g=c.A.I.g,m=R.spine.matrixWorld.elements,k=hyp(m[4],m[5],m[6]);R.spine.localToWorld(BP[0].set(0,.12,0));R.spine.localToWorld(BP[1].set(0,.95,.02));R.head.localToWorld(BP[2].set(0,.42,0));R.head.localToWorld(BP[3].set(0,.62,0));BP[4].copy(BP[0]);BP[5].copy(g.position);BP[5].y+=.3;const a=g.rotation.y;BR.set(-Math.cos(a),0,Math.sin(a));BC=R;return k}
  // how far the point q (r round it) is inside him, and which way is out (BN)
- function inHim(k,q,r,head){let b=0;for(let i=0;i<3;i++){const A=BP[i*2],B=BP[i*2+1],R=(i===1?.5:i===0?.4:.36)*k+r;BD.copy(B).sub(A);const u=cl(BQ.copy(q).sub(A).dot(BD)/(BD.lengthSq()||1),0,1);BQ.copy(q).sub(A).addScaledVector(BD,-u);const d=BQ.length(),e=R-d;if(e>b){b=e;BN.copy(BQ).multiplyScalar(1/(d||1));BN.addScaledVector(BR,.75);BN.y*=.4;BN.normalize()}}return b}
+ function inHim(k,q,r,head){let b=0;for(let i=0;i<3;i++){const A=BP[i*2],B=BP[i*2+1],R=(i===1?.5:i===0?.4:.36)*k+r;BD.copy(B).sub(A);const u=cl(BQ.copy(q).sub(A).dot(BD)/(BD.lengthSq()||1),0,1);BQ.copy(q).sub(A).addScaledVector(BD,-u);const d=BQ.length(),e=R-d;if(e>b){b=e;BN.copy(BQ).multiplyScalar(1/(d||1));BN.addScaledVector(BR,.75);BN.y*=.4;BN.normalize()}}
+  // (and by his real shape: his scarf, his skirt as it hangs)
+  if(BC&&typeof TOUCH!=="undefined"){const e=TOUCH.depth(BC,q,r,BM);if(e>b){b=e;BN.copy(BM).addScaledVector(BR,.75);BN.y*=.4;BN.normalize()}}return b}
  // (free: the end that moves, piv: the end that stays, r: how thick)
  // (always to the side of the hand that holds it, by the smallest turn that clears him: the same way round from one moment to the next)
 const SW=V(),SD=V(),SS=V();
@@ -472,14 +480,16 @@ const about=(v,piv,q)=>v.sub(piv).applyQuaternion(q).add(piv);
   // (it has just gone out of his hand, and his hand was not at work then: the arm comes down from where it held it)
   for(const x of items){if(!x.M)continue;const K=x.it.keys;let i=-1;for(let j=0;j<K.length;j++)if(K[j].t<=t)i=j;if(i<1||t-K[i].t>=.34)continue;const p=K[i-1],k=K[i],own=q=>q.m==="pop"&&c===X.hero()||q.m==="hand"&&q.c===c;if(!own(p)||own(k)||p.h==="2"||p.h==="B"&&p.m==="hand")continue;const s=p.h==="L"?"L":"R",n=now(c,k.t);if(!o[s]&&!(n&&n.k>.3))o[s]={x,t:p.t,te:k.t}}return o}
  // how free his arms are at t (1: he only carries)
- function freeK(c,t){const Q=c.Q;let i=0;for(let j=0;j<Q.length;j++){if(Q[j].t<=t)i=j;else break}const h=c===X.hero(),f=j=>Q[j]&&(h?FREE.test(Q[j].v):!BUSY.test(Q[j].v))?1:0,u=i>0?ez((t-Q[i].t)/.3):1;return mix(i>0?f(i-1):f(i),f(i),u)}
+ function freeK(c,t){const Q=c.Q;let i=0;for(let j=0;j<Q.length;j++){if(Q[j].t<=t)i=j;else break}const h=c===X.hero(),lg=()=>{const q=holding(c,t).R;return q&&q.x.M&&/^(tool|pole|aim)$/.test(q.x.M.hold)},f=j=>Q[j]&&(h?FREE.test(Q[j].v)||Q[j].v==="angry"&&lg():!BUSY.test(Q[j].v))?1:0,u=i>0?ez((t-Q[i].t)/.3):1;return mix(i>0?f(i-1):f(i),f(i),u)}
  // cine3d.js asks where a held thing is: null (as its hand has it), or its place, turned how, held by what
  const held=x=>HO.get(x)||null;
  // (he is busy with something else, cheering, running: a long thing in his fist still passes beside him)
  const KH={p:null,q:null,lay:"grip"},keep=(c,x,P,Q,lay)=>{if(on&&x.M&&(x.M.air||/^(tool|pole|aim)$/.test(x.M.hold))){KH.p=P;KH.q=Q;KH.lay=lay;keepOut(c,x.M,KH,[],false)}};
+ // (his arm had to go round his own body, touch3d.js: what is in that hand goes with it)
+ const nudge=(c,t)=>{const m=c.A.I.R._mv;if(!on||!m||m.R.lengthSq()+m.L.lengthSq()<1e-5)return;const H=holding(c,t);for(const s of["R","L"]){const h=H[s]&&H[s].te==null&&HO.get(H[s].x);if(h&&h.p&&!h.hide)h.p.add(m[s])}};
  // where his hands are at work at t (the camera asks)
  const touch=(c,t)=>{const n=c&&now(c,t);if(!n||n.k<.6)return null;const {w}=n;if(!w.at)return null;if(w.at.o)return w.cw||(w.cw=(()=>{const p=w.TG[w.TG.length>>1][0].p;return[p.x,p.y,p.z]})());return[w.at.p.x,w.at.p.y,w.at.p.z]};
- return{prep,room,frame,held,keep,works,list,now,touch,heave,dispose(){names.forEach(n=>{delete PPL.POSE[n]})},get on(){return on},set on(v){on=v}}}
+ return{prep,room,frame,held,keep,nudge,works,list,now,touch,heave,dispose(){names.forEach(n=>{delete PPL.POSE[n]})},get on(){return on},set on(v){on=v}}}
 /* the kind of work a verb is, done in this pose (null: he does it with his whole self: a hug, a kick, a bite) */
 const kindOf=(k,p)=>{const mv=typeof IMP!=="undefined"?IMP.pose(p):null;if(mv)return mv.hands?"free":null;const b=String(p||"").replace(/_k$/,"");if(/^(tickle|smell|think|bite|hug|kick|sorry|windup|throw|shoot|stand|cheer|climb|spray|pump|write|seek|hugk)$/.test(b)&&!/^(wash|dry|sew|calm|heal)$/.test(k))return null;return KIND[k]||BYPOSE[b]||null};
 return{make,kindOf,KIND,TIP}})();

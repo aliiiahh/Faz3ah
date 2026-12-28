@@ -1,4 +1,4 @@
-// Run: node test/cine3d.js [part…]   (parts: intro fix verbs1 verbs2 places helpers literal steps1 steps2 steps3 looks sides1 sides2 sides3 sense deeds story motion; all of them, side by side, when none is named)
+// Run: node test/cine3d.js [part…]   (parts: intro fix verbs1 verbs2 places helpers literal steps1 steps2 steps3 looks sides1 sides2 sides3 sense deeds story motion clip1 clip2 sets; all of them, side by side, when none is named)
 // The 3D films, watched by a machine. Every disaster of the bank is played as an intro, every one gets a fix film, and every action a plan can
 // name is acted at least once. A film fails when: anything goes through anything, somebody walks or floats through the scenery, an item flies
 // although the plan never said throw, an action or an item of the plan is not shown, the film is shorter than 10 s or longer than 50 s,
@@ -7,7 +7,7 @@ const { chromium } = require("playwright"); const http = require("http"), fs = r
 const root = path.join(__dirname, "..");
 const TYPE = { ".js": "text/javascript", ".css": "text/css", ".html": "text/html" };
 const srv = http.createServer((q, s) => { const f = q.url.split("?")[0] === "/" ? "index.html" : q.url.slice(1).split("?")[0]; try { const b = fs.readFileSync(path.join(root, f)); s.setHeader("content-type", TYPE[path.extname(f)] || "application/octet-stream"); s.end(b); } catch (e) { s.statusCode = 404; s.end(); } });
-const PARTS = ["intro", "fix", "verbs1", "verbs2", "places", "helpers", "literal", "steps1", "steps2", "steps3", "looks", "sides1", "sides2", "sides3", "sense", "deeds", "story", "motion"], want = process.argv.slice(2).filter(a => PARTS.includes(a)), RUN = want.length ? want : PARTS;
+const PARTS = ["intro", "fix", "verbs1", "verbs2", "places", "helpers", "literal", "steps1", "steps2", "steps3", "looks", "sides1", "sides2", "sides3", "sense", "deeds", "story", "motion", "clip1", "clip2", "sets"], want = process.argv.slice(2).filter(a => PARTS.includes(a)), RUN = want.length ? want : PARTS;
 
 /* runs in the page */
 async function watch(part) {
@@ -277,6 +277,49 @@ async function watch(part) {
   }
   // how they move, thirty times a second: no hand, head or foot is ever suddenly somewhere else, nobody spins round in one frame, a standing foot
   // stays where it stands, nobody is one pose for ever, whoever leaves the ground went into his knees first
+  // ---- nothing goes into anything: bodies, sleeves, what is held, the set. Triangle by triangle, over the disasters (clip1) and the fixes (clip2).
+  // Not counted: who sits in, on or under a thing (a cushion gives, a driver is in his cab), somebody getting into a car or a boat, what is flat on the
+  // floor, water, and a tool in the thing it works on. A sample that is wrong only once is somebody passing by: it has to last
+  if (part === "clip1" || part === "clip2") {
+    const FIX = [["الشاي كرك", "أذوق الشاي وأزيد هيل", "chaotic_fail"], ["الشاي انسكب", "أكنس الأرض بالمكنسة", "chaotic_fail"], ["السيارة غرزت", "أحفر الرمل بالمجرفة", "absurd_win"], ["الطابعة علقت", "أسحب الورقة بشويش", "chaotic_fail"], ["المصعد علق", "أنزلهم بالسلم", "saved"],
+      ["الخيمة طارت", "أربطها بالسيارة", "saved"], ["المصعد علق", "أفتح الباب بالعتلة", "backfire"], ["الكفر انفجر", "أرفع السيارة بالجك وأركب الكفر الجديد", "saved"], ["الضيف جلس على دلة", "أمسح ثوبه بالمنديل وأعتذر", "saved"], ["الكنب انفتق", "أخيطه بالإبرة والخيط", "saved"],
+      ["الألعاب النارية", "أطفيها بالطفاية", "saved"], ["السكين انزلقت", "ألف الجرح بالشاش", "saved"], ["المكيف يقطر", "أحط سطل تحت المكيف", "saved"], ["الطفل ضاع", "أدوره بالدربيل", "saved"], ["المغسلة انسدت", "أسلكها بالشفاط", "saved"], ["الإضاءة تعطلت", "أغير اللمبة", "saved"]];
+    const IN = /^(sedan|suv|pickup|taxi|bus|truck|boat|police_car|ambulance|firetruck|bike|motorbike|cart|elevator|escalator|tent|house|curtain|blanket|carpet|dune|manhole)$/, SOFT = /^(sofa|cushion|bed|mattress|chair|airballoon|balloon|puddle|plant|bush|tree|palm)$/;
+    const run = (name, v, end, st) => {
+      const W = v.W, seen = new Map(); let SET = null; const up = (a, b) => { for (let q = a.A; q; q = q.sup) if (q === b.A) return true; return false; };
+      for (let t = .3; t < end; t += st) {
+        v.at(t); v.scene.updateMatrixWorld(true); const { L, env } = M3.parts(v), X = L.map(o => Object.assign({ S: M3.soup(o.root, null, !!o.x) }, o)).filter(o => o.S.n); if (env) { SET = SET || M3.soup(env, true); if (SET.n) X.push({ k: "the set", S: SET, env: 1 }); }
+        for (let i = 0; i < X.length; i++) for (let j = i + 1; j < X.length; j++) {
+          const a = X[i], b = X[j], pa = a.A && a.A.per && !a.x, pb = b.A && b.A.per && !b.x; if (a.A && a.A === b.A || !pa && !pb && !a.env && !b.env || a.x || b.x) continue;   // (one of the two is a person or the set)
+          if (a.A && W.FLAT.test(a.k) || b.A && W.FLAT.test(b.k) || up(a, b) || up(b, a) || IN.test(a.k) && !b.env || IN.test(b.k) && !a.env || SOFT.test(a.k) || SOFT.test(b.k) || /^sink$/.test(a.k + b.k) || (a.env || b.env) && /^(sink|stove|escalator|elevator|dune|curtain)$/.test(a.env ? b.k : a.k)) continue;
+          const m = M3.into(a.S, b.S, 140); if (!m || m.d < .2) continue; const key = a.k + " in " + b.k, o = seen.get(key) || { n: 0, d: 0, t }; o.n++; if (m.d > o.d) { o.d = m.d; o.t = t; } seen.set(key, o); }
+      }
+      for (const [key, o] of seen) if (o.n > 1) bad.push(name + ": " + key + ", " + o.d.toFixed(2) + " deep at " + o.t.toFixed(1) + " s");
+      v.dispose(); };
+    if (part === "clip1") for (const t of titles) { const v = film(t, null, { intro: 1 }); if (v) run("«" + t + "» (intro)", v, v.film.acted + 1, 1.5); }
+    else for (const [t0, text, outcome] of FIX) { const t = titles.find(x => x.startsWith(t0)); if (!t) { bad.push("no scene " + t0); continue; } const v = film(t, { outcome, props: [], text }); if (v) run("«" + text + "» on «" + t + "»", v, v.film.dur, 1); }
+  }
+  // ---- the things of a set do not stand in one another: every place and every side of it, box by box (a leaf against a leaf may touch)
+  if (part === "sets") {
+    V3.renderer(); MD3.init(T); const LET = /(bush|grass|tree|palm|rock|plant|x_sand|x_bed).* x .*(bush|grass|tree|palm|rock|plant|x_sand|bench|play)|lines x|room x x_|x_mill|tent x x_sand|#sedan x car/, all = [...new Set(Object.keys(MD3.RICH).map(q => q.split("/")[0]))].map(q => [q, null]).concat(Object.keys(MD3.RICH).filter(q => q.includes("/")).map(q => q.split("/")));
+    for (const k of Object.keys(MD3.KB)) { const f = MD3.KB[k]; MD3.KB[k] = function () { const R = f.apply(this, arguments); if (R && R.g) R.g.userData.lab = R.g.userData.lab || "#" + k; return R; }; }
+    const vv = new T.Vector3();
+    for (const [place, view] of all) {
+      n++; const sc = new T.Scene(), E = MD3.env(sc, place, "day", "", { emit() { } }, false, new Set(), view), C = []; if (E.update) E.update(1.3); sc.updateMatrixWorld(true);
+      sc.traverse(m => {
+        if (!m.isMesh || !m.visible || !m.geometry.index || /^(Plane|Sphere|Cylinder)Geometry$/.test(m.geometry.type)) return; let lab = "", o = m, top = m; while (o && o !== sc) { if (o.userData.lab) lab = o.userData.lab; else if (o.name && !lab) lab = o.name; top = o.parent === sc || o.parent && o.parent.parent === sc ? top : o; o = o.parent; }
+        // (its parts: what hangs together, corner by corner)
+        const q = m.geometry.attributes.position, ix = m.geometry.index, c = q.count, F = new Int32Array(c), M = new Map(), P = new Float32Array(c * 3), w = new Int32Array(c), up = i => { while (F[i] !== i) { F[i] = F[F[i]]; i = F[i]; } return i; };
+        for (let i = 0; i < c; i++) { vv.fromBufferAttribute(q, i).applyMatrix4(m.matrixWorld); P[i * 3] = vv.x; P[i * 3 + 1] = vv.y; P[i * 3 + 2] = vv.z; const h = Math.round(vv.x * 500) + "," + Math.round(vv.y * 500) + "," + Math.round(vv.z * 500); if (!M.has(h)) M.set(h, i); w[i] = M.get(h); F[i] = i; }
+        for (let i = 0; i < ix.count; i += 3) { const a = up(w[ix.getX(i)]); F[a] = up(w[ix.getX(i + 1)]); F[up(a)] = up(w[ix.getX(i + 2)]); }
+        const G = new Map(); for (let i = 0; i < c; i++) { const r = up(w[i]); let g = G.get(r); if (!g) G.set(r, g = { lab, own: top.uuid, b: [1e9, 1e9, 1e9, -1e9, -1e9, -1e9], P: [] }); for (let k = 0; k < 3; k++) { const x = P[i * 3 + k]; if (x < g.b[k]) g.b[k] = x; if (x > g.b[k + 3]) g.b[k + 3] = x; } if (g.P.length < 900) g.P.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); }
+        for (const g of G.values()) if (Math.max(g.b[3] - g.b[0], g.b[4] - g.b[1], g.b[5] - g.b[2]) < 9 && g.b[4] > .09) C.push(g); });
+      const said = new Set(); for (const a of C) for (const b of C) {
+        if (a === b || a.lab === b.lab || a.own === b.own || a.lab[0] !== "#" && b.lab[0] !== "#" && !/x_/.test(a.lab + b.lab)) continue; let d = 9; for (let k = 0; k < 3 && d > .22; k++) d = Math.min(d, Math.min(a.b[k + 3], b.b[k + 3]) - Math.max(a.b[k], b.b[k])); if (d < .22 || Math.abs(a.b[0]) > 14 && Math.abs(a.b[3]) > 14) continue;
+        let k = 0; for (let i = 0; i < a.P.length; i += 3) { let ok = 1; for (let u = 0; u < 3; u++) { const x = a.P[i + u], s = Math.min(.05, (b.b[u + 3] - b.b[u]) * .2); if (x < b.b[u] + s || x > b.b[u + 3] - s) { ok = 0; break; } } k += ok; } if (k < 2) continue;
+        const key = [a.lab, b.lab].sort().join(" x "); if (said.has(key) || LET.test(key)) continue; said.add(key); bad.push(place + (view ? "/" + view : "") + ": " + key + ", " + d.toFixed(2) + " at " + [0, 1, 2].map(k => ((Math.min(a.b[k + 3], b.b[k + 3]) + Math.max(a.b[k], b.b[k])) / 2).toFixed(1)).join(" ")); }
+      if (E.dispose) E.dispose(); }
+  }
   if (part === "motion") {
     const FIX = [["الكلب طارد", "أرمي له عظمة"], ["السيارة غرزت", "أدف السيارة"], ["الكفر انفجر", "أنفخ الكفر بالمنفاخ", /منفاخ/], ["الباص", "أركض ورا الباص وأوقفه"], ["الميكروفون", "أطلع فوق السلم وأنزله"], ["المكيف مات", "أهوي عليهم بالمروحة", /مروحة/], ["الشنطة طاحت", "أصلحه بالمفك"], ["الكيك احترق", "أرمي عليه موية"], ["الجوال طاح", "أسحبه بالحبل"], ["عربة التسوق", "أدفها بقوة"], ["الطفل ضاع", "أرقص وأصفق"]], INTRO = ["الدبكة", "موظف المحل", "الأطفال حطوا", "الخيمة", "الكيكة"];
     const dt = 1 / 30, V = () => new T.Vector3(), sum = { stand: 0, skate: 0 };

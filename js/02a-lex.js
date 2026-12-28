@@ -274,6 +274,7 @@ const LEX=(()=>{
   A("paddle","pull","🚣","تجدّف","","جدف+ تجديف","paddle row","هيلا هوب!|جدّف!"),
   A("inject","attach","💉","تحقن","","حقن+","inject vaccinate","تكّة وتروح!|آي!"),
   A("cpr","attach","🫀","تنعش","","انعش+ انعاش","revive resuscitate cpr","واحد اثنين ثلاثة!|تنفّس!"),
+  A("show","jump","🖼️","توري","","وريت وريته وريتها وريتهم وريتكم ورينا وريناه وريناهم اوري اوريه اوريها اوريهم نوري نوريه نوريهم توريه توريهم يوري يوريه يوريهم توري اعرض عرضت عرضنا نعرض","show showed","شوف شوف!|هذا هو!"),
   A("lecture","jump","👨‍🏫","تشرح","","حاضرت حاضرنا شرح+ فهمته فهمتها فهمتهم علمته علمتها علمتهم اعلمه اعلمها اعلمهم درسته درستهم","explain teach","يعني يا جماعة…|فهمتوا؟"),
   A("speech","jump","📢","تخطب فيهم","","خطاب خطبه","lecture preach","يا جماعة الخير!|والسلام عليكم!"),
   A("praise","jump","🥰","تمدح","","مدح+ جامل+ تغزلت تغزلنا اتغزل نتغزل","compliment praise flatter","ما شاء الله عليك!|أنت أفضل واحد!"),
@@ -313,7 +314,7 @@ const LEX=(()=>{
  // (the fourth wave: at the thing with his hands, or he alone)
  "massage iron comb shave peel knead measure stamp kiss handshake wrestle rub polish plant milk inject cpr decorate pluck grind poke lick sculpt whisper".split(" ").forEach(k=>{HOW[k]=["melee","press"]});
  "weigh karate somersault hypno bargain threaten scold highfive boxing juggle balance workout yoga sneeze yawn cough snap count think code salute bowdown skate disguise imitate strum rap paddle lecture speech praise wink rps spit flex beg shrug propose lasso spinme".split(" ").forEach(k=>{HOW[k]=["body","dance"]});
- HOW.incense=HOW.perfume=HOW.season=["stream","spray"];
+ HOW.incense=HOW.perfume=HOW.season=["stream","spray"];HOW.show=["melee","give"];
  ACTS.forEach(a=>{const h=HOW[a.k]||["proj"];a.m=h[0];a.pose=h[1]||null});
  const byK={},FORM=new Map(),EN=new Map();ACTS.forEach(a=>{byK[a.k]=a;const put=f=>{f=norm(f);if(f.length>=2&&!FORM.has(f))FORM.set(f,a)};
   a.p.forEach(s=>{s=norm(s);put(s);["ا","ي","ت"].concat(/^(قط|طق)$/.test(s)?[]:["ن"]).forEach(q=>put(q+s));if(/..ي$/.test(s)){const b=s.slice(0,-1);[b+"و","ي"+b+"ون","ي"+b+"و"].forEach(put)}   // (نحط، نجر; رموها، يرمونها. «نقط، نطق» are words of their own)

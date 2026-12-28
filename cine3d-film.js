@@ -597,7 +597,7 @@ function intro(W,sc,opt){opt=opt||{};WW=W;const F=(FF=Film(W,"intro")),R=W.RES,f
   if(r0.per&&!lo&&r0!==f){const md=(stepAt(F.cueOf(r0).Q,t+.6)||{}).v,st=/^(laugh|clap|cheer|dance)$/.test(md)?"lol":f.per?"man":/^burning$/.test(f.st0)&&f.k!=="fireworks"?"fire":/^(flooded|leaking)$/.test(f.st0)?"wet":"",L=SAY["oh"+st]||SAY.oh;F.bub(t+.12,t+1.42,r0,L[(h0>>>4)%L.length])}
   t+=1.5}
  const w0=goodShot(W,[fin.c[0],fin.c[1]*.7,fin.c[2]],yaw0+4,22,fin.d*1.04,34,own);F.shots.push({t0:t,t1:1e9,a:w0,b:w0,drift:{c:[fin.c[0],fin.c[1]*.7,fin.c[2]],yaw:yaw0,p:20,d:fin.d*1.04,f:34}});
- F.dur=1e9;F.meter=[[0,3],[hf,9]];W.FLAT=CW.FLAT;if(CX.gone){F.gone={A:CX.gone,c:F.cueOf(CX.gone),e:CX.chalk};LURE.tidy(F)}return legalize(F,W)}
+ F.dur=1e9;F.meter=[[0,3],[hf,9]];W.FLAT=CW.FLAT;if(CX.gone){F.gone={A:CX.gone,c:F.cueOf(CX.gone),e:CX.chalk};LURE.tidy(F)}traffic(F,W);return legalize(F,W)}
 /* ============ THE FIX (the mini movie of the plan) ============ */
 /* people called by the state they are in: [the word, the poses it fits] */
 const HOWIS=[[/^[وف]?(?:ال|لل|بال)?(?:نايم|نايمه|نايمين|راقد|راقدين)$|^(?:sleeping|sleeper)$/,/^(sleep|faint)$/],[/^[وف]?(?:ال|لل|بال)?(?:مغمي|مريض|تعبان|طايح|دايخ)$/,/^(faint|sleep|sitf|sweat)$/],[/^[وف]?(?:ال|لل|بال)?(?:زعلان|زعلانه|معصب|معصبه|غضبان|متنرفز)$|^angry$/,/^(angry|cry|panic)$/],[/^[وف]?(?:ال|لل|بال)?(?:حزين|حزينه|باكي|يبكي|تبكي)$|^(?:sad|crying)$/,/^(cry|angry)$/],[/^[وف]?(?:ال|لل|بال)?(?:بردان|بردانه|بردانين|يرتجف)$/,/^shiver$/],[/^[وف]?(?:ال|لل|بال)?(?:مصدوم|مصدومه|مفجوع|خايف|خايفه)$|^scared$/,/^(shocked|panic|cry)$/],[/^[وف]?(?:ال|لل|بال)?(?:جالس|جالسه|قاعد)$/,/^sit/]];
@@ -1584,7 +1584,7 @@ function fix(W,plan,sc,opt){opt=opt||{};plan=plan||{};WW=W;const F=(FF=Film(W,"f
   if(!turnUs(tH,.42,"cheer")&&!stepUs(tH,"cheer"))pose(hc,tH+.1,"cheer");F.snd(tc,"win");m=0}
  else if(oc==="backfire"){const hp=posAt(hc,tc);
   things.forEach(A=>{const s=badSt(A);if(s!==cur(A)&&A===f)state(F.cueOf(A),tc,s,.7)});
-  F.addFx(/spill|leak|flood/.test(f.st0)?"splash1":/burn|smok|hot/.test(f.st0)?"puff1":/off|elec|broken/.test(f.st0)?"zap1":"debris",tc,tc+1.5,{a:"world",p:[hp.x,1.2,hp.z]},{s:1,col:0x3a3a3a});
+  F.addFx(/spill|leak|flood/.test(f.st0)?"splash1":/burn|smok|hot/.test(f.st0)?"puff1":/off|elec|broken/.test(f.st0)?"zap1":"debris",tc,tc+1.5,{a:"world",p:[hp.x,.5,hp.z]},{s:.8,r:.78,col:/spill|leak|flood/.test(f.st0)?null:/burn|smok|hot/.test(f.st0)?0x6a6a74:0xb9b2a6});
   if(!turnUs(tc-.02,.36,"sitf")){pose(hc,tc,"oops");const Q0=hc.Q.slice(),CK=mkCheck(F,W);pose(hc,tc+.45,"sitf");for(const q of[tc+.6,tc+.8,tc+1.2])if(hc.Q!==Q0&&CK.clash(hc,q,CK.at(hc,q),null,1)){hc.Q=Q0;break}}F.addFx("stars",tc+.5,tc+6,{a:"head",c:hc},{s:1});F.addFx("gloom",tc+.9,tc+6,{a:"head",c:hc,dy:1.9},{s:.9});
   if(held){ik(held,tc+.1,{m:"drop",from:null,to:[hp.x+.9,0,hp.z+.4],t1:tc+.6});held=null}
   W.A.filter(A=>A.per&&(!A.sup||A.at||off0(A))&&!(/^(sit|sitf|faint|sleep)$/.test(A.st0)&&!off0(A))).forEach((A,i)=>pose(F.cueOf(A),tc+.25+i*.12,"laugh"));F.snd(tc,"boom");F.snd(tc+.6,"fail");m=12}
@@ -1628,7 +1628,17 @@ function fix(W,plan,sc,opt){opt=opt||{};plan=plan||{};WW=W;const F=(FF=Film(W,"f
   // while he comes down from the ladder the picture before goes on (he up there, or whoever watches him): the next one begins when his feet are on the ground
  if(W.hero){const L=hc.P,S=F.shots.slice().sort((a,b)=>a.t0-b.t0);for(let i=1;i<L.length;i++){const p=L[i-1],q=L[i];if(!((p.y||0)>.6&&(q.y||0)<.1&&q.t-p.t<1.4))continue;
   S.forEach((s,j)=>{const b=S[j-1];if(b&&s.t0>p.t-.12&&s.t0<q.t&&s.t1-q.t>.9&&!b.place&&Math.abs(b.t1-s.t0)<.06){b.t1=q.t;s.t0=q.t}})}}
- return legalize(F,W)}
+ traffic(F,W);return legalize(F,W)}
+/* two who are on their way at the same time do not walk through each other, and nobody runs through a man who stands there: whoever is moving
+   gives way, a step to the side and back again (posAt's «sh») */
+function traffic(F,W){const T1=Math.min(F.dur>1e8?F.acted+3:F.dur,70),L=F.cues.filter(c=>(c.A.per||c.A.ani)&&!c.A.gear),seen=(c,t)=>!(c.hid&&c.hid.some(h=>t>=h[0]&&t<h[1]))&&!(c.on&&(t<c.on[0]||t>c.on[1]))&&(!c.A.help||c.on)&&!(c.A.sup&&!(c.off&&t>c.offT))&&!c.ride;
+ const rad=A=>A.per?.5*Math.min(1,(A.I.R&&A.I.R.h||3.5)/3.5+.12):Math.min(.7,Math.min(A.I.wx||1,A.I.wz||1)/2);
+ for(const c of L){if(c.P.length<2)continue;for(const d of L){if(d===c)continue;const need=rad(c.A)+rad(d.A);let a=null,best=null;
+   for(let t=.1;t<T1;t+=.1){const p=posAt(c,t),q=posAt(d,t),l=Math.hypot(p.x-q.x,p.z-q.z),in_=l<need&&Math.abs((p.y||0)-(q.y||0))<1.4&&seen(c,t)&&seen(d,t);
+    if(in_){if(a==null){a=t;best=null}if(!best||l<best.l)best={l,t,p,q}}
+    else if(a!=null){const t0=a,b=best;a=null;if(t-t0>1.7||t0<.25)continue;/* (they are together on purpose) */const e=posAt(c,b.t+.08),o=posAt(c,b.t-.08),vx=(e.x-o.x)/.16,vz=(e.z-o.z)/.16,v=Math.hypot(vx,vz);if(v<.9)continue;const D=posAt(d,b.t+.08),D0=posAt(d,b.t-.08);if(Math.hypot(D.x-D0.x,D.z-D0.z)/.16>v+.05)continue;/* (the other one is the faster of the two: it is he who gives way) */
+     const nx=-vz/v,nz=vx/v,s=(b.p.x-b.q.x)*nx+(b.p.z-b.q.z)*nz,sd=s<0?-1:1,opt=[sd,-sd].map(k=>({k,m:need+.12-s*k})).filter(q=>q.m<2.2);let pick=null;for(const q of opt){const x=b.p.x+nx*q.k*q.m,z=b.p.z+nz*q.k*q.m;if(z<3.6&&W.free(x,z,.38,[c.A,d.A])){pick=q;break}}pick=pick||opt[0];if(!pick)continue;
+     (c.sh=c.sh||[]).push({t0:Math.max(t0,b.t-.15),t1:Math.min(t-.1,b.t+.15),x:nx*pick.k*pick.m,z:nz*pick.k*pick.m,in:.55,out:.55});c.gs=null}}}}}
 /* before the film: is there anything in his plan that it would not know how to show? {miss: the words, n: how many steps it reads, cast} */
 function unread(sc,text,props,spec){const sp=spec&&spec.objects?spec:SSPEC.forScenario(sc),fam=k=>SSPEC.FAMOF[k],W={A:sp.objects.map((o,i)=>({i,k:o.k,fam:fam(o.k),per:fam(o.k)==="person",ani:fam(o.k)==="animal",st0:o.st,riders:[],o})),spec:sp,hero:null,env:{indoor:!/^(street|desert|park|beach|farm|parking)$/.test(sp.place)}};W.focus=W.A[sp.focus|0]||W.A[0];
  const R=readPlan({text,props},W,props);return{miss:R.miss||[],sure:R.sure?1:0,n:R.filter(o=>!o.un).length,cast:[...new Set(sp.objects.map(o=>o.k+(o.st&&/^[a-z]+$/.test(o.st)&&!/^(idle|stand)$/.test(o.st)?":"+o.st:"")))]}}

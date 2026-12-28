@@ -8,7 +8,9 @@
    into pixel art: tone curve + cool-shadow/warm-light grade, dark ink outlines from depth edges, 4x4 ordered dithering, and every
    pixel snapped to a fixed palette (taken from the neon street reference: navy/purple shadows, teal, warm lamp yellows, reds…).
    The low-res frame is then blown up with nearest-neighbour (crisp square pixels, all the same size). */
-const PIXPAL=[0x1d1659,0x081a3c,0x798ba8,0x543399,0x06062d,0x392d52,0x265a83,0x99bcff,0x763fb4,0x682f40,0x993333,0x53688c,0x6888c5,0x337599,0x3a0505,0x082b37,0x0d2759,0x2a1122,0xaf4ce5,0x3b2f83,0xffa500,0x6c6c6c,0xe4e54c,0x590d4b,0x59270d,0x7075a4,0xab0ec5,0xc50e0e,0xffff99,0xff9999,0x993358,0x0d482f,0x05b4a1,0x3e1650,0xe5af4c,0x851728,0xfff200,0x682f58,0x1f2a69,0xab7183,0x321769,0x3e2728,0x4b5465,0x3b6499,0xed1c24,0x2f193a,0x41112a,0x877bb7,0xab791f,0x889ae5,0x46537f,0x00ffc7,0xe6e6e6,0xd4c226,0xf4efe4,0xd8d2c4,0xa9a2b8,0xe9b98a,0xc98d5e,0x8e5a3a,0x5a3424,0xf0d08a,0xd9a55a,0xa8733a,0x6b4423,0xffffff,0x2e7d32,0x8bc34a,0xff6f3c,0x3ddc84,0x1de9ff,0xff4b9b,0xb0bec5,0x37474f,0xfbe3b8,0x8a5a7a,0xb98a8a,0x6a4a6a,0xf0c8a8,0xd89a7a,0xc8b0c8,0x9a7ab0,0x4a2a4a,0xe8d8c8,0x7a6a8a,0x3d8f4a,0x6fbf4a,0xa0d060,0xf0a070,0xe08850,0xffc890,0xc06a3a];
+const PIXPAL=[0x1d1659,0x081a3c,0x798ba8,0x543399,0x06062d,0x392d52,0x265a83,0x99bcff,0x763fb4,0x682f40,0x993333,0x53688c,0x6888c5,0x337599,0x3a0505,0x082b37,0x0d2759,0x2a1122,0xaf4ce5,0x3b2f83,0xffa500,0x6c6c6c,0xe4e54c,0x590d4b,0x59270d,0x7075a4,0xab0ec5,0xc50e0e,0xffff99,0xff9999,0x993358,0x0d482f,0x05b4a1,0x3e1650,0xe5af4c,0x851728,0xfff200,0x682f58,0x1f2a69,0xab7183,0x321769,0x3e2728,0x4b5465,0x3b6499,0xed1c24,0x2f193a,0x41112a,0x877bb7,0xab791f,0x889ae5,0x46537f,0x00ffc7,0xe6e6e6,0xd4c226,0xf4efe4,0xd8d2c4,0xa9a2b8,0xe9b98a,0xc98d5e,0x8e5a3a,0x5a3424,0xf0d08a,0xd9a55a,0xa8733a,0x6b4423,0xffffff,0x2e7d32,0x8bc34a,0xff6f3c,0x3ddc84,0x1de9ff,0xff4b9b,0xb0bec5,0x37474f,0xfbe3b8,0x8a5a7a,0xb98a8a,0x6a4a6a,0xf0c8a8,0xd89a7a,0xc8b0c8,0x9a7ab0,0x4a2a4a,0xe8d8c8,0x7a6a8a,0x3d8f4a,0x6fbf4a,0xa0d060,0xf0a070,0xe08850,0xffc890,0xc06a3a,
+ /* (the steps between them: grain, brushed metal, leaves, folds) */
+ 0x74452a,0x9c6636,0xb98044,0xcf9a5c,0xe4bd84,0x8d96ab,0xc3cad6,0xdde4ee,0x9aa1b4,0x5d6782,0x2f6fd8,0x4f8fe8,0x7fb0f4,0xbcd6f6,0x1f5a2a,0x57b24e,0x4d7f2f,0x2f8f8a,0x7fd0c8,0x1f5f66,0xb0222a,0xe2564c,0x7a1f2a,0xf5c518,0xb98618,0xf08ab8,0xffc4dc,0xb8a48c,0x948068,0x5b4a40];
 /* for every colour (32 steps of red, green, blue) the palette's nearest one, as the eye sees it */
 function palLut(){const P=PIXPAL.map(h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255]),D=new Uint8Array(1024*32*4);
  for(let b=0;b<32;b++)for(let g=0;g<32;g++)for(let r=0;r<32;r++){const R=r/31,G=g/31,B=b/31;let bd=1e9,k=P[0];for(const p of P){const x=R-p[0],y=G-p[1],z=B-p[2],m=(R+p[0])/2,d=(2+m)*x*x+4*y*y+(3-m)*z*z;if(d<bd){bd=d;k=p}}
@@ -64,7 +66,7 @@ void main(){
 const V3={T:null,p:null,R:null,gl:null,P:null,
  /* the 3D engine is not part of the first screen: its files are fetched together but run one after another, each only once; if one
     does not arrive the rest wait for it, and it is asked for again next time */
- PACK:["vendor/three.min.js","models3d.js","bake3d.js","people3d.js","animals3d.js","kinds3d-out.js","kinds3d-home.js","kinds3d-tools.js","kinds3d-ways.js","patch3d.js","cast3d.js","odds3d.js","items3d.js","env3d.js","env3d-sides.js","cine3d-world.js","cine3d-cause.js","cine3d-wits.js","cine3d-lure.js","cine3d-mean.js","cine3d-end.js","cine3d-film.js","cine3d-help.js","cine3d-moves.js","cine3d-tools.js","cine3d-rig.js","cine3d-eyes.js","cine3d-life.js","cine3d-reach.js","cine3d-improv.js"],got:{},
+ PACK:["vendor/three.min.js","models3d.js","bake3d.js","people3d.js","touch3d.js","animals3d.js","kinds3d-out.js","kinds3d-home.js","kinds3d-tools.js","kinds3d-ways.js","patch3d.js","cast3d.js","odds3d.js","odds3d-fine.js","items3d-fine.js","items3d.js","env3d.js","env3d-sides.js","env3d-rich.js","cine3d-world.js","cine3d-cause.js","cine3d-wits.js","cine3d-lure.js","cine3d-mean.js","cine3d-end.js","cine3d-film.js","cine3d-help.js","cine3d-moves.js","cine3d-tools.js","cine3d-rig.js","cine3d-eyes.js","cine3d-life.js","cine3d-reach.js","cine3d-improv.js"],got:{},
  url(f){return/^vendor/.test(f)?f:f+"?v="+VERSION},
  load(){if(this.ready)return Promise.resolve(true);if(this.p)return this.p;
   for(const f of this.PACK)if(!this.got[f]){const l=document.createElement("link");l.rel="preload";l.as="script";l.href=this.url(f);document.head.appendChild(l)}
@@ -523,7 +525,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
     const u=Math.min(1,(t-r.snap)/.62),d=RA.distanceTo(RB),e=1-(1-u)*(1-u),H2=RN>>1;TV.lerpVectors(RA,RB,.5-.16*e);TV.y=Math.max(.075,(RA.y+RB.y)/2+Math.sin(u*Math.PI)*.55-(RA.y+RB.y)/2*u*u);TV2.lerpVectors(RB,RA,.5-.16*e);TV2.y=TV.y;line(RA,TV,.12*e*Math.min(3,d),0,H2,0);line(TV2,RB,.12*e*Math.min(3,d),H2,RN,0);gap=H2}
    else{const u=r.g0?1:Math.min(1,(t-r.t0)/.3);if(u<1)RB.lerpVectors(RA,RB,u);const q=r.tw!=null&&t>r.tw?t-r.tw:-1;line(RA,RB,slackAt(r,t)*RA.distanceTo(RB),0,RN,q>=0&&q<1.4?.13*Math.exp(-3.6*q)*Math.sin(q*34):0)}
    for(let i=0;i<RN;i++){const a=RP[i],b=RP[i+1],L=a.distanceTo(b);TV.addVectors(a,b).multiplyScalar(.5);if(i===gap||L<1e-4){RM4.makeScale(1e-5,1e-5,1e-5)}else{TV2.subVectors(b,a).normalize();RQ.setFromUnitVectors(RU,TV2);RM4.compose(TV,RQ,RS.set(1,L*1.12,1))}m.setMatrixAt(i,RM4)}m.instanceMatrix.needsUpdate=true}}
- const RID=F.cues.filter(c=>c.A.sup&&!c.supT),YUP=new T.Vector3(0,1,0),QA=new T.Quaternion(),QB=new T.Quaternion();
+ const PPS=F.cues.filter(c=>c.A.per&&c.A.I.R&&c.A.I.R.aR&&c.A.I.R.spine),LFT=F.cues.filter(c=>c.A.sup&&c.A.at&&c.A.sup.I.R&&c.A.sup.I.R.floorNow),HDN=PPS.filter(c=>[c.A.sup,c.A.over,...(c.A.riders||[])].some(S=>S&&S.I&&S.I.R&&S.I.R.hides)),RID=F.cues.filter(c=>c.A.sup&&!c.supT),YUP=new T.Vector3(0,1,0),QA=new T.Quaternion(),QB=new T.Quaternion();
  const healAt=t=>{const M=F.meter;if(intro||!M.length)return 1;let v=M[0][1],p=v;for(const m of M)if(m[0]<=t){p=v;v=t-m[0]<1.1?p+(m[1]-p)*(k=>k*k*(3-2*k))((t-m[0])/1.1):m[1]}return Math.max(.3,Math.min(1.25,.3+.7*v/9))};
  // how far it has driven by then, round every bend of its way
  function odo(c,t){let s=0;const P=c.P;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],d=Math.hypot(b.x-a.x,b.z-a.z);if(t>=b.t)s+=d;else{s+=d*Math.max(0,(t-a.t)/((b.t-a.t)||1));break}}return s}
@@ -557,6 +559,10 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
      const hl=/* (the camp fire is no part of what went wrong: it burns on) */I.R.fireIdle?1:healAt(t)*(c.hush&&t>=c.hush[0]&&t<=c.hush[1]?.3:1);I.heal=hl;for(const e of I.emit){if(!e)continue;if(e.s1==null)e.s1=e.s;e.s=e.s1*hl}}}
    if(I.R.can)I.R.air=Math.max(0,Math.min(1,(p.y-.25)/1.1));   // (his parachute, as long as he is in the air)
    MD3.upd(I,t);if(c.noBox&&I.R.box)I.R.box.visible=false;if(!A.per&&!A.ani)morph(c,t);if(A.help)machine(c,t,p);else if(c.roll!=null&&I.R.wheels&&I.R.wr){const a=CF.posAt(c,c.roll),y=I.g.rotation.y,d=c.odo?odo(c,CF.ramp(c,t)):(p.x-a.x)*Math.cos(y)-(p.z-a.z)*Math.sin(y);if(t>=c.roll&&(c.rollT==null||t<c.rollT))I.R.wheels.forEach(w=>{w.rotation.z=-d/(I.R.wr*(I.g.scale.x||1))})}if(I.heal!=null&&I.anim&&I.anim.flick)I.anim.flick.intensity*=hl}
+  // (in the lift his feet are on the floor of its cabin, wherever that is just now)
+  for(const c of LFT){const A=c.A,S=A.sup,g=A.I.g,a=c.P[0],k=1-Math.min(1,Math.max(0,Math.hypot(g.position.x-a.x,g.position.z-a.z)-.05)/.7);if(k>0&&!(c.off&&t>=c.offT))g.position.y+=(S.I.g.position.y+(A.at[1]||0)+S.I.R.floorNow()*S.I.g.scale.y-g.position.y)*k}
+  // (under the curtain that came down on him there is only the curtain, and his feet)
+  for(const c of HDN){const S=[c.A.sup,c.A.over,...(c.A.riders||[])].find(S=>S&&S.I&&S.I.R&&S.I.R.hides);c.A.I.R.spine.visible=!S.I.R.hides()}
   // whoever is up on something that rocks or skids goes with it, tilt and all (the man on the slipping ladder)
   for(const c of RID){const A=c.A,S=A.sup,a=S.I.anim;const kf=c.off?Math.max(0,Math.min(1,1-(t-c.offT+.5)/.2)):1;if(!a||!(a.slip||a.shake)||!kf)continue;/* (he lets go of it as he jumps) */const m=S.I.model,g=A.I.g,sg=S.I.g,ya=g.rotation.y,sy=sg.rotation.y;
    TV.copy(g.position).sub(sg.position).applyAxisAngle(YUP,-sy).applyEuler(m.rotation).add(m.position).applyAxisAngle(YUP,sy).add(sg.position);g.position.lerp(TV,kf);
@@ -571,6 +577,8 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
   if(REACH)REACH.frame(t);
   // (everybody looks at what matters now: cine3d-eyes.js)
   if(EYES)EYES.frame(t);
+  // (and nobody's arm is in his own head, scarf or thobe: touch3d.js)
+  if(typeof TOUCH!=="undefined"){for(const c of PPS)if(c.A.I.g.visible)c.A.I.g.updateMatrixWorld(true);for(const c of PPS)if(c.A.I.g.visible)if(TOUCH.clear(c.A.I.R,PPS,c)>0&&REACH&&REACH.nudge)REACH.nudge(c,t)}
   if(ROPE.length)ropesAt(t)}
  /* a thing turned over, blown up, shrunk… (c.tf), turned into another (c.skin) or cut in two (c.cut): done to the whole of it, last of all */
  const TQ1=new T.Quaternion(),TQ2=new T.Quaternion(),XA=new T.Vector3(1,0,0),ZA=new T.Vector3(0,0,1),TO=V();
@@ -595,7 +603,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
   const C=R.spine.localToWorld(HV[0].set(0,Math.min(.34,1.02-hh/ps),hh>.45?.6:.47));C.x+=sn*(D2+.05);C.z+=cs*(D2+.05);
   const gy=g.rotation.y;VP.set(C.x-(cx*Math.cos(gy)+cz*Math.sin(gy)),C.y-hh-b.min.y*k,C.z-(cz*Math.cos(gy)-cx*Math.sin(gy)));
   const e=t<=h.t1?1:Math.max(0,1-(t-h.t1)/.16);if(e<=0||!R.aR||t<=h.t1&&!/^carry$/.test(R._ps||"carry"))return;
-  const un=W2>.62*ps,q=HV[1],n=HV[2];for(const s of[-1,1]){if(un){q.copy(C);q.x+=cs*s*.4*ps-sn*Math.min(.14,D2*.5);q.z+=-sn*s*.4*ps-cs*Math.min(.14,D2*.5);q.y-=hh+.012;n.set(0,-1,0)}else{q.copy(C);q.x+=cs*s*(W2+.012);q.z+=-sn*s*(W2+.012);q.y-=Math.min(.12*ps,hh*.3);n.set(s*cs,0,-s*sn)}PPL.armTo(R,s,q,n,null,e)}}
+  const un=W2>.62*ps,/* (under it, by the edge that is nearest to him) */bk=Math.max(Math.min(.14,D2*.5),D2-.5*ps),q=HV[1],n=HV[2];for(const s of[-1,1]){if(un){q.copy(C);q.x+=cs*s*.4*ps-sn*bk;q.z+=-sn*s*.4*ps-cs*bk;q.y-=hh+.012;n.set(0,-1,0)}else{q.copy(C);q.x+=cs*s*(W2+.012);q.z+=-sn*s*(W2+.012);q.y-=Math.min(.12*ps,hh*.3);n.set(s*cs,0,-s*sn)}PPL.armTo(R,s,q,n,null,e)}}
  const HLD=F.cues.filter(c=>c.held),GRB=F.cues.filter(c=>c.grab);
  /* a coat of paint that runs over the thing from one end to the other */
  const TIN=(F.tints||[]).map(q=>{const U={uTC:{value:new T.Color(q.col)},uTF:{value:-99},uTD:{value:new T.Vector3(1,0,0)}},g=q.A.I.g;g.traverse(o=>{if(!o.isMesh||o.userData.nt)return;const f=x=>{if(x.transparent&&x.opacity<.5||x.isShaderMaterial)return x;const y=x.clone(),b=x.onBeforeCompile,key=x.customProgramCacheKey&&x.customProgramCacheKey!==T.Material.prototype.customProgramCacheKey?x.customProgramCacheKey():"";y.userData=Object.assign({},x.userData,{keep:0});if(x.clippingPlanes)y.clippingPlanes=x.clippingPlanes;

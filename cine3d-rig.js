@@ -13,7 +13,7 @@ const ROPY=/حبل|حبال|سلك|كيبل|خيط|سلسل|جنزير|خرطو�
 const LIVE=A=>!!A&&(A.per||A.ani);
 /* what has a door of its own, and what is there to be eaten */
 const DOORS=/^(fridge|safe|oven|washer|microwave|elevator|cage|house|sedan|suv|pickup|bus|truck|taxi|police_car|tent|tunnel)$/,
- TASTY=/^(cake|food|bread|sweets|dates|egg|onion|rice_tray|donut|apple|orange|banana|watermelon|grapes|strawberry|lemon|pineapple|carrot|tomato|potato|cucumber|eggplant|corn|garlic|chili|burger|pizza|icecream|cheese|sandwich|samosa|kunafa|roast|mushroom)$/,
+ POT=/^(teapot|dallah|kettle|pot|cup|finjan|juice|milk|coffee|bottle|jerry|cooler|barrel|bucket|tank|sink|pool)$/,WHOLE=/^(?:كله|كلها|بلع|ابلع|ابلعه|ابلعها|swallow|whole)$/,TASTY=/^(cake|food|bread|sweets|dates|egg|onion|rice_tray|donut|apple|orange|banana|watermelon|grapes|strawberry|lemon|pineapple|carrot|tomato|potato|cucumber|eggplant|corn|garlic|chili|burger|pizza|icecream|cheese|sandwich|samosa|kunafa|roast|mushroom)$/,
  // («وحطيت برقر مكانها»: what stands there from now on)
  INSTEAD=/^[وف]?(?:ب|في)?(?:مكان|بدال|محل|عوض)(?:ه|ها|هم)$/,SKY=/^(moon|sun)$/;
 /* ============ READING: what is done to what ============ */
@@ -89,6 +89,7 @@ function grasp(o,x){const {N,at,e,vw,pron,W,ws,f,pick,quiet}=x,part=N.some(n=>n.
  {const n=STOWS.test(k)&&N.find(n=>n.it&&!n.A&&/^(in|with|to)$/.test(n.rel||"")&&holderK(n.it.label)),t=n&&(a&&a!=="hero"?a:pron&&x.pick&&(pick(/ها$/.test(vw)?"f":/هم$/.test(vw)?"p":"m",null)||{}).A||f);if(t&&t!=="hero"&&!LIVE(t)&&!veh(t)&&!t.sup&&!t.fresh){a=t;return set("bring","put",{b:holder(W,n.it),rel:"in"})}}
  if(byIt){if(B&&B.rel==="for"&&B.A&&B.A!=="hero"){o.k="swap";o.tgt=B.A;o.rel=null}return false}
  // ---- into his pocket, down his throat ----
+ if(a&&a!=="hero"&&/^(eat|drink)$/.test(k)&&POT.test(a.k)&&!said(POCK)&&!said(WHOLE))return set("sip","eat",{});
  if(a&&a!=="hero"&&(said(POCK)||/^(eat|drink)$/.test(k)||said(MOUTH)&&CARRY.test(k)))return set("pocket",/^(eat|drink)$/.test(k)||said(MOUTH)?"eat":"put",{rel:/^(eat|drink)$/.test(k)||said(MOUTH)?"mouth":null});
  // ---- himself: into it, onto it ----
  if(/^(insert|enter)$/.test(k)&&said(/^[وف]?(?:ب)?(?:يدي|ايدي|يديني|ذراعي|راسي|hand|arm|head)$/)){if(B&&B.A&&B.A!=="hero")o.tgt=B.A;return false}
@@ -577,7 +578,10 @@ function make(X,E){
   const hB=Math.max(B.fp.x1-B.fp.x0,B.fp.z1-B.fp.z0)/2,wA=A.fp.x1-A.fp.x0,dA=A.fp.z1-A.fp.z0,hA=A.fp.y1-A.fp.y0,k=Math.max(.36,Math.min(1,.86/Math.max(wA,dA),.9/hA)),s0=lastTf(cA).s,old=[B.x,B.z,cB.P,B.yaw];
   // (not where it stands yet: out of everybody's way until he sets it down)
 
-  let ok=false;const r=craft(op,oi,{p:"work",u:3.1,at:.35,hands:1,d:.25},(t,r)=>{const ta=r.ta,p=at(ta+.2),y0=yawAt(hc,ta+.3);let b=null;for(const da of[1.4,-1.4,1.7,-1.7,1.15,-1.15,2.1,-2.1,2.5,-2.5])for(const g of[.95,1.1,.8,1.25]){const a=y0+da,x=p.x+Math.sin(a)*(hB+g),z=p.z+Math.cos(a)*(hB+g);if(Math.abs(x)>9.2||z>3.3||z<-4||!W.posedFree(x,z,0,B.sl,[B,H]))continue;const q=Math.abs(da)*.3+Math.abs(g-.95)*2+(z<p.z-.2?(p.z-z)*.9:0);if(!b||q<b.q)b={q,x,z,da}}
+  let ok=false;const r=craft(op,oi,{p:"work",u:3.1,at:.35,hands:1,d:.25},(t,r)=>{const ta=r.ta,p=at(ta+.2),y0=yawAt(hc,ta+.3);let b=null;
+   // (a house stands behind him, its door at his side: we see it go in)
+   const HS=/^(house|castle|shop|building|garage)$/.test(B.k),hx=(B.fp.x1-B.fp.x0)/2,hz=(B.fp.z1-B.fp.z0)/2;if(HS)for(const sx of[1,-1])for(const g of[1.5,1.9,2.4,1.2])for(const gz of[.55,.9,1.3,.3]){const x=p.x+sx*g,z=p.z-hz-gz;if(Math.abs(x)>9.2||z<-4.4||!W.posedFree(x,z,0,B.sl,[B,H,A]))continue;const q=Math.abs(g-1.5)+Math.abs(gz-.55)*.6+Math.abs(x)*.05;if(!b||q<b.q){const d=Math.atan2(x-p.x,z+hz+.75-p.z)-y0;b={q,x,z,da:Math.atan2(Math.sin(d),Math.cos(d))}}}
+   if(!b)for(const da of[1.4,-1.4,1.7,-1.7,1.15,-1.15,2.1,-2.1,2.5,-2.5])for(const g of[.95,1.1,.8,1.25]){const a=y0+da,x=p.x+Math.sin(a)*(hB+g),z=p.z+Math.cos(a)*(hB+g);if(Math.abs(x)>9.2||z>3.3||z<-4||!W.posedFree(x,z,0,B.sl,[B,H]))continue;const q=Math.abs(da)*.3+Math.abs(g-.95)*2+(z<p.z-.2?(p.z-z)*.9:0);if(!b||q<b.q)b={q,x,z,da}}
    if(!b){const a=y0+1.6;b={x:p.x+Math.sin(a)*(hB+.6),z:p.z+Math.cos(a)*(hB+.6),da:1.6}}
    B.x=b.x;B.z=b.z;B.yaw=0;cB.P=[{t:0,x:b.x,z:b.z,y:0}];cB.hid=[[0,ta-.2]];bump();
    F.addFx("puff1",ta-.25,ta+1,{a:"world",p:[b.x,.35,b.z]},{col:0xffffff,s:1});F.snd(ta-.2,"pop");tk(cB,ta-.2,.01,{s:[.3,.3,.3]});tk(cB,ta-.18,.4,{s:[1,1,1]},"pop");
@@ -586,7 +590,10 @@ function make(X,E){
    F.works.push({c:hc,t0:ta+.3,t1:g0+2.02,k:"lift",kind:"lift",p:"lift",T:A,cp:[A.x,Math.min(1.2,hA*.5),A.z],it:null,good:true});
    rl.to(.5,q0[0],q0[1],q0[2]).hold(g0+.62);tk(cA,g0,.5,{s:s0.map(v=>v*k)});face(cA,g0+.62,A.yaw+b.da,.5);face(hc,g0+.62,yb,.5);
    for(let i=1;i<=5;i++){const q=P(y0+b.da*(i/5)*(i/5)*(3-2*i/5),Y);rl.to(.1,q[0],q[1],q[2]);cA.P[cA.P.length-1].ez=0}
-   rl.hold(g0+1.24).to(.3,b.x-A.x,Math.max(Y,B.fp.y1+.12)-(A.y||0),b.z-A.z).to(.42,b.x-A.x,Math.min(.3,B.fp.y1*.4)-(A.y||0),b.z-A.z);const tL=rl.t;tk(cA,g0+1.55,.4,{s:s0.map(v=>v*k*.62)});tk(cA,tL,.1,{s:[.02,.02,.02]});
+   rl.hold(g0+1.24);
+   // (into a house by its door; into a box or a sack from above)
+   if(/^(house|castle|shop|building|garage)$/.test(B.k)){const w=W.ext(b,Math.sin(B.yaw),Math.cos(B.yaw)),X0=b.x+Math.sin(B.yaw)*(w+.75)-A.x,Z0=b.z+Math.cos(B.yaw)*(w+.75)-A.z;rl.to(.55,X0,.95-(A.y||0),Z0,.3).to(.4,X0-Math.sin(B.yaw)*.55,.75-(A.y||0),Z0-Math.cos(B.yaw)*.55)}
+   else rl.to(.3,b.x-A.x,Math.max(Y,B.fp.y1+.12)-(A.y||0),b.z-A.z).to(.42,b.x-A.x,Math.min(.3,B.fp.y1*.4)-(A.y||0),b.z-A.z);const tL=rl.t;tk(cA,g0+1.55,.4,{s:s0.map(v=>v*k*.62)});tk(cA,tL,.1,{s:[.02,.02,.02]});
    squish(B,tL,-.1);F.snd(tL,"pop");F.addFx("sparkle",tL,tL+1.2,{a:"world",p:[b.x,B.fp.y1+.3,b.z]},{s:.9});F.pop(tL+.1,"دخل كله!",{a:"world",p:[b.x,B.fp.y1+1,b.z]},"#3ddc84");
    reshape(A,{s:[.02,.02,.02],rx:0,rz:0,y:0});A.yaw+=b.da;stay(A,b.x-A.x,Math.min(.3,B.fp.y1*.4),b.z-A.z);ok=true;return{te:tL+.5,more:[[b.x-hB,.1,b.z],[b.x+hB,B.fp.y1+.5,b.z]]}});
   if(!r&&!ok){[B.x,B.z,cB.P,B.yaw]=old;bump()}return r}
@@ -601,7 +608,10 @@ function make(X,E){
    for(const d of[.7,1.3])if(r.ta+d<t-.2){squish(B,r.ta+d,.06);F.snd(r.ta+d,"boom");F.addFx("debris",r.ta+d,r.ta+d+.8,{a:"world",p:M.slice()},{s:.4,col:0xd8d0c0})}
    A.x=M[0];A.y=0;A.z=M[2];A.yaw=0;cA.P=[{t:0,x:M[0],y:M[1],z:M[2]}];cA.hid=[[0,t]];bump();
    (cA.engs=cA.engs||[]).push([t-.1,t+1.2,[B,H]]);(hc.engs=hc.engs||[]).push([t-.1,t+1.2,[A]]);(cB.engs=cB.engs||[]).push([t-.1,t+1.2,[A]]);
-   tk(cA,t-.02,.01,{s:s0.map(v=>v*.35)});tk(cA,t,.4,{s:s0},"pop");const rl=rail([A],t);rl.to(.34,(L.x-M[0])*.35,.75,(L.z-M[2])*.35+.1).to(.46,L.x-M[0],-M[1],L.z-M[2],.8);const tL=rl.t;stay(A,L.x-M[0],0,L.z-M[2]);A.y=0;
+   tk(cA,t-.02,.01,{s:s0.map(v=>v*.35)});tk(cA,t,.4,{s:s0},"pop");const rl=rail([A],t);
+   // (he stands before the mouth it comes out of: it goes round him, on the side it will land)
+   {const vx=L.x-M[0],vz=L.z-M[2],u=Math.max(0,Math.min(1,((p.x-M[0])*vx+(p.z-M[2])*vz)/(vx*vx+vz*vz||1)));if(hyp(M[0]+vx*u-p.x,M[2]+vz*u-p.z)<rw+.75){const nx=-vz,nz=vx,l=hyp(nx,nz)||1,s=(nx*(M[0]+vx*u-p.x)+nz*(M[2]+vz*u-p.z))>=0?1:-1,o=rw+.95,ax=nx/l*s*o,az=nz/l*s*o;rl.to(.24,ax,.25,az).to(.24,p.x+ax-M[0],.1,p.z+az-M[2]).to(.38,vx,-M[1],vz,.35)}
+    else rl.to(.34,vx*.35,.75,vz*.35+.1).to(.46,vx,-M[1],vz,.8)}const tL=rl.t;stay(A,L.x-M[0],0,L.z-M[2]);A.y=0;
    squish(A,tL,.14);F.snd(t,"pop");F.snd(tL,"boom");F.addFx("sparkle",t,t+1.1,{a:"world",p:M.slice()},{s:.9});F.addFx("puff1",tL-.03,tL+.7,{a:"world",p:[L.x,.1,L.z]},{col:0xffffff,s:.6});F.pop(t+.12,"طلعت!",{a:"world",p:[M[0],M[1]+1.1,M[2]]},"#3ddc84");
    return{te:tL+.7,more:[[L.x-rw,0,L.z],[L.x+rw,h,L.z],M]}});
   if(!r){[A.x,A.y,A.z,cA.P,cA.hid]=old;bump()}return r}
@@ -693,6 +703,8 @@ function make(X,E){
  function munch(op,oi){const A=op.a,c=cq(A);if(!c)return false;const b=W.box(A),n=5,o=lastTf(c).s||[1,1,1],s0=Array.isArray(o)?o:[o,o,o];return craft(op,oi,{m:"near",p:"eat",u:.5+n*.62,d:.55,at:.5},(t,r)=>{const p=ctr(A),side=sgn(at(r.ta).x-A.x);for(let i=1;i<=n;i++){const u=t+(i-1)*.62,k=i===n?.02:1-i*.2;tk(c,u,.09,{s:[s0[0]*(k+.08),s0[1]*Math.max(.02,k-.06),s0[2]*(k+.08)]},"out");tk(c,u+.09,.14,{s:[s0[0]*k,s0[1]*k,s0[2]*k]},"pop");F.addFx("dust",u,u+.7,{a:"world",p:[p[0]+side*b.hx*.6*k,b.y0+(b.y1-b.y0)*.6*k,b.z+b.hz*.5*k]},{col:A.o&&/cake|donut|icecream|sweets/.test(A.k)?0xffc4dc:0xe8c078,s:.7});F.snd(u,i%2?"snap":"pop");if(i<n)F.pop(u+.02,["هم هم!","همممم!","يمي يمي!","كمان لقمة!"][i-1],{a:"head",c:hc,dy:.8+(i%2)*.35},["#3ddc84","#ffe14d"][i%2])}
    const te=t+n*.62;load(A).forEach(q=>{const d=cq(q);q.gone1=1;d.hush=[t+.1,1e9];(d.engs=d.engs||[]).push([r.t0,1e9,[H]]);if(q!==A)tk(d,te-.5,.2,{s:[.02,.02,.02]});reshape(q,{s:[.02,.02,.02],rx:0,rz:0,y:0})});F.addFx("sparkle",te-.1,te+1.1,{a:"world",p:[p[0],b.y0+.3,p[2]]},{s:1.1});F.pop(te+.05,"تكررريع!",{a:"head",c:hc,dy:1.1},"#ffe14d");F.snd(te+.05,"oops");return{te:te+.8}})}
  /* ============ «حطها في جيبي», «ابلعها»: small it gets, and in it goes ============ */
+ // ---- a sip of it: a ladle to his lips, a slurp, and a face. The pot stays where it stands ----
+ function sip(op,oi){const A=op.a;if(!A||!cq(A)||LIVE(A))return false;return craft(op,oi,{m:"near",p:"eat",u:2,d:.5,at:.6},(t,r)=>{const b=W.box(A),m=[b.x,b.y1,b.z];[0,.55].forEach((d,i)=>{F.addFx("bubbles",t+d,t+d+.6,{a:"head",c:hc},{s:.22,col:0xc98a4a});F.snd(t+d,"pop");F.pop(t+d,["سلوووورب!","همممم…"][i],{a:"head",c:hc,dy:.85+i*.3},["#ffe14d","#3ddc84"][i])});squish(A,t-.2,.05);F.addFx("puff1",t-.1,t+.9,{a:"world",p:m},{col:0xffffff,s:.45});return{te:t+1.5,more:[[b.x-b.hx,b.y0,b.z],[b.x+b.hx,b.y1,b.z]]}})}
  function pocket(op,oi){const A=op.a;if(!A||hero(A)||!cq(A))return false;const eat=op.rel==="mouth",cA=cq(A),p0=at(X.t);if(p0.y>.06)return false;if(eat&&TASTY.test(A.sk||A.k)&&!LIVE(A)&&munch(op,oi))return true;const no=[],V={m:"near",p:eat?"eat":"give",h:"R",d:.9,u:1};
   const r=best(5,v=>{let pl=null;for(let i=0;i<=v;i++){pl=place(H,A,V,{x:p0.x,z:p0.z},no);if(!pl)return null;no.push(pl)}no.length=0;const t0=X.t;free(t0);const ta=goTo(H,hc,t0,pl,false);if(ta==null)return null;if(A.per&&A.sup)return null;unseat(A,ta+.3);pose(hc,ta+.05,eat?"cheer":"give",1);const L=load(A),rl=rail(L,ta+.5),p=at(ta+.3),yw=yawAt(hc,ta+.3),yy=eat?big(H)*.84:big(H)*.36;
    L.forEach(B=>{const c=cq(B);tk(c,ta+.3,.65,{s:[.22,.22,.22]});tk(c,ta+1.2,.4,{s:[.05,.05,.05]},"in");(c.engs=c.engs||[]).push([ta,1e9,[H]])});hc.engs=(hc.engs||[]).concat([[ta,1e9,L]]);rl.hold(ta+1);rl.to(.55,p.x+Math.sin(yw)*(eat?.35:.3)-A.x,yy-(A.y||0),p.z+Math.cos(yw)*(eat?.35:.3)-A.z,.9);const ti=rl.t;L.forEach(B=>{const c=cq(B);tk(c,ti,.05,{s:[.001,.001,.001]})});pose(hc,ti-.05,eat?"eat":"put",1);const te=ti+(eat?1.3:.8);pose(hc,te-.1,"stand");return{bad:clean([hc],t0,te),dear:v*.02,t0,ta,ti,te,L}});
@@ -960,7 +972,7 @@ if(D<.9)return false;const e={x:b.x-s*(b.hx+1.25),z:b.z+.25},ST0=W.actSl(H.I,"ru
  function effect(op,oi){const A=op.a&&!hero(op.a)?op.a:null,b=A?W.box(A):null,t0=X.t,t=t0+.5,k=op.fx||"sparkle",sky=/^(rain|sand|leaves|whirl)$/.test(k),p=A?[b.x,sky?b.y1+2.4:Math.max(.3,b.y1*.55),b.z+(/^(fire|smoke|steam)$/.test(k)?0:b.hz*.5)]:[at(t0).x,sky?5.6:3.9,at(t0).z];free(t0);pose(hc,t0+.15,"look",1);
   if(/^(burst|fireworks|debris)$/.test(k)){for(let i=0;i<3;i++)F.addFx(k,t+i*.4,t+i*.4+1.4,{a:"world",p:[p[0]+(i-1)*.8,p[1]+(i%2)*.7,p[2]]},{s:1.4});F.snd(t,"boom");F.shk.push([t,.2,.4]);if(A)squish(A,t,.16)}else for(let i=0;i<(sky?3:2);i++)F.addFx(k,t+i*.12,t+2.8,{a:"world",p:[p[0]+(i-.5)*(A?b.hx*.8:1),p[1],p[2]]},{s:sky?1.7:1.3});
   F.snd(t,/^(fire|steam|smoke|whirl|sand)$/.test(k)?"whoosh":/^(rain|bubbles|foam|splash)$/.test(k)?"water":"pop");if(op.say)F.pop(t+.2,op.say,{a:"world",p:[p[0],p[1]+1.2,p[2]]},"#ffe14d");const te=t+2.4,P=[];if(A)legs(A,0,0,P);else tall(hc,t0,te,P);P.push([p[0],Math.min(7,p[1]+1),p[2]]);still(P,t0,te+.3,cl(yaw0*.3,-18,18),10,A?[A]:[H],[],A?[A]:[H],1.08);F.shots[F.shots.length-1].key=[t0+.3,te];pose(hc,te,"stand");result(A||f,te,oi);X.t=te+.3;return true}
- const DO={over,unveil:(op,oi)=>COVER(op.a)?unveil(op,oi):raise(op,oi),fit:(op,oi)=>{const A=spare();return A?fit(Object.assign({},op,{b:A}),oi):false},chase,pluck,smother,lid,strew,rehang,ropeup,perch,pack,fish,mount,effect,appear,act,heft,works,into,tie,tow,drag,bring,toss,shove,pocket,size,flip,split,colour,vanish,become,dup,level,raise,voyage,shut,soar,moor};
+ const DO={over,sip,unveil:(op,oi)=>COVER(op.a)?unveil(op,oi):raise(op,oi),fit:(op,oi)=>{const A=spare();return A?fit(Object.assign({},op,{b:A}),oi):false},chase,pluck,smother,lid,strew,rehang,ropeup,perch,pack,fish,mount,effect,appear,act,heft,works,into,tie,tow,drag,bring,toss,shove,pocket,size,flip,split,colour,vanish,become,dup,level,raise,voyage,shut,soar,moor};
  if(typeof CT!=="undefined")Object.assign(DO,CT.make({X,E,P0:{face,pose,walk,holdP,lastP,posAt,yawAt},place,goTo,clean,best,contact,free,result,reshape,lastTf,tk,squish,boom,way,cq,at,col,dbg,bump,loosen,settled,W,F,H,hc,f,win,ops,opt,yaw0}));
  if(typeof LURE!=="undefined")Object.assign(DO,LURE.make({X,E,P0:{face,pose,walk,holdP,lastP,posAt,yawAt},goTo,clean,best,free,result,squish,cq,at,dbg,bump,W,F,H,hc,f,win,ops,yaw0}));
  return{step(op,oi){for(const k of["a","b","tgt","tgt2"])if(op[k]&&op[k].under)op[k]=op[k].under;if(op.a&&op.a===op.b)return false;const t0=X.t,l=F.caps[F.caps.length-1];if(!(l&&l.txt===op.cap&&op.cap))F.caps.push({t0,t1:0,txt:op.cap||"",ic:op.it&&!op.it.quiet?op.it.id:null});if(!DO[op.rig]||!DO[op.rig](op,oi))return false;F.caps[F.caps.length-1].t1=X.t;X.prev=op;return true}}}
