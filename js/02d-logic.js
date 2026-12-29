@@ -225,4 +225,4 @@ function line(sc,items,text,r,h){h=h||0;const it=r.it,n=it?String(it.n||it.label
  if(r.oc==="saved")return cut(fill(pick(L[r.rs==="improv"||r.rs==="hands"?r.rs:"full"]),v));
  if(win){const a=r.rs==="improv"||r.rs==="hands"||r.rs==="self"?fill(pick(L[r.rs]),v):r.rs==="late"?"على آخر ثانية انحلّت":W.d&&r.rs!=="mix"?v.d:"انحلّت"+(it&&r.rs!=="mix"?" بـ«"+n+"»":"");return cut(it&&r.rs!=="hands"?a.replace(/[!…]+$/,"")+"… "+fill(P[r.gag][(h>>>6)%P[r.gag].length],v):a)}
  return cut(fill(pick(L[r.rs]||L.wrong),v))}
-return{I,CAN,of,has,can,gag,fail,judge,line,key}})();
+return{I,CAN,of,has,can,gag,fail,judge,line,key,DID}})();

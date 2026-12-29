@@ -1,0 +1,685 @@
+# crowd.saved
+كفو والله!|Now that's a man!
+يا بطل!|You champ!
+فزعة ولا أحلى!|Best rescue ever!
+الله يعطيك العافية!|God bless your hands!
+ما قصّرت!|You came through!
+عشاك عندنا الليلة!|Dinner's on us tonight!
+هذا ولدنا!|That's our boy!
+من وين تعلمتها؟!|Where'd you learn that?!
+علّمنا الطريقة!|Teach us how!
+صوّرتها كلها!|I filmed all of it!
+رفعت راسنا!|You made us proud!
+خلاص، أنت العمدة!|That's it, you're the mayor!
+أزوّجك بنتي!|You can marry my daughter!
+والله طلعت تفهم!|Turns out you're smart!
+كنت شاك فيك، آسف!|I doubted you. Sorry!
+تعال حل مشاكلي!|Come fix my problems next!
+عطوه قهوة!|Get this man a coffee!
+ذيب يا ذيب!|What a wolf!
+أول مرة شي يضبط هنا!|Something worked here, for once!
+رقمك لو سمحت!|Can I get your number?
+الله لا يحرمنا منك!|Don't you ever leave us!
+يا سلام عليك!|You're wonderful!
+ارتحنا!|What a relief!
+قلت لكم هو يقدر!|I told you he could!
+دموعي نزلت!|I'm tearing up!
+نظيفة نظيفة!|Clean as a whistle!
+بسرعة كذا؟!|That fast?!
+من اليوم أنت أخوي!|You're my brother now!
+قدّها وقدود!|You were born for this!
+خلّصنا بدري!|We're done early!
+يستاهل حبّة راس!|He's earned a kiss on the head!
+معلّم والله!|You're a pro!
+وش اسمك يا بطل؟|What's your name, hero?
+يا حظ أهلك فيك!|Lucky family you have!
+الحين أقدر أتنفّس!|Now I can breathe!
+سجّلوا اسمه!|Write his name down!
+أحسن من المختص!|Better than the pros!
+ما صدّقت عيوني!|I can't believe my eyes!
+اليوم نحتفل!|Tonight we party!
+لا تروح، اجلس معنا!|Don't go, sit with us!
+هيبة!|Pure class!
+حلال عليك التصفيق!|You earned that applause!
+فكّيتنا!|You saved our skins!
+ياخي أنت كنز!|You're a treasure!
+من غيرك ضعنا!|We'd be lost without you!
+وأخيراً أحد فاهم!|Finally, someone with a clue!
+بحكيها لعيالي!|I'll tell my kids about this!
+مخّك ينوزن بذهب!|That brain is worth gold!
+تسلم يمينك!|Bless that right hand!
+واليسار بعد!|And the left one too!
+كأن ما صار شي!|Like nothing ever happened!
+الله الله الله!|Wow, wow, wow!
+إنجاز وطني!|A national achievement!
+عطوه كرسي يرتاح!|Get him a chair, he's earned it!
+بسمّي ولدي عليك!|I'm naming my son after you!
+أشهد إنك رجّال!|I swear, you're the real deal!
+يا زينها من نهاية!|What a lovely ending!
+أنا أول من آمن فيه!|I believed in him first!
+مرّ علينا كل يوم!|Drop by every day!
+ها، وش قلت لكم!|See? What did I say!
+خلاص، نمشي وراك!|Lead on, we'll follow!
+درجة كاملة!|Full marks!
+ولا غلطة!|Not one mistake!
+ضبطت يا جماعة!|It worked, everyone!
+يا رب مشاكلنا كلها كذا!|May all problems end like this!
+المجد لك!|All glory to you!
+كلنا مديونين لك!|We all owe you one!
+والله ارتفع ضغطي ونزل!|My blood pressure's back down!
+خذ راحتك، البيت بيتك!|Make yourself at home!
+عاش من شافك!|You're a sight for sore eyes!
+يا قوي!|You powerhouse!
+أسرع من التوصيل!|Faster than delivery!
+هذا اللي ينقال له حل!|Now THAT is a solution!
+كان لازم نناديك من أول!|Should've called you first!
+ابتسم للصورة!|Smile for the picture!
+برافو عليك!|Bravo!
+حتى جدّي ما يسويها!|Even Grandpa couldn't do that!
+تستاهل كيكة!|You deserve a cake!
+مشكور يا غالي!|Thank you, my friend!
+وش هالروعة؟!|How brilliant is that?!
+أبي مثله في كل بيت!|Every home needs one of him!
+رجعت لنا الحياة!|We're back in business!
+# crowd.absurd_win
+تمشّي الحال!|It'll do!
+معقولة؟!|Seriously?!
+أهم شي انحلّت!|At least it's fixed!
+لا تلمسونها!|Nobody touch it!
+شكلها يخوّف!|It looks scary!
+بس لا تهب ريح!|Just pray for no wind!
+كم بتصمد؟|How long will that hold?
+أنا ما أضمنها!|I'm not vouching for it!
+غريبة بس شغّالة!|Weird, but it works!
+والله ما فهمت شي!|I didn't get any of that!
+صفّقوا وبس!|Just clap!
+لا تتنفّس جنبها!|Don't breathe near it!
+وش هالاختراع؟!|What is this invention?!
+نص الشغل تمام!|Half of it is great!
+قول الحمد لله واسكت!|Count your blessings, hush!
+الفنان ما يشرح!|Artists don't explain!
+هذي ما تتصلّح مرتين!|You can't fix that twice!
+من سمح بهذا؟!|Who approved this?!
+حلوة من بعيد!|Looks nice from far away!
+ما أبي أعرف كيف!|I don't want to know how!
+يعني كذا خلاص؟|So that's it, then?
+ماسكة بالبركة!|It's held by blessings!
+أحسن من ولا شي!|Better than nothing!
+خلّوه يوقّع تعهّد!|Make him sign a waiver!
+بكرة نجيب واحد يصلّح الترقيعة!|Tomorrow we fix the fix!
+طيب… شكراً؟|Okay... thanks?
+لا تقول لأبوي!|Don't tell my dad!
+بنسكت عنها!|We'll keep quiet about it!
+فيها إبداع والله!|There's creativity in it!
+وش سوّى بالضبط؟|What did he do, exactly?
+تجريدي! فن تجريدي!|Abstract! It's abstract art!
+أعطيها يومين!|I give it two days!
+أنا أعطيها ساعة!|I give it an hour!
+ممكن أصوّرها قبل تخرب؟|Can I film it before it breaks?
+عيني ترف منها!|It's making my eye twitch!
+يا جماعة نعتبرها انحلّت!|Let's just call it solved!
+أول مرة أشوف كذا!|Never seen that before!
+وآخر مرة إن شاء الله!|And hopefully never again!
+ماشي، ماشي، ماشي!|Fine, fine, fine!
+اللي يشتغل لا تلمسه!|If it works, leave it!
+حل شعبي أصيل!|A true folk remedy!
+جدتي تسوي أحسن!|Grandma does it better!
+مين بيشرحها للضيوف؟|Who'll explain it to the guests?
+نجحت؟ نجحت! نروح؟|It worked? Great! Can we go?
+لو سألوني، ما شفت شي!|If they ask, I saw nothing!
+لها شخصية!|It has character!
+قلبي ما ارتاح لها!|My heart's not at ease!
+يلا نبعد شوي!|Let's back up a little!
+ما ودّي أعطس!|I'm scared to sneeze!
+سامحينا يا هندسة!|Forgive us, engineering!
+مؤقت دائم!|Permanently temporary!
+فيها ثغرات بس مشت!|It has holes, but it runs!
+أنا بنام بعيد عنها!|I'm sleeping far from that!
+اكتبوا عليها: لا تلمس!|Put a "do not touch" sign on it!
+والله عجيب أمرك!|You're a strange one!
+طيب وهذا الصوت طبيعي؟|Is that sound normal?
+خلّها تحت المراقبة!|Keep an eye on it!
+من برّا الله الله!|From outside, wow!
+الرجّال فنان ومجنون!|He's an artist and a madman!
+ضحكت بس احترمتك!|I laughed, but I respect you!
+لا أحد يسحب شي!|Nobody pull anything!
+انتصرنا… صح؟|We won... right?
+بمشي قبل لا تطيح!|I'm leaving before it falls!
+توكّلنا على الله!|It's in God's hands now!
+هذا أقصى طموحنا!|That's all we hoped for!
+تنفع للطوارئ بس!|Emergency use only!
+كذا نسمّيها حديثة!|Let's call it modern!
+سجّلوا التاريخ والوقت!|Note the date and time!
+أبيها كذا في بيتي! لا أمزح!|I want one! Just kidding!
+من قال لازم تكون حلوة؟|Who said it has to be pretty?
+ما شاء الله… أظن!|Well done... I think!
+كنت خايف وصرت خايف أكثر!|I was scared. Now I'm more scared!
+الله يستر من بكرة!|Heaven help us tomorrow!
+تحفة! حطّوها بمتحف!|A masterpiece! Put it in a museum!
+طلعت بلاش!|At least it was free!
+يا رب ما تمطر!|Please don't rain!
+حلّك يحتاج حل!|Your fix needs fixing!
+نقفل الموضوع بسرعة!|Quick, change the subject!
+شغل ليلة وحدة!|Good for one night only!
+بشهد لك، بس مو كتابي!|I'll vouch, but not in writing!
+الحين كلنا شركاء بالجريمة!|Now we're all in on it!
+# crowd.chaotic_fail
+خربتها!|You ruined it!
+الحقوا!|Somebody help!
+وش سويت؟!|What did you do?!
+كنا بخير بدونك!|We were fine without you!
+من ناداك أصلاً؟!|Who even called you?!
+رجّعوه البيت!|Take him home!
+كان أحسن تجلس!|You should've sat down!
+لا تساعد مرة ثانية!|Never help again!
+راحت السالفة!|Well, that's that!
+يا خسارة!|What a shame!
+وقّف! وقّف!|Stop! Stop!
+هذا حلّك؟!|THAT was your solution?!
+قلت لك لا!|I said no!
+ياخي ارحمنا!|Have mercy on us!
+من يدفع الحين؟!|Who's paying for this?!
+أنا طالع!|I'm out of here!
+ما بقى شي نخرّبه!|There's nothing left to ruin!
+اتصلوا على أحد فاهم!|Call someone competent!
+بكيت والله!|I'm actually crying!
+كان عندي أمل!|I had hope!
+الأمل مات!|Hope is dead!
+قولوا إنه مقلب!|Tell me this is a prank!
+وين الكاميرا الخفية؟|Where's the hidden camera?
+عطني إياها أنا!|Give it here, let me!
+يا جماعة نهرب؟|Should we run?
+أمي بتذبحني!|Mom's going to kill me!
+يا رجّال وش دخل هذا؟!|How is that even related?!
+صار الوضع أسوأ!|It got worse!
+كيف صار أسوأ؟!|How did it get worse?!
+خلاص، نبيع البيت!|That's it, we're selling the house!
+نصيحة: غيّر مجالك!|Advice: change careers!
+أغمض عيوني وأفتحها!|I'll blink and it'll be gone!
+لسا موجودة!|Still there!
+كنت أحسبك فاهم!|I thought you knew things!
+لا تكلّمني!|Don't talk to me!
+يا حرام المجهود!|All that effort, wasted!
+خطأ من البداية!|Wrong from the start!
+حتى الأطفال أفهم!|Kids know better!
+راح شبابي!|There goes my youth!
+احذفوا المقطع!|Delete the video!
+لا، انشروه!|No, post it!
+يا فشلتنا!|How embarrassing!
+وجهي وين أودّيه؟|Where do I hide my face?
+الله يصبّرنا!|Give us patience!
+أعطوه صفر!|Give him a zero!
+كثير عليه الصفر!|Zero's too generous!
+أنا وش جابني هنا؟|Why did I even come here?
+بنحكيها بالعزايا!|We'll tell this one at wakes!
+يا ليتني نمت!|I should've stayed in bed!
+لا تطالعني كذا!|Don't look at me like that!
+مو أنا اللي ناديته!|I'm not the one who called him!
+كلها دقيقة وخرّبها!|One minute, and he wrecked it!
+كنت بسويها أنا!|I was about to do it myself!
+أحد يغطّي عيوني!|Somebody cover my eyes!
+وراك ما سألت؟!|Why didn't you ask?!
+فكرتك تحتاج فكرة!|Your idea needs an idea!
+يلا، من جديد!|Okay, from the top!
+خلّوها على ربي!|Leave it to God now!
+شيلوا الأغراض منه!|Take his things away!
+هذا اسمه تخريب!|That's called vandalism!
+ما ألومك، ألوم من صدّقك!|I blame whoever believed you!
+بحط عليك تقييم نجمة!|One star review coming up!
+نص نجمة!|Half a star!
+وقسم بالله كنت ساكت!|And I was being so polite!
+رجّع لنا المصيبة الأولى!|Give us back the old disaster!
+كانت أحلى قبل!|It was nicer before!
+يا جماعة نقول إنها قديمة؟|Can we say it was always like that?
+لا أحد يقول لصاحب المكان!|Nobody tell the owner!
+حسبي الله على الخطة!|Curse that plan!
+يا أخي اقرأ التعليمات!|Read the instructions, man!
+عندي صداع!|I've got a headache!
+من اليوم ممنوع تفزع!|You're banned from helping!
+أحتاج أجلس!|I need to sit down!
+ضاعت علينا!|We've lost it!
+ما هقيتها منك!|I expected better of you!
+يا قلبي لا تحزن!|Be strong, my heart!
+كله منك!|This is all on you!
+طيب والحين؟!|Okay, now what?!
+ودّي أصيح!|I want to scream!
+خلّيني أصيح عنك!|Let me scream for you!
+اعترف، أول مرة تسويها!|Admit it, that's your first time!
+وش كنت تتوقع؟!|What did you expect?!
+# crowd.backfire
+هههههه تستاهل!|Hahaha, serves you right!
+ارتدّت عليك!|It came right back at you!
+الله لا يضرّك!|Are you okay, buddy?!
+بيدك سويتها!|You did that to yourself!
+يا مسكين!|You poor thing!
+وش سوّيت بنفسك؟!|What did you do to yourself?!
+أساعدك ولا أصوّرك؟|Should I help or film?
+صوّرتك، آسف!|I filmed it, sorry!
+اجلس، اجلس!|Sit down, sit down!
+جيبوا له موية!|Get him some water!
+انقلبت عليه!|It turned on him!
+جاب الضرر لنفسه!|He brought it on himself!
+لا أحد يضحك! ههههه!|Nobody laugh! Hahaha!
+أنت المصيبة الحين!|You're the disaster now!
+مين يفزع لك أنت؟|And who's going to save you?
+يا رجّال انتبه!|Watch yourself, man!
+كم أصبع تشوف؟|How many fingers do you see?
+هذا جزاء العجلة!|That's what you get for rushing!
+راسك طيّب؟|Is your head all right?
+سلامات يا بطل!|Get well soon, hero!
+رجعت له!|Straight back to him!
+يا ويلك من أمك!|Wait till your mom sees you!
+حفر الحفرة وطاح فيها!|He dug it and fell right in!
+ياخي لا تتحرك!|Just don't move, please!
+أحسن مقطع بحياتي!|Best clip of my life!
+عيد الحركة!|Do it again!
+لا تعيدها!|Do NOT do it again!
+كان لازم تلبس خوذة!|You needed a helmet!
+طلعت هي أذكى منه!|It outsmarted him!
+هههه بطني!|Haha, my stomach hurts!
+اتصلوا بأهله!|Call his family!
+أهله يضحكون معنا!|His family's laughing with us!
+من الفايز؟ مو أنت!|Who won? Not you!
+خصمك كان أنت!|You were your own rival!
+عدوّ نفسه!|His own worst enemy!
+يا زينك وأنت متوهّق!|You're adorable in trouble!
+خلّوه يرتاح شوي!|Let him rest a bit!
+نقولها لأحفادك!|Your grandkids will hear this!
+جت في راسه!|Right in the head!
+هونها وتهون!|Take it easy, it'll pass!
+كنا نحتاج حل، احتجنا إسعاف!|We needed a fix, not a medic!
+لا تلمس شي ثاني!|Don't touch anything else!
+قف مكانك!|Stay right there!
+الله يهديك بس!|Oh, you silly man!
+يا جماعة ساعدوه!|Come on, help him!
+بعد ما أضحك!|After I finish laughing!
+انكتبت لك!|That one had your name on it!
+تعوّرت؟ شكلها عوّرت!|Did it hurt? It looked like it!
+تحب ننادي لك فزعة؟|Shall we call you a rescuer?
+أول ضحية: هو!|First victim: him!
+وآخر ضحية إن شاء الله!|Last one too, hopefully!
+كملت معك!|And that tops off your day!
+يا حظك المايل!|You and your crooked luck!
+شكلك صرت ميم!|I think you're a meme now!
+من يومك كذا؟|Have you always been like this?
+لعبتها على نفسك!|You played yourself!
+ما فيه أحد يلومنا لو ضحكنا!|Nobody can blame us for laughing!
+خذ نفس عميق!|Take a deep breath!
+لا تعطس الحين!|Don't sneeze now!
+أنت وش مشكلتك؟!|What is wrong with you?!
+كيف قدرت؟!|How did you even manage that?!
+موهبة والله!|That takes talent!
+موهبة في الغلط!|A talent for mistakes!
+كنت بحذّرك، بس فضولي!|I'd have warned you, but I was curious!
+تبي منديل؟|Need a tissue?
+تبي حضن؟|Need a hug?
+قلت لك من البداية!|I told you from the start!
+ما قلت له!|I never told him!
+خلّيه يتعلّم!|Let him learn!
+يتعلّم؟ مستحيل!|Learn? Never!
+الله يستر على خطته الجاية!|Heaven help his next plan!
+أنا بخير، شكراً لسؤالكم!|I'm fine, thanks for asking!
+وش بقى ما جرّبته بنفسك؟|What haven't you done to yourself?
+لحظة، بمسح دموعي!|Wait, let me wipe my tears!
+الحمد لله على السلامة!|Glad you made it!
+يا رب صبّره علينا!|Give him patience with us!
+هذي نهاية الشطارة!|That's where clever gets you!
+كأنها فاهمته!|It's like it knew him!
+ناداها وجته!|He asked for it!
+اللي ما يعرف الصقر يشويه!|Know your tools, buddy!
+اضحك، الدنيا ما تسوى!|Laugh, life's too short!
+وقفة عزّ لخطته!|A salute to his plan!
+# crowd.oh
+يا ويلي!|Oh no!
+وش صار؟!|What happened?!
+يا ساتر!|Heaven help us!
+الحقونا!|Help us!
+لا لا لا!|No no no!
+راحت علينا!|We're done for!
+لاااا مو الحين!|Nooo, not now!
+من يعرف يتصرف؟!|Does anyone know what to do?!
+أحد يسوي شي!|Somebody do something!
+بسرعة، أحد يفزع!|Quick, somebody help!
+كنت أدري!|I knew it!
+حسّيت من الصبح!|I felt it all morning!
+يا جماعة هدوء!|Everybody calm down!
+لا تقولون لأحد!|Don't tell anyone!
+أنا ما لمست شي!|I didn't touch anything!
+والله مو أنا!|I swear it wasn't me!
+كل يوم مصيبة!|Every day, a new disaster!
+وين الفزّاعين؟!|Where are the helpers?!
+معقولة هذا؟!|Is this for real?!
+يا فضيحتنا!|We'll never live this down!
+الحين؟! من جد؟!|Now?! Seriously?!
+توقيتها ممتاز!|Perfect timing!
+من وين جتنا هذي؟!|Where did that come from?!
+عندنا مشكلة!|We have a problem!
+مشكلة كبيرة!|A BIG problem!
+وش نسوي؟!|What do we do?!
+لا أحد يتحرك!|Nobody move!
+كلكم تحركوا!|Everybody move!
+يا قلبي!|My poor heart!
+أمسكوني!|Hold me back!
+طلعوني من هنا!|Get me out of here!
+ما أبي أشوف!|I can't look!
+شفتوا اللي شفته؟!|Did you see what I saw?!
+قولوا إني أحلم!|Tell me I'm dreaming!
+اقرصوني!|Pinch me!
+يا رب سترك!|God help us!
+وش هاليوم؟!|What a day!
+كملت!|That's all we needed!
+كانت ناقصة!|As if we needed more!
+عين! أكيد عين!|We've been jinxed!
+أحد يتصل بأحد!|Somebody call somebody!
+يا ناس الحقوا علينا!|People, come quick!
+كنا مبسوطين قبل دقيقة!|We were happy a minute ago!
+يا وجع راسي!|Oh, my head!
+وش الحل؟!|What's the fix?!
+ما فيه حل!|There is no fix!
+إلا فيه حل!|There has to be a fix!
+مين المسؤول هنا؟!|Who's in charge here?!
+مو شغلي!|Not my job!
+خلاص بصيح!|I'm going to cry!
+صوّر، صوّر!|Film it, film it!
+خرب كل شي!|Everything's ruined!
+يا الله صباح خير!|And good morning to us!
+بدينا!|Here we go!
+وقف قلبي!|My heart stopped!
+نبي فزعة!|We need a hero!
+رحنا فيها!|We're toast!
+لا تطالعوني!|Don't look at me!
+هذا اللي خفت منه!|I was afraid of this!
+قلت لكم بيصير كذا!|I told you this would happen!
+وش السالفة؟!|What's going on?!
+هاتوا أي شي!|Bring something, anything!
+مدري وش أقول!|I have no words!
+يا هووو! أحد!|Hellooo! Anybody!
+يا أهل الفزعة!|Calling all heroes!
+خسرنا الجولة!|We lost this one!
+وأنا اللي قلت يوم هادي!|And I said it'd be a quiet day!
+ليش كذا يا دنيا!|Why, world, why!
+انتبهوا! انتبهوا!|Watch out! Watch out!
+ابعدوا شوي!|Step back a bit!
+خلّوني أفكّر!|Let me think!
+ما يصير كذا!|This can't be happening!
+ليه دايم معنا؟!|Why is it always us?!
+يا جماعة ما تضحّك!|It's not funny, people!
+إلا تضحّك شوي!|It's a little funny!
+لمّوا الأطفال!|Grab the kids!
+وين أروح الحين؟!|Where do I go now?!
+يا سوادها من ساعة!|What a dark hour!
+أبي أمي!|I want my mom!
+أنا طالع، سلام!|I'm leaving, bye!
+الله يلوم اللي يلومنا!|Who could blame us!
+حصلت لنا!|It had to happen to us!
+# crowd.oh@fire
+نار! نار!|Fire! Fire!
+الحقوا النار!|Get that fire!
+احترقنا!|We're burning!
+موية! وين الموية؟!|Water! Where's the water?!
+# crowd.oh@wet
+غرقنا!|We're flooded!
+الموية! الموية!|The water! The water!
+جيبوا قارب!|Bring a boat!
+ارفعوا ثيابكم!|Lift your thobes!
+# crowd.oh@man
+بسم الله عليك!|Goodness, are you all right?!
+وش فيك؟!|What's wrong with you?!
+أنت بخير؟!|Are you okay?!
+وش صاير لك؟!|What happened to you?!
+# crowd.oh@lol
+ههههههه!|Hahahaha!
+هههه شوفوه!|Haha, look at him!
+لا أقدر، بطني!|I can't, my sides!
+ههه والله عجيب!|Haha, unbelievable!
+# crowd.gag
+نعيماً!|Fresh and clean!
+صوّرتها 😂|Got it on video 😂
+ههههه شوفوه!|Hahaha, look at that!
+يا بعد قلبي!|Bless his heart!
+لا تتحرك، أصوّر!|Hold still, I'm filming!
+قلنا لك انتبه!|We told you to be careful!
+وش فيه ذا؟!|What's with him?!
+كملت سعادتنا!|This just made my day!
+مرة ثانية! مرة ثانية!|Again! Again!
+هذي بلاش ولا بفلوس؟|Is this show free?
+عطوه أوسكار!|Give him an Oscar!
+يا حبيبي أنت!|Oh, you sweetheart!
+ما أقدر أتنفّس من الضحك!|I can't breathe!
+أرسلها لي!|Send me that!
+هههه خلاص بطني!|Haha, stop, my stomach!
+أحد يساعده… بعدين!|Someone help him... later!
+الله يعينك على نفسك!|Good luck with yourself!
+خلّيك كذا، حلو!|Stay like that, it suits you!
+تبي مساعدة؟ لا؟ أحسن!|Need help? No? Great!
+وش سوّت فيك الدنيا؟!|What has life done to you?!
+يا قرد!|You clown!
+ههه يستاهل!|Haha, he had it coming!
+توقّعتها والله!|I saw that coming!
+أحلى جزء!|The best part!
+وقّف وقّف، بشوفها ثانية!|Pause! Let me see it again!
+سلامتك يا نجم!|Get well soon, superstar!
+يا أحمد تعال شوف!|Ahmed, come look at this!
+نادوا أم فهد تشوف!|Call Um Fahad, she has to see!
+هذا الضحك اللي أبيه!|Now that's comedy!
+دموعي من الضحك!|I'm crying with laughter!
+احترم نفسك يا رجّال!|Pull yourself together, man!
+بكرة كلنا ننساها… كذب!|We'll forget this... just kidding!
+من الحين لقبك جاهز!|We've got your nickname now!
+وش هالحركات؟!|What are those moves?!
+يا كاسر!|You savage!
+ما شاء الله على المرونة!|So flexible!
+اضحكوا بصوت واطي!|Laugh quietly!
+ما أقدر أوطّي!|I can't laugh quietly!
+مين معه الجوال؟ صوّروا!|Who's got a phone? Film this!
+بنسوّيها ملصق!|We're making that a sticker!
+هههه حسبي الله على شكلك!|Haha, look at the state of you!
+جمهورك يحبك!|Your fans love you!
+وقعة محترمة!|A respectable mess!
+كذا نبي الفزعات!|That's how we like our rescues!
+هذي ببث مباشر!|That went out live!
+مسكين، بس يضحّك!|Poor guy, but it's funny!
+يا رب ما يشوفنا نضحك!|Hope he doesn't see us laughing!
+شافنا!|He saw us!
+سوّوا نفسكم جادّين!|Quick, look serious!
+سيلفي معه بسرعة!|Selfie with him, quick!
+وش الشعور؟|How does it feel?
+ترى الكل يطالع!|Everyone's watching, you know!
+لا تستحي، كلنا أهل!|Don't be shy, we're all family!
+ههههه من جدّه؟!|Hahaha, is he serious?!
+يا عمري انت!|You poor darling!
+حلوة منك!|Nice one!
+بنتذكرك دايم!|We'll always remember this!
+كيف سوّاها؟!|How did he do that?!
+عنده موهبة!|He's gifted!
+خلّصت؟ ولا فيه زيادة؟|Done? Or is there more?
+فيه زيادة!|There's more!
+وش بقى بعد؟!|What else can go wrong?!
+الجزء الثاني متى؟|When's the sequel?
+ترى عمري ما ضحكت كذا!|I've never laughed this hard!
+كأنه رسوم متحركة!|He's a living cartoon!
+يا جماعة عيب نضحك!|It's rude to laugh, guys!
+عيب بس يضحّك!|Rude, but worth it!
+جتك العافية!|There you go, pal!
+وسلامة الباقي!|At least the rest of you is fine!
+اتصلوا ببرنامج المقالب!|Call the prank show!
+كفارة إن شاء الله!|It builds character!
+لو أنا مكانه أهرب!|If I were him, I'd run!
+اهرب! اهرب!|Run! Run!
+هذي أفضل من السينما!|Better than the movies!
+هههه يا ويل حالي!|Haha, oh my goodness!
+رقصة جديدة ذي؟|Is that a new dance?
+أبي أتعلمها!|I want to learn it!
+تسلم على هالضحكة!|Thanks for the laugh!
+يومنا كان ممل قبلك!|Our day was dull before you!
+احفظوا المقطع قبل يحذفه!|Save the clip before he deletes it!
+ولا كأنك جيت تساعد!|And you came here to help!
+الله يحفظك لنا!|Never change!
+هههه وجهك!|Haha, your face!
+بصراحة؟ تستاهل تصفيق!|Honestly? That deserves applause!
+# crowd.yes
+الله يسعدك!|Bless you!
+يا حبيبي!|You're a sweetheart!
+جاء بوقته!|Just what I needed!
+هذا لي؟! شكراً!|For me?! Thank you!
+ما كان له داعي!|You shouldn't have!
+وأخيراً أحد فهمني!|Someone gets me at last!
+كيف عرفت إني أبيه؟!|How did you know?!
+يا كريم!|So generous!
+الله يخليك لنا!|God keep you!
+ذوقك حلو!|You've got great taste!
+يا لبى قلبك!|Bless your heart!
+أحلى هدية!|Best gift ever!
+من زمان أنتظره!|I've waited ages for this!
+تعبت نفسك!|You went to such trouble!
+ردّيت لي روحي!|I feel alive again!
+هذا بالضبط!|That's exactly it!
+الله يجزاك خير!|May God reward you!
+ما أنسى لك هالموقف!|I'll never forget this!
+خلاص رضيت!|Okay, I'm happy now!
+ابتسمت غصب!|You got me to smile!
+يا نبيل!|What a gentleman!
+أحتاج هذا من الصبح!|I've needed this all day!
+والله إنك فاهم!|You really get it!
+تسلم يا ذوق!|Thanks, classy man!
+حسّيت إني مهم!|I feel important!
+كلّفت على نفسك!|That's too kind!
+يا فرحتي!|I'm so happy!
+برّدت قلبي!|What a relief for me!
+نسيت ليش زعلت!|I forgot why I was upset!
+وش زعل؟ ما فيه زعل!|Upset? Who's upset?
+مقبولة منك!|I'll accept that!
+سامحتك!|You're forgiven!
+سامحت الكل!|I forgive everybody!
+لو تدري كم فرّحتني!|You have no idea how happy I am!
+ما توقعتها منك!|I didn't expect that from you!
+الله يرزقك!|May good things find you!
+أنت غير الناس!|You're not like the others!
+يا سلام، ارتحت!|Ah, much better!
+كذا الناس الصح!|That's how it's done!
+حطّيتها على الجرح!|Right where it hurt!
+تفضّل، أنت أول!|No, please, you first!
+يا زينك!|You're the best!
+أقسم إني كنت أبيه!|I swear I wanted that!
+يومي صار أحلى!|You made my day!
+من طيب أصلك!|Your mama raised you right!
+عساك دايم كذا!|Stay this way forever!
+غمرتني بكرمك!|Your kindness is too much!
+خجّلتني!|You're making me blush!
+وش أقول؟ شكراً!|What can I say? Thanks!
+قليل في حقك الشكر!|"Thanks" isn't enough!
+أبي أبكي من الفرحة!|Happy tears coming!
+يا وفي!|A true friend!
+يستاهل الواحد يزعل عشانها!|Worth getting upset for!
+خذيت قلبي!|You've won my heart!
+أهديك عيوني!|I'd give you my eyes!
+كنت بطلبه منك!|I was about to ask for it!
+سبقتني بالكلام!|You read my mind!
+هات بعد!|Got any more?
+الدنيا بخير!|There's still good in the world!
+كنت محتاج هاللفتة!|I needed that gesture!
+يا بختي فيك!|Lucky me!
+فاهمني من نظرة!|You get me at a glance!
+يا غالي يا ابن الغالي!|My dear, dear friend!
+قبلتها وأنا مغمض!|Accepted without question!
+من اليوم أنت المفضّل!|You're my favorite now!
+ما فيه مثلك!|There's nobody like you!
+كأنك تقرأ أفكاري!|Are you reading my mind?
+الله يفرّح قلبك!|May your heart be happy!
+خلاص انتهى الموضوع!|Okay, all is well!
+جيت وجبت الخير معك!|You brought good luck with you!
+هذا الكلام!|Now we're talking!
+يا سعادتي!|Oh joy!
+كلك ذوق!|You're all class!
+ليت كل الناس كذا!|If only everyone were like you!
+لا تروح بعيد!|Don't go far!
+على راسي!|I'm honored!
+بحتفظ فيه للأبد!|I'll keep it forever!
+صدق؟! لي أنا؟!|Really?! For ME?!
+مين دلّك علي؟|Who sent you to me?
+ريّحتني، ريّحك الله!|You eased my heart!
+كنت بهرب، الحين بجلس!|I was leaving. Now I'll stay!
+حلو! حلو مرة!|Nice! Really nice!
+# crowd.no
+وش تسوي؟!|What are you doing?!
+خلاص، خنقتني!|Enough, you're choking me!
+فكّني!|Let me go!
+مو لي!|That's not mine!
+لا شكراً!|No thanks!
+ابعد عني!|Get away from me!
+وش أسوي فيه؟!|What am I supposed to do with that?!
+من جدّك؟!|Are you serious?!
+هذا وقته؟!|Is this the time?!
+عطه غيري!|Give it to someone else!
+ما طلبته!|I didn't order this!
+شيل يدك!|Hands off!
+يا رجّال اعقل!|Get a grip, man!
+وش دخلني؟!|What's it got to do with me?!
+ما أعرفك!|I don't know you!
+بنادي الأمن!|I'm calling security!
+نو نو نو!|Nope nope nope!
+خلّني بحالي!|Leave me alone!
+تبي موية؟ اجلس شوي!|Want some water? Sit down!
+مين هذا؟!|Who is this guy?!
+لا تقرّب!|Stay back!
+تمزح معي؟!|Are you kidding me?!
+رجّعه مكانه!|Put it back!
+زدت الطين بلّة!|You're making it worse!
+يا أخي احترم المسافة!|Personal space, please!
+ما ينفع كذا!|That won't work!
+وش هالأسلوب؟!|What kind of manners are these?!
+لا تلمسني!|Don't touch me!
+آخر مرة أقولها لك!|I won't say it again!
+أبي أروح البيت!|I want to go home!
+الله يهديك يا ولد!|Behave yourself, kid!
+ليش أنا بالذات؟!|Why me, of all people?!
+ما أبي!|Don't want it!
+شكله ما يفهم!|He's not getting it!
+يا جماعة خذوه!|Somebody take him away!
+غلطان بالعنوان!|Wrong address!
+نفسي بخير بدونه!|I'm fine without that!
+عيب عليك!|Shame on you!
+كبّر عقلك!|Grow up!
+بزعل ترى!|I'll get upset, you know!
+زعلت خلاص!|Okay, now I'm upset!
+وش جاب هذا لهذا؟!|What does that have to do with it?!
+ما اتفقنا على كذا!|We never agreed to this!
+يمزح، أكيد يمزح!|He's joking. He must be!
+مو مضحك!|Not funny!
+يا حارس!|Guard!
+استوعب يا رجّال!|Think, man, think!
+لا، ولا، ولا!|No, no, and no!
+وراك ما تسمع؟!|Why won't you listen?!
+خذ أغراضك وامش!|Take your stuff and go!
+من علّمك كذا؟!|Who taught you that?!
+أحد يفهمه!|Somebody explain it to him!
+ما هو وقت لعب!|This is no time for games!
+صبري خلص!|I'm out of patience!
+تراني أعض!|I bite, you know!
+تعبت منك!|I'm tired of you!
+يا رب وش سويت أنا؟|What did I do to deserve this?
+خلّيك هناك!|You stay over there!
+هناك أبعد!|Further!
+ما ودّي أغلط عليك!|Don't make me say something rude!
+بدل ما تساعدني؟!|This is you helping?!
+مين أعطاه هالفكرة؟!|Who gave him that idea?!
+لو سمحت بس!|Excuse me!
+نتفاهم بعدين!|We'll talk about this later!
+عندك مشكلة معي؟|Do you have a problem with me?
+لا حول ولا قوة!|Good grief!
+أبي مديرك!|I want your manager!
+ياخي وش تبي؟!|What do you WANT?!
+مو كذا تنحل!|That's not how you fix it!
+أنت معنا ولا ضدنا؟!|Are you with us or against us?!
+أرفض رفضاً تاماً!|I absolutely refuse!
+هذا ما ينفعني!|That's no use to me!
+من اليوم ما أعرفه!|I've never met this man!
+وش هالفوضى؟!|What is this mess?!
+لا تطالعني، روح!|Don't look at me, just go!
+حدّك هنا!|That's far enough!
+كثّر الله خيرك، لا!|Kind of you, but no!
+ما تنشرى خاطري كذا!|You can't win me over like that!
+بلّغوا عنه!|Report him!
+أنا اللي غلطان إني جيت!|My mistake for coming!
+خفّ علينا شوي!|Ease up a little!
+هذا اختبار صبر؟|Is this a test of patience?

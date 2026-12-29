@@ -4,6 +4,12 @@
    Line format: "place time weather | kind@state x,z key=val; … | core | beats" (what leads up to it: beats with ^, see cine3d-cause.js)  (core = what any AI-written scene must also contain
    for it to be accepted instead of this one: "kind@state", "a/b@x/y", family names allowed). */
 const SCENES3D={
+"الفرامل انقطعت!":"street/cross day clear | sedan@moving 0,0 fx=smoke; man@panic 0,0 on=0 at=-.5,1.1,0 v=seat rot=65; cone@fallen -3.6,1.5; cone 3.6,1.6; guest@shocked 4.6,.9 | sedan@moving | ^sedan loop; man say «ما توقف!»; guest panic",
+"المكيف يطلّع نار":"office/meeting day clear | ac@burning 0,-2.8 v=wall fx=smoke; table .2,-.4; papers .2,-.4 on=1; boss@shocked 3.1,.1; man@panic -2.9,.5 | ac@burning | man say «قلنا دفّي، مو احرق!»; boss panic",
+"الغسالة تفيض":"kitchen/sink day clear | washer@flooded 0,-1.3 fx=foam; puddle .4,.7 s=1.4; bucket@empty -2.2,.6; man@panic 2.7,.5; guest@laugh 4.4,.2 | washer@flooded | man say «الرغوة توصل السقف!»; guest laugh",
+"القطة فوق كيكة العرس":"party/kosha day clear | round_table 0,-.6; cake@idle 0,-.6 on=0; cat@idle 0,-.6 on=1; bride@shocked -2.6,.5; groom@panic 2.6,.5 | cat cake | bride say «الكيكة!»; groom point cat; bride cry",
+"المصعد عالق":"office/lobby day clear | elevator@stuck 0,-1.3 v=between; man@panic 0,-1.3 on=0 at=0,0,-.9; boss@angry 3.3,.4; guest@shocked -3.1,.6 | elevator@stuck | man say «أحد يسمعني؟!»; boss point elevator; man cry",
+"كلب الجيران يطاردك":"street/lane day clear | man@run 1.5,.4; dog@run -1.1,.5 to=1; guest@laugh -4.6,-1.6 | man@run dog@run | dog chase man; man say «وخّروه عني!»; guest laugh",
 "الدلة انكبت على السجادة":"majlis/coffee+main day clear | carpet .2,.6; table -1.6,-1.15 v=low; dallah@spill .6,.65 on=0; finjan -2.2,-1.1 on=1; finjan@fallen 1.9,1 on=0; guest@shocked -3.9,.5; elder@point 3.6,-.4 | dallah@spill | ^dallah on table .9,.2; elder point dallah; & elder say «سجادتي!»",
 "المكيف يقطر على رأس العم":"majlis/windows day clear | ac@leaking -.2,-2.7 v=wall; cushion -.2,-1.7; elder@sit -.2,-1.7 on=1 fx=sweat; bucket@empty 2.1,.7; guest@laugh 3.3,-.5; man@shocked -3.2,.3 | ac@leaking elder",
 "الكنب انفتق قدام الضيوف":"majlis day clear | sofa@torn 0,-1 fx=foam; cushion@torn 2.7,.9; guest@sit -.9,-1 on=0; guest@shocked -3.2,.5; man@hide 3.6,-.2 | sofa@torn",
@@ -76,7 +82,7 @@ const SCENES3D={
 "الغبار ملا الورشة والعامل يسعل":"workshop day dust | worker@cough 0,.4 fx=dust; saw -2.2,-1.4; plank 1.8,.9 | worker@cough",
 "الأنبوب يقطر والأرض غرقت":"workshop/pipes day clear | pipe@leaking 0,-1.4; bucket@flooded 1.5,.6; man@phone -2.6,.6 | pipe@leaking",
 "العدة ضاعت منك قبل المشروع":"workshop/yard+main day clear | toolbox@empty 0,.4; man@panic -2.4,.6; guest@angry 2.6,.2 | toolbox@empty",
-"المكبس انحشر ويدك داخله":"workshop day clear | vise@jammed .3,-.5; man@stuck -1.2,-.2 rot=70; guest@panic 3,.5 | vise@jammed man | man say «يدي! يدي!»; man pull vise; guest panic; man stuck",
+"المكبس انحشر ويدك داخله":"workshop day clear | vise@jammed .5,-.5 rot=-62; man@trapped -.4,-.62 rot=88; guest@panic 3,.6 | man@trapped vise@jammed | man trapped; & man say «يدي! يدي!»; man trapped; guest panic; man trapped",
 "المكيف يقطر على الطاولة":"workshop day clear | ac@leaking 0,-2.8 v=wall; table 0,-1.7; paint_can .8,-1.6 on=1; papers -.7,-1.6 on=1; man@shocked 3,.4; worker@point -3,.4 | ac@leaking",
 "التيار الكهربائي لمسك قليلاً":"workshop/pipes day clear | cable@broken .8,.9 fx=electric; man@shiver -1.4,.6 fx=electric; worker@laugh 3.4,.4 | cable person | man say «زززز!»; man shiver; worker laugh",
 "الخيمة طارت مع الريح":"desert sunset wind | tent@flying .6,-1.4; fire_pit@burning 3.6,1.4; man@panic -3.4,.8; guest@panic -5,-.2 | tent@flying | man shout; & man say «الخيمة!»; man cry",

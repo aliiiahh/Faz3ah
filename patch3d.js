@@ -52,7 +52,7 @@ function rope(lines,q,c1,c2){const P=[],N=[],C=[],X=[],m=8,a1=lc(c1),a2=lc(c2),d
   if(open)for(const e of[0,n-1])for(let j=1;j<m-1;j++)X.push(o+e*m,o+e*m+j,o+e*m+j+1)});return geo(P,C,X,N)}
 const mesh=(g,v,own)=>{const m=new T.Mesh(g,omat(v));m.castShadow=m.receiveShadow=true;m.userData.nb=1;own.push(g);return m};
 /* the heights worth a turn of rope: where he touched it if it can be, else the nearest place it can */
-function level(L,b,y){const lo=b[2],hi=b[3],H=hi-lo;for(const k of[0,.04,-.04,.1,-.1,.18,-.18,.28,-.28,.4,-.4]){const q=y+k*max(H,.5);if(q<lo+min(.12,H*.3)||q>hi-min(.12,H*.25))continue;const h=ring(L,q);if(h&&girth(h)>.12)return q}return null}
+function level(L,b,y){const lo=b[2],hi=b[3],H=hi-lo;y=cl(y,lo+min(.14,H*.35),hi-min(.14,H*.28));for(const k of[0,.04,-.04,.1,-.1,.18,-.18,.28,-.28,.4,-.4]){const q=y+k*max(H,.5);if(q<lo+min(.12,H*.3)||q>hi-min(.12,H*.25))continue;const h=ring(L,q);if(h&&girth(h)>.12)return q}return null}
 /* ---------- rope ---------- */
 function tie(A,y,side,col,own){const L=tris(A),b=bounds(L),g=new T.Group(),H=b[3]-b[2],q=cl(H*.028,.036,.062),c2=mixC(col,0xfff2d0,.34);
  // (a car is roped round its body, from bumper to bumper, not round its roof)

@@ -23,6 +23,8 @@ const CASES = [
   ["الكاميرا انتهت", "بدلت بطارية الكاميرا وصورت العروس", ["بطاري"], "swap +بطاري · film bride"],
   ["الحذاء الجديد", "حطيت لزق على رجلي ولبست النعال", ["لزق"], "wrap +لزق @self · wear shoe"],
   ["الباركنق فاضي", "حجزت الموقف بالكرتون وركنت السيارة", ["كرتون"], "put sedan +كرتون @floor"],
+  ["الكلاب ركضت", "سحبت الخروف بالحبل", ["حبل"], "tow sheep +حبل"],
+  ["الرز احترق", "غطيت القدر", [], "cover pot +غطا"],
   ["الجيب غرز", "ربطت الجيب بالحبل وسحبته بالجمل", ["حبل"], "drag suv +حبل"],
   ["الكلاب ركضت", "رميت عظمة للكلاب ومسكت الخروف", ["عظم"], "throw dog +عظم · hold sheep"],
   ["السماء غيمت", "غطيت الخيمة بالشراع وربطتها بالحبل", ["حبل", "مظل"], "cover tent +مظل · tie tent +حبل"],
@@ -74,3 +76,7 @@ test("every deed is read as anybody would read it", () => { for (const [t, x, it
 test("what is handed over is an item, and it goes to whoever he names, not to a beast of its own", () => {
   const t = Object.keys(SCENES3D).find(x => x.startsWith("الحذاء اختفى")), spec = SSPEC.forScenario(D.sc.find(s => s.t === t)), W = { A: spec.objects.map((o, i) => ({ i, k: o.k, o, fam: SSPEC.FAMOF[o.k], per: SSPEC.FAMOF[o.k] === "person", ani: SSPEC.FAMOF[o.k] === "animal", st0: o.st })), spec, hero: null }; W.focus = W.A[spec.focus | 0];
   CF.readPlan({ text: "عطيت القطة سمكة", props: [] }, W, []); assert.ok(!W.A.some(a => a.k === "fish"), "a giant fish stands in the scene"); });
+test("every built-in problem is directed by hand, and what sinks in sand sinks in the desert", () => {
+  assert.ok(D.sc.length >= 5, "" + D.sc.length); assert.deepEqual([...D.sc].filter(s => !SCENES3D[s.t]).map(s => s.t), []);
+  for (const t of Object.keys(SCENES3D)) if (/رمل|غرز/.test(t)) assert.equal(SSPEC.forScenario({ t, s: "" }).place, "desert", t);
+});

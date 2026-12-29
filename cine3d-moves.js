@@ -16,7 +16,7 @@ const SEATS={sedan:[-.4,.75,2.13,"steer",-.4,1],taxi:[-.18,.75,2.13,"steer",-.2,
  bike:[-.42,1.5,1.86,"ride"],motorbike:[-.45,1.32,1.7,"ride"],cart:[0,.75,.9,"sitf"],boat:[-.35,1.2,1.3,"sitf"],camel:[-.1,2.97,3.35,"ride"],horse:[-.2,2.2,2.56,"ride"],cow:[0,1.9,2.29,"ride"],lion:[-.3,1.38,1.75,"ride"],sheep:[0,1.05,1.43,"ride"],goat:[0,.95,1.3,"ride"],dog:[0,.8,1.17,"ride"]},
  AIRS=/^(helicopter|drone|rocket|balloon|ufo|cloud)$/;
 /* what he says as he goes, what they say while he is away, what he says as he comes back (Arabic is the source; English comes from scripts/i18n) */
-const BYE=["دقيقة وأرجع!","لا تتحركون، راجع لكم!","ثواني وأنا عندكم!"],WAITS=["وينه؟!","طوّل علينا!","وينه راح؟","لا يكون نسانا؟"],BACK=["رجعت لكم!","جيت جيت!","ما طوّلت عليكم!"];
+
 const LOOK={m:"face",p:"give",d:1.9};
 function make(X,E){
  const {F,W,f,H,hc,win,h0,ops,yaw0,opt}=X,{IN,cq,big,bump,withHim,clean,here,place,goTo,offSeat,lying,follow,still,shotOf,result,say,tall,word,contact,load,carry,loosen,settled,tug,fxOf,pass,overhangs}=E,
@@ -43,7 +43,7 @@ function make(X,E){
  /* while he is away the picture stays with the trouble, and with somebody who is waiting for him */
  function waiting(t1,t2,dest,oi,k,via){const L=W.A.filter(A=>A.per&&!A.sup&&!lying(A)).map(A=>[A,poseAt(cq(A),t1),hyp(A.x-f.x,A.z-f.z)]).filter(q=>!/^(sit|sitf|faint|sleep|stuck|run|walk)$/.test(q[1])).sort((a,b)=>a[2]-b[2]);
   const w=L.find(([A])=>W.posedFree(A.x,A.z,A.yaw,W.actSl(A.I,"wait"),[A])),P=grpPts(W,f),A=w&&w[0];
-  if(A){const c=cq(A);pose(c,t1+.16,"wait",1);pose(c,t2-.12,w[1]);F.bub(t1+.5,t2-.12,A,one(WAITS,oi));pts3(W,A).forEach(q=>P.push(q));P.push([A.x,A.I.h*A.I.g.scale.x+1.3,A.z])}
+  if(A){const c=cq(A);pose(c,t1+.16,"wait",1);pose(c,t2-.12,w[1]);F.bub(t1+.5,t2-.12,A,F.say("crowd.wait"));pts3(W,A).forEach(q=>P.push(q));P.push([A.x,A.I.h*A.I.g.scale.x+1.3,A.z])}
   F.cards.push({t0:t1+.1,t1:t2-.04,txt:"بعد شوي…",sub:dest?(AR.test(dest)?"في "+dest:"@ "+dest):via?(AR.test(via)?via.replace(/^(?!ال)/,"ب").replace(/^ال/,"بال"):"by "+via):""});for(let d=.35;t1+d<t2-.15;d+=.4)F.snd(t1+d,"tick");
   const top=Math.max(...P.map(q=>q[1]));P.push([W.box(f).x,Math.min(top+.9,5.6),f.z]);still(P,t1,t2,cl(yaw0*.5+(k||7),-22,22),9,A?[A]:[f],A?[f].concat(f.riders):[],[A,f].filter(Boolean).concat(f.riders),1.06)}
  // where he comes to stand again (the v-th good place round the trouble), from e
@@ -89,9 +89,9 @@ function make(X,E){
    else te=ta+.15;
    const bad=clean(B?[hc,cB]:[hc],t0+.1,t1-.05)+clean(B?[hc,cB]:[hc],t2+.02,te);return{bad,dear:bs?bs.dear:0,t0,t1,t2,ta,te,o,pl,bs,cB,y}});
   if(!r)return false;if(B)X.got=B;const {t0,t1,t2,ta,o,bs}=r;let te=r.te;
-  F.bub(t0+.15,Math.min(t1-.1,t0+1.9),H,one(BYE,oi));F.snd(t0+.1,"pop");follow(hc,t0,t1,mid(t0+.12,t1),1.02);F.snd(t1-.35,"whoosh");F.addFx("puff1",t0+.15,t0+1.5,{a:"world",p:[at(t0).x,.12,at(t0).z]},{col:col(),s:.6});
+  F.bub(t0+.15,Math.min(t1-.1,t0+1.9),H,F.say("hero.bye"));F.snd(t0+.1,"pop");follow(hc,t0,t1,mid(t0+.12,t1),1.02);F.snd(t1-.35,"whoosh");F.addFx("puff1",t0+.15,t0+1.5,{a:"world",p:[at(t0).x,.12,at(t0).z]},{col:col(),s:.6});
   if(op.via)F.snd(t1+.2,"horn");waiting(t1,t2,dest,oi,0,op.via);
-  if(jn)capAt(t2,jn);const tm=Math.max(t2+.7,ta-.55),lab=ft&&(it?it.label:"");if(B)followTop(t2,tm,mid(t2,ta),r.y+B.fp.y1);else follow(hc,t2,tm,mid(t2,ta),1.02);if(!ft)F.bub(t2+.3,Math.max(t2+1.7,ta+.6),H,one(BACK,oi));F.snd(t2+.1,"whoosh");
+  if(jn)capAt(t2,jn);const tm=Math.max(t2+.7,ta-.55),lab=ft&&(it?it.label:"");if(B)followTop(t2,tm,mid(t2,ta),r.y+B.fp.y1);else follow(hc,t2,tm,mid(t2,ta),1.02);if(!ft)F.bub(t2+.3,Math.max(t2+1.7,ta+.6),H,F.say("hero.back"));F.snd(t2+.1,"whoosh");
   if(it){const u=toUs(ta+.02,"give")||ta+.1;te=u+1.45;F.tags.push({t0:u,t1:u+1.5,id:it.id,txt:lab});F.addFx("sparkle",u,u+1.3,{a:"hand",c:hc},{s:1});F.snd(u,"pop");F.pop(u+.5,word("fetch",oi,"جبته!"),{a:"head",c:hc,dy:.9},"#3ddc84");pose(hc,te-.3,"stand");
    const P=tall(hc,ta,te,[]);P.push([at(ta).x,big(H)+1.2,at(ta).z]);still(P.concat([[at(ta).x-1.5,.6,at(ta).z],[at(ta).x+1.5,.6,at(ta).z]]),tm,te,cl(yaw0*.4,-14,14),7,[H],[f],[H],1)}
   else if(B){te=thump(B,bs,ta,te,ft,oi);const P=tall(hc,tm,te,[]);pts3(W,B).forEach(q=>P.push(q));P.push([bs.x,Math.max(4.6,B.fp.y1+1.4),bs.z]);still(P,tm,te,cl(yaw0*.4,-16,16),9,[H,B],[f],[H,B],1.06)}
@@ -188,14 +188,14 @@ function make(X,E){
    te=walk(c,t,far.pts,wk?3:T.per?4.4:4.8,wk?"walk":"run",T===f?1.2:0);if(T===f){pose(c,te,T.per?"sweat":"scared");face(c,te,at2(pl.act.x-far.e.x,pl.act.z-far.e.z),.4)}
    return{bad:clean([hc],t0,te)+clean([c],ta+.3,te-(T===f?0:.08)),t0,ta,t:tE0,te,far,pl}});
   if(!r)return false;const {t0,ta,t,te,far}=r,tE=Math.min(te,t+(T===f?2.4:2.1));F.pop(ta+.15,word("expel",oi,"برّا!"),{a:"head",c:hc,dy:.9},"#ff4b5c");F.addFx("wave1",ta+.1,ta+1.4,{a:"hand",c:hc},{s:1});F.snd(ta+.12,"boom");F.shk.push([ta+.12,.12,.3]);
-  if(T.per)F.bub(t+.1,t+1.5,T,"طيب طيب! رايح!");else{F.pop(t+.1,CH.CRY[T.k]||"",{a:T.I.R.head?"head":"top",c,dy:.7});F.snd(t+.05,"roar")}F.addFx("dust",t,te,{a:"feet",c},{col:col(),s:1.1});
+  if(T.per)F.bub(t+.1,t+1.5,T,F.say("crowd.go"));else{F.pop(t+.1,CH.CRY[T.k]||"",{a:T.I.R.head?"head":"top",c,dy:.7});F.snd(t+.05,"roar")}F.addFx("dust",t,te,{a:"feet",c},{col:col(),s:1.1});
   const P=grpPts(W,T);tall(hc,ta,t,P);let ts=t0;if(ta-t0>1.8){ts=ta-.35;follow(hc,t0,ts,mid(t0,ts),1)}still(P,ts,t+.25,cl(yaw0*.35,-18,18),9,[H,T],T.sup?[T.sup]:[],[H,T,T.sup].filter(Boolean),1.1);F.shots[F.shots.length-1].key=[ta,t];follow(c,t+.25,tE,cl(sgn(far.e.x-posAt(c,t).x)*31,-34,34),1.15);
   pose(hc,t+.9,"stand");if(T===f){const dx=far.e.x-T.x,dz=far.e.z-T.z;if(T.sup&&c.off){T.sup.riders=T.sup.riders.filter(q=>q!==T);T.sup=null}T.y=0;T.yaw=yawAt(c,te+.5);moved(T,dx,dz)}else{c.on=[c.on?c.on[0]:0,te-.02];c.gone=1;if(T.sup){T.sup.riders=T.sup.riders.filter(q=>q!==T)}const i=W.A.indexOf(T);if(i>=0)W.A.splice(i,1);bump()}
   X.t=Math.max(tE,T===f?te+.35:0);const s1=F.shots[F.shots.length-1];s1.t1=X.t;
   // … and everybody else after them, one behind the other
   if(op.all){let tL=X.t,n=0;ALL.slice(1).forEach(A=>{const c2=cq(A),q0=X.snap(),t1=t+.35+n*.45;let t2=t1;if(A.sup&&!c2.off){const q=offSeat(A,t1);if(q==null){X.back(q0);return}t2=q}else if(lying(A)){pose(c2,t1,"stand");t2=t1+.7}else{pose(c2,t1-.1,"shocked",1);t2=t1+.4}
      const p=posAt(c2,t2);for(const wt of[0,.7,1.5,2.3])for(const s of[sgn(p.x),-sgn(p.x)])for(const z of[2.8,3.7]){const q1=X.snap();let pts=null;withHim(()=>{pts=W.path({x:p.x,z:p.z},{x:s*10.9,z},[A])});if(!pts)continue;holdP(c2,t2+wt);const te2=walk(c2,t2+wt,pts,4.2,"run");if(clean([c2],t1-.1,te2-.08)){X.back(q1);continue}
-      t2+=wt;F.bub(t2,t2+1.3,A,one(["يلا يلا!","رايحين رايحين!","وش سوينا؟!"],oi+n));c2.on=[c2.on?c2.on[0]:0,te2-.02];c2.gone=1;if(A.sup){A.sup.riders=A.sup.riders.filter(q=>q!==A)}const i=W.A.indexOf(A);if(i>=0)W.A.splice(i,1);bump();tL=Math.max(tL,Math.min(te2,t2+1.9));n++;return}
+      t2+=wt;F.bub(t2,t2+1.3,A,F.say("crowd.go"));c2.on=[c2.on?c2.on[0]:0,te2-.02];c2.gone=1;if(A.sup){A.sup.riders=A.sup.riders.filter(q=>q!==A)}const i=W.A.indexOf(A);if(i>=0)W.A.splice(i,1);bump();tL=Math.max(tL,Math.min(te2,t2+1.9));n++;return}
      X.back(q0)});
    if(n){F.shots.pop();const P=[];F.cues.filter(q=>q.gone||q===c||q===hc).forEach(q=>{const a=posAt(q,s1.t0+.2);if(Math.abs(a.x)<10)P.push([a.x,.1,a.z],[a.x,3.7,a.z])});P.push([-6,.1,0],[6,3.6,0]);still(P,s1.t0,tL,cl(yaw0*.3,-10,10),10,[H],[f],[H],1);X.t=tL}}
   result(f,X.t-.3,oi);return true}
@@ -247,9 +247,9 @@ function make(X,E){
   const P=B0.slice();tall(hc,Math.max(ts,ta-.1),t+.3,P);const yS=cl(yaw0*.35+sgn(ux)*9,-22,22),len=T.fp.x1-T.fp.x0,hi=Math.max(...P.map(q=>q[1]));still(P,ts,t+.3,yS,9,[H,T],[],[H,T].concat(T.riders),1.04);F.shots[F.shots.length-1].key=[ta,t];
   const ty=hi*.52,D=Math.max(8.4,fitD(B0.concat([[qx,hi+.5,qz]]),24*sgn(ux),8,32).d*1.04),chase=(t0,t1,y0,y1,k)=>{const p=posAt(cT,t0),q=posAt(cT,t1);F.shots.push({t0,t1,fol:cT,who:[H],co:W.A.filter(A=>A!==T&&(A.per||A.ani||A===f)),a:Object.assign(aim([p.x,ty,p.z],y0,7,D*(k||1),32),{fol:cT}),b:Object.assign(aim([q.x,ty,q.z],y1,8,D*.96*(k||1),32),{fol:cT})})};
   let te=off.t;const dust=(u0,u1)=>{F.addFx("dust",u0,u1,{a:"at",c:cT,p:[-sgn(ux)*Math.min(1.8,len*.4),.1,0]},{col:col(),s:wheels?.7:1.3})};
-  if(trip){if(W.env.side)F.side=1;const {t1,t2,bk}=r;dust(t+.35,t1);dust(t2,bk);F.bub(t+1,t+2.4,H,one(BYE,oi));F.snd(t+.4,"whoosh");if(IN){F.shots[F.shots.length-1].t1=t+.2;follow(hc,t+.2,t1,mid(t+.3,t1),1.16)}else chase(t+.3,t1,24*sgn(ux),36*sgn(ux),1.04);if(go2.first!==op)capAt(t+.3,go2.first);waiting(t1,t2,go2.dest||op.dest||"",oi,-7);F.snd(t2,"horn");
+  if(trip){if(W.env.side)F.side=1;const {t1,t2,bk}=r;dust(t+.35,t1);dust(t2,bk);F.bub(t+1,t+2.4,H,F.say("hero.bye"));F.snd(t+.4,"whoosh");if(IN){F.shots[F.shots.length-1].t1=t+.2;follow(hc,t+.2,t1,mid(t+.3,t1),1.16)}else chase(t+.3,t1,24*sgn(ux),36*sgn(ux),1.04);if(go2.first!==op)capAt(t+.3,go2.first);waiting(t1,t2,go2.dest||op.dest||"",oi,-7);F.snd(t2,"horn");
    const ft=go2.ft;go2.done();if(ft){if(ft!==go2.first)capAt(t2,ft);if(ft.it){X.ik(ft.it.id,t2,{m:"hand",c:hc,h:"R"});X.held=ft.it.id}}
-   if(IN)follow(hc,t2,bk,mid(t2,bk),1.16);else chase(t2,bk,34*r.dir,20*r.dir,1.04);F.bub(t2+.3,bk+.2,H,one(BACK,oi));
+   if(IN)follow(hc,t2,bk,mid(t2,bk),1.16);else chase(t2,bk,34*r.dir,20*r.dir,1.04);F.bub(t2+.3,bk+.2,H,F.say("hero.back"));
    const Q=grpPts(W,T);te=unpack(ft,te,oi,Q);tall(hc,bk,te,Q);Q.push([off.x,4.6,off.z]);still(Q,bk,te,cl(yaw0*.35,-16,16),9,[H],[T],[H,T],1.04)}
   else{const td=r.td,long=K&&Math.max(...K.map(q=>Math.abs(q[1])))>1.9;dust(t+.35,td);if(!stuck||out)F.snd(t+(stuck?1.45:.45),"whoosh");if(hunt){hunt.skip=oi+1;capAt(t+.3,hunt);F.pop(t+1.25,word("chase",oi,"امسكوه!"),{a:"head",c:hc,dy:.9},"#ffe14d");F.snd(t+1.2,"horn")}
    if(stuck){[.35,.95].forEach(d=>{F.addFx("debris",t+.3+d,t+1.6+d,{a:"at",c:cT,p:[-ux*2,.3,-uz*2]},{s:.9,col:col()});F.snd(t+.3+d,"horn")});if(out){settled(T,lb);F.pop(t+1.9,"طلعت!",{a:"top",c:cT,dy:1.6},"#3ddc84");if(T===f){X.fC[0]+=ux*out;X.fC[2]+=uz*out;X.fp.x+=ux*out;X.fp.z+=uz*out;bump()}}else F.pop(t+1.35,"ما تتحرك!",{a:"top",c:cT,dy:1.5},"#ff4b5c")}
@@ -282,8 +282,8 @@ function make(X,E){
   const P=grpPts(W,T);tall(hc,Math.max(ts,ta-.1),t,P);const top=Math.max(...P.map(q=>q[1])),yS=cl(yaw0*.35+sgn(Math.cos(T.yaw))*9,-22,22);still(P,ts,t,yS,9,[H,T],[],[H,T],1.02);F.shots[F.shots.length-1].key=[ta,t];
   const hi=sy+big(H)*.8,D=(hi+1.4)/2/Math.tan(16*PI/180)*1.18,chase=(u0,u1,y0,y1)=>{const p=posAt(cT,u0),q=posAt(cT,u1);F.shots.push({t0:u0,t1:u1,fol:cT,who:[H,T],co:W.A.filter(A=>A!==T&&(A.per||A.ani||A===f)),a:Object.assign(aim([p.x,hi*.52,p.z],y0,8,D,32),{fol:cT}),b:Object.assign(aim([q.x,hi*.52,q.z],y1,8,D*.95,32),{fol:cT})})},dust=(u0,u1)=>{F.addFx("dust",u0,u1,{a:"feet",c:cT},{col:col(),s:1});for(let u=u0+.1;u<u1;u+=.34)F.snd(u,"tick")};
   let te=off.t;const dir=(u0,u1)=>sgn(posAt(cT,u1).x-posAt(cT,u0).x);
-  if(trip){const {t1,t2,t3,sg}=r;dust(t,t1);dust(t2,t3);F.bub(t+.5,Math.min(t1-.1,t+2),H,one(BYE,oi));chase(t,t1,27*sg,35*sg);capAt(t,go2.first);waiting(t1,t2,go2.dest||"",oi,-7);
-   const ft=go2.ft;go2.done();if(ft){if(ft!==go2.first)capAt(t2,ft);if(ft.it){X.ik(ft.it.id,t2,{m:"hand",c:hc,h:"R"});X.held=ft.it.id}}chase(t2,t3,-34*sg,-22*sg);F.bub(t2+.3,Math.min(t3+.2,t2+1.8),H,one(BACK,oi));F.snd(t2+.1,"roar");settleT(t3);
+  if(trip){const {t1,t2,t3,sg}=r;dust(t,t1);dust(t2,t3);F.bub(t+.5,Math.min(t1-.1,t+2),H,F.say("hero.bye"));chase(t,t1,27*sg,35*sg);capAt(t,go2.first);waiting(t1,t2,go2.dest||"",oi,-7);
+   const ft=go2.ft;go2.done();if(ft){if(ft!==go2.first)capAt(t2,ft);if(ft.it){X.ik(ft.it.id,t2,{m:"hand",c:hc,h:"R"});X.held=ft.it.id}}chase(t2,t3,-34*sg,-22*sg);F.bub(t2+.3,Math.min(t3+.2,t2+1.8),H,F.say("hero.back"));F.snd(t2+.1,"roar");settleT(t3);
    const Q=grpPts(W,T);te=unpack(ft,te,oi,Q);tall(hc,t3,te,Q);Q.push([off.x,4.6,off.z]);still(Q,t3,te,cl(yaw0*.35,-16,16),9,[H],[T],[H,T],1.04)}
   else{const td=r.td;te+=.45;if(hunt){hunt.skip=oi+1;capAt(t,hunt);F.pop(t+.5,word("chase",oi,"امسكوه!"),{a:"head",c:hc,dy:.9},"#ffe14d");F.snd(t+.45,"horn")}if(r.out){dust(t,td);const tm=r.tm;chase(t,tm,26*dir(t,tm),32*dir(t,tm));chase(tm,td,-26*dir(t,tm),-20*dir(t,tm))}else{F.shots[F.shots.length-1].t1=t+.05;const B=grpPts(W,T);tall(hc,t,td,B);still(B,t+.05,td,-yS*1.6,8,[H,T],[],[H,T],.98);F.pop(t+.8,"يا هوووه!",{a:"head",c:hc,dy:.9},"#ffe14d")}
    settleT(td);const Q=grpPts(W,T);tall(hc,td,te,Q);still(Q,td,te,cl(yaw0*.35,-16,16),9,[H],[T],[H,T],1.05);result(f,te-.25,oi)}
@@ -328,7 +328,7 @@ function make(X,E){
    (hc.engs=hc.engs||[]).push([t1-.05,te+dt+.05,T.sup?[T,T.sup]:[T]]);return{bad:clean([hc,c],t0,te+dt+.15),t0,ta,t1,tb,te,k,sh,dt}});
   if(!r)return false;const {t0,ta,t1,tb,te,k,sh,dt}=r,tE=te+dt+.15;if(sh)moved(T,k.nx*sh,k.nz*sh);
   F.pop(ta+.12,win?"تعال تعال!":"حضن؟",{a:"head",c:hc,dy:.8},"#ffd23f");F.pop(tb+.08,word("hug",oi,"موواه!"),{a:"head",c:hc,dy:.95},"#ff8ad8");F.addFx("hearts",tb,te+.4,{a:"head",c:up||sat?c:hc,dy:.45},{s:1.7});F.addFx("sparkle",tb,tb+1.2,{a:"world",p:[(k.x+q0.x)/2,2.4,(k.z+q0.z)/2]},{s:1.3});F.snd(tb,"magic");F.snd(tb+.05,"pop");
-  if(T.per)F.bub(tb+.55,te+.35,T,one(win?["الله يسعدك!","يا حبيبي!","جاء بوقته!"]:["وش تسوي؟!","خلاص، خنقتني!","فكّني!"],oi));else F.pop(tb+.6,CH.CRY[T.k]||"",{a:T.I.R.head?"head":"top",c,dy:.7});
+  if(T.per)F.bub(tb+.55,te+.35,T,F.say(win?"crowd.yes":"crowd.no"));else F.pop(tb+.6,CH.CRY[T.k]||"",{a:T.I.R.head?"head":"top",c,dy:.7});
   let ts=t0;if(ta-t0>1.8){ts=ta-.4;follow(hc,t0,ts,mid(t0,ts),1)}const P=grpPts(W,T);tall(hc,ta,tE,P);P.push([(k.x+q0.x)/2,(low?3:big(H)+.2)+1.35,(k.z+q0.z)/2]);still(P,ts,tE,cl(k.nx>0?8:-8,-14,14),7,[H,T],T.sup?[T.sup]:[],[H,T,T.sup].filter(Boolean),1.02);F.shots[F.shots.length-1].key=[t1,te];
   result(f,te+.15,oi);X.t=tE;return true}
  const DO={hug,trip:away,fetch:away,build,write,stake,swim:along,crawl:along,move,expel,ride};

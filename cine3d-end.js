@@ -74,7 +74,7 @@ function epilogue(X){const {F,W,f,hc,ppl,t0:T,win}=X,K=CF.K,c=F.cueOf(f),b=W.box
    if(!f.slot&&!f.aloft&&size(W,f)<3){F.wob=(F.wob||[]).concat([{A:f,t:T+.5,t0:T+.26,t1:T+2,k:"pay",s:.6}]);F.snd(T+.5,"pop");F.addFx("sparkle",T+.4,T+1.6,{a:"world",p:mid},{s:1})}theirs="clap"}}
  else theirs="dance";
  // everybody does something of his own, each a moment after the other
- const free=(q,t,v)=>{const Q0=q.Q.slice();K.pose(q,t,v);const CK=CF.mkCheck(F,W);for(let u=t+.05;u<t+2.2;u+=.12)if(CK.clash(q,u,CK.at(q,u),null,1)){q.Q=Q0;return false}return true};
+ const free=(q,t,v)=>{/* (nobody flings his arms about with somebody at his elbow) */if(/^dance/.test(v)){const p=CF.posAt(q,t);if(F.cues.some(c=>c!==q&&c.A.per&&!c.gone&&(p=>Math.hypot(p.x,p.z)<1.55)((a=>({x:a.x-p.x,z:a.z-p.z}))(CF.posAt(c,t)))))return false}const Q0=q.Q.slice();K.pose(q,t,v);const CK=CF.mkCheck(F,W);for(let u=t+.05;u<t+2.2;u+=.12)if(CK.clash(q,u,CK.at(q,u),null,1)){q.Q=Q0;return false}return true};
  const alt=["clap","wave","cheer","dance"];ppl.concat(f.per?[f]:[]).forEach((A,i)=>{const q=F.cueOf(A);if(!q||X.freed&&X.freed.has(A)/* (just out of there: he walks, and then he cheers) */||A.sup&&!q.off||q.gone||W.LYING.test((CF.stepAt(q.Q,T)||{}).v)||/^(sit|sitf|ride)/.test((CF.stepAt(q.Q,T)||{}).v||""))return;const t=T+.35+i*.22+(X.go?X.go-T-.3:0);
   // (no backs in the last picture: round to where we see his face, still half turned to what he is looking at)
   {const y=CF.yawAt(q,t),y1=Math.atan2(Math.sin(y),Math.cos(y));if(Math.abs(y1)>1.25){const Y0=q.Y.slice(),to=Math.sign(y1)*.95;K.face(q,t-.25,K.angL(y,to,1),.4);const CK=CF.mkCheck(F,W);for(let u=t-.2;u<t+.5;u+=.1)if(CK.clash(q,u,CK.at(q,u),null,1)){q.Y=Y0;break}}}

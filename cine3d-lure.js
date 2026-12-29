@@ -49,14 +49,13 @@ function shade(T,x){const e=x.opt;if(!e.ring||e.ring.length<8)return null;const 
 /* E: as for CAUSE.run; hit: when they notice. returns false if he has no way out of the picture */
 function wayOut(W,A,from){const S=[];for(const sd of A.x>=-.5?[1,-1]:[-1,1])for(const z of[2.7,3.4,2,1.2,.4,-.6]){const e={x:sd*10.4,z};if(!W.free(e.x*.9,e.z,.5,[A]))continue;const p=W.path(from||{x:A.x,z:A.z},e,[A]);if(p&&p.length)S.push({p,sd,l:p.reduce((s,q,i)=>{const a=i?p[i-1]:from||A;return s+hyp(q.x-a.x,q.z-a.z)},0)+(sd===(A.x>=-.5?1:-1)?0:4)+Math.abs(z-2.7)*.2})}
  S.sort((a,b)=>a.l-b.l);return S[0]||null}
-const LOOKS=["أوووه! بالون!","أوه! قطوة!","أشم حلاوة…","وش ذاك؟!"];
 function stray(E,A,c,out){const{W,F,hit,walk,pose,face}=E,w=wayOut(W,A);if(!w)return false;const M=WIT.parent(W,A),mc=M&&F.cueOf(M),t0=.75,end=w.p[w.p.length-1],pts=w.p.concat([{x:w.sd*11.8,z:end.z}]);
  let l=0,q=A;pts.forEach(p=>{l+=hyp(p.x-q.x,p.z-q.z);q=p});const sp=cl(l/(hit-t0-.35),3,5.8);
  pose(c,0,"stand");face(c,.45,w.sd*1.1,.3);const t1=walk(c,t0,pts,sp,"run");c.hid=[[Math.max(t1,hit-.1),1e9]];(c.engs=c.engs||[]).push([0,1e9,W.A.filter(B=>B.per||B.ani)]);
- F.bub(.3,1.55,A,LOOKS[(A.i+W.A.length+Math.round(A.x*3))%LOOKS.length]);F.snd(.35,"pop");for(let t=t0+.15;t<Math.min(t1,hit);t+=.27)F.snd(t,"tick");
+ F.bub(.3,1.55,A,F.say("kid.see"));F.snd(.35,"pop");for(let t=t0+.15;t<Math.min(t1,hit);t+=.27)F.snd(t,"tick");
  const e=chalk(F,W,A,hit+.02,1e9,{way:[{x:A.x,z:A.z}].concat(pts.slice(0,-1)),wt:[hit+.25,hit+1.25]});for(let i=0;i<5;i++)F.snd(hit+.1+i*.17,"tick");
  // (his mother is on her phone: she turns round, and he is not there)
- if(mc&&!M.sup&&!M.I.R.seated){pose(mc,0,W.posedFree(M.x,M.z,M.yaw,W.poseSl(M.I,"phone"),[M])?"phone":"stand");pose(mc,hit-.35,"stand");const y=Math.atan2(A.x-M.x,A.z-M.z);face(mc,hit-.3,cl(y,-1.25,1.25),.3);pose(mc,hit+.2,"shocked");face(mc,hit+1.5,cl(y*.45,-.6,.6),.35);pose(mc,hit+1.55,"cry");out.busy.add(M);F.bub(hit+.4,hit+1.9,M,"وين ولدي؟!");
+ if(mc&&!M.sup&&!M.I.R.seated){pose(mc,0,W.posedFree(M.x,M.z,M.yaw,W.poseSl(M.I,"phone"),[M])?"phone":"stand");pose(mc,hit-.35,"stand");const y=Math.atan2(A.x-M.x,A.z-M.z);face(mc,hit-.3,cl(y,-1.25,1.25),.3);pose(mc,hit+.2,"shocked");face(mc,hit+1.5,cl(y*.45,-.6,.6),.35);pose(mc,hit+1.55,"cry");out.busy.add(M);F.bub(hit+.4,hit+1.9,M,F.say("mum.lost"));
   const b=W.box(M);out.pts.push([b.x-.7,0,b.z],[b.x+.7,b.y1+.35,b.z]);out.mum=M}
  out.pts.push([A.x-.6,0,A.z],[A.x+.6,3.6,A.z]);out.busy.add(A);out.moved.add(c);out.gone=A;out.chalk=e;return true}
 
@@ -91,10 +90,10 @@ function make(K){const{X,E,goTo,clean,best,free,result,squish,cq,at,dbg,bump,W,F
   const y=M?Math.atan2(M.x-A.x,M.z-A.z):0;pose(c,t1,"stand");face(c,t1,cl(y,-1.2,1.2),.25);G.e.fill=t1-.05;F.snd(t1-.05,"ding");F.snd(t1+.05,"pop");F.addFx("puff1",t1-.05,t1+1.1,{a:"world",p:[A.x,.7,A.z]},{s:.8,col:0xffffff});F.addFx("sparkle",t1,t1+1.6,{a:"world",p:[A.x,1.4,A.z]},{s:1.3});F.pop(t1+.05,"لقيناه!",{a:"world",p:[A.x,3.3,A.z]},WIN.pop);
   G.back=t1;let tE=t1+2.1;
   if(mc&&!M.sup&&!M.I.R.seated){// (she runs the last steps to him: he is in her arms)
-   const q=posAt(mc,t1),dx=A.x-q.x,dz=A.z-q.z,d=hyp(dx,dz)||1,need=d-1.02;pose(mc,Math.max(t1-1.1,t),"shocked");let tm=t1+.1;const bk=[mc.P.slice(),mc.Y.slice(),mc.Q.slice()];
+   const q=posAt(mc,t1),dx=A.x-q.x,dz=A.z-q.z,d=hyp(dx,dz)||1,need=d-1.12;pose(mc,Math.max(t1-1.1,t),"shocked");let tm=t1+.1;const bk=[mc.P.slice(),mc.Y.slice(),mc.Q.slice()];
    if(need>.12){const e={x:q.x+dx/d*need,z:q.z+dz/d*need},w=need>1.2?W.path({x:q.x,z:q.z},e,[M,A]):[e];if(w){tm=walk(mc,t1+.05,w,3.2,"walk")}}
    face(mc,tm,Math.atan2(A.x-posAt(mc,tm).x,A.z-posAt(mc,tm).z),.2);pose(mc,tm+.1,"hugk");(mc.engs=mc.engs||[]).push([t1,1e9,[A]]);(c.engs=c.engs||[]).push([t1,1e9,[M]]);if(clean([mc],t1+.1,tm+1,3)>2){[mc.P,mc.Y,mc.Q]=bk.map(k=>k.slice());pose(mc,t1+.1,"cheer");tm=t1}
-   if(E.settle)E.settle(M,mc,tm+.6);F.addFx("hearts",tm+.2,tm+2.4,{a:"head",c:mc,dy:.3},{s:1.2});F.snd(tm+.25,"magic");F.bub(tm+.25,tm+1.9,M,"حبيبي يا ماما!");tE=tm+2.3;G.mum=M;pose(c,t1+.3,"laugh");M.st0="cheer"}
+   if(E.settle)E.settle(M,mc,tm+.6);F.addFx("hearts",tm+.2,tm+2.4,{a:"head",c:mc,dy:.3},{s:1.2});F.snd(tm+.25,"magic");F.bub(tm+.25,tm+1.9,M,F.say("mum.found"));tE=tm+2.3;G.mum=M;pose(c,t1+.3,"stand");pose(c,tm+2.4,"laugh");M.st0="cheer"}
   else pose(c,t1+.3,"cheer");
   A.st0="cheer";if(E.settle)E.settle(A,c,t1);bump();
   // (the hero does not stand between them and us: he steps aside and claps)
@@ -106,26 +105,28 @@ function make(K){const{X,E,goTo,clean,best,free,result,squish,cq,at,dbg,bump,W,F
  /* ---- called over by something he likes ---- */
  function lure(op,oi){const T=op.a;if(!T||!T.I||T===H||!cq(T)||at(X.t).y>.06)return false;const L=[op.it,op.it2].filter(p=>p&&!p.quiet&&X.IT[p.id]),G=Zs()&&Zs().A===T?Zs():null,nm=L.map(nameOf).join(" و"),cT=cq(T);
   const kid=WIT.KID.test(T.k),HAIL=L.length?(T.ani?"بس بس! تعال!":"تعال تعال! شوف "+nm+"!"):kid?"يا وليييد! تعال لأمك!":"تعال هنا!";
-  if(!G&&(T.sup||T.I.R.seated||T.slot||/^(faint|sleep|stuck)$/.test(X.cur(T))||!(T.per||T.ani)))return false;
+  if(!G&&(T.sup&&!(T.ani&&win&&X.down)||T.I.R&&T.I.R.seated||T.slot||/^(faint|sleep|stuck)$/.test(X.cur(T))||!(T.per||T.ani)))return false;
   // the hero gets into place
   const C=posts(T,G?1.7:2.5,G?4:3.6,G);if(!C.length){dbg("lure: no place");return false}
   const r=best(C.length,v=>{const q=C[v],t0=X.t;free(t0,L[0]&&L[0].id);const ta=goTo(H,hc,t0+.05,{x:q.x,z:q.z,act:{x:q.x,z:q.z,yaw:q.a}},false);return ta==null?null:{bad:clean([hc],t0,ta+.3,2),t0,ta,q}});if(!r)return false;const{t0,ta}=r;let P=[];
   E.tall(hc,ta-.4,ta+.4,P);const b=W.box(T);P.push([b.x-.7,0,b.z],[b.x+.7,Math.max(2.6,b.y1+.7),b.z]);P.push([at(ta).x,5,at(ta).z]);
   const d=1.9;call(ta,d,L,T,HAIL);still(P,t0,ta+(win?1.5:d),cl(yaw0*.3,-18,18),11,G?[H]:[H,T],1.02,[ta,ta+d-.1]);
   if(!G){// (he is right there: he hears it, looks round, and comes)
-   const p0=posAt(cT,ta),q=at(ta);pose(cT,ta+.45,T.per?"shocked":"idle");face(cT,ta+.45,Math.atan2(q.x-p0.x,q.z-p0.z),.3);F.pop(ta+.5,"؟!",{a:T.I.R.head?"head":"top",c:cT,dy:.8},WIN.y);
-   if(!win){pose(cT,ta+1.5,T.per?"angry":"idle");bub(T,ta+1.45,T.per?"مو لي!":"هممم…",1.4);X.t=ta+d;pose(hc,X.t,"stand");result(T,X.t,oi);X.t+=.7;F.shots[F.shots.length-1].t1=X.t;return true}
+   let p0=posAt(cT,ta),tw=ta+1.25;const q=at(ta);pose(cT,ta+.45,T.per?"shocked":"idle");face(cT,ta+.45,Math.atan2(q.x-p0.x,q.z-p0.z),.3);F.pop(ta+.5,"؟!",{a:T.I.R.head?"head":"top",c:cT,dy:.8},WIN.y);
+   if(!win){pose(cT,ta+1.5,T.per?"angry":"idle");bub(T,ta+1.45,T.per?F.say("crowd.no"):"هممم…",1.4);X.t=ta+d;pose(hc,X.t,"stand");result(T,X.t,oi);X.t+=.7;F.shots[F.shots.length-1].t1=X.t;return true}
+   // (up on something: down she comes first)
+   if(T.sup){const t2=X.down(T,ta+1.1);if(t2==null)return false;if(E.settle)E.settle(T,cT,t2);bump();p0=posAt(cT,t2);tw=t2}
    const dx=q.x-p0.x,dz=q.z-p0.z,l=hyp(dx,dz)||1,gp=T.ani?Math.max(1,(T.fp?T.fp.x1:.6)+.75):1.15,to={x:q.x-dx/l*gp,z:q.z-dz/l*gp};let t1=null;
-   if(l>gp+.15){const w=W.path({x:p0.x,z:p0.z},to,[T]);if(w){t1=walk(cT,ta+1.25,w,T.ani?3.2:2.9,T.ani||kid?"run":"walk");if(clean([cT],ta+1.2,t1,3)>2)t1=null}}else t1=ta+1.3;if(t1==null)return false;
+   if(l>gp+.15){const w=W.path({x:p0.x,z:p0.z},to,[T]);if(w){t1=walk(cT,tw,w,T.ani?3.2:2.9,T.ani||kid?"run":"walk");if(clean([cT],ta+1.2,t1,3)>2)t1=null}}else t1=tw+.05;if(t1==null)return false;
    face(cT,t1,Math.atan2(q.x-to.x,q.z-to.z),.2);pose(hc,t1,"give");const td=t1+.4;if(T.ani){L.forEach(it=>X.ik(it.id,td,{m:"fly",to:[to.x+dx/l*.75,.05,to.z+dz/l*.75],t1:td+.35,h:.5}));X.held=X.held2=null;pose(cT,td+.3,/^(ball|yarn|balloon|teddy)$/.test(key(L[0]))?"happy":"eat")}else{hand(L,cT,td);pose(cT,td+.15,"laugh")}
-   const tE=td+1.8;F.addFx("hearts",td+.2,tE,{a:T.I.R.head?"head":"top",c:cT},{s:.9});bub(T,td+.25,T.per?"هذا لي؟! شكراً!":"❤",1.5);pose(hc,td+.5,"stand");P=[];E.tall(hc,t1,tE,P);tall(T,to.x,to.z,P);const pp=tall(T,p0.x,p0.z,P);still(pp,ta+1.5,tE,cl(yaw0*.3,-18,18),10,[H,T],1.04,[t1,tE-.2]);if(E.settle)E.settle(T,cT,tE);T.st0=T.per?"cheer":"happy";bump();result(T,td+.7,oi);X.t=tE+.05;return true}
+   const tE=td+1.8;F.addFx("hearts",td+.2,tE,{a:T.I.R.head?"head":"top",c:cT},{s:.9});bub(T,td+.25,T.per?F.say("crowd.yes"):"❤",1.5);pose(hc,td+.5,"stand");P=[];E.tall(hc,t1,tE,P);tall(T,to.x,to.z,P);const pp=tall(T,p0.x,p0.z,P);still(pp,ta+1.5,tE,cl(yaw0*.3,-18,18),10,[H,T],1.04,[t1,tE-.2]);if(E.settle)E.settle(T,cT,tE);T.st0=T.per?"cheer":"happy";bump();result(T,td+.7,oi);X.t=tE+.05;return true}
   if(!win){free(ta+d,null);return crickets(T,ta+d,oi)}
   // (he is far away: he hears it all the same)
   const q=at(ta),A=G.A;let R=null,to=null,tIn=ta+1.35;for(const a of[0,.5,-.5,1,-1,1.6,-1.6]){const y=yawAt(hc,ta)+a,x=q.x+Math.sin(y)*1.2,z=q.z+Math.cos(y)*1.2;if(!W.posedFree(x,z,0,A.sl,[A]))continue;R=runIn(G,tIn,{x,z});if(R){to={x,z};break}}
   if(!R)return false;const c=G.c;
-  if(L.length){let t1=R.t1;face(hc,Math.max(ta+d-.4,t1-.7),Math.atan2(to.x-q.x,to.z-q.z),.3);face(c,t1,Math.atan2(q.x-to.x,q.z-to.z),.2);pose(c,t1,"stand");pose(hc,t1,"give");const td=t1+.42;hand(L,c,td);pose(c,td+.1,"cheer",1);squish(A,td+.15,.12);bub(A,tIn+.55,kid&&/balloon/.test(key(L[0]))?"بالوووون!":"هذا لي؟!",1.5);bub(A,td+.15,"يااااي!",1.1);pose(hc,td+.5,"stand");
+  if(L.length){let t1=R.t1;face(hc,Math.max(ta+d-.4,t1-.7),Math.atan2(to.x-q.x,to.z-q.z),.3);face(c,t1,Math.atan2(q.x-to.x,q.z-to.z),.2);pose(c,t1,"stand");pose(hc,t1,"give");const td=t1+.42;hand(L,c,td);pose(c,td+.1,"cheer",1);squish(A,td+.15,.12);bub(A,tIn+.55,kid?F.say("kid.see"):F.say("crowd.yes"),1.5);bub(A,td+.15,kid?F.say("kid.yay"):F.say("crowd.yes"),1.1);pose(hc,td+.5,"stand");
    E.follow(c,tIn,Math.max(tIn+.8,t1-.75),-R.s.sd*30,1.05);P=[];E.tall(hc,t1,td+1,P);tall(A,to.x,to.z,P);still(P,Math.max(tIn+.8,t1-.75),td+1.15,cl(yaw0*.3,-16,16),10,[H,A],1.02,[td-.3,td+1],[],5.4);pose(c,td+1.05,"stand");X.t=home(G,td+1.15,oi,L)}
-  else{bub(A,tIn+.4,"ماااماااا!",1.6);E.follow(c,tIn,Math.max(tIn+.8,R.t1-.2),-R.s.sd*30,1.1);X.t=home(G,R.t1,oi,L)}
+  else{bub(A,tIn+.4,F.say("kid.mama"),1.6);E.follow(c,tIn,Math.max(tIn+.8,R.t1-.2),-R.s.sd*30,1.1);X.t=home(G,R.t1,oi,L)}
   X.t+=.05;return true}
 
  /* ---- he turns up ---- */
@@ -134,7 +135,7 @@ function make(K){const{X,E,goTo,clean,best,free,result,squish,cq,at,dbg,bump,W,F
    const C=posts(A,2.2,4.6,G),D=C.slice(0,1).concat(C.filter(q=>C[0]&&hyp(q.x-C[0].x,q.z-C[0].z)>2.2).slice(0,1)),P=[],s0=t;free(t);for(const q of D){const ta=goTo(H,hc,t+.05,{x:q.x,z:q.z,act:{x:q.x,z:q.z,yaw:q.a}},false);if(ta==null)continue;pose(hc,ta,"look");for(const[d,a]of[[.1,-.8],[.7,.8]])face(hc,ta+d,cl(q.a+a,-1.4,1.4),.35);F.pop(ta+.15,"وينك يا حلو؟",{a:"head",c:hc,dy:.9},WIN.y);F.snd(ta+.15,"pop");t=ta+1.35;pose(hc,t,"stand")}
    if(t>s0+.3){E.tall(hc,s0,t,P);still(P,s0,t,cl(yaw0*.3,-18,18),11,[H],1.05,[s0+.4,t-.1])}}
   if(!win)return crickets(A,t,oi);
-  const R=runIn(G,t+.1,{x:A.x,z:A.z});if(!R)return false;const c=G.c;bub(A,t+.45,"ماااماااا!",1.6);F.snd(t+.4,"pop");
+  const R=runIn(G,t+.1,{x:A.x,z:A.z});if(!R)return false;const c=G.c;bub(A,t+.45,F.say("kid.mama"),1.6);F.snd(t+.4,"pop");
   // (with whoever brought him: they came for that)
   E.follow(c,t+.1,Math.max(t+.9,R.t1-.85),-R.s.sd*30,1.1);if(E.heLooks)try{E.heLooks(t+.4,A.x,A.z,"wave")}catch(e){}
   X.t=home(G,R.t1,oi)+.05;return true}

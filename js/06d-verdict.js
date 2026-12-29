@@ -33,12 +33,13 @@ const Verdict=(()=>{
   const J=its.map(it=>Object.assign({it},judge(sc,it,h))),R=read(sc,text,its),end=END[o]!=null?END[o]:100,HH=HD[o]||HD.chaotic_fail;
   let x='<div class="vd-hd"><i aria-hidden="true">'+HH[0]+'</i><b>'+HH[1]+'</b><span class="vd-md">'+md.tag+'</span></div>';
   if(plan.summary)x+='<p class="vd-ln" '+(plan.understanding?"data-notr":"")+'>'+esc(plan.summary)+'</p>';
+  {const fid="v|"+g.gid+"|"+(g.r|0)+"."+(g.k|0),R=LINES.reel(fid,h),t=R.say(win?"tail.win":"tail.lose");if(t){R.end([t]);x+='<p class="vd-tl">'+esc(t)+'</p>'}}   // a last word, never the same one twice
   {const q=Q3[plan.rs]||[win?"yyy":"nnn"],w=q[0].split("");x+='<div class="vd-q3">'+w.map((m,i)=>'<span class="q '+m+'" style="--i:'+i+'"><i>'+QM[m]+'</i>'+QN[i]+'</span>').join("")+(q[1]?'<small>'+q[1]+'</small>':'')+'</div>'}
   // the disaster meter: 100% when it happened -> where the fix left it
   x+='<div class="vd-mt'+(end>100?" hot":end<50?" cool":"")+'"><span class="vd-ml">المصيبة</span><span class="vd-bar"><i></i><em></em></span><b class="vd-pc" dir="ltr">100%</b></div>';
   if(J.length){x+='<ul class="vd-its">';J.forEach((j,i)=>{x+='<li class="vd-it '+j.k+'" style="--i:'+i+'"><span class="vd-ic">'+itemImg(j.it)+'</span><span class="vd-tx"><b>'+esc(j.it.n)+'</b><small>'+esc(j.why)+'</small></span><span class="vd-st">'+j.st+'</span></li>'});x+='</ul>'}
   // what we understood from the sentence
-  const ch=[];R.acts.slice(0,4).forEach(a=>ch.push('<span class="vd-c act">'+LEX.chip(a,its)+'</span>'));R.kw.forEach(k=>ch.push('<span class="vd-c kw">«'+esc(k)+'» ✓</span>'));R.named.slice(0,2).forEach(n=>ch.push('<span class="vd-c nm">ذكرت «'+esc(n)+'»</span>'));
+  const ch=[];R.acts.slice(0,4).forEach(a=>ch.push('<span class="vd-c act">'+LEX.chip(a,its)+'</span>'));R.kw.forEach(k=>ch.push('<span class="vd-c kw">«'+esc(k)+'» ✓</span>'));R.named.slice(0,2).forEach(n=>ch.push('<span class="vd-c nm">ذكرت: '+esc(n)+'</span>'));
   // his own words, and under them how the judge read them (the line says whose it is: alone it looked like the game talking to itself)
   if(text.trim())x+='<div class="vd-say"><p class="me"><small>✍️ خطتك:</small> <q data-notr>'+esc(text.trim())+'</q></p>'+(plan.understanding&&!I18N.en()?'<p class="ai"><small>🧠 الحكم فهمها كذا:</small> <q data-notr>'+esc(plan.understanding)+'</q></p>':"")+'</div>';
   const V=plan.verdict&&VD[plan.verdict];if(V)ch.push('<span class="vd-c vd '+V[2]+'">'+V[0]+' الحكم: '+V[1]+'</span>');

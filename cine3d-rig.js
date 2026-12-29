@@ -11,6 +11,8 @@ const CRG=(()=>{
 const PI=Math.PI,hyp=Math.hypot,at2=Math.atan2,sgn=v=>v<0?-1:1,cl=(v,a,b)=>Math.min(b,Math.max(a,v));
 const ROPY=/حبل|حبال|سلك|كيبل|خيط|سلسل|جنزير|خرطوم|ليات|هوز|شماغ|rope|cable|chain|wire|string|cord|hose|yarn/i;
 const LIVE=A=>!!A&&(A.per||A.ani);
+// (a beast on a halter comes along: it is led by the rope like anything else that is towed)
+const LED=A=>!!A&&A.ani&&/^(camel|sheep|goat|cow|bull|horse|donkey|dog)$/.test(A.k),STIFF=A=>LIVE(A)&&!LED(A);
 /* what has a door of its own, and what is there to be eaten */
 const DOORS=/^(fridge|safe|oven|washer|microwave|elevator|cage|house|sedan|suv|pickup|bus|truck|taxi|police_car|tent|tunnel)$/,
  POT=/^(teapot|dallah|kettle|pot|cup|finjan|juice|milk|coffee|bottle|jerry|cooler|barrel|bucket|tank|sink|pool)$/,WHOLE=/^(?:كله|كلها|بلع|ابلع|ابلعه|ابلعها|swallow|whole)$/,TASTY=/^(cake|food|bread|sweets|dates|egg|onion|rice_tray|donut|apple|orange|banana|watermelon|grapes|strawberry|lemon|pineapple|carrot|tomato|potato|cucumber|eggplant|corn|garlic|chili|burger|pizza|icecream|cheese|sandwich|samosa|kunafa|roast|mushroom)$/,
@@ -185,13 +187,13 @@ function relate(ops,c){const {ws,acts,EV,W,quiet,obs,its,W0}=c,edge=o=>{const at
    if(two&&(/^(tie|connect)$/.test(o.k)||o.k==="put"||use||o.k==="hold")){o.rig="tie";o.a=a;o.b=b;o.it=use||quiet("rope","حبل");o.it2=null;if(o.k!=="tie"&&o.k!=="connect")o.k="tie";if(a!=="hero")o.tgt=a;o.rel=null;roped=null;
     // (the rope, or the other end of it, said again: it is this one step)
     for(let j=k+1;j<ops.length;j++)if(Math.floor(ops[j].w+.001)===at&&!ops[j].by&&(!ops[j].it||ROPY.test(ops[j].it.label||""))){ops.splice(j--,1)}}
-   else if((o.k==="tie"||o.k==="connect"&&use)&&(a&&a!=="hero"||use)){const t=a||(pron?last:null)||f;if(!LIVE(t)&&(rope&&!rope.pr||t.fam==="vehicle"||(ops[k+1]||{}).k==="pull")){o.rig="tie";o.a=t;o.b=null;o.tgt=t;o.k="tie";o.it=use||o.it||quiet("rope","حبل");o.rel=null;roped=o}}
+   else if((o.k==="tie"||o.k==="connect"&&use)&&(a&&a!=="hero"||use)){const t=a||(pron?last:null)||f;if((!LIVE(t)||LED(t)&&(ops[k+1]||{}).k==="pull")&&(rope&&!rope.pr||t.fam==="vehicle"||(ops[k+1]||{}).k==="pull")){o.rig="tie";o.a=t;o.b=null;o.tgt=t;o.k="tie";o.it=use||o.it||quiet("rope","حبل");o.rel=null;roped=o}}
    if(a&&a!=="hero")last=a;if(o.rig||o.k==="tie"||o.k==="connect"){done();continue}}
   // ---- pulled with a rope, or by something that can pull ----
   if(o.k==="pull"){const dir=T.find(n=>n.A&&!/^(?:ب|with|by)$/.test(n.pr)),by=T.find(n=>n.A&&/^(?:ب|with|by)$/.test(n.pr)&&(n.A.fam==="vehicle"||n.A.ani||n.A.cast)),t=dir&&dir.A||(pron||!T.length)&&(roped&&roped.a||last)||f;
    if(by&&by.A!==t){o.rig="drag";o.a=t;o.b=by.A;o.tgt=t;o.it=rope?rope.it:quiet("rope","حبل");roped=null}
-   else if(roped&&(t===roped.a)&&!LIVE(t)){o.rig="tow";o.a=t;o.tgt=t;o.it=roped.it;o.tied=1}
-   else if(rope&&!LIVE(t)){o.rig="tow";o.a=t;o.tgt=t;o.it=rope.it}
+   else if(roped&&(t===roped.a)&&!STIFF(t)){o.rig="tow";o.a=t;o.tgt=t;o.it=roped.it;o.tied=1}
+   else if(rope&&!STIFF(t)){o.rig="tow";o.a=t;o.tgt=t;o.it=rope.it}
    if(t)last=t;if(o.rig){done();continue}}
   // ---- everything else that is done to one thing with, onto or into another ----
   const txt=ws.slice(at,e+1).map(q=>q.w).join(" "),part=ws.slice(at+1,e+1).some(q=>WHEELW.test(q.w)&&!its.some(x=>x.w>=0&&q===ws[x.w])),col=()=>{for(let i=at+1;i<=e;i++){if(/^ذهبت?$/.test(ws[i].w))continue;const v=colOf(ws[i].w);if(v!=null)return v}return null};
@@ -482,26 +484,26 @@ function make(X,E){
   result(A,te-.25,oi);X.rope={A,B:me?H:B};X.t=te+.35;return true}
  /* ============ the rope made fast to it, and its other end in his hand; then he pulls (or whoever comes next does) ============ */
  function hitch(op,oi,go){const A=op.a,it=op.it&&op.it.id,p0=at(X.t);if(p0.y>.06||!cq(A))return false;const nx=ops[oi+1],pull=!go&&nx&&!nx.by&&nx.rig==="tow"&&nx.a===A?nx:null;return tow(op,oi,pull)}
- function tow(op,oi,joined){const A=op.a,it=op.it&&op.it.id,p0=at(X.t);if(p0.y>.06||LIVE(A)||A.sup)return false;const heave=op.rig==="tow"||!!joined,cA=cq(A);if(!cA)return false;
+ function tow(op,oi,joined){const A=op.a,it=op.it&&op.it.id,p0=at(X.t);if(p0.y>.06||STIFF(A)||A.sup)return false;const beast=LED(A),heave=op.rig==="tow"||!!joined,cA=cq(A);if(!cA)return false;
   const SA=sides(A,{x:p0.x,z:p0.z},10);if(!SA.length)return false;const V=[],PS=W.actSl(H.I,"pull"),bA=W.box(A);
   // away from it he backs, straight out from the knot, and as far again as it will come along
   SA.forEach(a=>{const y0=a.pl.act.yaw;for(const da of[0,.35,-.35,.7,-.7])for(const D of[2.9,2.3,1.8]){const yaw=y0+da,ux=-Math.sin(yaw),uz=-Math.cos(yaw),x=a.cp[0]+ux*(D+.7),z=a.cp[2]+uz*(D+.7);if(Math.abs(x)>9.2||!W.posedFree(x,z,yaw,PS,[]))continue;
-    V.push({a,yaw,ux,uz,x,z,D,s:a.end+Math.abs(da)*.6+(2.9-D)*.5+cross(W,a.cp,[x,1.3,z],[A],.06,.9)*2+(uz>.8?.7:0)+(uz<-.6?1.4:0)+hyp(a.pl.x-p0.x,a.pl.z-p0.z)*.04-Math.min(1.2,Math.abs(ux))*.6});break}});
+    V.push({a,yaw,ux,uz,x,z,D,s:a.end+Math.abs(da)*.6+(2.9-D)*.5+cross(W,a.cp,[x,1.3,z],[A],.06,.9)*2+(uz>.8?.7:0)+(uz<-.6?1.4:0)+hyp(a.pl.x-p0.x,a.pl.z-p0.z)*.04-Math.min(1.2,Math.abs(ux))*.6-(beast?((a.cp[0]-A.x)*Math.sin(A.yaw)+(a.cp[2]-A.z)*Math.cos(A.yaw))*1.6:0)});break}});
   if(!V.length)return false;V.sort((a,b)=>a.s-b.s);const L=load(A),fixed=typeof CH!=="undefined"&&CH.FIXED.test(A.k)&&A.k!=="tent";
   const r=best(Math.min(7,V.length),v=>{const q=V[v],t0=X.t;free(t0,it);if(X.held!==it){X.ik(it,t0+.12,{m:"hand",c:hc,h:"R"});X.held=it}const ta=goTo(H,hc,t0,q.a.pl,false);if(ta==null)return null;pose(hc,ta+.05,"tie",1);const tk=ta+1.05;pose(hc,tk+.25,"stand");
    const p=at(tk+.25);let tb;const w=W.path({x:p.x,z:p.z},{x:q.x,z:q.z},[]);if(!w)return null;tb=walk(hc,tk+.3,w,2.4,"walk");pose(hc,tb,"stand");face(hc,tb,q.yaw,.35);tb+=.38;
    // how far does it come? (it, and he who backs before it)
-   let D=0,te=tb+1;if(heave){if(!fixed)for(let d=.15;d<=(win?1.81:.61);d+=.15){if(!L.every(B=>W.posedFree(B.x+q.ux*d,B.z+q.uz*d,B.yaw,B.sl,L,B.y||0)&&Math.abs(B.x+q.ux*d)<9)||!W.posedFree(q.x+q.ux*d,q.z+q.uz*d,q.yaw,PS,L))break;D=d}
+   let D=0,te=tb+1;if(heave){const yB=beast?Math.atan2(q.ux,q.uz):0,turn=beast&&W.posedFree(A.x,A.z,yB,A.sl,L,A.y||0)&&W.posedFree(q.x,q.z,q.yaw,PS,[]);if(!fixed)for(let d=.15;d<=(win?1.81:.61);d+=.15){if(!L.every(B=>W.posedFree(B.x+q.ux*d,B.z+q.uz*d,turn&&B===A?yB:B.yaw,B.sl,L,B.y||0)&&Math.abs(B.x+q.ux*d)<9)||!W.posedFree(q.x+q.ux*d,q.z+q.uz*d,q.yaw,PS,L))break;D=d}
     const K=D>.25?[[.55,0],[.34,D*.33],[.34,D*.33],[.34,D*.68],[.34,D*.68],[.36,D],[.3,D]]:[[.55,0],[.34,.08],[.34,0],[.34,.08],[.34,0],[.36,.08],[.3,0]];te=tb+.1+K.reduce((s,k)=>s+k[0],0);
-    pose(hc,tb+.05,"pull",1);holdP(hc,tb+.1);const b=lastP(hc);let z=tb+.1;K.forEach(([d,m])=>{z+=d;hc.P.push({t:z,x:b.x+q.ux*m,z:b.z+q.uz*m,y:0,ez:1})});if(D>.25){carry(A,tb+.1,K.map(([d,m])=>[d,q.ux*m,0,q.uz*m]));cA.roll=tb+.1}else D=0;pose(hc,te,"stand")}
+    pose(hc,tb+.05,"pull",1);holdP(hc,tb+.1);const b=lastP(hc);let z=tb+.1;K.forEach(([d,m])=>{z+=d;hc.P.push({t:z,x:b.x+q.ux*m,z:b.z+q.uz*m,y:0,ez:1})});if(D>.25){carry(A,tb+.1,K.map(([d,m])=>[d,q.ux*m,0,q.uz*m]));cA.roll=tb+.1;if(beast){if(turn){face(cA,tb+.2,yB,.5);q.yB=yB}pose(cA,tb+.95,"walk");pose(cA,te-.05,"idle")}}else D=0;pose(hc,te,"stand")}
    else{pose(hc,tb+.05,"cheer");pose(hc,te-.05,"stand")}
-   return{bad:clean([hc].concat(D?L.map(cq).filter(Boolean):[]),t0,te+.2),dear:v*.01+(heave&&!fixed&&D<.5?.4:0),t0,ta,tk,tb,te,q,D}});
+   return{bad:Math.max(0,clean([hc].concat(D?L.map(cq).filter(Boolean):[]),t0,te+.2)-(beast?/* (he may still stand close to its mouth, having fed it) */clean([hc],t0,Math.min(ta,t0+.7)):0)),dear:v*.01+(heave&&!fixed&&D<.5?.4:0),t0,ta,tk,tb,te,q,D}});
   if(!r)return false;const {t0,ta,tk,tb,te,q,D}=r;fast(A,q.a.cp,q.a.pl,tk);if(joined){joined.skip=oi+1;const c=say();c.t1=tb;F.caps.push({t0:tb,t1:0,txt:joined.cap||c.txt,ic:c.ic})}
   F.ropes.push({t0:tk,t1:te+.3,a:{A,w:q.a.cp,tk},b:{c:hc,a:"hand"},sl:[[tk,.02],[tk+.5,.12],[Math.max(tk+.6,(tk+tb)/2),.2],[tb,.16],[tb+.45,heave?0:.05]],tw:heave?tb+.45:null});
   F.pop(tk+.02,word("tie",oi,"عقدة!"),{a:"world",p:[q.a.cp[0],q.a.cp[1]+.8,q.a.cp[2]]},"#ffe14d");X.ik(it,tk+.05,{m:"hand",c:hc,h:"R"});
   let lb=0;if(heave){lb=D&&A===f&&win?loosen(A,tb+.75):0;[.6,1.28,1.96].forEach((d,i)=>{F.addFx("dust",tb+d,tb+d+.7,{a:"feet",c:hc},{col:col(),s:1});F.shk.push([tb+d,.12,.2]);F.snd(tb+d,"snap");F.pop(tb+d,["هيييلا!","هوب!","شدّدد!"][i],{a:"head",c:hc,dy:.9})});tug(A,tb+.4,D?tb+.9:te-.1);
    if(D){F.addFx("dust",tb+.6,te,{a:"world",p:[q.a.cp[0],.1,q.a.cp[2]]},{col:col(),s:.9});F.addFx("puff1",te-.3,te+1,{a:"world",p:[bA.x+q.ux*D,.12,bA.z+q.uz*D]},{col:0xe8e0d0,s:1})}else F.pop(te-.5,fixed?"ثابت ما يتحرك!":"ثقييييل!",{a:"head",c:hc,dy:1.1},"#ff8a1e")}
-  if(lb)settled(A,lb);const P=[];legs(A,0,0,P);if(D){L.forEach(B=>{B.x+=q.ux*D;B.z+=q.uz*D});if(A===f){X.fC[0]+=q.ux*D;X.fC[2]+=q.uz*D;X.fp.x+=q.ux*D;X.fp.z+=q.uz*D}bump();legs(A,0,0,P)}
+  if(lb)settled(A,lb);const P=[];legs(A,0,0,P);if(D){if(q.yB!=null)A.yaw=q.yB;L.forEach(B=>{B.x+=q.ux*D;B.z+=q.uz*D});if(A===f){X.fC[0]+=q.ux*D;X.fC[2]+=q.uz*D;X.fp.x+=q.ux*D;X.fp.z+=q.uz*D}bump();legs(A,0,0,P)}
   X.ik(it,te+.3,{m:"poof"});X.held=null;
   const Q1=tall(hc,Math.max(t0,ta-.4),tk+.3,[]);Q1.push([q.a.cp[0]-1.1,.1,q.a.cp[2]],[q.a.cp[0]+1.1,Math.max(2.4,q.a.cp[1]+1),q.a.cp[2]]);let ts=t0;if(ta-t0>1.6){ts=ta-.45;follow(hc,t0,ts,cl(sgn(at(ts).x-at(t0).x)*28+yaw0*.25,-36,36),1)}
   still(Q1,ts,tk+.42,cl(angL(0,yawAt(hc,ta+.1),1)*180/PI*.4,-34,34),10,[H,A],[],[H,A],1.04);F.shots[F.shots.length-1].key=[ta+.1,tk+.35];
@@ -569,7 +571,8 @@ function make(X,E){
   M.sort((p,q)=>p.s-q.s);for(const q of M){if(L.length>3)break;if(!L.some(r=>hyp(r.x-q.x,r.z-q.z)<1))L.push(q)}return L}
  function slip(op,oi){const A=op.a,B=op.b;if(hero(A)||hero(B)||!A||!B||A===B||LIVE(A)||LIVE(B)||A.sup||B.sup||(A.riders||[]).length)return false;const cA=cq(A),cB=cq(B);if(!cA||!cB||cA.gone||cB.gone||CH.FIXED.test(B.k)||W.FLAT.test(B.k))return false;
   const hA=A.fp.y1,bb=W.box(B),L=load(B),dx=B.x-A.x,dz=B.z-A.z,ign=load(A).concat(L);if(hA>1.2||bb.y1-bb.y0<1||W.ext(W.box(A),1,0)>Math.max(bb.hx*1.6,2.2))return false;const up=hA+.5;
-  if(![up,hA].every(y=>W.posedFree(B.x,B.z,B.yaw,upOf(B).sl,L.concat(A),y+(B.y||0)))||!W.FLAT.test(A.k)&&![.15,.3,.45,.6,.75,.9].every(u=>W.posedFree(A.x+dx*u,A.z+dz*u,A.yaw,A.sl,ign,0))){dbg("slip: no way");return false}
+  /* (whoever stands by keeps his arms down meanwhile: only where he stands counts) */const by=W.A.filter(o=>o!==H&&o.per&&!o.sup&&cq(o)&&!W.LYING.test(o.st0)&&o.st0!=="stuck"),clr=o=>W.posedFree(o.x,o.z,o.yaw,W.poseSl(o.I,"stand"),W.A.filter(q=>q!==B),0);
+  if(![up,hA].every(y=>W.posedFree(B.x,B.z,B.yaw,upOf(B).sl,L.concat(A,by),y+(B.y||0)))||!by.every(clr)||!W.FLAT.test(A.k)&&![.15,.3,.45,.6,.75,.9].every(u=>W.posedFree(A.x+dx*u,A.z+dz*u,A.yaw,A.sl,ign,0))){dbg("slip: no way");return false}
   return craft(op,oi,{p:"push",u:2.7,at:.6,hands:1},(t,r)=>{const g=loosen(B,t-.1,1);if(g)settled(B,g);/* (whoever stands close to it keeps his arms down while it is in the air) */W.A.forEach(o=>{const c=o!==H&&o.per&&!o.sup&&cq(o);if(!c)return;const p=posAt(c,t);if(!W.slabs(B).some(b=>W.cdist(b,p.x,p.z)<1.5))return;const v=(c.Q.filter(q=>q.t<=t).pop()||{}).v;if(!v||!/^(panic|sweat|angry|shocked|run|wave|laugh|cheer|clap)$/.test(v))return;pose(c,t-.45,"stand");pose(c,t+2.2,v)});const t1=t+.35,rb=rail(L,t1),ra=rail([A],t1);rb.to(.26,0,up,0).hold(t1+.62).to(.2,0,hA,0);ra.to(.55,dx,0,dz);const tl=rb.t;
    (cA.engs=cA.engs||[]).push([t1,1e9,L]);F.snd(t1,"whoosh");F.addFx("dust",t1,t1+.9,{a:"world",p:[A.x,.1,A.z]},{col:col(),s:.9});squish(B,tl,.12);boom(B.x,hA,B.z,tl,.9);F.pop(tl+.05,word("put",oi,"تحتها بالضبط!"),{a:"world",p:[B.x,hA+bb.y1+.6,B.z]},"#ffe14d");stay(A,dx,0,dz);stay(B,0,hA,0);/* (from now on the two are one: whoever pushes the board pushes the car) */A.sup=A.under=B;B.riders.push(A);if(!cA.supT)cA.supT=tl;bump();
    return{te:tl+1,more:[[bb.x-bb.hx,.1,bb.z],[bb.x+bb.hx,bb.y1+up,bb.z]]}})}

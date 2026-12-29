@@ -502,6 +502,8 @@ const POSE={
  hide(P,t){arms(P,"temple","o");P.L[0]+=.15;P.Rr[0]+=.15;P.sp=[.6,0,S(t*24)*.012];P.hd=[.3,0,0];P.pz=-.26;feet(P,.24,.1,.24,.0,-.62,0,0,.35,.35);P.ex=["c","frown","sad"]},
  shiver(P,t){armL(P,"hug","o");armR(P,"hug2","o");P.sp=[.14,0,0];P.hd=[.1,0,S(t*31)*.03];P.jit=.035;P.toe=-.12;feet(P,.13,.03,.13,-.03,-.1+S(t*34)*.008);P.ex=["w","frown","sad"];P.fx="breath"},
  stuck(P,t){const k=S(t*5);P.Rr=[.75,2.25+k*.3,0,.6];P.L=[.75,2.25-k*.3,0,.6];P.eL=P.eR=.5;P.hL=P.hR="o";P.sp=[.12,0,k*.14];P.hd[2]=-k*.1;P.px=-k*.08;feet(P,.3,.1,.3,-.06,-.12-k*.03,0,0,mx(k)*.35,mx(-k)*.35);P.ex=["w","o","up"];P.fx="sweat"},
+ // a hand caught in something in front of him: that arm is held out straight, the whole body hangs back off it and heaves, the other hand flaps
+ trapped(P,t){const k=S(t*4.2),h=mx(k);P.Rr=[-.06,1.42+h*.06,0,0];P.eR=.04;P.hR="f";P.L=[.7,2.1+S(t*13)*.35,0,.6];P.eL=.5;P.hL="o";P.sp=[-.1-h*.16,.16,-.04];P.hd=[-.12-h*.1,-.35,S(t*13)*.05];P.pz=-.02-h*.05;feet(P,.24,.2,.24,-.12,-.1-h*.03);P.ex=["w","o","up"];P.fx="sweat"},
  windup(P,t){P.Rr=[.3,3.35+S(t*9)*.05,0];P.eR=1.5;P.hR="f";P.L=[.25,1.25,0];P.eL=.15;P.hL="o";P.sp=[-.16,-.5,0];P.hd=[0,.3,0];P.pz=-.12;feet(P,.2,.34,.22,-.28,-.08,.04,0,-.2);P.ex=["o","grin","angry"]},
  throw(P,t){P.Rr=[.12,1.1,0];P.eR=.12;P.hR="o";P.L=[.35,-.3,0];P.eL=.4;P.sp=[.4,.45,0];P.hd[0]=-.18;P.pz=.18;feet(P,.2,.4,.2,-.42,-.16,0,0,0,.7);P.ex=["w","o","up"]},
  reach(P,t){P.L=[.05,1.45+S(t*7)*.06,0];P.Rr=[.05,1.45-S(t*7)*.06,0];P.eL=P.eR=.14;P.hL=P.hR="o";P.sp[0]=.32;P.pz=.06;feet(P,.21,.3,.21,-.22,-.09,0,0,0,.25);P.ex=["o","grin","n"]},
@@ -689,7 +691,7 @@ function armTo(R,s,p,n,d,k,o){if(!ax)ax={M:new T.Matrix4(),B:new T.Matrix4(),p:n
  const w=2*Math.acos(min(1,A(q.q.w))),wm=1.75;if(!d&&!n)q.q.identity();else if(w>wm)q.q.slerp(q.qe.identity(),1-wm/w);
  a.sh.quaternion.slerp(q.qs,k);a.el.rotation.set(-e1,0,0);a.wr.quaternion.slerp(q.q,k);return max(0,D-L)}
 const M={meas:0};let q1,q2,q3,qz,qP,qF;
-const NOCANE=/^(sit|sitf|sleep|faint|hide|stuck|run|dance|sweep|fly|swim|crawl|ride)$/,LAG=.085;
+const NOCANE=/^(sit|sitf|sleep|faint|hide|stuck|trapped|run|dance|sweep|fly|swim|crawl|ride)$/,LAG=.085;
 function pose(R,st,t,ph){t+=ph||0;R._ph=ph||0;
  // a new pose blends in from the last one shown (no snapping: the fainting man falls over, the crying boy lifts his head)
  if(R._ps!==st){if(R._lp&&R._ps!=null){R._bf=R._lp;R._bt=t;R._bfs=R._ps}R._ps=st}

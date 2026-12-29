@@ -1,0 +1,332 @@
+# crowd.down
+نزّلوني! نزّلوني الحين!|Down! Put me down right now!
+أنا أخاف من المرتفعات!|I'm scared of heights!
+وين موديني؟!|Where are you taking me?!
+ما وقّعت على هذا!|I didn't sign up for this!
+رجّعوني الأرض!|Take me back to the ground!
+أشوف بيتنا من هنا!|I can see our house from here!
+ثوبي! الكل يشوف!|My thobe! Everyone can see!
+لا تفلتوني!|Don't drop me!
+نعالي طاحت!|My sandal fell!
+كنت واقف محترم!|I was just standing politely!
+مين طلب هذا؟!|Who ordered this?!
+أنا مو المشكلة!|I'm not the problem!
+الجوال! الجوال بجيبي!|My phone! It's in my pocket!
+قولوا لأمي أحبها!|Tell my mom I love her!
+هووووب! بشويش!|Whoaaa! Gently!
+معدتي طلعت قبلي!|My stomach got here first!
+نزّلني وأعطيك مية!|Put me down, I'll pay you a hundred!
+أبي محامي!|I want a lawyer!
+هذا مو مصعد!|This isn't an elevator!
+أرضييي! وينك؟|Ground! Where are you?
+أكلت توّي!|I just ate!
+لا تلف! لا تلف!|Don't spin! Don't spin!
+طيب، نتفاهم تحت!|Okay, let's talk about it downstairs!
+ورجعة؟ فيه رجعة؟!|And back? Is there a way back?!
+أنا دايخ!|I'm dizzy!
+غمّضت عيني، خلاص!|I'm closing my eyes, done!
+هالحبل من وين شاريه؟!|Where'd you buy this rope?!
+يا حليل الأرض!|I miss the ground already!
+الأرض كانت حلوة!|The ground was lovely!
+خفّوا عليّ!|Easy on me!
+وزني كبير، انتبهوا!|I'm heavy, watch it!
+أحد يمسك رجلي!|Somebody grab my leg!
+فكّوني يا ناس!|Let me go, people!
+هذي مو فزعة، هذا خطف!|This isn't help, it's kidnapping!
+موعدي مع الدكتور!|I have a doctor's appointment!
+ما لبست حزام!|I'm not wearing a seat belt!
+وين الحزام؟!|Where's the seat belt?!
+بشويش على ظهري!|Mind my back!
+صوّروا وسكّتوا!|Quit filming and help!
+لا أحد يصوّر!|Nobody film this!
+عقالي! عقالي طار!|My headband! It flew off!
+أعلى! …لا، أوطى!|Higher! ...No, lower!
+سحبتوني من القهوة!|I was halfway through my coffee!
+أنا ضيف! ضيف!|I'm a guest! A guest!
+يا جماعة، غلط شخص!|Folks, wrong person!
+الثاني! شيلوا الثاني!|The other one! Take the other one!
+قلبي ضعيف!|I've got a weak heart!
+يا هوا، خف!|Hey wind, easy!
+وصلنا؟ وصلنا؟!|Are we there yet?!
+رجولي تتدلدل!|My legs are dangling!
+بصراحة المنظر حلو!|Honestly, the view's nice!
+طيب المنظر حلو، نزّلوني!|Nice view, now put me down!
+كأني كيس رز!|I'm not a sack of rice!
+عيب! أنا رجّال كبير!|Shame! I'm a grown man!
+بشتكيكم للحارس!|I'm telling the guard!
+العصفور يناظرني!|That bird's staring at me!
+سلّمت على طيارة!|I just waved at a plane!
+لا تعطس وأنت شايلني!|Don't sneeze while carrying me!
+أنا مو أثاث!|I'm not furniture!
+عدّوا لين ثلاثة أول!|Count to three first!
+ما قلت جاهز!|I never said ready!
+يا أهل الحي!|Neighbors! Anyone!
+الدنيا مقلوبة!|The world's upside down!
+دمّي نزل براسي!|All my blood's in my head!
+خمس نجوم… لا، نجمة!|Five stars... no, one star!
+كلّموا أهلي!|Call my family!
+هالرحلة فيها أكل؟|Is there food on this flight?
+وين زر الإيقاف؟!|Where's the off switch?!
+حطوني على شي طري!|Set me down on something soft!
+مو هنا! مو على هذا!|Not here! Not on that!
+أنا أمشي! عندي رجول!|I can walk! I have legs!
+شكراً، يكفي!|Thanks, that's enough!
+عطوني إشارة قبل!|Warn me first!
+جواربي مفقوعة! لا تشوفون!|My socks have holes! Don't look!
+أحس إني غسيل!|I feel like laundry!
+يدك تعبت؟ لا تقول تعبت!|Tired arms? Don't say tired!
+كم الارتفاع؟ لا تقولون!|How high is it? Don't tell me!
+راسي عند السقف!|My head's at the ceiling!
+هذا انتقام؟!|Is this revenge?!
+خلاص، تبت!|Okay, I've learned my lesson!
+وش سويت أنا؟!|What did I even do?!
+وقّف! نسيت نظارتي!|Stop! I forgot my glasses!
+# hero.sorry
+آسف، والله آسف!|Sorry, I really am!
+الغلطة مني!|My mistake!
+حقك عليّ!|I owe you one!
+سامحني هالمرة!|Forgive me this once!
+ما كان قصدي!|I didn't mean it!
+أعتذر من قلبي!|I apologize from my heart!
+نفتح صفحة بيضا؟|Clean slate?
+راسك أبوسه!|Let me kiss your forehead!
+غلطت، وأنا رجّال!|I was wrong, and I'll own it!
+آسف بحجم المصيبة!|A sorry the size of this disaster!
+العتب على النظر!|Blame my eyesight!
+كنت مستعجل!|I was in a hurry!
+لا تزعل، يطيح شعرك!|Don't be upset, you'll go bald!
+تبي قهوة؟ صلح!|Coffee? Truce!
+أعترف بكل شي!|I confess to everything!
+وعد ما أكررها!|I promise, never again!
+وعد، تقريباً!|I promise. Almost!
+عفا الله عما سلف!|Let bygones be bygones!
+كبّر قلبك!|Be the bigger person!
+أنت الكبير وأنا الغلطان!|You're the bigger one, I'm in the wrong!
+آسف مرتين!|Sorry, twice!
+الشيطان شاطر!|The devil made me do it!
+يدي سبقت عقلي!|My hand beat my brain!
+أصلحها، بس ابتسم!|I'll fix it, just smile!
+خذ شماغي هدية!|Take my shemagh as a gift!
+طالبك تسامح!|I'm asking you to forgive!
+العشا عليّ!|Dinner's on me!
+العشا والحلا عليّ!|Dinner and dessert on me!
+خمس دقايق وتنساها!|Give it five minutes, you'll forget!
+كنت أحاول أساعد!|I was trying to help!
+النية طيبة، النتيجة لا!|Good intentions, bad results!
+كفّارتي؟ قول وتم!|How do I make it up? Name it!
+ما نمت أمس، اعذرني!|I didn't sleep, excuse me!
+آسف بالعربي والإنجليزي!|Sorry in every language I know!
+لا تعصّب، الجو حلو!|Don't be mad, nice weather!
+خلاص، صافي يا لبن؟|All good between us?
+أنا أول الغلطانين!|I'm first in line for the blame!
+سجّلها دين عليّ!|Put it on my tab!
+اضربني كف وننسى!|Slap me and we're even!
+لا، بلاش كف!|Actually, skip the slap!
+آسف ثم آسف!|Sorry, then sorry again!
+أبيك تضحك وننتهي!|Laugh and let's be done!
+قلتها قدام الكل: آسف!|I'll say it in front of everyone: sorry!
+سويتها بغباء مو بخبث!|It was stupidity, not malice!
+والنعم فيك، سامح!|You're a good one, forgive me!
+أرسل لك ورد بكرة!|I'll send flowers tomorrow!
+بوجهك أعتذر!|I'm saying it to your face!
+أمي ربّتني أعتذر!|My mother raised me to apologize!
+هذا اعتذار رسمي!|This is an official apology!
+وفيه نسخة مطبوعة!|Printed copy available!
+قلبك أبيض وأدري!|You've got a kind heart, I know it!
+ما أستاهل، بس سامح!|I don't deserve it, but forgive me!
+نص الغلط من الحر!|Half of it was the heat!
+والنص الثاني مني!|The other half was me!
+حقك تزعل، دقيقة وحدة!|You can be mad. One minute!
+خلصت الدقيقة؟|Is the minute over?
+أعوّضك بفزعة ثانية!|I'll make it up with another rescue!
+لا، أعوّضك بفلوس!|No wait, with money!
+وش يرضيك؟|What would make you happy?
+يا طويل البال، سامح!|You patient soul, forgive me!
+الاعتذار من شيم الكبار!|Apologizing is what big people do!
+وأنا كبير اليوم!|And I'm big today!
+آسف على الكلام والفعل!|Sorry for what I said and did!
+آسف على اللي بيصير بعد!|Sorry for what's coming too!
+كلنا نغلط، وأنا أكثر!|We all make mistakes, I make more!
+راجعت نفسي وطلعت غلطان!|I checked, and I was wrong!
+هات يدك، صلح!|Give me your hand, peace!
+تعال نمسحها من التاريخ!|Let's erase it from history!
+خجلان منك!|I'm embarrassed, honestly!
+وجهي أحمر؟ من الخجل!|My face is red? That's shame!
+بكتبها لك مية مرة!|I'll write it a hundred times!
+واحد… آسف. اثنين… آسف!|One... sorry. Two... sorry!
+حتى نعالي تعتذر!|Even my sandals apologize!
+لو كنت مكانك كنت أزعل!|I'd be mad too, in your place!
+بس أنت أحسن مني!|But you're better than me!
+لا تحطها بخاطرك!|Don't take it to heart!
+دخيلك، ابتسامة صغيرة!|Please, one tiny smile!
+هذي هي! ابتسمت!|There it is! You smiled!
+كانت فكرة سيئة، فكرتي!|It was a bad idea, my idea!
+أسحب كلامي كله!|I take it all back!
+آسف، وخلّصنا!|Sorry, and that's that!
+عدّها عليّ هالمرة!|Let me off this time!
+# help.bye
+مع السلامة يا أحباب!|Farewell, dear people!
+خلصنا، نشوفكم!|All done, see you!
+أي خدمة ثانية؟ لا؟ باي!|Anything else? No? Bye!
+الفاتورة توصلكم!|You'll get the bill!
+لا تسوون شي غبي بدوني!|Don't do anything silly without me!
+لا تنادوني قبل العصر!|Don't call me before noon!
+رقمي عندكم!|You've got my number!
+طلبية ثانية تنتظر!|I've got another job waiting!
+سهلة، كلّموني بأصعب!|Easy one, call me for something harder!
+وراي دوام!|I'm late for work!
+فزعنا وما قصّرنا!|We helped, we did our bit!
+وين البقشيش؟|Where's my tip?
+لا داعي للتصفيق… طيب صفقوا!|No need to clap... fine, clap!
+سلّموا على أهلكم!|Say hi to your families!
+قيّموني خمس نجوم!|Give me five stars!
+رايح قبل ما تخرب ثاني!|I'm leaving before it breaks again!
+ما شفتوني، ما أعرفكم!|You didn't see me, I don't know you!
+شغل نظيف! باي!|Clean work! Bye!
+أستأذنكم!|If you'll excuse me!
+قهوتي بردت، سلام!|My coffee's cold, later!
+الواجب ناديت ولبّيت!|You called, I came!
+المرة الجاية بفلوس!|Next time I'm charging!
+هذي المرة مجاناً!|This one was free!
+بالتوفيق مع الباقي!|Good luck with the rest!
+الباقي عليكم!|The rest is on you!
+لا تلمسون شي بعدي!|Don't touch anything after me!
+شطبتها من القايمة!|Ticked off my list!
+إلى اللقاء يا حلوين!|So long, lovely people!
+راجع لأمي، تنتظرني!|Going home, mom's waiting!
+الغداء جاهز، باي!|Lunch is ready, bye!
+اذكروني بالخير!|Remember me kindly!
+سلام عليكم، وعليكم!|Peace out, everybody!
+وعندي غيركم!|I've got other customers!
+يلا، ما نطوّل عليكم!|Alright, we won't keep you!
+كل يوم مصيبة، الله يعين!|A disaster a day, God help you!
+استمتعتوا؟ أنا لا!|Did you enjoy it? I didn't!
+الشغلة ما تستاهل تعب!|That wasn't even tiring!
+ظهري راح، بس باي!|My back's gone, but bye!
+أنا طالع قبل الزحمة!|I'm off before the traffic!
+خلاص؟ خلاص!|Done? Done!
+احفظوا وجهي!|Remember this face!
+انسوا وجهي!|Forget this face!
+عمّكم موجود، لا تشيلون هم!|I'm always around, don't worry!
+عطلتي بدأت الحين!|My weekend starts now!
+نتقابل في المصيبة الجاية!|See you at the next disaster!
+أدري إنكم بتنادوني بكرة!|I know you'll call me tomorrow!
+بنام أسبوع!|I'm sleeping for a week!
+ما بقى إلا الشكر!|All that's left is thank you!
+العفو! العفو!|You're welcome! You're welcome!
+محد قال شكراً، بس العفو!|Nobody thanked me, but you're welcome!
+سوّيت اللي عليّ!|I did my part!
+لو خربت، ما كنت هنا!|If it breaks, I wasn't here!
+توقيعي على الشغل!|That's my signature work!
+والله إنكم حالة!|You people are something else!
+مبسوطين؟ الحمد لله!|Happy? Thank God!
+فزّاع بالقطعة، سلام!|Freelance helper, signing off!
+أشوفكم على خير!|See you in good health!
+يلا نطير!|Off we fly!
+موقفي غلط، لازم أمشي!|I'm parked badly, gotta go!
+العداد شغّال، باي!|The meter's running, bye!
+دعوة حلوة تكفيني!|A kind prayer will do!
+خلّيتكم بخير!|I'm leaving you in good shape!
+شكل بعدي هدوء!|It'll be quiet without me!
+لا تبكون عليّ!|Don't cry over me!
+طيب، ابكوا شوي!|Fine, cry a little!
+المشهد انتهى، بدّلت ملابسي!|Scene's over, costume's off!
+توصون شي من البقالة؟|Need anything from the store?
+كان شرف لكم!|It was an honor. For you!
+وصلت بوقت، وطلعت بوقت!|In on time, out on time!
+نسيت مفتاحي؟ لا، معي!|Did I forget my keys? No, got them!
+شغلكم متعب يا ناس!|You people are hard work!
+ما قصّرت معكم!|I went above and beyond!
+رحت وخليت لكم الذكرى!|I leave you the memory!
+خذوا كرتي!|Take my business card!
+ما طبعت كرت للحين!|I haven't printed any cards yet!
+اختصاصي مصايب خفيفة!|I specialize in mild disasters!
+هذي كانت ثقيلة!|That one was heavy!
+باي باي يا مشاكل!|Bye-bye, problems!
+أقفّل الباب وراي؟|Shall I close the door behind me?
+ما فيه باب أصلاً!|There's no door anyway!
+خطوة عزيزة وانتهت!|A fine visit, now it's over!
+تحت أمركم… بكرة!|At your service... tomorrow!
+# hero.grr
+أوووف! ليش كذا؟!|Ooof! WHY?!
+خلاص! وصلت حدي!|That's it! I've had it!
+لا يمكن! أرفض!|Impossible! I refuse!
+من صمّم هالشي؟!|Who designed this thing?!
+اشتغل يا عنيد!|Work, you stubborn thing!
+أعصابييي!|My nerves!
+لا تستفزني!|Don't provoke me!
+يعني كذا؟! يعني كذا؟!|Is this how it is?! Is it?!
+بعدّ لعشرة… واحد، عشرة!|Counting to ten... one, ten!
+أنا هادي! أنا هادييي!|I'm calm! I'm CAAALM!
+حظي كسر حاجز الصفر!|My luck just went below zero!
+كل يوم نفس السالفة!|Same story every single day!
+قلت لكم من أول!|I told you all from the start!
+محد يفهمني!|Nobody understands me!
+ضغطي ارتفع!|My blood pressure!
+شيلوه من قدامي!|Get it out of my sight!
+الصبر جميل بس أنا لا!|Patience is lovely, I'm not!
+هذي نهايتها يعني؟!|So this is how it ends?!
+تتحداني أنت؟!|Are you challenging me?!
+أنا وأنت والزمن طويل!|You and me, we've got all day!
+كنت رايق قبل دقيقة!|I was relaxed a minute ago!
+خربتوا مزاجي!|You've ruined my mood!
+وين العدل؟!|Where's the justice?!
+بطق! بطقققق!|I'll burst! I'll BURST!
+لا تكلّموني الحين!|Don't talk to me right now!
+شعري يطيح من القهر!|I'm losing hair over this!
+كملت! كملت والله!|Perfect! Just perfect!
+مستحيل! ثاني مرة؟!|No way! Again?!
+أستقيل!|I quit!
+رجعت عن الاستقالة! أفففف!|I un-quit! Uuugh!
+يا جماد، اسمع الكلام!|Hey, object, do as you're told!
+عندك دقيقة تتعدّل!|You've got one minute to behave!
+صبري خلص الشهر الماضي!|I ran out of patience last month!
+حتى أنت يا نعال؟!|You too, sandal?!
+وجهي صار أحمر؟ زين!|Is my face red? GOOD!
+لا أحد يقول «هدّي»!|Nobody say "relax"!
+مين قال «هدّي»؟!|Who said "relax"?!
+الكون كله ضدي!|The whole universe is against me!
+هات مخدة أصرخ فيها!|Get me a pillow to scream into!
+ععععع!|Aaaargh!
+كلمة وحدة زيادة وأطلع!|One more word and I'm leaving!
+سكّرت المخ، خلاص!|My brain's closed, that's it!
+بشتكي للبلدية!|I'm calling the city!
+كان يومي ماشي!|My day was going fine!
+اضحكوا، اضحكوا!|Sure, laugh, laugh!
+هذا مو وقته أبد!|This is NOT the time!
+من الصبح وأنا ساكت!|I've been quiet since morning!
+الحين أوريكم!|Now I'll show you all!
+طفح الكيل!|The cup has run over!
+والكيل كان كبير!|And it was a big cup!
+لو كنت بركان كان انفجرت!|If I were a volcano, I'd have blown!
+أنفجر بعد شوي، ابعدوا!|Exploding soon, stand back!
+ما أعصّب! هذا صوتي!|I'm not angry! That's my voice!
+صوتي عالي لأني على حق!|I'm loud because I'm right!
+يا ربّاه، ليش أنا؟!|Lord, why me?!
+كلهم مرتاحين إلا أنا!|Everyone's fine except me!
+آخر مرة أفزع لأحد!|Last time I help anybody!
+كذبت، بفزع بكرة!|I lied, I'll help tomorrow!
+وش سوّيت لكم أنا؟!|What did I ever do to you?!
+لا، لا، ولا كلمة!|No, no, not a word!
+أبي أكسر شي رخيص!|I want to break something cheap!
+كم سعر هذا؟ غالي؟ أففف!|How much is this? Pricey? Ugh!
+حرام عليكم!|You're all cruel!
+قلبي ما يتحمّل!|My heart can't take it!
+عيني ترفّ من العصبية!|My eye's twitching!
+يا ليتني نايم!|I wish I'd stayed in bed!
+كان لازم أرد «مشغول»!|I should've said "I'm busy"!
+مين رد على الجوال؟ أنا!|Who picked up the phone? ME!
+الغلطان أنا، أنا!|It's my fault, mine!
+لا، غلطكم أنتم!|No, it's yours!
+يا ناس، يا عالم!|People! World! Anyone!
+أحد يطفّيني!|Somebody switch me off!
+دخان يطلع من أذني!|Smoke's coming out of my ears!
+ابعدوا الأطفال عني!|Keep the children away!
+ما أخوّف، بس اليوم إيه!|I'm harmless. Not today!
+كفاية! كفاية كذا!|Enough! That's enough!
+وش باقي ما خرب؟!|What's left to go wrong?!
+لا تجاوبون!|Don't answer that!
+فقدت أعصابي، من لقاها؟|I've lost my temper, seen it?
+برجع البيت أصرخ بالمخدة!|Going home to yell at my pillow!
+خذوا فزعتكم وخلّوني!|Take your rescue and leave me be!
+رجعت لكم… بس زعلان!|I'm staying... but I'm angry!

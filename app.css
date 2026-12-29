@@ -1431,7 +1431,7 @@ html[dir=rtl] .vd-it.g,html[dir=rtl] .vd-it.b{background-position:right}
 .vd-say .ai{padding-top:5px;border-top:2px dashed rgba(255,255,255,.12);color:#cfe9ff}
 .vd-tip{margin:8px 0 0;font-size:13px;padding:6px 8px;background:rgba(255,216,74,.08);box-shadow:inset 3px 0 0 var(--ac);animation:vdIn .4s steps(5,end) both;animation-delay:1.45s}
 html[dir=rtl] .vd-tip{box-shadow:inset -3px 0 0 var(--ac)}
-@media (prefers-reduced-motion:reduce){.vdc.in,.vd-it,.vd-st,.vd-pl,.vd-say,.vd-ans,.vd-tip,.vd-pc.pop,.vd-bar em,.vd-c.ans{animation:none}}
+@media (prefers-reduced-motion:reduce){.vdc.in,.vd-tl,.vd-it,.vd-st,.vd-pl,.vd-say,.vd-ans,.vd-tip,.vd-pc.pop,.vd-bar em,.vd-c.ans{animation:none}}
 .pvn{margin-bottom:0;padding-bottom:.65em}   /* the card name sits right above the name box: real room for the hanging dots */
 .pvn,.nm,.nmc,.nmt,.nmx,.rnm,.st-nm{overflow-x:clip;overflow-y:visible}   /* last: later rules set overflow:hidden, which cut the dots of a final ي */
 /* leaderboard / lobby rows: the name line clips (ellipsis), so it carries real room under it for the dots of a final ي, and the title+DEV line sits below that */
@@ -1625,7 +1625,7 @@ body:has(#pdock:not([hidden])) .scr.on{padding-top:52px}
 .paper .pp-x{flex:0 0 52px !important;background:#ff2e4c;color:#fff}
 .paper.in img{animation:ppspin .72s cubic-bezier(.16,.7,.3,1) both}.paper.in .row{animation:twin .3s ease-out .66s both}
 @keyframes ppspin{0%{transform:scale(.04) rotate(-1080deg)}82%{transform:scale(1.04) rotate(-3deg)}100%{transform:none}}
-.vd-hd .pp-b{padding:4px 10px;min-height:44px;font-size:14px;margin:0;flex:none}@media (max-width:699px){.vd-hd{flex-wrap:wrap}.vd-hd .pp-b{flex:1 1 100%}}
+.vd-hd{padding:3px 0 0;padding-inline-end:6px;flex-wrap:wrap;row-gap:6px}.vd-hd b{min-width:0}.vd-tl{margin:-2px 0 6px;font-size:13.5px;line-height:1.45;color:#ffe9a8;opacity:.92;overflow-wrap:anywhere;animation:vdIn .4s steps(5,end) both;animation-delay:.5s}.vd-hd .pp-b{padding:4px 10px;min-height:44px;font-size:14px;margin:0;flex:none}@media (max-width:699px){.vd-hd{flex-wrap:wrap}.vd-hd .pp-b{flex:1 1 100%}}
 .alb{width:100%;max-width:620px;margin:0 auto}.alb[hidden]{display:none}.alb h3{margin:6px 0;font-size:17px}
 .albr{display:flex;gap:12px;overflow-x:auto;padding:12px 8px 14px;border-top:3px solid #6a5030;scrollbar-width:thin}
 .albp{flex:0 0 138px;padding:6px 6px 8px;border:0;background:#efe3c6;color:#1d1712;font:inherit;cursor:pointer;transform:rotate(var(--r));transform-origin:50% -8px;box-shadow:0 0 0 2px #000,0 6px 12px rgba(0,0,0,.4);transition:transform .2s;animation:twin .4s ease-out calc(.08s*var(--i)) both}

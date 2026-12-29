@@ -3,11 +3,24 @@
 // Deterministic: scenario i is always the same. Nothing is stored per scenario, so there is no big JSON to download.
 const ENV_OF_PLACE = [2, 0, 1, 3, 4, 5, 6, 7];   // bank place index -> index used by the game's stage (envOf)
 const stripEnd = s => String(s).replace(/[\s!.،؟?]+$/, "");
+// A situation must be possible where the problem happens: no shopkeeper laughs at you on the highway, nobody watches when everybody is asleep, no 40-degree heat in the rain.
+const NEVER = [
+  [/الطريق السريع|الاحتياطي|من فوق السيارة/, /الجيران|البقالة|الحارة|الباص/], [/ماطر/, /أربعين/], [/الباص فات/, /الباص/], [/الدوار|الإشارة/, /البقالة/],
+  [/القهوة انكبت|الدلة فاضية|الدلة انكبت|دلة القهوة/, /القهوة/], [/الكهرب فصل|عند الباب/, /المجلس مليان/], [/الكهرب فصل|طاحت على أبو سعود/, /أبو سعود/], [/العم/, /العم الكبير/],
+  [/الاجتماع|العرض/, /الاجتماع/], [/المصعد علق/, /المراجع|عند الباب|سكرتيرة/], [/الدي جي|الميكروفون|الإضاءة/, /الدي جي/], [/الكاميرا انتهت/, /المصوّر/], [/كرسي/, /الكرسي/],
+  [/الأضواء نطفت/, /يطالع|الكاميرا/], [/الباركنق/, /المحل|الطابور|الزبائن|النظافة/], [/ضاع من عند أمه/, /طفل|أمك/], [/الكل نايم/, /يضحك|يتفرجون|جوعان|يعلّق|يطالع|يصوّر/], [/الجمر انطفى|القهوة الباردة/, /الجمر/],
+  [/قبل الصبح|غيمت|الثلاجة/, /النجوم|الليل نزل/], [/الريح/, /الريح/], [/وسط الصحرا|غرز|الطريق ضايع/, /الشيّاب|أبو فهد/], [/الجوال انطفى/, /يصوّر/], [/الغبار/, /الغبار/], [/احترق|الريحة|الثلاجة/, /وش الريحة/]
+];
+const SPARE = ["والكل ينتظر منك حل", "وما أحد حولك يعرف يتصرف", "وأنت الوحيد اللي ما هرب", "والكل يقول: أنت لها", "وما عندك وقت تفكّر", "وكل العيون عليك", "وجوالك على آخر شحنة", "وأول مرة يصير لك كذا", "والسالفة بتوصل قروب العايلة"];
+function situation(r, n) {
+  const s = TP[r[0]][n];
+  return NEVER.some(q => q[0].test(r[1]) && q[1].test(s)) ? SPARE[n] : s;
+}
 function scenario(i, ids) {
   i = ((i % SC_COUNT) + SC_COUNT) % SC_COUNT;
   const base = i % BANK_SC.length, v = Math.floor(i / BANK_SC.length), r = BANK_SC[base];
   const tpIdx = v % 10, rx = (v * 3 + base) % REACT.length;
-  const s = tpIdx === 0 ? r[2] : TP[r[0]][tpIdx - 1];
+  const s = tpIdx === 0 ? r[2] : situation(r, tpIdx - 1);
   const ok = stripEnd(r[4]) + " " + REACT[rx] + "!";
   const used = new Set();
   const items = r[5].map((x, k) => {

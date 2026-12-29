@@ -1,0 +1,692 @@
+# head.gag@stick
+{w} ملزوق من العصر… والحي كله يسحب!|{w} stuck since noon. Whole block is pulling
+العلم يحتار: وين ينتهي {i} ووين يبدأ {w}؟|Scientists baffled: where does the {i} end and {w} begin?
+# head.gag@food
+{w} دخل يحلها وطلع عشا!|{w} went in to help, came out as dinner
+شهود: كنا جوعانين، وجانا {w}|Witnesses: we were hungry, then {w} arrived
+# head.gag@noise
+الحي ما نام: {w} يحل المصيبة بأعلى صوت|Nobody slept: {w} fixes things at full volume
+إزعاج رسمي مسجّل باسم {w}|Noise complaint of the year goes to {w}
+# head.gag@slip
+{w} يتزحلق قدام الجميع… والحكم يعطيه ٩ من ١٠|{w} slips in front of everyone. Judges give it a 9
+الأرض ١ — {w} صفر|Floor 1, {w} nil
+# head.gag@wet
+{w} يسبح في نص المكان وبدون مسبح|{w} goes swimming. There was no pool
+الأرصاد: مصدر الغرق هو {w}|Weather office: the flood was {w}
+# head.gag@wind
+طار العقال… وطار معه الحل|The headband flew off, and the plan went with it
+{w} يطيّر كل شي إلا المصيبة|{w} blows everything away except the problem
+# head.gag@smell
+إخلاء المكان بسبب ريحة فزعة {w}|Area evacuated over the smell of {w}'s plan
+ريحة {i} توصل للحي الثاني|Smell of {i} reaches the next neighborhood
+# head.gag@hot
+{w} يسخّن الوضع… حرفياً|{w} heats things up. Literally
+الدخان يطلع من {w} ومن الخطة|Smoke seen coming from {w}, and from the plan
+# head.gag@heavy
+{i} أثقل من توقعات {w}|{i} turns out heavier than {w}'s hopes
+{w} يتعلّم الجاذبية بالطريقة الصعبة|{w} learns about gravity the hard way
+# head.gag@sharp
+{w} يفزع… والثوب يدفع الثمن|{w} helps out, the thobe pays for it
+ثوب {w} في ذمة الله|{w}'s thobe, rest in peace
+# head.gag@tangle
+{w} يربط نفسه ويطلب فزعة ثانية|{w} ties himself up, calls for more help
+عقدة القرن: {w} في النص|Knot of the century, with {w} inside
+# eye
+«كنت أشرب شاهي وفجأة صار كل هذا»|"I was just having tea and then all this happened"
+«أنا ما شفت شي، بس بحلف إني شفت»|"I saw nothing, but I'll swear I did"
+«قلت له لا تسويها… وسواها»|"I told him not to. He did it anyway"
+«والله إني صوّرت، بس الجوال كان مقلوب»|"I filmed it all. The phone was upside down"
+«هذا ولد عمي! …إذا ضبطت»|"That's my cousin! ...if it worked"
+«من اليوم ما أطلع من البيت»|"I'm never leaving the house again"
+«كنت بأفزع أنا، بس كنت متكي»|"I'd have helped, but I was lying down"
+«شفت كل شي من ثقب الباب»|"I saw everything through the keyhole"
+«أسمع الصراخ وأقول: أكيد عرس»|"I heard screaming and thought: wedding"
+«خليت الشاهي يبرد عشان أتفرج»|"I let my tea go cold to watch this"
+«أول مرة أشوف كذا، وأنا عمري سبعين»|"Seventy years old and I never saw that"
+«ولدي يسوي أحسن وعمره ست سنين»|"My son does better, and he's six"
+«ما أعلّق، بس بأعلّق»|"No comment. Now here's my comment"
+«كنت أحسبه يصوّر إعلان»|"I thought he was filming a commercial"
+«ركضت، بعدين تذكرت إني لابس نعالين يمين»|"I ran, then noticed I had two right sandals"
+«الحقيقة؟ أنا جيت على ريحة العشا»|"Truth is, I came for the smell of dinner"
+«لو نادوني كان حلّيتها… بالكلام»|"If they'd called me I'd have fixed it. Verbally"
+«بكيت، وضحكت، وبعدين جعت»|"I cried, I laughed, then I got hungry"
+«أنا اللي قلت له الفكرة. لا؟ خلاص»|"It was my idea. No? Never mind"
+«اسألوا أخوي، هو أطول ويشوف أبعد»|"Ask my brother, he's taller and sees more"
+«حجزت كرسي من بدري»|"I booked a seat early"
+«ما قصّر، بس لو ما جا كان أريح»|"He meant well. Staying home was easier"
+«عندي مقطع، بخمسة ريال»|"I have the video. Five riyals"
+«كنت نايم. بس بأشهد»|"I was asleep. But I'll testify"
+«الله يحفظه، ويحفظنا منه»|"God protect him, and us from him"
+«من ثقته حسبته مهندس»|"So confident, I thought he was an engineer"
+«أنا بس مرّيت أسأل عن القطوة»|"I only stopped by to ask about my cat"
+«صفّقت، بعدين فهمت»|"I clapped first, understood later"
+«زوجتي شافت، وأنا أنقل كلامها»|"My wife saw it, I'm just quoting her"
+«قلت لنفسي: لا تتدخل. وتدخلت»|"I told myself: stay out of it. I didn't"
+«كل يوم هنا فيلم جديد»|"There's a new movie here every day"
+«جبت فشار وجلست»|"I brought popcorn and sat down"
+«تعلّمت منه وش ما أسوي»|"He taught me what not to do"
+«الصوت كان أعلى من المكيف»|"It was louder than my AC"
+«حاولت أغمض، ما قدرت»|"I tried to look away. I couldn't"
+«أنا مشجّع محايد»|"I'm a neutral fan"
+«نظارتي مكسورة، بس حسّيت»|"My glasses are broken, but I felt it"
+«هذا اللي ناقص الحارة»|"Just what this street needed"
+«سوّاها بنفس طريقة أبوه»|"Did it exactly like his father would"
+«كتبت فيها قصيدة، تبونها؟»|"I wrote a poem about it. Want to hear?"
+«ما ناموا العيال من الضحك»|"The kids laughed so much they couldn't sleep"
+«كان واقف جنبي واختفى ورجع بطل»|"He stood next to me, left, and came back famous"
+«أقول الصدق؟ أنا خفت على الشاهي»|"Honestly? I was worried about the tea"
+«سألوني وش صار، قلت: اسألوا الجدار»|"They asked what happened. I said ask the wall"
+«كنت أبي أساعد، بس رجلي نملت»|"I wanted to help, but my foot fell asleep"
+«أشهد إنه حاول، وأشهد إنه عرق»|"I can confirm he tried, and that he sweated"
+«بأبيع البيت وأنقل»|"I'm selling the house and moving"
+«والله لو إنه مسلسل ما فوّته»|"If this were a series I'd never miss it"
+«عدّيت: سبع مرات قال آخ»|"I counted: he said ouch seven times"
+«أنا معه في الحق والباطل، بس بعيد»|"I support him fully, from a distance"
+«هذي ثالث مصيبة اليوم، والعصر ما جا»|"Third disaster today, and it isn't even noon"
+«لو معي مايك علّقت»|"If I had a mic I'd have done commentary"
+«كنت مشغول أصوّر نفسي»|"I was busy filming myself"
+«دخلت أسلّم وطلعت شاهد»|"I came to say hi and left as a witness"
+«ما أنساها، وأبي أنساها»|"I'll never forget it, and I'd like to"
+«طلبت توصيل، وصلني هذا»|"I ordered delivery and got this"
+«أكثر شي عجبني النهاية»|"My favorite part was the end"
+«أقل شي عجبني البداية»|"My least favorite part was the beginning"
+«ذكّرني بنفسي وأنا شباب، وكنت غلطان»|"Reminds me of young me. I was wrong too"
+«حلفت ما أتكلم، بس اسمعوا»|"I swore to say nothing, but listen"
+«الغترة طارت، وأنا لحقتها»|"My headscarf flew off, so I chased it"
+«القطوة حقتي شافته وهاجرت»|"My cat saw him and moved away"
+«جيت أدوّر هدوء، لقيت مسرح»|"I came for some quiet and got a theater"
+«أعطيه ثمانية، ناقص اثنين للأسلوب»|"I give it eight, minus two for style"
+«حتى أبو عبوس ابتسم»|"Even the grumpy one was smiling"
+«كان فيه خطة؟ ما لاحظت»|"There was a plan? I didn't notice"
+«هذا مو جاري، جاري اللي قبله»|"He's not my neighbor. The other one is"
+«بصراحة استفدت»|"Honestly, I learned something"
+«بصراحة ما استفدت»|"Honestly, I learned nothing"
+«شفت مثله في الحلم»|"I saw this in a dream once"
+«بأسولف عنها لين أتقاعد»|"I'll be telling this story till I retire"
+«ما توقّعت أحد يكتب عني بالجريدة»|"I never thought I'd be in the paper"
+«أهم شي طلعت بالصورة»|"The main thing is, I'm in the photo"
+«لا تكتبون اسمي… اسمي خالد»|"Don't print my name. It's Khalid"
+«كنت بعيد، بس صوتي قريب»|"I was far away, but loud"
+«وصلت متأخر، احكوا لي وش صار؟»|"I got here late. What happened?"
+«سمعت بوم، قلت: وصل المندي»|"I heard a boom and thought: dinner's ready"
+«العين حق، وهذا أكبر دليل»|"Somebody jinxed it. There's your proof"
+«كلنا أخطأنا، بس هو أكثر»|"We all made mistakes. He made more"
+«ودّي أقول شي ذكي، بس لا»|"I'd like to say something smart, but no"
+«رحت أجيب جوالي ورجعت وخلصت»|"I went to get my phone and missed it all"
+«هالحارة تحتاج سور»|"This neighborhood needs a fence"
+# eyename
+أبو سعود، جار فضولي|Abu Saud, nosy neighbor
+أم فهد، من ورا الستارة|Um Fahad, behind the curtain
+سائق كان يدوّر موقف|A driver looking for parking
+العم صالح، عاقد حواجبه|Uncle Saleh, frowning
+خالد، رفض ذكر اسمه|Khalid, who asked not to be named
+راعي البقالة، والباب مفتوح|The shopkeeper, shop left open
+أبو ناصر، خبير في كل شي|Abu Nasser, expert in everything
+طفل عمره سبع سنين ونص|A child, aged seven and a half
+مندوب توصيل ضايع|A lost delivery driver
+الجدة نورة، من الدور الثاني|Grandma Noura, second floor
+حارس العمارة، وهو صاحي|The building guard, awake
+لاعب سابق في الحواري|A former street football star
+مدرّس رياضيات متقاعد|A retired math teacher
+سائح صوّر كل شي|A tourist who filmed it all
+حلاق الحي، والمقص بيده|The barber, scissors in hand
+أبو علي، متكي من الصبح|Abu Ali, lying down since morning
+موظف في إجازة مرضية|An employee on sick leave
+راعي الشاورما، من فوق السيخ|The shawarma man, over the grill
+واحد كان ينتظر الباص|A man waiting for the bus
+أم خالد، على الهاتف|Um Khalid, by phone
+شخص يشبه أبو سعود|A man who looks like Abu Saud
+فيصل، صاحب صاحب صاحبه|Faisal, a friend of a friend of his
+عامل النظافة، وهو يتنهّد|The street cleaner, sighing
+ولد الجيران، من فوق الجدار|The neighbors' boy, on the wall
+خبير طقس هاوي|An amateur weather expert
+صياد سمك بعيد عن البحر|A fisherman, far from the sea
+معلّق مباريات بدون مباراة|A sports commentator with no match
+عريس مستعجل|A groom in a hurry
+طالب عنده اختبار بكرة|A student with an exam tomorrow
+أبو تركي، يعرف الكل|Abu Turki, who knows everyone
+سارة، وما كانت تبي تتكلم|Sarah, who didn't want to talk
+العم سعد، بعد ما لبس نظارته|Uncle Saad, after finding his glasses
+راعي الإبل، ومعه شاهدين|The camel herder, with two witnesses
+بائع بليلة في الزاوية|The chickpea seller on the corner
+مصوّر أعراس بدون عرس|A wedding photographer with no wedding
+محاسب عدّ كل شي|An accountant who counted everything
+طباخ محتار|A puzzled cook
+شخص دخل المكان بالغلط|Someone who walked in by mistake
+أخوه من الرضاعة، يقول|His brother, so he says
+عمّته، ومن بعيد|His aunt, from afar
+كشّاف بدون معسكر|A scout without a camp
+سبّاك كان خارج الدوام|An off-duty plumber
+مهندس بكى مرتين|An engineer who cried twice
+موسيقي سمع كل شي|A musician who heard it all
+أبو راشد، ضد كل شي|Abu Rashid, against everything
+وليد، مع كل شي|Waleed, in favor of everything
+ممثل ثانوي في مسلسل قديم|An extra from an old TV show
+راعي الدراجة الحمرا|The owner of the red bike
+مشجّع بصوت مبحوح|A fan with no voice left
+لاعب بلوت خسران|A card player on a losing streak
+أبو عبدالله، وهو يعدّل عقاله|Abu Abdullah, adjusting his headband
+مدرّب سباحة جاف|A dry swimming coach
+الدكتور ماجد، دكتور حاسب|Dr. Majed, of computers
+راعي الورد، وعطس مرتين|The florist, who sneezed twice
+طيّار ورقي محترف|A professional kite flyer
+شاب يدوّر واي فاي|A young man looking for Wi-Fi
+صاحب المكان، ساكت|The owner, speechless
+مستأجر جديد، ندم|A new tenant, with regrets
+فنان تشكيلي متأثر|A deeply moved painter
+أم سلطان، ومعها القدر|Um Sultan, holding the pot
+أبو سلطان، يدوّر القدر|Abu Sultan, looking for the pot
+حمود، بطل العالم في النوم|Hamoud, world sleeping champion
+جزّار الحي، بهدوء|The local butcher, calmly
+سائق تاكسي وعنده رأي|A taxi driver with opinions
+قارئ عدّادات الكهرب|The electricity meter reader
+لاعب شطرنج يفكّر للحين|A chess player, still thinking
+العم إبراهيم، شاهد كل المصايب|Uncle Ibrahim, witness to every disaster
+محقق خاص على نفسه|A self-appointed detective
+نجّار عدّل المسمار أول|A carpenter, after fixing a nail
+مراسلنا، وهو يركض|Our reporter, running
+راعي الحمام، من السطح|The pigeon keeper, from the roof
+واحد جا للعشا بس|A man who came only for dinner
+منى، وصوّرت من ثلاث زوايا|Mona, who filmed three angles
+أبو يوسف، يقول سمعت|Abu Yousef, who "heard about it"
+خطّاط كتبها على الجدار|A sign painter who wrote it on the wall
+رحّالة توّه واصل|A traveler who just arrived
+متسوّق نسى وش يبي|A shopper who forgot his list
+ساعي بريد من زمن ثاني|A mailman from another era
+مراقب أجواء من الشباك|A sky watcher, at his window
+أخت البطل، وهي تضحك|The hero's sister, laughing
+حكم اعتزل بعد اليوم|A referee who retired today
+# ads
+للبيع: ثوب فيه بقعة قهوة وحدة (كبيرة)|For sale: thobe, one coffee stain (large)
+مفقود: فردة نعال يمين، ذات قيمة عاطفية|Lost: right sandal, sentimental value
+مطلوب: واحد يعرف يرجّع الشماغ مثل أول|Wanted: someone who can fold a shemagh back
+دورة: كيف تفزع بدون ما تخرّبها (كاملة العدد)|Course: helping without ruining it (sold out)
+مشويات أبو سالم: إذا احترقت، ببلاش|Abu Salem's Grill: if it's burnt, it's free
+للإيجار: كرسي في العزيمة، قريب من الرز|For rent: a seat at dinner, near the rice
+تنبيه: الجمل اللي قدام البقالة ليس للبيع|Notice: the camel outside the store is not for sale
+للبيع: مظلة مستعملة مرة وحدة، بلا قماش|For sale: umbrella, used once, no fabric
+مطلوب صديق عنده سيارة نقل ووقت|Wanted: friend with a truck and free time
+عيادة الدكتور ظافر: نضحك معك لا عليك|Dr. Dhafer's clinic: we laugh with you, not at you
+للبيع: نصف سلّم. النصف الثاني بخير|For sale: half a ladder. Other half is fine
+مفقود: ريموت التلفزيون منذ ٢٠١٩|Lost: TV remote, missing since 2019
+وُجد: ريموت لا يشتغل على شي|Found: a remote that works on nothing
+دروس سباحة للمبتدئين، أحضروا الموية معكم|Swimming lessons for beginners. Bring your own water
+بقالة السعادة: كل شي بخمسة، إلا اللي تبيه|Happy Store: everything for five, except what you want
+مطلوب شريك في مشروع، الفكرة لاحقاً|Seeking business partner. Idea to follow
+للبيع: ساعة تتأخر، مناسبة للمواعيد|For sale: slow clock, ideal for appointments
+تصليح جوالات وقلوب مكسورة|Phones and broken hearts repaired
+حلاق الحي: القَصّة علينا والندم عليك|Local barber: we cut, you regret
+للإيجار: موقف سيارة، المفتاح مع أبو سعود|For rent: parking spot, Abu Saud has the key
+مفقودة: قطوة. تعرف طريق البيت وترفض|Lost: cat. Knows the way home, refuses
+مطلوب معلّق رياضي لسفرة العشا|Wanted: commentator for family dinners
+للبيع: دراجة بعجلة ونص|For sale: bicycle, one and a half wheels
+كورس الصبر: يبدأ لاحقاً|Patience course: starts later
+مقهى الركن: القهوة باردة والسوالف حارة|Corner Café: cold coffee, hot gossip
+للبيع: طقم فناجيل ناقص الكل|For sale: coffee cup set, all missing
+مندي أبو فهد: اللحم يذوب والحساب لا|Abu Fahad's Mandi: meat melts, the bill doesn't
+مطلوب: كتف يستند عليه وقت الاختبارات|Wanted: shoulder to lean on during exams
+للبيع: حذاء رياضي لم يركض أبداً|For sale: running shoes, never run
+كشف: من أكل الكيكة؟ مكافأة للمعلومات|Who ate the cake? Reward for information
+خدمة اعتذار بالنيابة عنك، ٢٤ ساعة|We apologize on your behalf, 24 hours
+للبيع: كنب مريح جداً، البائع نايم عليه|For sale: very comfy sofa, seller asleep on it
+مطلوب عامل يفهم من أول مرة|Wanted: worker who gets it the first time
+نظارات العم صالح: شفتك قبل ما تشوفنا|Uncle Saleh's glasses: we saw you first
+للإيجار: خيمة، فيها هوا طبيعي من كل جهة|For rent: tent, natural breeze on all sides
+مفقود: مزاجي. يُرجى إعادته قبل الخميس|Lost: my good mood. Return before Thursday
+للبيع: خروف ذكي، يرفض البيع|For sale: clever sheep, objects to sale
+تعليم قيادة: فراملنا على مسؤوليتك|Driving lessons: brakes at your own risk
+مطلوب: أحد يعرف باسورد الواي فاي|Wanted: someone who knows the Wi-Fi password
+مخبز الصباح: نفتح لما نصحى|Morning Bakery: open when we wake up
+للبيع: مكيف يصدر موسيقى غير مطلوبة|For sale: AC, plays unwanted music
+مغسلة النور: دخل أبيض وطلع وردي|Noor Laundry: went in white, came out pink
+للبيع: كتاب «كيف تنظّم وقتك»، لم يُفتح|For sale: "Manage Your Time", never opened
+رحلة برية: المقاعد محدودة والرمل كثير|Desert trip: limited seats, plenty of sand
+مطلوب: خال كريم قبل العيد|Wanted: generous uncle before Eid
+للبيع: شمعة، نصفها ذكريات|For sale: candle, half memories
+صالون الأناقة: ندخلك إنسان ونطلعك صورة|Elegance Salon: walk in human, leave as a photo
+مفقود: غطا القدر. القدر حزين|Lost: pot lid. The pot is sad
+للبيع: طاولة بثلاث أرجل وثقة عالية|For sale: table, three legs, high confidence
+نادي الرياضة: سجّل اليوم وتعال السنة الجاية|Gym: sign up today, come next year
+تنظيف سجاد: نشيل البقعة ونترك الذكرى|Carpet cleaning: stain goes, memory stays
+للإيجار: سطح بإطلالة على سطح|For rent: rooftop with rooftop view
+مطلوب صوت جميل لإيقاظ أخوي|Wanted: lovely voice to wake my brother
+للبيع: جوال شاشته تحكي قصص|For sale: phone, screen tells stories
+عطور الأصيل: يعرفونك قبل ما توصل|Aseel Perfumes: they'll know before you arrive
+مفقود: مفتاح. ومعه البيت|Lost: key. And therefore the house
+للبيع: قارب، بعيد جداً عن البحر|For sale: boat, very far from the sea
+مطلوب: حارس للحلا في الثلاجة|Wanted: guard for the dessert in the fridge
+تصميم شعارات: ثلاث دوائر بألف|Logo design: three circles, one thousand
+للبيع: مرآة صادقة أكثر من اللازم|For sale: mirror, too honest
+مكتبة الحي: اقرأ ورجّع، رجّع أرجوك|Local library: read and return. Please return
+للبيع: لعبة ناقصة قطعة، والقطعة عند القطوة|For sale: puzzle, one piece short, ask the cat
+سباكة سريعة: نوصل قبل الغرق بدقيقة|Fast plumbing: there a minute before you drown
+مطلوب: سبب مقنع للغياب|Wanted: convincing excuse for absence
+للبيع: منبّه يستسلم من أول رنّة|For sale: alarm clock, gives up easily
+كبدة أبو حسن: الطابور جزء من الطعم|Abu Hassan's Liver: the queue adds flavor
+للإيجار: أخ صغير، يشمل الإزعاج|For rent: little brother, noise included
+مفقود: كل شواحن البيت|Lost: every charger in the house
+للبيع: طيّارة ورقية بتأمين شامل|For sale: kite, fully insured
+مدرسة الخط: نقرأ خط الدكاترة|Handwriting school: we can read doctors
+مطلوب: واحد يفتح مرطبان المخلل|Wanted: someone to open the pickle jar
+للبيع: نبتة صامدة رغم كل شي|For sale: plant, surviving against all odds
+خياط السرعة: الثوب جاهز أمس|Speedy Tailor: ready yesterday
+للبيع: كرة نامت على سطح الجيران|For sale: football, buyer collects from roof
+وكالة سفر: نوديك وأنت ترجع لحالك|Travel agency: we take you, you find a way back
+مطلوب: مترجم للغة الأطفال|Wanted: toddler language translator
+للبيع: صندوق أسرار، فاضي للأسف|For sale: box of secrets, sadly empty
+مفقود: طابور البنك، دخلته أمس|Lost: my place in the bank queue
+للبيع: سيارة تشتغل بالدعاء والدفّ|For sale: car, runs on prayer and pushing
+مسابقة: من ينام أكثر؟ الجائزة مخدة|Contest: who sleeps longest? Prize: pillow
+حلويات الديرة: الحمية تبدأ بكرة|Deera Sweets: the diet starts tomorrow
+# tail.win
+والقهوة على حساب الكل|And coffee's on everybody else
+الجيران طلبوا رقمه|The neighbors asked for his number
+حتى المصيبة قالت: كفو|Even the disaster said: well played
+نام ليلتها وهو يبتسم|He slept with a smile that night
+وأمه حطت الصورة بالبروفايل|And his mom made it her profile picture
+رفع الغترة وقال: التالي|He fixed his headscarf and said: next
+ولا قطرة عرق… تقريباً|Not a drop of sweat, almost
+وسألوه عن السر، قال: القهوة|Asked for his secret, he said: coffee
+طلع من المكان والأبواب تنفتح له|He left, and doors opened for him
+وانكتب اسمه على جدار البقالة|His name went up on the shop wall
+الحين كل الحي يناديه «يا مدير»|Now the whole block calls him "boss"
+وكل واحد قال: أنا ساعدته|And everybody claimed they had helped
+راح يحكيها ثلاث مرات قبل العشا|He'll tell it three times before dinner
+وكبّرها شوي كل مرة|A little bigger every time
+حتى القطوة وقفت له|Even the cat stood up for him
+والمصيبة تدوّر حي ثاني|The disaster is looking for a new neighborhood
+انتهت بسرعة، ما أمدانا نصوّر|Too quick, nobody got it on film
+وطلع معه وقت يشرب شاهي|With time left over for tea
+رجعت الحياة، ورجع الضجيج|Life came back, and so did the noise
+وقالوا: ليش ما فكّرنا فيها؟|And they said: why didn't we think of that?
+العم صالح ابتسم، حدث نادر|Uncle Saleh smiled. A rare event
+وأخذ معه الباقي من الحلا|And he took the leftover dessert home
+الكل تنفّس في نفس اللحظة|Everyone breathed out at once
+والتصفيق وصل للشارع الثاني|You could hear the clapping a street away
+قال: بسيطة. وما كانت بسيطة|He said it was easy. It wasn't
+ومن يومها وهو مغرور شوي|He's been a bit smug ever since
+وعطوه أكبر قطعة كيك|They gave him the biggest slice of cake
+وسلّم عليه واحد ما يعرفه|A stranger shook his hand
+رجع البيت مشي عشان الكل يشوفه|He walked home so everyone could see him
+وما صدّق نفسه إلا بكرة|He didn't believe it until morning
+حتى الساعة وقفت تتفرّج|Even the clock stopped to watch
+وكل المشاكل خافت منه|All the other problems got scared
+وراح ينام قبل المكالمات|He went to bed before the phone started
+طلبوه للعرس الجاي، احتياط|They booked him for the next wedding, just in case
+ومشى كأن ما سوّى شي|And walked off like it was nothing
+الهيبة ارتفعت سنتيمترين|He looks two centimeters taller
+وصار اسمه كلمة السر|His name is now the password
+والله ما أحد توقّعها|Nobody saw that coming
+وفازت البساطة|Simplicity wins again
+وانطوت الصفحة بالطيب|And the page turned nicely
+حتى الحظ طلب منه نصيحة|Even luck asked him for advice
+والعقل السليم أخذ إجازة سعيدة|Common sense takes a well-earned break
+قدّم له الجار صحن كبسة|A neighbor brought him a plate of kabsa
+وكذا تنكتب القصص الحلوة|That's how good stories get written
+سجّلوها عليه: مرة وحدة ذكي|For the record: he was smart once
+وفرح المكان كله إلا المصيبة|Everyone was happy, except the disaster
+ما عاد فيه شي نشتكي منه|Nothing left to complain about
+بنلقى شي نشتكي منه بكرة|We'll find something by tomorrow
+وانفتحت الشبابيك تشوف البطل|Windows opened to see the hero
+وقف على الكرسي وشكر الجمهور|He stood on a chair and thanked the crowd
+وزعل لأن ما فيه كاس|He was upset there was no trophy
+فصنعوا له كاس من ورق|So they made him one out of paper
+والمصيبة الجاية بتحسب له حساب|The next disaster will think twice
+قالها الجميع: من وين طلع هذا؟|They all said: where did he come from?
+وبدت عليه علامات العبقرية|He began showing signs of genius
+لحظة نادرة: كلنا متفقين|A rare moment: we all agree
+وصار عنده معجبين، ثلاثة|He has fans now. Three of them
+واشترى لنفسه آيسكريم|He bought himself an ice cream
+والسقف باقي مكانه، إنجاز|And the roof's still on. A bonus
+راحت المصيبة ونسيت شنطتها|The disaster left and forgot its bag
+والذكرى بتبقى، والصور بعد|The memory stays, and so do the photos
+لو فيه جزء ثاني بنحضره|If there's a sequel, we're coming
+وقالت جدته: طالع عليّ|His grandma said: he gets it from me
+وقال أبوه: لا، عليّ أنا|His dad said: no, from me
+ارتاحت القلوب ورجعت النعال|Hearts settled, sandals returned
+واكتشف إن عنده موهبة|He found out he has a talent
+خلّوه يستمتع فيها ليلة|Let him enjoy it for a night
+وانتشر الخبر قبل ما يطلع|The news got out before he did
+حتى المتشائمين ابتسموا|Even the pessimists smiled
+وأخذ لقب «أبو الحلول»|He earned the title "Father of Fixes"
+ودفتر المصايب نقص صفحة|The book of disasters is one page thinner
+وبكرة يبدأ يعطي نصايح|Tomorrow he starts giving advice
+وما أحد بيسلم من نصايحه|And nobody will be safe from it
+والنهاية السعيدة موجودة، صدق|So happy endings are real after all
+وقف الوقت، بعدين صفّق|Time stood still, then clapped
+كل شي بمكانه، حتى هو|Everything's in its place, even him
+طلب منه الجار يصلّح علاقته بخاله|A neighbor asked him to fix his family feud
+واعتذر بلطف عن الترشّح للعمدة|He politely declined to run for mayor
+وما خلّى للمصيبة ولا عذر|He left the disaster no excuse
+فزعة نظيفة، مثل ما الكتاب يقول|A clean rescue, by the book
+والحكاية ختامها مسك|All's well that ends well
+# tail.lose
+ومن يومها يمشي من شارع ثاني|He's taken a different street ever since
+المصيبة أخذت صورة تذكارية معه|The disaster took a souvenir photo with him
+قال: كنت أختبركم|He said: I was testing you
+ونزّل راسه ومشى على مهله|He lowered his head and walked off slowly
+حتى أغراضه رجعت بدونه|Even his items went home without him
+وأمه اتصلت، ما رد|His mom called. He didn't pick up
+وصار الموضوع سالفة العيد|It became the family's Eid story
+سألوه: ليش؟ قال: مدري|They asked him why. He said: no idea
+والقطوة طالعته نظرة طويلة|The cat gave him a long look
+الخطة ماتت، والعزا بكرة|The plan has died. Services tomorrow
+وعد إنه ما يعيدها… وغمز|He promised never again, and winked
+ورجع يقرأ التعليمات متأخر|He went back to read the manual, too late
+والكرامة لسا ضايعة|The dignity is still missing
+حتى الصدى رفض يرد عليه|Even his echo wouldn't answer
+وطلب قهوة، ما أحد جاب|He asked for coffee. Nobody brought any
+قالوا: المهم المشاركة. وما هو المهم|They said taking part matters. It doesn't
+وصار مثال في كتاب المدرسة|He's now an example in a school book
+فصل: «لا تسوي كذا»|Chapter: "Don't do this"
+وراح ينام وعيونه مفتوحة|He went to bed with his eyes open
+وكتب في سيرته: خبرة في المصايب|He put it on his CV: disaster experience
+الجيران عزّلوا، واحد ورا الثاني|The neighbors moved out, one by one
+وانباع الفشار كله|All the popcorn sold out
+حتى التلفزيون غيّر القناة|Even the TV changed its own channel
+ورجعنا من حيث بدينا، أتعب شوي|Back where we started, only more tired
+وقال جده: كنت أحسب الدنيا تطوّرت|His grandpa said: I thought the world had moved on
+والمصيبة نامت مرتاحة|The disaster slept like a baby
+بيحكيها لعياله وهو البطل|He'll tell his kids he was the hero
+وعياله بيشوفون المقطع|His kids will see the video
+انتهى الحماس مع أول ثانية|The enthusiasm lasted one second
+وباقي الأغراض تطلب حماية|His other items have asked for protection
+ومن بعيد يتعالى صوت الضحك|Laughter could be heard in the distance
+طلب مهلة، والمصيبة وافقت|He asked for a break. The disaster agreed
+وصفّق له واحد بالغلط|One person clapped, by mistake
+واتضح إن المشكلة كانت أبسط|Turns out the problem was simpler
+وغيّر صورة البروفايل لشجرة|He changed his profile picture to a tree
+حتى الحظ ما بغى يتدخل|Even luck stayed out of it
+ووقّع على أوتوغراف بالغلط|He signed an autograph that was a fine
+وانكتبت مخالفة على الفكرة|The idea got a parking ticket
+وقال الشرطي: تعال معنا نضحك|The officer said: come with us, we need a laugh
+وصار فيه طابور يعطونه نصايح|A line formed to give him advice
+أول النصايح: ارجع البيت|First piece of advice: go home
+وقف مكانه لين نسوه|He stood still until they forgot him
+وما نسوه|They did not forget him
+واكتشف إن الشجاعة ما تكفي|He found out courage isn't enough
+وباقي الشجاعة طاحت بالطريق|The rest of his courage fell out on the way
+حتى المرايا تتجنّبه اليوم|Even mirrors are avoiding him today
+وانقفل الموضوع، والباب معه|Case closed. The door, too
+ولبس نظارة شمسية بالليل|He wore sunglasses at night
+وقال للصحافة: لا تعليق، آخ|He told the press: no comment, ouch
+والمحامي قال: اسكت أحسن|His lawyer said: better keep quiet
+وفتح جوّاله ولقى ٩٩ رسالة|He checked his phone: 99 messages
+كلها ملصقات بصورته|All of them stickers of his face
+وراح الفضل كله للجاذبية|Gravity took all the credit
+والحل راح لحاله يدوّر أحد|The answer went off to find someone else
+وبدأ البحث عن فزّاع ثاني|The search for another helper has begun
+مواصفاته: أي أحد غيره|Requirements: anyone but him
+وانضم اسمه لقائمة المشتبهين|His name joined the list of suspects
+حتى العذر ما ركب|Even the excuse didn't fit
+وتبيّن إنه كان ماسك الخطة بالمقلوب|It turned out he held the plan upside down
+وكل شي صار بسرعة، إلا الندم|It all happened fast, except the regret
+وأخذ يوم إجازة من نفسه|He took a day off from himself
+بيرجع أقوى، بس مو قريب|He'll be back stronger, but not soon
+وحذف سجل البحث على طول|He deleted his search history at once
+كان فيه: كيف أصير بطل|It said: how to become a hero
+وشكرته المصيبة على حسن الضيافة|The disaster thanked him for his hospitality
+الثقة عالية، والرصيد لا|High confidence, low balance
+ومشى على رجلين مختلفين بالراي|He walked off on two legs that disagreed
+وقالوا: كل واحد وله يومه|They said everyone has their day
+ما قالوا أي يوم|They didn't say which day
+وانباع مقطعه بخمسة ريال|His clip sold for five riyals
+وطلع هو المشتري الوحيد|He was the only buyer
+وعقله اتصل مريض ذاك اليوم|His brain had called in sick that day
+حتى الصمت كان يضحك|Even the silence was laughing
+وصار عنده هواية جديدة: الاختفاء|He has a new hobby: hiding
+وتعلّم إن السكوت حل|He learned that silence is also a solution
+وراح الدرس هدر، بيعيدها|The lesson was wasted. He'll do it again
+وانسحب بخطوات محسوبة: اثنتين وطاح|He retreated in measured steps: two, then fell
+والجمهور يسأل: متى العرض الجاي؟|The audience asks: when's the next show?
+واشترك في النادي ثم ألغى|He joined a gym, then cancelled
+وكتب وصية لأغراضه|He wrote a will for his items
+وبقى السؤال: ليش الثقة هذي كلها؟|One question remains: why so confident?
+وانطفت الأنوار من الخجل|The lights went out from embarrassment
+وفوقها ضيّع مفتاح السيارة|On top of it all, he lost his car keys
+# toast.noitem
+بخيل! ولا غرض؟|Not a single item? Cheapskate!
+ناوي تحلها بالنظرات؟|Going to fix it by staring?
+يدك فاضية ونيتك طيبة، ما تكفي|Good heart, empty hands. Not enough
+الشنطة تضحك عليك، عبّها|Your bag is laughing at you. Fill it
+وين الأغراض يا عنتر؟|Where's your gear, tough guy?
+بيدين فاضيات؟ شجاع والله|Bare hands? Brave, honestly
+خذ لك شي، المصيبة ما ترحم|Take something, disasters show no mercy
+حتى الجوال ما أخذته؟|You didn't even bring your phone?
+الهوا ما ينحسب غرض|Air doesn't count as an item
+اختر شي، أي شي!|Pick something, anything!
+فاضية فاضية؟ راجعها|Totally empty? Check again
+الأغراض زعلت، ما اخترتها|The items are hurt you didn't pick them
+بدون غرض؟ هذي مو فزعة، هذي زيارة|No item? That's not a rescue, that's a visit
+رايح تتفرّج ولا تفزع؟|Here to help or to watch?
+خذ غرض واحد على الأقل، للصورة|Take at least one, for the photo
+ما عندك شي؟ حتى نعال؟|Got nothing? Not even a sandal?
+الشنطة خفيفة زيادة عن اللزوم|That bag's a little too light
+يلا اختر قبل يخلص الوقت|Pick one before time runs out
+بتواجهها بالابتسامة بس؟|Facing it with just a smile?
+الابتسامة حلوة، بس نبي غرض|Nice smile, but we need an item
+المصيبة شافت شنطتك وضحكت|The disaster saw your bag and laughed
+لا تستحي، خذ|Don't be shy, take one
+الأغراض ببلاش اليوم|Items are free today
+جرّب تضغط على غرض|Try tapping an item
+كذا بتروح تعتذر مو تفزع|You're going there to apologize, then?
+البطل يحتاج عدّة|A hero needs a kit
+يا رجّال عطها فرصة|Come on, give one a chance
+اختار، والندم بعدين|Choose now, regret later
+واقف تتأمل؟ اختر!|Admiring the view? Pick one!
+الخطة بدون غرض مثل شاهي بدون سكر|A plan with no item is tea with no sugar
+خذ اللي قريب منك|Take the nearest one
+فيه أغراض مجنونة، شفها|There are crazy items in there, look
+ترى القوانين تقول غرض واحد عالأقل|The rules say one item at least
+لا تخلّينا نختار لك|Don't make us choose for you
+لو اخترنا لك بتندم|You'd regret what we'd choose
+شنطة فاضية تعني عقل مليان؟ أشك|Empty bag, full mind? I doubt it
+من يفزع بجيوب فاضية؟|Who rescues with empty pockets?
+ها؟ نسيت شي؟|Huh? Forgetting something?
+نسيت الأغراض كلها!|You forgot ALL the items!
+قل بسم الله واختر|Take a breath and choose
+أول غرض أصعب شي، بعدها يهون|The first item's the hardest
+غمّض واختر، تضبط أحياناً|Close your eyes and pick, works sometimes
+العدّة تنتظر، وأنت تنتظر من؟|The gear is waiting. What are you waiting for?
+كلها أغراض محترمة، اختر|All fine items, choose one
+الغرض الصح قدامك|The right item's right there
+والغرض الغلط بعد قدامك|So is the wrong one
+لا يغرّك الشكل، خذ شي|Don't judge by looks, take something
+بتطلع كذا؟ برد|Going out like that? You'll freeze
+الشنطة مو ديكور|The bag isn't decoration
+خذ لك سلاح… أو لبان|Grab a weapon, or gum
+اللبان أحياناً يحلها|Sometimes gum does it
+يا بطل، الأغراض يا بطل|Hey champ, the items, champ
+حتى باتمان عنده حزام|Even superheroes have a belt
+صفر أغراض، صفر أمل|Zero items, zero hope
+المخزن مليان والشنطة فاضية|Full store, empty bag
+اسحب واحد، لا تخاف|Pull one out, don't be scared
+ما راح تعضّك الأغراض|The items won't bite
+واحد منها يمكن يعض|One of them might
+خطتك تحتاج شي تمسكه|Your plan needs something to hold
+يدينك تدوّر شغل|Your hands need a job
+وش بتقول لهم؟ «نسيت»؟|What will you tell them? "I forgot"?
+خلّ عندك هيبة وخذ غرض|Show some class, take an item
+الفراغ ما يصلّح شي|Emptiness fixes nothing
+فيه غرض يناديك، اسمعه|One item's calling you, listen
+كل الناس اختارت إلا أنت|Everybody picked but you
+بنحسبها عليك شجاعة، بس خذ شي|We'll call it brave, but take something
+كذا فزعتك إلكترونية؟|Is this a virtual rescue?
+عبّ الشنطة يا كابتن|Load the bag, captain
+الوقت يمشي والشنطة واقفة|Time moves, the bag doesn't
+نبي شي ملموس، حرفياً|We need something tangible, literally
+حط شي، حتى لو غلط|Put in something, even the wrong thing
+الغلط يضحّك، الفراغ لا|Wrong is funny, empty isn't
+جيب معك ولو أمل|Bring something. Hope isn't in the list
+التالي ينتظر غرضك|We can't go on without your item
+من غير عدّة ما فيه شدّة|No kit, no grit
+اضغط، ولا الزر خفيف عليك؟|Tap one, the buttons are light
+يا كسول، بس ضغطة وحدة|One tap, lazy, just one
+أنا لو مكانك خذيت الأغرب|If I were you I'd take the weirdest
+ولو مكاني؟ خذيت الأبسط|Or the simplest, that works too
+فزعة بلا غرض: أغنية بلا لحن|Rescue with no item: song with no tune
+وبعدين؟ بتقنعها تروح؟|And then? You'll talk it into leaving?
+# toast.gone
+الضعيف يطلع من الباب اللي دخل منه|Out the same door he came in
+وقف مكانه لين طار|Stood there till he flew off
+مع السلامة، الباب يعرفك|Bye, the door knows you
+وصلت تكسيه|His ride is here
+خفّ الحمل على الحفلة|The party just got lighter
+كان معنا، والحين ذكرى|He was with us. Now he's a memory
+صفّر الحكم وطلعه برّا|The ref blew the whistle, he's out
+راح يجيب قهوة، للأبد|Gone to get coffee, forever
+انطرد بكل احترام|Kicked out, respectfully
+العشا بيكفينا الحين|Now there's enough dinner
+طار من غير جناحين|Flew off without wings
+سلّموا عليه من بعيد|Wave to him from here
+الكرسي فاضي، من يبيه؟|Free seat, who wants it?
+خرج ولم يعد، الحمد لله|Left and never returned, thankfully
+ضغطة زر وراح|One tap and he's gone
+يا خسارته، يا فرحتنا|His loss, our joy
+بنشتاق له، دقيقتين|We'll miss him for two minutes
+خلصت الدقيقتين|Two minutes are up
+طلع قبل الحلا|Left before dessert
+بريء، بس مزعج|Innocent, but annoying
+قرار إداري، بدون نقاش|Management decision, no discussion
+انتهت زيارته|His visit is over
+أخذ شنطته ومزاجه|Took his bag and his mood
+المقعد ارتاح|The seat feels better already
+كان يدري إنه جاي هذا اليوم|He knew this day would come
+من وسّع لنا المكان؟ هو|He made room for us
+راح الصوت العالي|There goes the loud one
+طلع من القائمة ومن القلب|Off the list, out of our hearts
+لا، القلب باقي فيه مكان|Okay, there's still room in our hearts
+طرد نظيف بدون شوشرة|A clean kick, no fuss
+عاد للطبيعة|Returned to the wild
+باي باي يا سكر|Bye bye, sugar
+انتقال حر لنادي ثاني|Free transfer to another club
+سجّلوه: كان موجود|Let the record show: he was here
+أسرع خروج هالموسم|Fastest exit of the season
+قالوا له «لحظة» وطلعوه|They said "one second" and out he went
+الباب انقفل بهدوء|The door closed softly
+مدري وش سوى، بس يستاهل|Don't know what he did, but he deserved it
+رحل وترك لنا الهدوء|He left us with silence
+وصل مشواره|End of the line for him
+ضاقت فيه الحفلة|The party got too small for him
+وداعاً يا أسطورة|Farewell, legend
+أسطورة؟ خلّونا واقعيين|Legend? Let's be realistic
+خرج للهواء الطلق|Gone for some fresh air
+الجوال بيقول له الحين|His phone is telling him now
+نتمنى له التوفيق بعيد|We wish him luck, far away
+أُعفي من مهامه|Relieved of his duties
+ومن فزعاته بعد|And of his rescues
+طلع البدلاء، ما فيه بدلاء|Send in the subs. There are no subs
+كلّه من المضيف، لا تلومونا|Blame the host, not us
+الحفلة تكمّل|The party goes on
+مكانه محفوظ… عند غيرنا|His spot is saved, somewhere else
+انقطعت علاقته فينا|We're no longer in touch
+طلعة بلا رجعة، تقريباً|Out for good, almost
+عنده الكود، بيرجع|He has the code, he'll be back
+لا أحد يفتح له|Nobody let him in
+خلاص ارتحنا|Peace at last
+من الشباك هالمرة|Through the window, this time
+كان يضحك، والحين نضحك|He used to laugh. Now we do
+طرده الزر، مو إحنا|The button did it, not us
+ختمنا له الجواز|We stamped his passport
+رحلة سعيدة|Have a nice trip
+خذ معك ساندويتش|Take a sandwich with you
+قائمة الضيوف أقصر الحين|The guest list just got shorter
+ما قصّر، بس طلع|He did well. He's out anyway
+انسحاب إجباري|Mandatory withdrawal
+هذي سنّة الحياة|Such is life
+ما طوّلنا عليه|We didn't keep him long
+تصفية حسابات؟ ممكن|Personal grudge? Possibly
+الكود ما يحبه|The code never liked him
+شكراً على الحضور|Thanks for coming
+وعلى المغادرة أكثر|And thanks even more for leaving
+خروج مشرّف، بالدف|An honorable exit, with a push
+سلّم لنا على الشارع|Say hi to the street for us
+اللي بعده ينتبه|Next one, take note
+محد أكبر من الحفلة|Nobody's bigger than the party
+صوت الباب أحلى نغمة|That door makes a lovely sound
+كنا كثار، صرنا أحسن|We were many. Now we're better
+خذ وقتك برّا|Take your time out there
+فزع لنا وطلع|His best rescue was leaving
+انتهى دوره بالمسلسل|Written out of the series
+# toast.open
+لا تنسى الشاهي على المضيف|Don't forget, the host brings the tea
+أنت الحين المدير، تصرّف|You're the boss now, act like it
+المضيف آخر واحد ياكل|The host eats last
+البيت بيتك حرفياً|Make yourself at home, literally
+السلطة جميلة، صح؟|Power's nice, isn't it?
+القرارات عندك واللوم عليك|You make the calls, you take the blame
+رتّب المجلس، الضيوف جايين|Tidy up, guests are coming
+عدّ الكراسي زين|Count the chairs carefully
+لا تطرد أحد من أول دقيقة|Don't kick anyone in the first minute
+الكود أغلى شي معك، أرسله|That code is gold, send it
+الربع ينتظرون الكود|The gang's waiting for the code
+جهّز ضحكتك|Get your laugh ready
+مضيف كريم؟ بنشوف|A generous host? We'll see
+كبّر المجلس، بيجون كثير|Make room, many are coming
+القهوة على النار؟|Is the coffee on?
+أنت القبطان، والسفينة مثقوبة|You're the captain. The ship has a hole
+المصايب جاهزة، ننتظر الناس|Disasters ready, waiting for people
+خلّك عادل… أو لا|Be fair, or don't
+زر «التالي» بيدك، لا تتهوّر|The "next" button is yours, careful
+كل واحد يجي بنعاله|Everyone brings their own sandals
+افتح الباب، لا تفتح السالفة|Open the door, not that story
+من يجي متأخر يصب القهوة|Last one in pours the coffee
+الليلة ليلتك|Tonight's your night
+لا يجلس أحد بمكانك|Nobody takes your seat
+حضّر خطابك الافتتاحي|Prepare your opening speech
+خطاب قصير، أرجوك|A short one, please
+العدّة جاهزة والعقل لا|Gear's ready, brains aren't
+أرسل الكود قبل ينامون|Send the code before they fall asleep
+الضيف ضيف لين يخسر|A guest is a guest until he loses
+الكراسي تكفي، الأعذار لا|Enough chairs, not enough excuses
+كل حفلة لها مضيف، وأنت هو|Every party needs a host. That's you
+لا تنسى تلعب أنت بعد|Don't forget to play too
+المجد للمضيف، والتنظيف عليه|Glory to the host, and the cleaning
+فتحت الحفلة، ما فيه رجعة|Party's open, no going back
+ناد الجيران، يحبون الضحك|Call the neighbors, they love a laugh
+عدد الحضور: أنت. بداية!|Attendance: you. It's a start!
+جالس لحالك؟ أرسل الكود|All alone? Send the code
+الربع يقولون «جايين» من ساعة|They've been "on the way" for an hour
+لا تصدّق «دقيقتين وأجي»|Don't trust "there in two minutes"
+السفرة ممدودة، والمصيبة جاية|Table's set, disaster's coming
+مضيف الليلة: أنت. الله يعينك|Tonight's host: you. Good luck
+خذ نفس، بتحتاجه|Take a breath, you'll need it
+الحماس مطلوب والصراخ مسموح|Excitement required, yelling allowed
+اختر عدد الجولات بحكمة|Choose the rounds wisely
+كثّرها، الليل طويل|Go for more, the night is long
+ترى الجوال يحتاج شاحن|You'll want a charger
+والقلب يحتاج صبر|And some patience
+الكود ستة حروف، سهلة|Six characters, easy
+اكتبه على ورقة والصقه بالباب|Write it down, tape it to the door
+من يدخل غرفتك يتحمّل|Whoever enters, enters at their own risk
+خلّها ليلة تنذكر|Make it a night to remember
+ونذكرها بخير إن شاء الله|Fondly, we hope
+المضيف ما يزعل، قانون|Hosts don't get offended. It's the law
+ولا يغش، قانون ثاني|And don't cheat. That's law two
+شفت القوانين؟ تجاهلناها|Seen the rules? We ignored them
+سمّ الحفلة باسمك|Name the party after yourself
+صرت مسؤول عن ضحكنا|You're in charge of our laughs
+لو تأخروا ابدأ بدونهم|If they're late, start without them
+لا، لا تبدأ بدونهم|No, don't start without them
+قل لهم فيه عشا، بيجون|Say there's dinner, they'll come
+وإذا سألوا عن العشا، اضحك|If they ask about dinner, laugh
+الإضاءة تمام، المكياج لا يهم|Lighting's fine, looks don't matter
+افرد السجادة|Roll out the carpet
+طفّ الفرن قبل نبدأ|Turn off the oven before we start
+وتأكد من الباب|And check the door
+كل العيون عليك، ابتسم|All eyes on you, smile
+وراك جيش من الفزّاعين|You've got an army of helpers
+جيش من ثلاثة، بس جيش|An army of three, but an army
+الحكم الأخير لك، تقريباً|The final word is yours, almost
+الذكاء الاصطناعي يسلّم عليك|The AI says hello
+لا تدلّع أحد على حساب أحد|No playing favorites
+الكود ما يبرد، بس عجّل|The code won't get cold, but hurry
+غرفتك أدفى غرفة|Yours is the warmest room
+نبي ضحك يوصل للشارع|We want laughs heard from the street
+وصّلهم الدعوة بصوتك|Read them the invite out loud
+كل ما زادوا زادت المصايب|More people, more disasters
+اختبر صوتك: ها ها ها|Sound check: ha ha ha
+يا مرحبا ألف، ومن الربع خمسة|A thousand welcomes, five actual guests
+افتحها وتوكّل|Open up and hope for the best
+حفلتك، قوانينك، مصايبك|Your party, your rules, your disasters
+المضيف قلبه كبير وشاحنه قصير|Big heart, short charger: a true host

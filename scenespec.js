@@ -12,7 +12,7 @@ const FAM={
  vehicle:"pickup sedan suv bus truck bike motorbike police_car cart",
  person:"man woman boy girl elder grandma guest police worker chef bride groom boss security dj",
  animal:"camel goat sheep cat dog falcon chicken fox ants bird parrot",
- home:"dallah finjan tray dates incense sofa cushion carpet curtain tv ac lamp chandelier door window table chair bed shoe clock fan mirror plant wall",
+ home:"dallah finjan tray dates incense sofa cushion carpet curtain tv ac lamp chandelier washer door window table chair bed shoe clock fan mirror plant wall",
  food:"rice_tray teapot kettle cup plate bowl cake bread milk juice egg onion food sweets",
  party:"balloon gift speaker mic camera kosha fireworks round_table dj_booth",
  office:"phone laptop desk printer papers keyboard monitor water_cooler elevator escalator atm cashier shelf screen podium",
@@ -24,7 +24,7 @@ const FAM={
 const FAMOF={},KINDS=[];for(const f in FAM)FAM[f].split(" ").forEach(k=>{FAMOF[k]=f;KINDS.push(k)});
 const ST={
  obj:"idle stuck flat fallen spill broken burning smoking leaking flooded frozen floating flying shaking spinning moving open dirty torn ringing empty hot off on jammed exploded melted",
- person:"stand cry panic laugh run walk sit point angry faint dance sleep shocked clap phone film cough sweat eat carry wave hide shiver stuck",
+ person:"stand cry panic laugh run walk sit point angry faint dance sleep shocked clap phone film cough sweat eat carry wave hide shiver stuck trapped",
  animal:"idle run angry eat sleep sit fly"};
 const STS={obj:ST.obj.split(" "),person:ST.person.split(" "),animal:ST.animal.split(" ")};
 const FX=["smoke","fire","drip","tears","sparks","dust","steam","stars","splash","bubbles","confetti","zzz","notes","sweat","foam","paper","heat","electric","jet","smell"];
@@ -196,24 +196,39 @@ const BY=[[/الشرطي|الشرطة|المرور/,"police","point"],[/الأم
  [/العم|أبو |أبوك|الشيّاب|الشياب|المعلم|صاحب|الكبار/,"elder","stand"],[/يبوّق|يبوق|الزحمة|السيارات|الطابور/,"man","angry"],[/الضيوف|المعازيم|الزبائن|الناس|المارة|الكل|البنات|زميلك|الجيران/,"guest","stand"],[/ينتظر|ينتظرون|واقف|يطالع|يراقب|يتفرج|يتفرجون|يسأل|يعلّق|ساكت/,"man","stand"]];
 function bystanders(s){if(!s)return [];const out=[];for(const r of BY){if(r[0].test(s)&&!out.some(o=>o.k===r[1])){out.push({k:r[1],st:r[2]});if(out.length>=2)break}}
  return out.map((o,i)=>({k:o.k,st:o.st,x:i?-4.3:4.4,z:-2.5,s:1,rot:i?30:-30,by:1}))}
+/* ---- does it make sense? ---- a car sinks where there is sand, a printer jams in an office. The words of the problem say where it happens; a thing that has no
+   business there is taken out, unless the problem itself names it («a camel in the sitting room» is the joke, and stays). null: what is left tells no story */
+const WHERE=[[/رمل|صحرا|طعس|طعوس|كشت|مخيم|الخيمة|\b(?:sand|desert|dunes?|camp)\b/,"desert"],[/إسفلت|اسفلت|الدوار|الإشارة|شارع|الطريق|\b(?:street|road|highway)\b/,"street"],[/مجلس|ديوانية/,"majlis"],[/كاشير|المول|مول |سوبرماركت|التسوق/,"mall"],[/مكتب|اجتماع|المدير|الدوام/,"office"],
+ [/العروس|المعرس|العريس|الكوشة|الزفة|العرس/,"party"],[/مطبخ|الفرن|الثلاجة|القدر|غسالة|الغسالة/,"kitchen"],[/الورشة|مثقاب|المنشار/,"workshop"]];
+const NOT={in:"sedan suv pickup truck bus police_car cart_road traffic_light lamp_post manhole bus_stop dune camel sign",out:"sofa chandelier fridge stove oven sink desk printer elevator escalator cashier curtain kosha tv keyboard monitor chair_office"},
+ NOPE={majlis:"desk printer atm cashier escalator elevator stove oven sink saw drill vise kosha shelf tire jack cone water_cooler podium cart motorbike",office:"stove oven kosha tent saw vise cashier cart dj_booth fireworks tire rice_tray sheep goat motorbike",party:"desk printer atm cashier saw drill vise fuse_box toaster tire jack cone cart motorbike water_cooler",mall:"stove oven saw vise tent kosha desk printer sheep goat fire_pit",
+ kitchen:"desk printer atm cashier escalator elevator saw vise kosha tent podium tire jack cone cart motorbike dj_booth",workshop:"kosha cashier escalator atm dj_booth dallah rice_tray cake sofa",home:"desk_office printer atm cashier escalator tire cone cart kosha",street:"bed kosha pot pan toaster cutting_board fire_pit dune tent papers_office podium whiteboard",desert:"atm traffic_light manhole bus_stop toaster lamp_post cone papers_office bed cart shelf fuse_box pipe podium"};
+const IN_=/^(majlis|office|party|mall|kitchen|home|school)$/,setOf=s=>new Set(s.split(" "));
+function sense(spec,txt){if(!spec||!spec.objects)return null;txt=" "+(txt||"")+" ";const w=WHERE.find(r=>r[0].test(txt));if(w&&w[1]!==spec.place&&!(w[1]==="street"&&spec.place==="parking")){spec.place=w[1];delete spec.side;const s=sideFor(spec,txt);if(s)spec.side=s}
+ const named=new Set(txt.split(/[\s،,.!؟?]+/).filter(x=>x.length>2).map(x=>{const q=x.replace(/^[وفبل]?ال/,"");return AL[x]||AL[q]||AL[q.replace(/ة$/,"ه")]}).filter(Boolean)),P=spec.place,bad=setOf((IN_.test(P)?NOT.in:/^(street|desert|park|beach|farm|parking)$/.test(P)?NOT.out:"")+" "+(NOPE[P]||""));
+ const yard=P==="party"&&spec.side==="garden",keep=spec.objects.map(o=>!bad.has(o.k)||named.has(o.k)||yard&&/^(tent|lamp_post)$/.test(o.k)),F=spec.focus|0;if(!keep[F])return null;
+ // (what stood on it, or sat in it, goes with it)
+ for(let n=0;n<4;n++)spec.objects.forEach((o,i)=>{if(o.on!=null&&!keep[o.on])keep[i]=false});if(!keep[F])return null;
+ const at=[];let n=0;keep.forEach((k,i)=>at[i]=k?n++:-1);const O=spec.objects.filter((o,i)=>keep[i]);O.forEach(o=>["on","to","link"].forEach(q=>{if(o[q]!=null){if(at[o[q]]<0||at[o[q]]==null)delete o[q];else o[q]=at[o[q]]}}));
+ spec.objects=O;spec.focus=at[F];return O.length>1?spec:null}
 /* Rule fallback (only for disasters that are neither in the verified bank nor built by the AI) */
-const RULES=[[/غرز|طعس|رمل|عالق|علقت السيارة/,"desert","pickup@stuck 0,0 fx=dust; man@panic -3,1.5","vehicle@stuck"],[/كفر|بنشر|الإطار|الاطار/,"street","sedan@flat 0,0; tire@flat 2.6,1.4; man@sweat -3,1.2",""],
+const RULES=[[/مصعد|المصعد/,"office","elevator@stuck 0,-1; man@panic 2.6,1",""],[/غرز|طعس|رمل|علقت السيارة/,"desert","pickup@stuck 0,0 fx=dust; man@panic -3,1.5","vehicle@stuck"],[/كفر|بنشر|الإطار|الاطار/,"street","sedan@flat 0,0; tire@flat 2.6,1.4; man@sweat -3,1.2",""],
  [/دباب|دراجة|سكوتر/,"street","bike@fallen 0,.5; boy@cry -2.6,1",""],[/باص|حافلة/,"street","bus@moving 1,-1; man@run -3,1.2",""],[/سيارة|مكينة|محرك|بنزين|فرامل|إشارة|ازدحام|دوار/,"street","sedan@smoking 0,0 fx=smoke; man@panic -3,1.2",""],
  [/جمل|ناقة|إبل/,"desert","camel@angry 0,0; man@run -3,1",""],[/كلب|الكلاب/,"street","dog@angry 0,.4; guest@run -2.8,1",""],[/(^|\s)(ال)?(قط|قطة|قطوة|قطو|بسه|بسة)(\s|$)/,"home","cat@run 0,.4; girl@cry -2.8,1",""],[/خروف|غنم|ماعز/,"desert","sheep@run 0,.4; man@panic -2.8,1",""],
  [/ولد|طفل|ضاع|الأطفال|الاطفال/,"mall","boy@cry .8,0 s=1.1; woman@panic -2.6,.8",""],[/حريق|يحترق|احتراق|انفجار|دخان|احترق/,"kitchen","pot@burning 0,0; man@panic -3,1",""],
  [/دلة|قهوة|شاهي|شاي|فنجان|انكب|انسكب/,"majlis","carpet 0,.3; dallah@spill 0,.3; guest@shocked 2.6,0",""],[/مكيف|المكيف|يقطر/,"majlis","ac@leaking 0,-1.5; elder@shocked 0,.8",""],
- [/ماء|مويه|تسريب|غرق|غرقان|مغسلة|مطر|سيل/,"street","puddle 0,.5; pipe@leaking 0,-1.5; man@panic -2.8,1",""],[/كهرب|الكهرب|فصل|ظلام|الإضاءة|الأضواء/,"home","fuse_box@broken 0,-1.5 fx=sparks; guest@phone -2.6,1",""],
- [/خيمة|كشتة/,"desert","tent@flying 0,-1; man@panic -2.8,1",""],[/باب|مفتاح|قفل|مصعد/,"office","elevator@stuck 0,-1; man@panic 2.6,1",""],[/كنب|سجاد|بخور/,"majlis","sofa@torn 0,-1; guest@shocked 2.6,.6",""],
+ [/مغسلة|غسالة|تسريب|حنفية|صنبور/,"kitchen","sink@flooded 0,-1.3 fx=foam; bucket@empty -1.7,.5; man@panic 2.6,.6",""],[/ماء|مويه|غرق|غرقان|مطر|سيل/,"street","puddle 0,.5; pipe@leaking 0,-1.5; man@panic -2.8,1",""],[/كهرب|الكهرب|فصل|ظلام|الإضاءة|الأضواء/,"home","fuse_box@broken 0,-1.5 fx=sparks; guest@phone -2.6,1",""],
+ [/خيمة|كشتة/,"desert","tent@flying 0,-1; man@panic -2.8,1",""],[/باب|مفتاح|قفل/,"majlis","door@jammed 0,-1; man@panic 2.6,1",""],[/كنب|سجاد|بخور/,"majlis","sofa@torn 0,-1; guest@shocked 2.6,.6",""],
  [/عروس|عريس|فرح|حفلة|كيكة|ميكروفون/,"party","round_table 0,-.5; cake@fallen 0,1; guest@film -3,1",""],[/مكتب|اجتماع|طابعة|مدير|موظف|إيميل|ملف|الجهاز/,"office","desk 0,-.6; printer@jammed 0,-.6 on=0; boss@angry -2.8,1",""],
  [/ورشة|مثقاب|مسمار|مطرقة|صبغ|سلم/,"workshop","ladder@shaking 0,-.5; worker@panic 0,.8",""],[/مول|كاشير|عربة|المحل|طابور|سوق/,"mall","cart@fallen 0,.3; egg@broken 1.4,1; guest@shocked -2.6,1",""],
  [/قدر|رز|طبخ|زيت|فرن|الغاز|ثلاجة|مطبخ/,"kitchen","stove 0,-1; pot@smoking 0,-1 on=0 fx=smoke; chef@panic -2.8,1",""]];
 let BANK=null;function bank(){if(BANK)return BANK;BANK={};const src=typeof SCENES3D!=="undefined"?SCENES3D:(typeof globalThis!=="undefined"&&globalThis.SCENES3D)||null;if(src)for(const t in src){const r=parseLine(src[t]);if(r)BANK[t]=r.spec}return BANK}
-const NIGHT_RE=/الليل|ليل |العتمة|ظلام|الظلام/;
+const NIGHT_RE=/النجوم|الليل|ليل |العتمة|ظلام|الظلام/;
 /* The verified scene for a scenario (bank by title -> rules -> generic), with the situation's bystanders added. Never null. */
 function forScenario(sc){sc=sc||{};const env=Number.isInteger(sc.env)&&sc.env>=0&&sc.env<8?ENV_PLACE[sc.env]:null;let spec=null,src="bank";
  const b=bank()[sc.t];if(b)spec=JSON.parse(JSON.stringify(b));
  if(!spec){src="rules";const txt=" "+[sc.t,sc.s].join(" ")+" ",r=RULES.find(x=>x[0].test(txt));
-  spec=(r?parseLine((env||r[1])+" day clear | "+r[2]+" | "+r[3]):parseLine((env||"desert")+" day clear | man@panic -1,.5; crate@shaking 1.6,0 | ")).spec;if(!r)src="generic"}
+  const w=WHERE.find(q=>q[0].test(txt));spec=(r?parseLine((w&&w[1]===r[1]?r[1]:env&&!/^(desert|street)$/.test(r[1])&&!/^(desert|street)$/.test(env)?env:r[1])+" day clear | "+r[2]+" | "+r[3]):parseLine((env||"desert")+" day clear | man@panic -1,.5; crate@shaking 1.6,0 | ")).spec;if(!r)src="generic"}
  if(NIGHT_RE.test((sc.t||"")+" "+(sc.s||"")+" ")&&spec.time==="day")spec.time="night";
  // (one place, several sides: each telling of the story picks one of those that fit it, the same on every device)
  if(spec.sides&&spec.sides.length>1){const s=spec.sides[hash((sc.t||"")+"|"+(sc.s||""))%spec.sides.length];if(s==="main")delete spec.side;else spec.side=s}else if(!spec.sides&&!spec.side){const s=sideFor(spec,(sc.t||"")+" "+(sc.s||""));if(s)spec.side=s}delete spec.sides;
@@ -222,7 +237,7 @@ function forScenario(sc){sc=sc||{};const env=Number.isInteger(sc.env)&&sc.env>=0
 const r2=v=>Math.round(v*100)/100;
 const pack=sp=>sp?JSON.stringify({p:sp.place,d:sp.side||undefined,t:sp.time,w:sp.weather,f:sp.focus,s:sp.src,b:sp.beats||undefined,c:sp.core&&sp.core.length?sp.core:undefined,o:sp.objects.map(o=>{const a=[o.k,o.st,r2(o.x),r2(o.z)],e={};if(o.rot)e.r=Math.round(o.rot);if(o.s!==1)e.s=r2(o.s);if(o.c)e.c=o.c;if(o.on!=null)e.on=o.on;if(o.to!=null)e.to=o.to;if(o.fx)e.fx=o.fx;if(o.n)e.n=o.n;if(o.parts)e.parts=o.parts;if(o.by)e.by=1;["v","up","at","stain","link"].forEach(q=>{if(o[q]!=null)e[q]=o[q]});if(Object.keys(e).length)a.push(e);return a})}):"";
 function unpack(s){try{const j=typeof s==="string"?JSON.parse(s):s;if(!j||!Array.isArray(j.o))return null;const r=repair({place:j.p,side:j.d,time:j.t,weather:j.w,focus:j.f,beats:j.b,objects:j.o.map(a=>Object.assign({k:a[0],st:a[1],x:a[2],z:a[3]},a[4]||{}))},{});if(!r)return null;r.spec.src=j.s||"ai";if(Array.isArray(j.c))r.spec.core=j.c.filter(x=>typeof x==="string"&&x.length<80).slice(0,6);return r.spec}catch(e){return null}}
-return{SIDES,sideFor,AL,FAM,FAMOF,KINDS,LIKE,pick,STS,FX,PLACES,TIMES,WEATHER,ENV_PLACE,kindOf,stateOf,repair,covers,parseLine,bystanders,forScenario,bank,pack,unpack,
+return{SIDES,sideFor,sense,AL,FAM,FAMOF,KINDS,LIKE,pick,STS,FX,PLACES,TIMES,WEATHER,ENV_PLACE,kindOf,stateOf,repair,covers,parseLine,bystanders,forScenario,bank,pack,unpack,
  /* the vocabulary exactly as the Worker prompt lists it (a test compares them) */
  vocab:()=>({kinds:KINDS.join(" "),obj:ST.obj,person:ST.person,animal:ST.animal,fx:FX.join(" "),places:PLACES.join(" ")})}})();
 if(typeof module!=="undefined")module.exports=SSPEC;

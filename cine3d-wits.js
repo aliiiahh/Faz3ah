@@ -147,7 +147,7 @@ function fill(o,c){const {W,f}=c,k=keyOf(o.it),st=re=>W.A.find(A=>!A.per&&!A.ani
  return o}
 
 /* ---------- to be lured, not towed ---------- */
-const TOW=/^(pull|remove|take|move|catch|fetch|bring|open|lift|chase|hold|stop|use|distract|call|shake|wave)$/,CALLS=/^(call|shout|sing|whistle|distract|wave|order|say|scare|look|seek|find|chase|run|play|dance|film|give|pull|remove|take|move|hold|hug|calm|help|bring|fetch|lift|put|use|catch|shake|lure|stop|spin|hit|switch|blow|read|expel|tickle|heal|feed)$/;
+const TOW=/^(expel|pull|remove|take|move|catch|fetch|bring|open|lift|chase|hold|stop|use|distract|call|shake|wave)$/,CALLS=/^(call|shout|sing|whistle|distract|wave|order|say|scare|look|seek|find|chase|run|play|dance|film|give|pull|remove|take|move|hold|hug|calm|help|bring|fetch|lift|put|use|catch|shake|lure|stop|spin|hit|switch|blow|read|expel|tickle|heal|feed)$/;
 const bait=(it,T)=>{const k=keyOf(it);return!!k&&(T.ani?BEASTLY:TREAT).test(k)};
 
 /* ---------- who is missing ---------- */
@@ -183,6 +183,10 @@ function right(L,c){const {W,f,win}=c,H=W.hero&&W.hero.A,me=o=>!o.by||o.by==="he
   // the ladder is climbed: to the people up there, or to the thing he takes down
   if(o.it&&keyOf(o.it)==="ladder"&&/^(enter|trip|go|put|use)$/.test(o.k)&&pl.test(" "+c1)){o.k="climb";o.rig=null;o.rel=null;o.tgt=f;o.then="pull";o.aim=f}
   if(o.k==="climb"&&hero(L[i+1])&&L[i+1].ref&&/^(pull|enter|trip|go|take)$/.test(L[i+1].k)&&pl.test(" "+cap(L[i+1]))&&!L[i+1].it){o.then="take";o.aim=f;if(o.it)o.tgt=f;o.cap=[o.cap,L[i+1].cap].filter(Boolean).join(" ");L.splice(i+1,1)}
+  // «a mountain of ice», «a hill of sand»: the ice is what the mountain is made of, not something more he sets down
+  if(i&&o.it&&/ثلج|جليد|رمل|ice|snow|sand/i.test(o.it.label||"")&&L[i-1].rig&&!o.rig&&/(?:جبل|تل|كومه|كثيب) (?:ال)?(?:ثلج|جليد|رمل)|(?:mountain|hill|pile) of (?:ice|snow|sand)|(?:ice|snow|sand) (?:mountain|hill)/.test(c1+" "+cap(L[i-1]))&&/^(mountain|dune|rock)$/.test((o.tgt&&o.tgt.k)||"")){L.splice(i--,1);continue}
+  // a rug or a towel «on the water», «on the floor» is spread on the floor that got wet, not over the tap it came from
+  if(o.it&&/^(rug|rugroll|quilt|quiltroll|towel|news|paper)$/.test(keyOf(o.it))&&/^(put|cover|use)$/.test(o.k)&&hero(o)&&(!o.tgt||o.tgt===f)&&!f.per&&!f.ani&&/(?:^| )(?:علي |فوق |ع )?ال(?:مويه|ماء|ما|ارض|ارضيه|بلاط|سيراميك|بلل|زلق|صبغه|زيت)(?= |$)|\b(?:water|floor|wet)\b/.test(c1)&&/^(leaking|flooded|spill|idle)$/.test(f.st0))Object.assign(o,{k:"put",rig:null,a:null,b:null,tgt:f,rel:"floor"});
   // held down with a stone: a real one, set down against it
   if(/^(hold|tie|plug|tape|cover|put|hit|lock|stop|use)$/.test(o.k)&&!o.it&&(!o.a||o.a===o.tgt)&&o.tgt!=="hero"&&!L.some(q=>q.a&&q.a.k==="rock")&&/(?:^| )ب(?:ال)?(?:صخر|حجر|حجار|طوب|طابوق|بلوك)|with (?:a |the |some )?(?:rock|stone|brick)/.test(c1)&&!(o.tgt&&o.tgt.per))Object.assign(o,{k:"put",rig:null,a:null,b:null,tgt:o.tgt||f,rel:/^(vehicle)$/.test((o.tgt||f).fam)?"under":"beside",it:/طوب|طابوق|بلوك|brick/.test(c1)?ext("brick","طوبة"):ext("stone","صخرة")});
   // what lies strewn about goes into the bag it came out of: gathered up, in, and shut

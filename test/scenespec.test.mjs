@@ -57,3 +57,12 @@ test("worker scene3d: same vocabulary as the browser, strict validation, core is
   assert.ok(_test.validScene3d({ ...good, place: "moon" }, rq)); assert.ok(_test.validScene3d({ ...good, objects: [{ k: "hovercraft", st: "stuck", x: 0, z: 0 }] }, rq));
   assert.ok(_test.validScene3d({ ...good, objects: [{ k: "pickup", st: "stuck", x: 0, z: 0 }] }, rq), "needs someone reacting");
 });
+
+test("sense: a thing happens where it can happen", () => {
+  const S = (place, objects, txt, focus = 0) => SSPEC.sense({ place, focus, objects }, txt), man = { k: "man", st: "panic", x: -2, z: 1 };
+  assert.equal(S("street", [{ k: "sedan", st: "stuck", x: 0, z: 0 }, man], "السيارة غرزت في الرمل").place, "desert", "sand is not on a city street");
+  const m = S("majlis", [{ k: "dallah", st: "spill", x: 0, z: 0 }, man, { k: "printer", st: "idle", x: 2, z: 0 }], "الدلة انكبت على الضيف"); assert.ok(!m.objects.some(o => o.k === "printer"), "no printer in a majlis");
+  assert.equal(S("majlis", [{ k: "printer", st: "jammed", x: 0, z: 0 }, man], "الدلة انكبت على الضيف"), null, "a scene about the wrong thing is thrown away whole");
+  assert.ok(S("majlis", [{ k: "camel", st: "angry", x: 0, z: 0 }, man], "الجمل دخل المجلس").objects.some(o => o.k === "camel"), "what the story names stays, however odd");
+  const l = S("majlis", [{ k: "desk", st: "idle", x: 2, z: 0 }, { k: "printer", st: "idle", x: 2, z: 0, on: 0 }, { k: "dallah", st: "spill", x: 0, z: 0 }, man], "الدلة انكبت على الضيف", 2); assert.equal(l.objects[l.focus].k, "dallah", "the focus follows its thing"); assert.equal(l.objects.length, 2);
+});

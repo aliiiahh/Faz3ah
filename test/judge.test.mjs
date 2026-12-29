@@ -92,3 +92,8 @@ test("whatever the server finds sound wins, in every kind of round and with any 
   for (const mode of MODES) { const bad = getItem(sc.bad[0]), { v } = await plan(() => ok, Object.assign({}, sc, { mode }), [bad, cup], "سويت شي غريب عجيب"); assert.match(v.outcome, WIN, mode); }
   const { v } = await plan(() => ({ verdict: "illogical", comment: "الوتد ما له علاقة والخيمة للحين تطير!", understanding: "يدق الوتد" }), sc, [pick("peg")], "ثبت الخيمة بالوتد"); assert.match(v.outcome, WIN);
 });
+
+test("every word the judge can say about a deed has an English one", () => {
+  const dict = new Map(new Function(src("js/i18n-en.js") + ";return EN_DICT")()), LG = run("LOGIC", "lg");
+  const all = [...new Set(Object.values(LG.DID))]; assert.ok(all.length > 12); assert.deepEqual(all.filter(s => !dict.has(s)), []);
+});

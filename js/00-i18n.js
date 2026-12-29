@@ -17,7 +17,7 @@ const I18N=(()=>{
   try{frag=new RegExp(keys.map(pat).join("|"),"g")}catch(e){frag=new RegExp(keys.map(esc).join("|"),"g")}}   // old Safari: no look-behind
  // an item list such as «مظلة، حبل و لزق» → "Umbrella, Rope and Tape"
  const items=s=>s.split(/\s*،\s*|\s+و\s*(?=\S)/).map(x=>x.trim()).filter(Boolean).map(x=>one(x)).join(", ").replace(/, ([^,]+)$/," and $1");
- function one(t){const e=dict.get(t);if(e!=null)return e;
+ function one(t){const w=typeof LINES!=="undefined"&&LINES.tr(t);if(w)return w;const e=dict.get(t);if(e!=null)return e;
   let r=t;for(const [re,en] of tpl)r=r.replace(re,(m,g)=>m.match(/^\s*/)[0]+en.replace("{n}",items(g)));
   r=r.replace(frag,m=>dict.get(m));
   r=r.replace(/(^|\s)و(?=\s|$)/g,"$1and").replace(/(^|\s)و(?=[A-Za-z])/g,"$1and ").replace(/،/g,",").replace(/؟/g,"?").replace(/؛/g,";");

@@ -17,11 +17,11 @@ const SEAT=/^(sofa|chair|bed|cushion)$/,CLIMB=/^(ladder|crate|box|table|desk|rou
 const SWAY={moving:[.4,.06],flying:[1.35,.45],shaking:[.08,.03],spinning:[.12,.12],floating:[.06,.06]};
 /* what each state turns into when the plan worked / failed, and what it was a moment BEFORE the disaster */
 const RES={ok:{stuck:"idle",flat:"idle",fallen:"idle",spill:"idle",broken:"idle",burning:"idle",smoking:"idle",leaking:"idle",flooded:"idle",frozen:"idle",floating:"idle",flying:"idle",shaking:"idle",spinning:"idle",moving:"idle",dirty:"idle",torn:"idle",ringing:"idle",empty:"idle",hot:"idle",off:"on",jammed:"on",exploded:"idle",melted:"idle",open:"idle",
-  cry:"laugh",panic:"clap",angry:"clap",shocked:"laugh",hide:"wave",sweat:"laugh",stuck:"cheer",shiver:"laugh",cough:"laugh",faint:"sitf",point:"clap",run:"wave",sleep:"sleep",film:"clap",phone:"wave",stand:"clap",walk:"wave",sit:"clap",eat:"laugh",carry:"wave",dance:"dance",laugh:"cheer",wave:"cheer",clap:"cheer"},
+  cry:"laugh",panic:"clap",angry:"clap",shocked:"laugh",hide:"wave",sweat:"laugh",stuck:"cheer",trapped:"cheer",shiver:"laugh",cough:"laugh",faint:"sitf",point:"clap",run:"wave",sleep:"sleep",film:"clap",phone:"wave",stand:"clap",walk:"wave",sit:"clap",eat:"laugh",carry:"wave",dance:"dance",laugh:"cheer",wave:"cheer",clap:"cheer"},
  bad:{stuck:"stuck",flat:"smoking",fallen:"broken",spill:"flooded",broken:"burning",burning:"burning",smoking:"burning",leaking:"flooded",flooded:"flooded",frozen:"broken",floating:"flying",shaking:"broken",spinning:"smoking",moving:"smoking",ringing:"broken",jammed:"smoking",off:"broken",hot:"burning",idle:"smoking",on:"broken",open:"broken",empty:"empty",dirty:"dirty",torn:"torn",exploded:"exploded",melted:"melted",flying:"flying",
-  stand:"panic",walk:"panic",sit:"shocked",laugh:"shocked",clap:"panic",wave:"panic",point:"panic",phone:"film",eat:"cough",carry:"panic",dance:"shocked",cry:"cry",panic:"panic",angry:"angry",shocked:"panic",hide:"hide",sweat:"panic",stuck:"stuck",shiver:"shiver",cough:"cough",faint:"faint",run:"panic",sleep:"shocked",film:"film"},
+  stand:"panic",walk:"panic",sit:"shocked",laugh:"shocked",clap:"panic",wave:"panic",point:"panic",phone:"film",eat:"cough",carry:"panic",dance:"shocked",cry:"cry",panic:"panic",angry:"angry",shocked:"panic",hide:"hide",sweat:"panic",stuck:"stuck",trapped:"trapped",shiver:"shiver",cough:"cough",faint:"faint",run:"panic",sleep:"shocked",film:"film"},
  calm:{stuck:"idle",flat:"idle",fallen:"idle",spill:"idle",broken:"idle",burning:"idle",smoking:"idle",leaking:"idle",flooded:"idle",frozen:"idle",floating:"idle",flying:"idle",shaking:"idle",spinning:"idle",moving:"idle",dirty:"idle",torn:"idle",ringing:"idle",empty:"idle",hot:"idle",off:"on",jammed:"on",exploded:"idle",melted:"idle",open:"idle",
-  cry:"stand",panic:"stand",angry:"stand",shocked:"stand",hide:"stand",sweat:"stand",stuck:"stand",shiver:"stand",cough:"stand",faint:"stand",point:"stand",run:"stand",film:"phone",walk:"stand",dance:"stand",laugh:"stand",clap:"stand"}};
+  cry:"stand",panic:"stand",angry:"stand",shocked:"stand",hide:"stand",sweat:"stand",stuck:"stand",trapped:"stand",shiver:"stand",cough:"stand",faint:"stand",point:"stand",run:"stand",film:"phone",walk:"stand",dance:"stand",laugh:"stand",clap:"stand"}};
 /* upright poses a bystander may take in a round (their footprints are measured together; lying down only if the scene says so) */
 const UPR=["stand","panic","cheer","clap","shocked","laugh","cry","point","film","angry","wave","phone"];
 // what anybody else may do in a film (reactions, the beats of the disaster)
@@ -196,7 +196,7 @@ function build(scene,spec,sc,fx,opt){T=MD3.T;opt=opt||{};
   if(A.per){const L=new Set(A.at?["stand",st]:A.sup?["sit",st==="sleep"?"sleep":"sit"]:["stand",st,RES.calm[st]||"stand"]),nm=p=>p==="sit"&&!A.sup?"sitf":p;
    L.forEach(p=>{if(!p||LYING.test(p)&&!LYING.test(st))return;const q=poseBox(I,nm(p));fp=uni(fp,q.all);sl=uniS(sl,q.sl)});
    // (and for the way into it: his arms fly up as he is startled)
-   if(!A.sup&&!LYING.test(st)&&!/^(sit|sitf|stand|stuck|run|walk)$/.test(st))sl=uniS(sl,blendSl(I,nm(RES.calm[st]||"stand"),st));
+   if(!A.sup&&!LYING.test(st)&&!/^(sit|sitf|stand|stuck|trapped|run|walk)$/.test(st))sl=uniS(sl,blendSl(I,nm(RES.calm[st]||"stand"),st));
    // falling down (or getting up) sweeps the space between standing and lying
    if(LYING.test(st)&&!A.sup){const c0=nm(RES.calm[st]||"stand");sl=uniS(sl,blendSl(I,c0,st));sl=uniS(sl,blendSl(I,st,nm(RES.ok[st]||"stand")))}}
   else{const L=new Set([st,RES.calm[st]||"idle",RES.ok[st]||"idle",RES.bad[st]||st]);if(A.ani)["idle","run","angry"].forEach(x=>L.add(x));L.forEach(s=>{const q=stateBox(I,s);fp=uni(fp,q.all);sl=uniS(sl,q.sl)});
@@ -219,6 +219,8 @@ function build(scene,spec,sc,fx,opt){T=MD3.T;opt=opt||{};
  try{W.front=frontOf(W)}catch(e){console.warn("front: "+e.message)}
  // (whoever would stand with an arm in the wall's pipes or counters takes a small step out)
  if(W.front)W.A.forEach(A=>{if(!A.per||A.sup||A.slot||A.up||!W.front.hit(slabs(A)))return;for(let d=.1;d<1.01;d+=.1){const q=slabs(A,0,A.x,A.z+d);if(W.front.hit(q)||W.A.some(B=>{if(B===A||FLAT.test(B.k)||B.sup===A)return false;const m=sepA(null,B,0,0,q);return m&&m.o>.01}))continue;A.z+=d;break}});
+ // (whoever has his hand caught in something stands right at it, turned to it: the hand is really in there)
+ W.A.forEach(A=>{if(A.st0!=="trapped"||A.sup)return;const f=W.A.filter(B=>B!==A&&!B.per&&!B.ani&&!B.sup&&!FLAT.test(B.k)).sort((p,q)=>Math.hypot(p.x-A.x,p.z-A.z)-Math.hypot(q.x-A.x,q.z-A.z))[0];if(!f)return;const l=Math.hypot(A.x-f.x,A.z-f.z)||1,ux=(A.x-f.x)/l,uz=(A.z-f.z)/l,d=ext(body(f),ux,uz)+.3;if(d<l){A.x=f.x+ux*d;A.z=f.z+uz*d}A.yaw=Math.atan2(-ux,-uz)});
  W.A.forEach(A=>{A.I.g.position.set(A.x,A.y,A.z);A.I.g.rotation.y=A.yaw});
  W.A.forEach(A=>{A.I.g.position.y=A.y;if(A.sup){A.y=rideY(W,A);A.I.g.position.y=A.y}});
  // what hangs over somebody (or over the table) drips on him: how far down his head is, and the floor
@@ -370,7 +372,7 @@ function spots(W,A,o){o=o||{};const B=body(A),d=o.d==null?.55:o.d,from=o.from,ig
    next to it where he can work and be seen working. Only standing people and animals, only as far as it takes, and nobody at all if that opens no place. */
 /* (the stain it spreads on the floor: where, and how wide) */
 const pudOf=T=>{const g=T.I&&T.I.anim&&T.I.anim.grow;if(!g||!g.m)return null;const s=T.I.g.scale.x||1,m=g.m.position,c=Math.cos(T.yaw||0),n=Math.sin(T.yaw||0),lx=m.x*s,lz=m.z*s;return{x:T.x+lx*c+lz*n,z:T.z-lx*n+lz*c,hx:g.to*s,hz:g.to*.7*s,y:T.y||0}};
-function room(W,HI,push){const f=W.focus;if(!f||f.per||f.up>2.2||f.sup)return 0;const M=W.A.filter(A=>(A.per||A.ani)&&!A.sup&&!A.slot&&!A.fix&&!A.up&&!A.riders.length&&!LYING.test(A.st0)&&!/^(sit|sitf|stuck|climb)$/.test(A.st0)&&Math.hypot(A.x-f.x,A.z-f.z)<4.6+ext(body(f),1,0));if(!M.length)return 0;
+function room(W,HI,push){const f=W.focus;if(!f||f.per||f.up>2.2||f.sup)return 0;const M=W.A.filter(A=>(A.per||A.ani)&&!A.sup&&!A.slot&&!A.fix&&!A.up&&!A.riders.length&&!LYING.test(A.st0)&&!/^(sit|sitf|stuck|trapped|climb)$/.test(A.st0)&&Math.hypot(A.x-f.x,A.z-f.z)<4.6+ext(body(f),1,0));if(!M.length)return 0;
  const was=M.map(A=>[A.x,A.z,A.yaw]),from={x:Math.max(-9,f.x-5),z:ST.lane},arm=W.actSl(HI,"fan"),up=W.poseSl(HI,"stand"),set=(A,x,z,a)=>{A.x=x;A.z=z;A.yaw=a;A._lo=null;A.I.g.position.set(x,A.y,z);A.I.g.rotation.y=a};
  /* (and what is spilt is wiped up from beside it or behind it, not with his back to us) */
  const pud=pudOf(f),wipe=()=>!pud||[-.1,.3,-.5,-.9].some(uz=>[1,-1].some(sg=>{const ux=sg*Math.sqrt(1-uz*uz),d=Math.max(.78,Math.hypot(ux*pud.hx,uz*pud.hz)+.34),x=pud.x+ux*d,z=pud.z+uz*d;return posedFree(W,x,z,Math.atan2(-ux,-uz),up)&&reach(W,from,{x,z},[])}));

@@ -283,7 +283,7 @@ async function watch(part) {
   if (part === "clip1" || part === "clip2") {
     const FIX = [["الشاي كرك", "أذوق الشاي وأزيد هيل", "chaotic_fail"], ["الشاي انسكب", "أكنس الأرض بالمكنسة", "chaotic_fail"], ["السيارة غرزت", "أحفر الرمل بالمجرفة", "absurd_win"], ["الطابعة علقت", "أسحب الورقة بشويش", "chaotic_fail"], ["المصعد علق", "أنزلهم بالسلم", "saved"],
       ["الخيمة طارت", "أربطها بالسيارة", "saved"], ["المصعد علق", "أفتح الباب بالعتلة", "backfire"], ["الكفر انفجر", "أرفع السيارة بالجك وأركب الكفر الجديد", "saved"], ["الضيف جلس على دلة", "أمسح ثوبه بالمنديل وأعتذر", "saved"], ["الكنب انفتق", "أخيطه بالإبرة والخيط", "saved"],
-      ["الألعاب النارية", "أطفيها بالطفاية", "saved"], ["السكين انزلقت", "ألف الجرح بالشاش", "saved"], ["المكيف يقطر", "أحط سطل تحت المكيف", "saved"], ["الطفل ضاع", "أدوره بالدربيل", "saved"], ["المغسلة انسدت", "أسلكها بالشفاط", "saved"], ["الإضاءة تعطلت", "أغير اللمبة", "saved"]];
+      ["الألعاب النارية", "أطفيها بالطفاية", "saved"], ["السكين انزلقت", "ألف الجرح بالشاش", "saved"], ["المكيف يقطر", "أحط سطل تحت المكيف", "saved"], ["الطفل ضاع", "أدوره بالدربيل", "saved"], ["الكلاب ركضت", "سحبت الخروف بالحبل", "saved"], ["الرز احترق", "غطيت القدر", "saved"], ["المغسلة انسدت", "أسلكها بالشفاط", "saved"], ["الإضاءة تعطلت", "أغير اللمبة", "saved"]];
     const IN = /^(sedan|suv|pickup|taxi|bus|truck|boat|police_car|ambulance|firetruck|bike|motorbike|cart|elevator|escalator|tent|house|curtain|blanket|carpet|dune|manhole)$/, SOFT = /^(sofa|cushion|bed|mattress|chair|airballoon|balloon|puddle|plant|bush|tree|palm)$/;
     const run = (name, v, end, st) => {
       const W = v.W, seen = new Map(); let SET = null; const up = (a, b) => { for (let q = a.A; q; q = q.sup) if (q === b.A) return true; return false; };

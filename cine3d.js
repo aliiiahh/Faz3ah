@@ -73,7 +73,7 @@ const V3={T:null,p:null,R:null,gl:null,P:null,
  load(){if(this.ready)return Promise.resolve(true);if(this.p)return this.p;
   for(const f of this.PACK)if(!this.got[f]){const l=document.createElement("link");l.rel="preload";l.as="script";l.href=this.url(f);document.head.appendChild(l)}
   const run=f=>this.got[f]||new Promise(res=>{const s=document.createElement("script");s.src=this.url(f);s.onload=()=>{this.got[f]=Promise.resolve(true);res(true)};s.onerror=()=>{s.remove();res(false)};document.head.appendChild(s)});
-  return this.p=this.PACK.reduce((a,f)=>a.then(ok=>ok&&run(f)),Promise.resolve(true)).then(all=>{this.p=null;this.T=window.THREE;const ok=all&&!!this.T;
+  return this.p=this.PACK.reduce((a,f)=>a.then(ok=>ok&&run(f)),Promise.resolve(true)).then(all=>LINES.load().then(()=>all)).then(all=>{this.p=null;this.T=window.THREE;const ok=all&&!!this.T;
    if(ok){if(typeof MD3!=="undefined")MD3.init(this.T);this.ready=true}return ok})},
  renderer(){const T=this.T;if(this.R)return this.R;try{const cv=document.createElement("canvas"),r=new T.WebGLRenderer({canvas:cv,antialias:false,alpha:false,powerPreference:"high-performance",preserveDrawingBuffer:false});r.localClippingEnabled=true;
   r.setPixelRatio(1);r.setSize(320,180,false);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.NoToneMapping;
@@ -183,6 +183,7 @@ function cine(T,plan,sc,opt){
   F=CF.fix(W,plan||{},sc,Object.assign({},opt,{gear,help,thing,dims}))}
  if(F.side&&W.env.side)W.env.side.visible=false;   // (a car comes in where the dune beside the set is)
  const DUR=F.dur;if(!intro&&DUR>50)rescale(F,50/DUR);else if(!intro&&DUR<10)rescale(F,10/DUR);
+ F.L.end(F.bubs.concat(F.pops,F.comm||[]).map(q=>q.txt));
  F.shots.sort((a,b)=>a.t0-b.t0);F.sfx.sort((a,b)=>a.t-b.t);
  // (the real thing, items3d.js, in a holder: the holder is where it is, the pivot which way it is turned, and the model hangs on the pivot by its grip
  //  or stands on it by its foot)
@@ -520,7 +521,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
  // hangs, [[when, how much], …] (slack enough, it lies on the ground); tw: when it is pulled tight and hums; snap: when it breaks in two
  const RN=26,RM4=new T.Matrix4(),RS=new T.Vector3(),RQ=new T.Quaternion(),RP=Array.from({length:RN+1},()=>new T.Vector3());
  const ROPE=(F.ropes||[]).map(r=>{const ge=r.cloth?new T.BoxGeometry(.34,1,.035):new T.CylinderGeometry(r.hose?.048:.068,r.hose?.048:.068,1,7),mt=MD3.std({color:0xffffff}),m=new T.InstancedMesh(ge,mt,RN),k0=new T.Color(r.cloth?0xf6f3ec:r.col||0x8a5c34),k1=r.cloth?new T.Color(0xc8162b):new T.Color(r.col||0x8a5c34).lerp(new T.Color(0xffe6b8),r.hose?.1:.34);for(let i=0;i<RN;i++)m.setColorAt(i,i%2?k0:k1);own.push(ge,mt,m);m.userData.nb=1;m.frustumCulled=false;m.castShadow=true;m.visible=false;scene.add(m);return{r,m}}),RA=V(),RB=V(),RU=new T.Vector3(0,1,0);
- function endOf(e,t,v){if(e.par){e.par.updateWorldMatrix(true,false);return v.copy(e.lo).applyMatrix4(e.par.matrixWorld)}if(e.w)return v.set(e.w[0],e.w[1],e.w[2]);if(e.it){const x=ITM.find(x=>x.it.p.id===e.it);if(x)v.copy(x.last);v.y+=e.dy||0;return v}if(!e.c)return v.set(e.p[0],e.p[1],e.p[2]);const I=e.c.A.I;if(e.a==="hook"&&I.R.hook)return I.R.hook.getWorldPosition(v);if(e.a==="hand"&&I.R.hand)return I.R.hand.getWorldPosition(v);const q=CF.posAt(e.c,t),p=e.p||[0,1,0];return v.set(q.x+p[0],q.y+p[1],q.z+p[2])}
+ function endOf(e,t,v){if(e.par){e.par.updateWorldMatrix(true,false);return v.copy(e.lo).applyMatrix4(e.par.matrixWorld)}if(e.w)return v.set(e.w[0],e.w[1],e.w[2]);if(e.it){const x=ITM.find(x=>x.it.p.id===e.it);if(x)v.copy(x.last);v.y+=e.dy||0;return v}if(!e.c){const p=e.p||[0,0,0];return v.set(p[0],p[1],p[2])}const I=e.c.A.I;if(e.a==="hook"&&I.R.hook)return I.R.hook.getWorldPosition(v);if(e.a==="hand"&&I.R.hand)return I.R.hand.getWorldPosition(v);const q=CF.posAt(e.c,t),p=e.p||[0,1,0];return v.set(q.x+p[0],q.y+p[1],q.z+p[2])}
  const slackAt=(r,t)=>{const L=r.sl;if(!L||!L.length)return 0;let v=L[0][1];for(let i=1;i<L.length;i++){if(t>=L[i][0]){v=L[i][1];continue}v=L[i-1][1]+(L[i][1]-L[i-1][1])*sm01((t-L[i-1][0])/(L[i][0]-L[i-1][0]));break}return v};
  // from P to Q, sagging s in the middle, never under the ground; the slack of it wanders a little on the floor
  function line(P,Q,s,n0,n1,hum){const dx=Q.x-P.x,dz=Q.z-P.z,l=Math.hypot(dx,dz)||1,n=n1-n0;for(let i=0;i<=n;i++){const u=i/n,k=4*u*(1-u),w=k*(Math.sin(u*9.4)*Math.min(.34,s*.22)+hum*Math.sin(u*Math.PI));RP[n0+i].set(P.x+dx*u-dz/l*w,Math.max(Math.min(P.y,Q.y,.085),P.y+(Q.y-P.y)*u-k*s+hum*k*.5),P.z+dz*u+dx/l*w)}}

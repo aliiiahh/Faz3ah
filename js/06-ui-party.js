@@ -33,9 +33,14 @@ const PC={};function planFor(g,p){const s=p.presence.s,k=g.r+"|"+p.peer+"|"+(s.t
 function setG(x){N.gl=Object.assign({},N.gl||{},x);Sess.save();Promise.resolve(N.room.presence({g:N.gl})).catch(e=>fault("presence",e)).then(()=>sync())}
 function qr(el,text){try{const q=qrcode(0,"M");q.addData(text);q.make();const n=q.getModuleCount(),z=8,c=el.getContext("2d");el.width=el.height=(n+8)*z;c.fillStyle="#fff";c.fillRect(0,0,el.width,el.height);c.fillStyle="#000";for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))c.fillRect((k+4)*z,(r+4)*z,z,z)}catch(e){el.style.display="none"}}
 /* the round's 3D scene (packed by the host into g.z once the AI director answered, or the verified bank scene) */
+/* where the round is: the scene itself says (the car that sank in the sand is in the desert, whatever list its problem came from) */
+const PLN={majlis:"مجلس",street:"شارع",parking:"موقف سيارات",office:"مكتب",party:"حفلة",mall:"مول",workshop:"ورشة",desert:"كشتة",kitchen:"مطبخ",home:"بيت العايلة"};
+function whereOf(sc,z){try{z=z||curZ()||SSPEC.forScenario(sc)}catch(e){}return z&&PLN[z.place]||PLC[envOf(sc)]||""}
+/* which film this is: the same one shown again has the same words, another one gets new ones (js/00b-lines.js) */
+const filmId=q=>{const g=N.gl||N.lastG;return g&&g.gid?q+"|"+g.gid+"|"+(g.r|0)+(q==="i"?"":"."+(g.k|0)):null};
 function curZ(){const g=N.lastG;return g&&g.zr===g.r&&g.z?SSPEC.unpack(g.z):null}
-function intro(){show(2);const sc=D.sc[G.sc],tok=++stageTok;{const PI={"شارع":"🛣️","مكتب":"💼","مجلس":"🛋️","حفلة":"🎉","مول":"🛍️","ورشة":"🔧","كشتة":"⛺","مطبخ":"🍳"},pl=PLC[envOf(sc)]||"",g0=N.gl||N.lastG||{},r=g0.r?Rules.rn(g0):0;$("#shp").textContent=(PI[pl]||"📍")+" "+pl;$("#shr").textContent=!r?"":g0.daily?"تحدي اليوم · "+r+"/"+Rules.DAILY:"الجولة "+r;twCard($("#twc"),1);$("#sh2").classList.remove("go");void $("#sh2").offsetWidth;$("#sh2").classList.add("go")}if(N.irdy!==(N.gl&&N.gl.r))gateOff("#skip");if(curV3){curV3.dispose();curV3=null}
- V3.load().then(ok=>{if(tok!==stageTok)return;const S=V3.stub(),z=curZ(),v=ok?V3.make(S,{summary:"",props:[],timeline:[]},sc,{intro:1,spec:z}):null;let t=0;
+function intro(){show(2);const sc=D.sc[G.sc],tok=++stageTok;{const PI={"شارع":"🛣️","مكتب":"💼","مجلس":"🛋️","حفلة":"🎉","مول":"🛍️","ورشة":"🔧","كشتة":"⛺","مطبخ":"🍳","موقف سيارات":"🅿️","بيت العايلة":"🏠"},pl=whereOf(sc)||"",g0=N.gl||N.lastG||{},r=g0.r?Rules.rn(g0):0;$("#shp").textContent=(PI[pl]||"📍")+" "+pl;$("#shr").textContent=!r?"":g0.daily?"تحدي اليوم · "+r+"/"+Rules.DAILY:"الجولة "+r;twCard($("#twc"),1);$("#sh2").classList.remove("go");void $("#sh2").offsetWidth;$("#sh2").classList.add("go")}if(N.irdy!==(N.gl&&N.gl.r))gateOff("#skip");if(curV3){curV3.dispose();curV3=null}
+ V3.load().then(ok=>{if(tok!==stageTok)return;const S=V3.stub(),z=curZ(),v=ok?V3.make(S,{summary:"",props:[],timeline:[]},sc,{intro:1,spec:z,fid:filmId("i")}):null;let t=0;
   if(!v){const sk={f:0};Eng.start($("#c1"),dt=>{t+=dt;if(t>2.6)gateOn("#skip")},c=>introDraw(c,t,sc,sk));return}
   curV3=v;const sk={f:0},cv=$("#c1");
   Eng.start(cv,dt=>{if(v.tick)v.tick(dt);else t+=dt;t=v.time?v.time():t;S.t=t;S.mood=v.hit&&v.hit()!=null&&t>v.hit()?"panic":"idle";if(v.acted&&v.acted())gateOn("#skip")},c=>{v.draw(c);introOverlay(c,t,sc,sk,v)})})}
@@ -84,7 +89,7 @@ function stage(){const tok=++stageTok,sc=D.sc[G.sc],S=Stage(N.plan,sc);if(curV3)
  // real 3D. If WebGL is unavailable the 2D pixel stage is used so the round is never lost. The film plays in the round's own scene.
  // The hero wears the player's own colour and carries their name.
  const pr=N.vdp&&N.vdp.presence||{},who=pr.n||"",fc=AVC[Number.isInteger(pr.fc)?pr.fc:Prof.d.c],col=fc&&fc!=="#ffffff"?parseInt(fc.slice(1),16):0;
- Promise.resolve().then(()=>V3.load()).then(ok=>ok?V3.make(S,N.plan,sc,{spec:curZ(),skip:1,who,col}):null).catch(e=>{console.warn("3D stage failed:",e&&e.message);return null}).then(run)}
+ Promise.resolve().then(()=>V3.load()).then(ok=>ok?V3.make(S,N.plan,sc,{spec:curZ(),skip:1,who,col,fid:filmId("f")}):null).catch(e=>{console.warn("3D stage failed:",e&&e.message);return null}).then(run)}
 
 const QB=()=>(/^https?:/.test(location.origin)?location.origin+location.pathname.replace(/index\.html$/,""):location.href.split("#")[0])+"#";
 async function openRoom(role,code,snap){return peerRoom(code,role==="host",Object.assign({now:1},snap?{resume:1,key:snap.k}:{}))}
@@ -119,7 +124,7 @@ async function enter(role,code,snap,left){
    if(snap)Sess.drop();leaveToMenu((e&&(ROOM_ERR[e.type]||e.message))||"ما قدرنا نفتح الحفلة");$("#retry").style.display="";$("#retry").onclick=()=>enter(role0,code)})}
  document.body.classList.toggle("host",N.host);N.ent=0;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
  N.room.onPeers(sync);if(!N.poll)N.poll=setInterval(sync,700);
- if(N.room.onKick){N.room.onKick(()=>leaveToMenu("طردك المضيف من الروم. "+SARC.kick[Math.floor(Math.random()*SARC.kick.length)]));N.room.onLost(()=>leaveToMenu("انقطع المضيف، الحفلة خلصت"))}
+ if(N.room.onKick){N.room.onKick(()=>leaveToMenu("طردك المضيف من الروم. "+LINES.pick("toast.out")));N.room.onLost(()=>leaveToMenu("انقطع المضيف، الحفلة خلصت"))}
  if(role!=="solo")Sess.put({c:code,r:role0,k:N.room.key});
  N.room.presence(N.tv?{n:"شاشة الديوانية",tv:1}:Object.assign(Prof.pres(nm),(typeof Dev!=="undefined")?Dev.pres():{},N.host?{host:1}:{}));
  if(role==="solo"){const dl=N.dly;N.dly=0;N.gl=dl?{r:0,t:{},solo:1,daily:Rules.today(),gid:Rules.gid(),dg:""}:{r:0,t:{},solo:1,hp:Rules.HP,gid:Rules.gid()};startRound()}
@@ -264,7 +269,7 @@ function playerRow(d,p){const h=!!p.presence.host,m=!!p.isMe;d.className="pc"+(h
  if(h){const t=document.createElement("span");t.className="tg h";t.innerHTML=img("crown")+'<span class="tgt">المضيف</span>';t.title="المضيف";tg.appendChild(t)}
  if(m){const t=document.createElement("span");t.className="tg m";t.textContent="أنت";tg.appendChild(t)}
  if(N.host&&!h&&!m&&N.room&&N.room.kick){const kb=document.createElement("button");kb.type="button";kb.className="kick";kb.textContent="طرد";kb.setAttribute("aria-label","طرد "+p.presence.n);
-  kb.onclick=()=>{if(kb.disabled)return;if(kb.dataset.armed){kb.disabled=true;N.room.kick(p.peer);toast("طرد "+p.presence.n+". "+SARC.host[Math.floor(Math.random()*SARC.host.length)]);Snd.snap();return}kb.dataset.armed="1";kb.classList.add("arm");kb.textContent="تطرده فعلاً؟";setTimeout(()=>{if(!kb.disabled){delete kb.dataset.armed;kb.classList.remove("arm");kb.textContent="طرد"}},3000)};tg.appendChild(kb)}
+  kb.onclick=()=>{if(kb.disabled)return;if(kb.dataset.armed){kb.disabled=true;N.room.kick(p.peer);toast("طرد "+p.presence.n+". "+LINES.pick("toast.gone"));Snd.snap();return}kb.dataset.armed="1";kb.classList.add("arm");kb.textContent="تطرده فعلاً؟";setTimeout(()=>{if(!kb.disabled){delete kb.dataset.armed;kb.classList.remove("arm");kb.textContent="طرد"}},3000)};tg.appendChild(kb)}
  d.appendChild(av);d.appendChild(nm);d.appendChild(tg)}
 function hset(){const b=$("#hset");if(!b)return;b.hidden=!N.host;if(!N.host)return;const c=N.cfg=N.cfg||{win:24,modes:Object.keys(MD),places:PLACES_ALL.map((_,i)=>i)};
  const mk=(id,items,isOn,tog)=>{const el=$(id);el.textContent="";items.forEach(([k,t])=>{const x=document.createElement("button");x.type="button";x.className="chip";x.textContent=t;x.setAttribute("aria-pressed",isOn(k)?"true":"false");x.onclick=()=>{tog(k);Snd.pop();hset()};el.appendChild(x)})};
@@ -527,7 +532,6 @@ else if(/^[A-Z0-9]{4,8}$/.test(hc)){$("#host").style.display="none";$("#solo").s
  gb.onclick=tap(gb,1500,()=>{if(GC.valid(gi.value))enter("join",gi.value)});upd();/* the big screen joins a party like anybody: with its code. Without one the button says so and opens the box to type it in */
  const tb=$("#gtv");tb.onclick=()=>{if(!GC.valid(gi.value)){toast("اكتب كود الحفلة أول، وبعدين افتح الشاشة");Snd.snap();gi.classList.remove("shk");void gi.offsetWidth;gi.classList.add("shk");gi.focus();return}if(tb.disabled)return;tb.disabled=true;setTimeout(()=>tb.disabled=false,1500);enter("tv",gi.value)}}
 // Share: native sheet when available (phones); cancelling is silent; otherwise copy the link and say so.
-const SARC={empty:["الخطة السرية فاضية؟","حتى الكارثة تنتظر كلمة.","اللي يرسل فاضي يفزع فاضي.","الفزعة تبي كلام مو هواء."],kick:["الباب كان عندك قريب.","يمكن الحفلة ما تحملت.","طلعت بكرامتك… تقريباً."],host:["طلعناه بسلامة!","وداعاً يا ثقيل.","الحفلة صارت أخف."],win:["فزعة أسطورية!","الربع يصفقون!","هذا اللي نبيه!"],bad:["كارثة فوق الكارثة.","حتى الغرض استحى.","المرة الجاية فكّر شوي."]};
 let toastT=0;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2400)}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
  try{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0;top:0";document.body.appendChild(a);a.select();const ok=document.execCommand("copy");a.remove();return ok}catch(e){return false}}
@@ -548,7 +552,7 @@ $("#clr").onclick=()=>{G.sel=[];Case.mark();gate();Snd.pop()};
 const planText=()=>$("#plan").value.replace(/[\s\u200e\u200f]+/g," ").trim();
 const planLong=()=>Rules.tw()==="short"&&Rules.words(planText())>3;
 const planOk=()=>planText().replace(/[^\u0621-\u064Aa-zA-Z0-9\u0660-\u0669]/g,"").length>=3&&!planLong();
-function gate(show){const ok=planOk(),lg=planLong();$("#run").disabled=!ok||!!N.sub;$("#pmsg").textContent=lg?"🤐 ثلاث كلمات بس! عندك "+Rules.words(planText()):show&&!ok?"اكتب فزعتك أول قبل ما ترسل. "+SARC.empty[N.emp++%SARC.empty.length]:"";
+function gate(show){const ok=planOk(),lg=planLong();$("#run").disabled=!ok||!!N.sub;$("#pmsg").textContent=lg?"🤐 ثلاث كلمات بس! عندك "+Rules.words(planText()):show&&!ok?"اكتب فزعتك أول قبل ما ترسل. "+LINES.pick("toast.empty"):"";
  const wc=$("#wcnt");if(wc){const sh=Rules.tw()==="short";wc.hidden=!sh;if(sh){const n=Rules.words(planText());wc.textContent=n+"/3";wc.classList.toggle("over",n>3)}}}
 function gateWarn(){const p=$("#plan");gate(true);p.classList.remove("shk");void p.offsetWidth;p.classList.add("shk");Snd.snap();p.focus()}
 async function submitPlan(empty){if(N.sub)return;

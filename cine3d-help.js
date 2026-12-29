@@ -27,7 +27,7 @@ const FIXED=/^(tree|palm|escalator|elevator|manhole|puddle|carpet|traffic_light|
 /* what an animal makes of a verb: its mood, how it goes about it (r: rams it, t: pulls it by a rope, n: to its own content) */
 const BEAST=(k,w)=>CF.VB[k]&&CF.VB[k].mv?["happy",CF.VB[k].m==="touch"?"m":"n"]/* (a move of its own: it goes about it with both front paws, gently) */:/^(pull|take|lift|remove|bring|help|repair|tie)$/.test(k)?(/^(falcon|bird|parrot|chicken)$/.test(w||"")?["angry","r"]:["walk","t"])/* (a bird swoops at it: nobody ties a rope to a falcon) */:/^(push|hit|kick|smash|crash|dig|open|bite|cut|chase|roll|throw|shoot)$/.test(k)?["angry","r"]:/^(scare|shout|angry|order|call|say|distract|panic)$/.test(k)?["angry","s"]:/^(eat|drink|mix|cook)$/.test(k)?["eat","n"]:/^(sit|hide|calm|heal|faint|fall|wear|read)$/.test(k)?["sit","n"]:k==="sleep"?["sleep","n"]:["happy","n"];
 function make(X){
- const {F,W,f,H,hc,win,h0,ops,yaw0,fC,opt,cast0,VB,SAY}=X,{face,gaze,pose,walk,hop,holdP,lastP,turnWay,actShot,faceShot,pts3,grpPts,angL,ease,cl,lerp,FW}=CF.K,{posAt,yawAt,stepAt,aim,fitD,goodShot,cue,mkCheck}=CF,ST=W.ST,IN=!!W.env.indoor;
+ const {F,W,f,H,hc,win,h0,ops,yaw0,fC,opt,cast0,VB}=X,{face,gaze,pose,walk,hop,holdP,lastP,turnWay,actShot,faceShot,pts3,grpPts,angL,ease,cl,lerp,FW}=CF.K,{posAt,yawAt,stepAt,aim,fitD,goodShot,cue,mkCheck}=CF,ST=W.ST,IN=!!W.env.indoor;
  const cq=A=>A===H?hc:F.cueOf(A),big=A=>A.per?A.I.h*A.I.g.scale.x*(A.I.gk||1):A.fp.y1,headOf=(c,t)=>yawAt(c,t)-FW(c.A);
  const bump=()=>{W.gen=W.gmax=Math.max(W.gmax||0,W.gen||0)+1};
  /* the set with the hero in it, where he stands now (or will stand, HP): everybody else walks round him */
@@ -85,7 +85,7 @@ function make(X){
   else if(d>.04){holdP(c,t);const dt=cl(d/1.4,.22,.9);if(A.ani)pose(c,t,"walk");c.P.push({t:t+dt,x:a.x,z:a.z,y:0,ez:1});t+=dt;if(A.ani)pose(c,t,"idle")}
   return t}
  /* somebody sitting gets off his seat first: a hop to a free place beside it (null: there is none, he stays where he is) */
- function offSeat(A,t){const c=F.cueOf(A);if(!A.sup||c.off)return t;const bk=[c.P.slice(),c.Q.slice(),c.Y.slice()],CK=mkCheck(F,W);
+ function offSeat(A,t){const c=F.cueOf(A);if(!A.sup||c.off)return t;if(A.ani){const q=X.down(A,t);if(q==null)return null;settle(A,c,q);bump();return q+.05}const bk=[c.P.slice(),c.Q.slice(),c.Y.slice()],CK=mkCheck(F,W);
   for(const s of withHim(()=>W.spots(A.sup,{d:.15,ign:[A]}))){hop(c,t,.5,s.x,s.z,0,.5);pose(c,t,"hop");pose(c,t+.5,"stand");c.off=1;c.offT=t+.5;let bad=false;for(let q=t;q<=t+.8&&!bad;q+=.05)bad=CK.clash(c,q,CK.at(c,q));
    if(!bad){const b=CW.poseBox(A.I,"stand");settle(A,c,t+.5);A.sl=b.sl;A.fp=b.all;bump();return t+.55}
    c.P=bk[0].slice();c.Q=bk[1].slice();c.Y=bk[2].slice();c.off=0;c.offT=undefined}
@@ -220,10 +220,10 @@ function make(X){
   const tm=t+d*(x+6-T.x)/(2*x+(IN?10:18)),P=[[T.x-5.4,.2,z],[T.x+5.4,y+1.4,z]];still(P,t,t+d,cl(yaw0*.3,-6,6),IN?4:2,[],W.A.concat([H,A]),W.A.concat([H]),1);F.snd(t+.2,"whoosh");F.pop(t+.5,drop?"":HORN.plane,{a:"top",c,dy:.5},"#ff8a1e");
   if(drop)drop(tm);heLooks(t+.3,T.x,T.z-2,"wave");return t+d}
  const FIXK=/^(leave|go|come|fly|rise)$/;
- return Object.assign(MORE({X,F,W,f,H,hc,win,h0,ops,yaw0,opt,cast0,VB,SAY,ST,IN,cq,big,headOf,bump,withHim,around,roomFor,clean,settle,best,who,here,nextOf,tgt,vOf,light,hands,place,goTo,roomy,offSeat,lying,heLooks,follow,still,shotOf,result,say,topOf,hang,pass,span,come,nameOf,tall,setHP(p){HP=p}}))}
+ return Object.assign(MORE({X,F,W,f,H,hc,win,h0,ops,yaw0,opt,cast0,VB,ST,IN,cq,big,headOf,bump,withHim,around,roomFor,clean,settle,best,who,here,nextOf,tgt,vOf,light,hands,place,goTo,roomy,offSeat,lying,heLooks,follow,still,shotOf,result,say,topOf,hang,pass,span,come,nameOf,tall,setHP(p){HP=p}}))}
 /* ============ they do it ============ */
 function MORE(E){
- const {X,F,W,f,H,hc,win,h0,ops,yaw0,opt,cast0,VB,SAY,IN,cq,big,headOf,bump,withHim,around,roomFor,clean,settle,best,who,here,tgt,vOf,light,hands,place,goTo,roomy,offSeat,lying,heLooks,follow,still,shotOf,result,say,topOf,hang,pass,span,nameOf,tall,setHP}=E,
+ const {X,F,W,f,H,hc,win,h0,ops,yaw0,opt,cast0,VB,IN,cq,big,headOf,bump,withHim,around,roomFor,clean,settle,best,who,here,tgt,vOf,light,hands,place,goTo,roomy,offSeat,lying,heLooks,follow,still,shotOf,result,say,topOf,hang,pass,span,nameOf,tall,setHP}=E,
   {face,gaze,pose,state,walk,hop,holdP,lastP,turnWay,pts3,grpPts,angL,ease,cl,FW}=CF.K,{posAt,yawAt,stepAt,aim,mkCheck}=CF;
  const word=(k,i,d)=>{const a=typeof LEX!=="undefined"&&LEX.byK[k];return a&&a.w&&a.w.length?a.w[(h0>>>i)%a.w.length]:d};
  const NOUSE=/^(look|stand|help|calm|heal|order|magic|angry|laugh|cry|cheer|clap|panic|faint|fall|wake|chase|take|bite)$/;
@@ -252,8 +252,8 @@ function MORE(E){
   else if(X1==="whirl")F.addFx("whirl",ta+.4,te,hand,{to:cp,s:1});
   else if((X1==="tape"||X1==="wrap"||X1==="cover")&&T){const q=ta+u*.6;F.patches.push({t:q,kind:X1,A:T,p:X1==="cover"?[B.x,top,B.z]:cp,n:[cp[0]-B.x,0,cp[2]-B.z],id:null});F.addFx("sparkle",q,q+1.2,at,{s:.6});F.snd(q,"snap")}
   else if(X1==="eat"||X1==="drink"){F.addFx(X1==="eat"?"debris":"bubbles",ta+.4,te,head,{s:.25,col:0xd9a55a});P("😋")}
-  else if(X1==="call"){F.addFx("ring",ta+.2,te,hand,{s:.6});say(c.A,ta+.3,SAY.call[(h0>>>i)%2])}
-  else if(X1==="read")say(c.A,ta+.3,SAY.read[(h0>>>i)%SAY.read.length]);
+  else if(X1==="call"){F.addFx("ring",ta+.2,te,hand,{s:.6});say(c.A,ta+.3,F.say("hero.call"))}
+  else if(X1==="read")say(c.A,ta+.3,F.say("hero.read"));
   else if(X1==="film"){F.flash.push([ta+.6,.25]);F.addFx("flare",ta+.55,ta+1.7,hand,{s:.5});F.snd(ta+.6,"snap")}
   else if(X1==="notes"||X1==="play"){F.addFx("notes",ta+.2,te,X1==="play"?hand:head,{s:.8});P(word(k,i,"يا سلام!"),.9,"#ff8ad8");F.snd(ta+.2,"pop")}
   else if(X1==="pray"||X1==="wear"||X1==="hide")F.addFx("sparkle",ta+.4,ta+1.6,head,{s:1});
@@ -412,7 +412,7 @@ function MORE(E){
     if(gone){const q=cq(T),hT=T.per?big(T):T.fp.y1;if(T.per)pose(q,t0+.6,"float");else if(T.ani)pose(q,t0+.6,"scared");holdP(q,t0+.8);const p0=lastP(q);
       // (it shrinks as it goes up the beam, and is gone before it reaches the hatch)
       q.P.push({t:t0+2.3,x:p.x,z:p.z,y:Math.max(p0.y+.4,p.y+A.fp.y0-.55-hT*.2),ez:1});q.shr=[t0+1,t0+2.3];q.on=[q.on?q.on[0]:0,t0+2.3];q.gone=1;const i=W.A.indexOf(T);if(i>=0)W.A.splice(i,1);bump();F.addFx("puff1",t0+2.2,t0+3.5,{a:"world",p:[p.x,p.y+A.fp.y0-.4,p.z]},{s:.8,col:0x9dffb0});F.pop(t0+2.3,"شفففط!",{a:"top",c,dy:.35},"#9dffb0");F.snd(t0+2.2,"pop");
-      if(T.per&&SAY)F.bub(t0+.7,t0+2,T,"لاااا! نزلوني!")}
+      if(T.per)F.bub(t0+.7,t0+2,T,F.say("crowd.down"))}
     else{const b=lb;
      if(y>.1){// up it goes; if the plan is a good one it is put down gently, else it slips and drops
       carry(T,t0+.75,win?[[.8,0,y,0],[.35,.1,y+.04,0],[.35,0,y,0],[.6,0,0,0]]:[[.8,0,y,0],[.3,.08,y+.03,0],[.25,0,y,0],[.26,0,0,0]]);const tl=win?t0+2.85:t0+2.36;if(!win){if(b)state(cq(T),tl-.05,T.st0,.3);if(m!=="ufo")F.ropes[F.ropes.length-1].t1=tl-.3;F.addFx("debris",tl,tl+1.4,{a:"world",p:[B.x,.3,B.z]},{s:.9});F.pop(tl,"طاااخ!",{a:"world",p:[B.x,top+1,B.z]},"#ff4b5c")}
@@ -457,7 +457,7 @@ function MORE(E){
     const P=[];pts3(W,A0).forEach(q=>P.push(q));P.push([posAt(hc,t0).x,0,posAt(hc,t0).z],[posAt(hc,t0).x,3.5,posAt(hc,t0).z]);still(P,t0,te,8,10,[H],[A0],[A0,H],1);c.on=[c.on?c.on[0]:0,te-.02];c.gone=1;const i=W.A.indexOf(A0);if(i>=0)W.A.splice(i,1);bump();heLooks(t0+.3,p.x+6,p.z,"wave");X.t=te;return true}
   const r=best(3,v=>{const t0=X.t,L=[];for(const A of D.slice(0,3)){const c=cq(A);let t=t0+L.length*(.5+v*.3);if(A.riders.length)continue;if(A.sup&&!c.off){const q=offSeat(A,t);if(q==null)continue;t=q}if(lying(A)){pose(c,t,"stand");t+=.7}const p=posAt(c,t),pts=withHim(()=>W.path({x:p.x,z:p.z},{x:10.9,z:2.8-L.length*.4},[A]));if(!pts)continue;const te=walk(c,t,pts,op.k==="run"?4.2:3,op.k==="run"?"run":"walk");L.push({A,c,te})}
    if(!L.length)return null;const tE=Math.max(...L.map(q=>q.te));return{bad:clean(L.map(q=>q.c),t0,tE),t0,tE,L}});if(!r)return false;
-  const {t0,L}=r,c=L[0].c,te=Math.min(r.tE,t0+3.4);if(L[0].A.per)F.bub(t0+.1,t0+1.5,L[0].A,"مع السلامة!");follow(c,t0,te,30,1.1);
+  const {t0,L}=r,c=L[0].c,te=Math.min(r.tE,t0+3.4);if(L[0].A.per)F.bub(t0+.1,t0+1.5,L[0].A,F.say("help.bye"));follow(c,t0,te,30,1.1);
   L.forEach(q=>{q.c.on=[q.c.on?q.c.on[0]:0,te-.02];q.c.gone=1;const i=W.A.indexOf(q.A);if(i>=0)W.A.splice(i,1)});bump();X.t=te;return true}
  return{E:Object.assign(E,{who,word,withHim,contact,load,carry,seatOn,loosen,settled,shift,headroom,tug,fxOf,act,overhead,towPlace,pullRoom,gapTo,leave,overhangs:OVER}),step(op,oi){const t0=X.t,l=F.caps[F.caps.length-1];let cap=null;if(op.cap||!l){cap={t0,t1:0,txt:op.cap||"",ic:null};F.caps.push(cap)}
   const ok=op.k==="come"?E.come(op,oi):op.k==="leave"?leave(op,oi):op.k==="go"?act(Object.assign({},op,{k:"glance",auto:0}),oi):act(op,oi);

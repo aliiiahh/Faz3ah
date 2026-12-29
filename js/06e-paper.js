@@ -3,31 +3,16 @@
    When a plan has played out, a photograph is taken of the film itself (no words on it) and the paper writes about it: a headline out of what really happened
    (how it ended, and which joke it ended with), the story with his plan word for word, an eyewitness, the weather and small ads. The page is one picture, drawn here
    on a canvas, so it can be shared or kept; nothing is sent anywhere. The same plan always gives the same page.
-   Every line is a pair [Arabic, English]; {w} who, {i} his thing, {t} the disaster. HEAD is by the joke, then by the outcome. */
+   Every line is a pair [Arabic, English]; {w} who, {i} his thing. */
 const Paper=(()=>{
-const HEAD={
- stick:[["{w} ملزوق من العصر… والحي كله يسحب!","{w} stuck since noon. Whole block is pulling"],["العلم يحتار: وين ينتهي {i} ووين يبدأ {w}؟","Scientists baffled: where does the {i} end and {w} begin?"]],
- food:[["{w} دخل يحلها وطلع عشا!","{w} went in to help, came out as dinner"],["شهود: كنا جوعانين، وجانا {w}","Witnesses: we were hungry, then {w} arrived"]],
- noise:[["الحي ما نام: {w} يحل المصيبة بأعلى صوت","Nobody slept: {w} fixes things at full volume"],["إزعاج رسمي مسجّل باسم {w}","Noise complaint of the year goes to {w}"]],
- slip:[["{w} يتزحلق قدام الجميع… والحكم يعطيه ٩ من ١٠","{w} slips in front of everyone. Judges give it a 9"],["الأرض ١ — {w} صفر","Floor 1, {w} nil"]],
- wet:[["{w} يسبح في نص المكان وبدون مسبح","{w} goes swimming. There was no pool"],["الأرصاد: مصدر الغرق هو {w}","Weather office: the flood was {w}"]],
- wind:[["طار العقال… وطار معه الحل","The headband flew off, and the plan went with it"],["{w} يطيّر كل شي إلا المصيبة","{w} blows everything away except the problem"]],
- smell:[["إخلاء المكان بسبب ريحة فزعة {w}","Area evacuated over the smell of {w}'s plan"],["ريحة {i} توصل للحي الثاني","Smell of {i} reaches the next neighborhood"]],
- hot:[["{w} يسخّن الوضع… حرفياً","{w} heats things up. Literally"],["الدخان يطلع من {w} ومن الخطة","Smoke seen coming from {w}, and from the plan"]],
- heavy:[["{i} أثقل من توقعات {w}","{i} turns out heavier than {w}'s hopes"],["{w} يتعلّم الجاذبية بالطريقة الصعبة","{w} learns about gravity the hard way"]],
- sharp:[["{w} يفزع… والثوب يدفع الثمن","{w} helps out, the thobe pays for it"],["ثوب {w} في ذمة الله","{w}'s thobe, rest in peace"]],
- tangle:[["{w} يربط نفسه ويطلب فزعة ثانية","{w} ties himself up, calls for more help"],["عقدة القرن: {w} في النص","Knot of the century, with {w} inside"]],
- saved:[["{w} يحلها بـ{i} والكل واقف يصفق!","{w} fixes it with {i}. Everybody claps"],["تعبنا ندوّر الحل… وطلع مع {w}","We looked everywhere. {w} had the answer"],["مطالبات بتسمية شارع باسم {w}","Calls to name a street after {w}"],["المصيبة تعتذر لـ{w} وتنسحب","Disaster apologizes to {w} and leaves"]],
- absurd_win:[["انحلّت! لا تسألون كيف","It worked! Please don't ask how"],["{w} يرقّعها بـ{i}… والله يستر من بكرة","{w} patches it with {i}. Pray for tomorrow"]],
- chaotic_fail:[["{w} يفزع… والمصيبة تكبر","{w} helps. Disaster grows"],["الجميع يطالب {w} يرجع البيت","Everyone asks {w} to go home"]],
- backfire:[["المصيبة صارت ثنتين بعد وصول {w}","One disaster becomes two as {w} arrives"],["{w} يزيد الطين بلّة وبيده {i}","{w} makes it worse, {i} in hand"]]};
-const EYE=[["«كنت أشرب شاهي وفجأة صار كل هذا»","\"I was just having tea and then all this happened\""],["«أنا ما شفت شي، بس بحلف إني شفت»","\"I saw nothing, but I'll swear I did\""],["«قلت له لا تسويها… وسواها»","\"I told him not to. He did it anyway\""],["«والله إني صوّرت، بس الجوال كان مقلوب»","\"I filmed it all. The phone was upside down\""],["«هذا ولد عمي! …إذا ضبطت»","\"That's my cousin! ...if it worked\""],["«من اليوم ما أطلع من البيت»","\"I'm never leaving the house again\""]];
-const EYEN=[["أبو سعود، جار فضولي","Abu Saud, nosy neighbor"],["أم فهد، من ورا الستارة","Um Fahad, behind the curtain"],["سائق كان يدوّر موقف","A driver looking for parking"],["العم صالح، عاقد حواجبه","Uncle Saleh, frowning"]];
-const ADS=[["للبيع: ثوب فيه بقعة قهوة وحدة (كبيرة)","For sale: thobe, one coffee stain (large)"],["مفقود: فردة نعال يمين، ذات قيمة عاطفية","Lost: right sandal, sentimental value"],["مطلوب: واحد يعرف يرجّع الشماغ مثل أول","Wanted: someone who can fold a shemagh back"],["دورة: كيف تفزع بدون ما تخرّبها (كاملة العدد)","Course: helping without ruining it (sold out)"],["مشويات أبو سالم: إذا احترقت، ببلاش","Abu Salem's Grill: if it's burnt, it's free"],["للإيجار: كرسي في العزيمة، قريب من الرز","For rent: a seat at dinner, near the rice"],["تنبيه: الجمل اللي قدام البقالة ليس للبيع","Notice: the camel outside the store is not for sale"]];
+/* the headline, the eyewitness and the small ads come from the lines of js/00b-lines.js; these are for the day the lines did not arrive */
+const HEAD={saved:["{w} يحلها بـ{i} والكل واقف يصفق!","{w} fixes it with {i}. Everybody claps"],absurd_win:["انحلّت! لا تسألون كيف","It worked! Please don't ask how"],chaotic_fail:["{w} يفزع… والمصيبة تكبر","{w} helps. Disaster grows"],backfire:["{w} يزيد الطين بلّة وبيده {i}","{w} makes it worse, {i} in hand"]};
+const PLAIN={eye:["قلت له لا تسويها… وسواها","I told him not to. He did it anyway"],eyename:["العم صالح، عاقد حواجبه","Uncle Saleh, frowning"],ads:["مفقود: فردة نعال يمين، ذات قيمة عاطفية","Lost: right sandal, sentimental value"]};
+const duo=(t,d)=>t?[t,LINES.tr(t)||d&&d[1]||t]:d;
 const WX={spring:["ربيع وزهور، والحساسية على الجميع","Flowers everywhere, sneezing for all"],summer:["حر… والمكيف هو البطل الحقيقي","Hot. The AC is the real hero"],autumn:["غبار خفيف، وغترة طايرة","Light dust, flying headscarves"],rain:["مطر وكشتات، والشوارع مسابح","Rain, camping trips, streets are pools"],snow:["ثلج! والكل يصوّر","Snow! Everybody is filming it"],ramadan:["هلال وفوانيس، والسمبوسة أولاً","Crescent and lanterns, samosas first"],eid:["عيد، والعيادي قليلة","Eid. Gift money running low"],national:["أخضر في كل مكان","Green everywhere"]};
 const ST={saved:["انحلّت!","SOLVED!","#1c7a4a"],absurd_win:["ترقيعة!","PATCHED!","#b06a10"],chaotic_fail:["خربت!","RUINED!","#b3202a"],backfire:["ارتدّت عليه!","BACKFIRED!","#b3202a"]};
 const W=1080,H=1440,INK="#1d1712",PAPER="#efe3c6",SANS='Tajawal,"Segoe UI",Tahoma,sans-serif';
-const en=()=>I18N.en(),L=p=>p[en()?1:0],hash=s=>{let x=7;for(const c of String(s))x=(x*31+c.charCodeAt(0))>>>0;return x},pick=(a,h)=>a[h%a.length];
+const en=()=>I18N.en(),L=p=>p[en()?1:0],hash=s=>{let x=7;for(const c of String(s))x=(x*31+c.charCodeAt(0))>>>0;return x};
 let pages=[],gid="",cur=null;
 /* words on lines: as many as fit, the last one cut with dots when there is no more room */
 function wrap(c,s,w,max){const T=String(s).trim().split(/\s+/),R=[];let l="";for(let q of T){while(c.measureText(q).width>w){let k=q.length;while(k>1&&c.measureText(q.slice(0,k)).width>w)k--;if(l){R.push(l);l=""}R.push(q.slice(0,k));q=q.slice(k)}if(!q)continue;const n=l?l+" "+q:q;if(c.measureText(n).width>w&&l){R.push(l);l=q}else l=n}if(l)R.push(l);
@@ -56,16 +41,16 @@ function draw(p){const cv=document.createElement("canvas");cv.width=W;cv.height=
  const left=Math.floor((H-80-a-6)/(28*1.36));if(p.sum&&left>0)a=para(c,p.sum,LX,a+8,LW,{z:28,n:left});
  if(H-110-a>44)para(c,E?"Full story on page 2. (There is no page 2.)":"التفاصيل في الصفحة ٢. (ما فيه صفحة ٢)",LX,H-128,LW,{z:23,c:"#6b5a42",n:1});
  let b=y0;const hd=s=>{box(INK,SX,b,SW,38);c.font="700 25px "+SANS;c.fillStyle=PAPER;c.textAlign="center";c.fillText(s,SX+SW/2,b+7);b+=48};
- hd(E?"EYEWITNESS":"شاهد عيان");b=para(c,L(pick(EYE,h>>>3)),SX,b,SW,{z:25,b:700,n:3})+2;b=para(c,"— "+L(pick(EYEN,h>>>6)),SX,b,SW,{z:21,c:"#6b5a42",n:1})+14;
+ hd(E?"EYEWITNESS":"شاهد عيان");b=para(c,L(p.eye),SX,b,SW,{z:25,b:700,n:3})+2;b=para(c,"— "+L(p.eyn),SX,b,SW,{z:21,c:"#6b5a42",n:1})+14;
  if(WX[p.wx]&&b<H-250){hd(E?"WEATHER":"الطقس");b=para(c,L(WX[p.wx]),SX,b,SW,{z:24,n:2})+14}
- if(b<H-190){hd(E?"SMALL ADS":"إعلانات مبوّبة");const i=h>>>9;for(let k=0;k<2&&b<H-150;k++)b=para(c,"• "+L(ADS[(i+k*3)%ADS.length]),SX,b,SW,{z:23,n:2})+6}
+ if(b<H-190){hd(E?"SMALL ADS":"إعلانات مبوّبة");for(let k=0;k<p.ads.length&&b<H-150;k++)b=para(c,"• "+L(p.ads[k]),SX,b,SW,{z:23,n:2})+6}
  box(INK,M,H-70,W-M*2,3);c.font="700 26px "+SANS;c.fillStyle=INK;c.textAlign="center";c.fillText((E?"Your turn to help out: ":"دورك تفزع: ")+"\u2066"+QB().replace(/^https?:\/\//,"").replace(/#$/,"")+"\u2069",W/2,H-54);
  return cv}
 const cvOf=p=>{const k=en()?"en":"ar";return p["cv"+k]||(p["cv"+k]=draw(p))};
 /* the result is in: take the picture, write the page, and hang the button on the card */
 function shoot(g,pr,pl,v){if(!g||!pr||!pr.presence||!pr.presence.s||!pl)return;if(gid!==g.gid){gid=g.gid;pages=[]}const s=pr.presence.s,sc=D.sc[G.sc],its=itemsOf(s),id=(g.r|0)+"."+(g.k|0);let p=pages.find(q=>q.id===id);if(!sc)return;
- if(!p){const h=hash((s.t||"")+(s.i||[]).join()+sc.t+pr.presence.n),gag=pl.gag&&pl.outcome!=="saved"&&HEAD[pl.gag]?pl.gag:pl.outcome,tr=x=>I18N.tr(String(x||"")),gi=its.find(i=>i.id===pl.gi)||its[0];
-  p={id,h,oc:pl.outcome,who:String(pr.presence.n||""),item:gi?tr(gi.n):en()?"bare hands":"إيده",items:its.map(i=>tr(i.n)).join(en()?" and ":" و"),text:String(s.t||"").trim(),title:tr(sc.t),place:tr({majlis:"مجلس",street:"شارع",parking:"مواقف",office:"مكتب",party:"حفلة",mall:"مول",workshop:"ورشة",desert:"كشتة",kitchen:"مطبخ"}[v&&v.spec&&v.spec.place]||PLC[envOf(sc)]||""),sum:tr(pl.summary||""),head:pick(HEAD[gag]||HEAD.chaotic_fail,h),wx:typeof SKY==="undefined"?"":SKY.look||SKY.auto(),at:Date.now(),no:(Meta.stats().r|0)||pages.length+1,pic:null};pages.push(p);while(pages.length>16)pages.shift();
+ if(!p){const h=hash((s.t||"")+(s.i||[]).join()+sc.t+pr.presence.n),oc=HEAD[pl.outcome]?pl.outcome:"chaotic_fail",gag=pl.gag&&oc!=="saved"?pl.gag:"",R=LINES.reel("p|"+g.gid+"|"+id,h),rd=(k,sub)=>LINES.ready?R.say(k,sub):"",tr=x=>I18N.tr(String(x||"")),gi=its.find(i=>i.id===pl.gi)||its[0];
+  p={id,h,oc:pl.outcome,who:String(pr.presence.n||""),item:gi?tr(gi.n):en()?"bare hands":"إيده",items:its.map(i=>tr(i.n)).join(en()?" and ":" و"),text:String(s.t||"").trim(),title:tr(sc.t),place:tr(whereOf(sc,v&&v.spec)),sum:tr(pl.summary||""),head:duo(rd(gag?["head.gag","head."+oc]:"head."+oc,gag),HEAD[oc]),eye:duo(rd("eye"),PLAIN.eye),eyn:duo(rd("eyename"),PLAIN.eyename),ads:[duo(rd("ads"),PLAIN.ads),duo(rd("ads"),null)].filter(Boolean),wx:typeof SKY==="undefined"?"":SKY.look||SKY.auto(),at:Date.now(),no:(Meta.stats().r|0)||pages.length+1,pic:null};R.end([p.head,p.eye,p.eyn].concat(p.ads).map(q=>q[0]));pages.push(p);while(pages.length>16)pages.shift();
   if(v&&v.still)try{const c=document.createElement("canvas");c.width=1600;c.height=900;v.still(c.getContext("2d"),v.moment());p.pic=c}catch(e){console.warn("paper: "+e.message)}}
  const card=$("#vdc");if(card&&!card.hidden&&!card.querySelector(".pp-b")){const b=el("button","btn pp-b","🗞 خبرها في الجريدة");b.type="button";b.onclick=()=>open(p);(card.querySelector(".vd-hd")||card).appendChild(b)}}
 let urls=[];
