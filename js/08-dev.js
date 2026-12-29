@@ -62,7 +62,7 @@ const Dev=(()=>{const H=LK.H,K="fz_dev",KA="fz_devab";
  tog("dvit","it",()=>{if($("#s3").classList.contains("on"))Case.render()});tog("dvtm","tm");tog("dvpk","pk",()=>{if($("#s3").classList.contains("on"))Case.render()});tog("dvdg","dg",apply);tog("dvtg","tg",()=>{look();push()});
  $("#dvskd").addEventListener("change",e=>{const v=e.target.value;if(!v||typeof SKY==="undefined")return;const d=new Date(v+"T20:00:00"),k=SKY.auto(d);if(isNaN(d))return;SKY.style(k);$("#dvskm").textContent=v+": "+(SKY.LOOKS().find(q=>q[0]===k)||["",""])[1]});
  $("#dvskf").onclick=()=>{const b=document.body;b.classList.add("skyonly");const out=()=>{b.classList.remove("skyonly");removeEventListener("pointerdown",out,true);removeEventListener("keydown",out,true)};setTimeout(()=>{addEventListener("pointerdown",out,true);addEventListener("keydown",out,true)},250)};
- $("#dvskw").onclick=()=>SKY.wipe(1);$("#dvskx").onclick=()=>SKY.works();
+ $("#dvskw").onclick=()=>SKY.wipe(1);$("#dvskx").onclick=()=>SKY.works();$("#dvsky2").onclick=()=>{SKY.style("newyear");tabTo("play");NY.test(13);setTimeout(()=>{NY.stop();SKY.style(skyOn())},26000)};
  $("#dvskl").querySelectorAll("button").forEach(b=>b.onclick=()=>{SKY.mood(b.dataset.v);Snd.pop();$("#dvskl").querySelectorAll("button").forEach(q=>q.classList.toggle("on",q===b))});
  $("#dvout").onclick=()=>{try{localStorage.removeItem(K)}catch(e){}apply();push();tabTo("play");toast("رجعت لاعب عادي")};
  $("#dvnew").onclick=()=>{const m=$("#dvnewm");if(!(N.host&&N.gl)){m.textContent="لازم تكون المضيف (أو لعب فردي) وداخل جولة";Snd.snap();return}m.textContent="";tabTo("play");startRound()};
