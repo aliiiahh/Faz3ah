@@ -6,12 +6,13 @@ import { SOUND, SILLY, NEW } from "./fixtures-sound.mjs";
 const ctx = { console, setTimeout, clearTimeout, AbortController, Response, performance, location: { search: "" }, addEventListener() {}, localStorage: { getItem: () => null, setItem() {} }, document: { documentElement: { classList: { contains: () => false } }, querySelector: () => null } };
 ctx.window = ctx; vm.createContext(ctx);
 const src = f => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8"), run = (s, f) => vm.runInContext(s, ctx, { filename: f });
-for (const f of ["icons.js", "icongrid.js", "scenarios.js", "js/01-data.js", "js/02a-lex.js", "js/02c-sense.js", "js/02-ai-schema.js"]) run(src(f), f);
+for (const f of ["icons.js", "icongrid.js", "scenarios.js", "js/01-data.js", "js/02a-lex.js", "js/02c-sense.js", "js/02d-logic.js", "js/02-ai-schema.js"]) run(src(f), f);
 run("const N={late:0,nonce:'',code:''},I18N={en:()=>false,tr:x=>x};", "stubs");
 { const e = src("js/04-engine.js"), a = e.indexOf("if(window.ICG)"), b = e.indexOf("\n", e.indexOf("const GI={};function getItem")); run(e.slice(a, b), "engine"); }
 { const s = src("js/03-scene.js"), a = s.indexOf("const MD={"), b = s.indexOf("\n/* the local bank"); run(s.slice(a, b), "modes"); }
 run("function envOf(){return 2}", "place"); run(src("js/05-case-ai.js"), "case");
 const { AI, LEX, D, N, Gem, SCN, getItem, fits, enc, dec, AIDS, makeAi } = run("({AI,LEX,D,N,Gem,SCN,getItem,fits,enc,dec,AIDS,makeAi})", "x");
+const pick = k => getItem("c" + k) || D.it.find(i => run("ikey(getItem('" + i.id + "'))", "k") === k);
 const WIN = /saved|absurd_win/, MODES = ["one", "two", "hard", "timed", "luck"];
 const BANK = Array.from({ length: SCN.bases }, (_, i) => makeAi(SCN.get(i, AIDS()), "b" + i));
 // how people write it: the item's own work with it, or simply «استخدمت»
@@ -36,16 +37,27 @@ test("the round of the report: incense, a hand fan, «نفض بمروحة الي
 test("a right thing that is not used wins nothing by itself, and the reason is told", () => {
   const sc = Object.assign({}, BANK.find(s => s.t === "ريحة البخور خنقت المجلس"), { mode: "two" }), fan = getItem(sc.good[0]), hat = D.it.find(x => !fits(sc, x.id));
   const why = (t, items, m) => { let w = 0; const R = new Set(); for (let i = 0; i < 60; i++) { N.nonce = String(i * 7919 % 9973); const r = AI.gen(Object.assign({}, sc, { mode: m || "two" }), items, t); if (WIN.test(r.outcome)) w++; else R.add(r.rs || "-"); } return [w, [...R].join()]; };
-  for (const [t, rs] of [["أكلت المروحة", "else"], ["رقصت ونمت", "else"], ["هههههه والله", "say"], ["", "blank"]]) { const [w, r] = why(t, [fan]); assert.ok(w < (rs === "else" ? 20 : 50), t + " " + w); assert.equal(r, rs, t); }
+  for (const [t, rs] of [["أكلت المروحة", "else"], ["رقصت ونمت", "else"], ["هههههه والله", "say"]]) { const [w, r] = why(t, [fan]); assert.equal(w, 0, t); assert.equal(r, rs, t); }
+  assert.equal(why("", [hat])[1], "blank"); assert.equal(AI.gen(sc, [fan], "").outcome, "absurd_win");
   assert.equal(why("استخدمت " + hat.n, [fan, hat])[1], "else");
-  N.late = 1; const [w, r] = why("هويت بالمروحة", [fan]); N.late = 0; assert.equal(w, 0); assert.equal(r, "late");
+  N.late = 1; const [w, r] = why("ما لحقت أفكّر!", [fan]), l = AI.gen(Object.assign({}, sc, { mode: "timed" }), [fan], "هويت بالمروحة"); N.late = 0; assert.equal(w, 0); assert.equal(r, "late"); assert.equal(l.outcome, "absurd_win");
+});
+test("no dice: the same plan ends the same way for everybody, and Math.random has no say in it", () => {
+  const code = ["js/02-ai-schema.js", "js/02d-logic.js", "js/02c-sense.js"].map(src).join("\n"); assert.ok(!/Math\.random|nonce|Date\.now/.test(code));
+  for (const [t, its, plan] of SOUND.concat(SILLY)) { const sc = BANK.find(s => s.t.startsWith(t)), it = its.split(",").map(pick), a = AI.gen(sc, it, plan); N.nonce = "zz"; N.code = "ABCDEF"; const b = AI.gen(sc, it, plan); N.nonce = N.code = ""; assert.deepEqual(JSON.parse(JSON.stringify(b)), JSON.parse(JSON.stringify(a)), plan); assert.ok(a.rs && a.gag && a.summary_ar.length > 12, plan); assert.ok(!/[{}]|undefined|بالحظ|بالصدفة/.test(a.summary_ar), a.summary_ar); }
+});
+test("every thing of the shelf is made of something and has its own way of failing; a strange thing that can do the job does it, one that cannot does not", () => {
+  const L = run("LOGIC", "l"), K = run("Object.keys(IC.cat)", "k"); assert.deepEqual(K.filter(k => !L.I[k] || !L.I[k].b), []);
+  const say = (t, k, plan, mode) => { const sc = Object.assign({}, BANK.find(s => s.t.startsWith(t)), { mode: mode || "two" }); return AI.gen(sc, [pick(k)], plan); };
+  const cake = say("الكنب انفتق", "teddy", "غطيت الفتق بالدبدوب"); assert.match(cake.outcome, WIN);
+  const no = say("المكيف يقطر", "key", "سكرت التسريب بالمفتاح"); assert.equal(no.outcome, "chaotic_fail"); assert.equal(no.rs, "cant");
 });
 test("the reason travels with the plan, and nothing else can come in its place", () => {
   const sc = Object.assign({}, BANK[0], { mode: "hard" }), v = AI.validate(Object.assign(AI.gen(sc, [getItem(sc.good[0])], "نمت", "chaotic_fail"), { rs: "else" })), back = AI.validate(dec(JSON.parse(JSON.stringify(enc(v)))));
   assert.equal(back.rs, "else"); assert.equal(AI.validate(Object.assign(AI.gen(sc, [], ""), { rs: "<b>" })).rs, undefined);
 });
 /* ----- sound answers that the story does not list (js/02c-sense.js) ----- */
-const pick = k => getItem("c" + k) || D.it.find(i => run("ikey(getItem('" + i.id + "'))", "k") === k), wins = (sc, it, t) => { let w = 0; for (let i = 0; i < 24; i++) { N.nonce = String(i * 7919 % 9973); if (WIN.test(AI.gen(sc, it, t).outcome)) w++; } return w / 24; };
+const wins = (sc, it, t) => { let w = 0; for (let i = 0; i < 24; i++) { N.nonce = String(i * 7919 % 9973); if (WIN.test(AI.gen(sc, it, t).outcome)) w++; } return w / 24; };
 test("a sound answer is never wrong, whether the story had it in mind or not", () => {
   const lost = []; for (const [t, its, plan] of SOUND) { const sc = BANK.find(s => s.t.startsWith(t)), it = its.split(",").map(pick); assert.ok(sc && it.every(Boolean), t + " / " + its); if (wins(sc, it, plan) < 1) lost.push(t + " / " + plan); }
   for (const [t, s, plan, its] of NEW) if (wins({ t, s, mode: "two", good: [pick("yarn").id], bad: [], kw: [] }, its.split(",").map(pick), plan) < 1) lost.push(t + " / " + plan);

@@ -45,7 +45,7 @@ const HOW={
 "الإسفلت ذايب والنعال لزقت فيه":"ice:حطيت % على الحذاء|water:صبيت % على الحذاء",
 "الطابعة علقت قبل اجتماع المدير":"ruler:سحبت الورقة من الطابعة ب%",
 "المكيف مات والاجتماع في أحر وقت":"fan:هويت على المدير ب%|ice:عطيت المدير %",
-"القهوة انسكبت على القميص":"tissue:مسحت قميص الرجال ب%|shirt:عطيت الرجال %",
+"القهوة انكبت على ثوب المعرس":"tissue:مسحت ثوب المعرس ب%|shirt:لبست المعرس %",
 "الملف اختفى من الجهاز":"lens:دورت على الملف ب%",
 "المصعد علق بين الدورين":"ruler:ضغطت زر المصعد ب%",
 "الإيميل انرسل للجميع بالغلط":"phone:اتصلت على المدير ب%",
@@ -219,6 +219,22 @@ function mind(ops,c){const {W,f,win,sc}=c,text=String(c.plan&&c.plan.text||""),l
  if(!spoken.length&&L.length&&!L.some(o=>o.k==="stake")&&L.every(o=>bare(o)||!o.by&&!o.rig&&o.it)){const its=[...new Set(L.map(o=>o.it))].filter(x=>x&&!x.quiet&&!x.ext),S=its.map(x=>how(sc,x));if(its.length&&S.every(Boolean)){const n=W.A.length,R=withAll(c.read(S.join("، و"),its),its);if(R&&R.length&&its.every(x=>R.some(o=>o.it===x||o.it2===x)))return after(R.map(o=>Object.assign(o,{wit:1})),c);W.A.length=n}}
  L=L.flatMap(o=>{if(!bare(o)||o.wit||o.k==="stake")return[o];const s=how(sc,o.it);if(s&&(!o.tgt||o.tgt===f)){const n=W.A.length,R=withAll(c.read(s,[o.it]),[o.it]);if(R&&R.length&&R.some(q=>q.it===o.it)){R.forEach((q,i)=>{q.w=(o.w||0)+i*.01;q.wit=1});return R}W.A.length=n}return[fill(o,c)]});
  return after(L,c)}
+/* ---------- whose trouble is it? ----------
+   Coffee all over a man's thobe: whatever wipes, wipes HIM; clean clothes are for HIM, and he puts them on. The hero has nothing to clean and nothing to change. */
+const WIPES=/^(dry|wash|sweep|tidy|cover|spray|suck|cool|pour|blow|extinguish|heal|remove|squeeze|heat|use|put|paint)$/,GARB=/^(shirt|shmagh)$/,DON=/^(wear|give|put|dry|wash|swap|use|hang|fetch|take|bring|hold|pay|cover|calm|change|sell|remove|repair|move|become)$/,ONHIM=/قميص|ثوب|ملابس|لبس|هدوم|ثياب|shirt|thobe|cloth|dress|wear|outfit/;
+// (two things said in one breath become one deed: what stands under it is what he wrote himself, not both)
+const CAPS=(txt,...a)=>{const q=a.filter(Boolean).filter((q,i,z)=>z.indexOf(q)===i),own=q.filter(s=>String(txt||"").includes(String(s).trim()));return(own.length?own:q).sort((a,b)=>b.length-a.length)[0]||""};
+function forHim(L,c){const {W,f}=c,H=W.hero&&W.hero.A,V=[f].concat(W.A).find(A=>A&&A.per&&A!==H&&!A.ext&&A.I&&A.I.R&&A.I.R.stain);if(!V)return L;const txt=nrm(c.plan&&c.plan.text||""),mine=V===f;if(!mine&&!ONHIM.test(txt))return L;
+ const me=o=>!o.by||o.by==="hero",g=(c.props||[]).find(p=>GARB.test(keyOf(p))),soak=(c.props||[]).find(p=>/^(tissue|towel|cotton|news|paper|cleaner|water|fan)$/.test(keyOf(p))),thing=A=>!A||A===H||A==="hero"||typeof A==="object"&&!A.per&&!A.ani;let don=null;
+ for(const o of L){if(!me(o))continue;const k=o.it?keyOf(o.it):"",cp=nrm(o.cap||"");
+  if(GARB.test(k)&&DON.test(o.k)&&!(k==="shmagh"&&/^(dry|wash|cover)$/.test(o.k))&&(o.tgt===V||thing(o.tgt))||/^(wear|swap|become)$/.test(o.k)&&!o.it&&(o.tgt===V||thing(o.tgt))||o.k==="give"&&!o.it&&ONHIM.test(cp)){if(don){o.dead=1;if(o.it&&!don.it)don.it=o.it;don.cap=CAPS(c.plan&&c.plan.text,don.cap,o.cap);continue}don=o;Object.assign(o,{k:"dress",tgt:V,rig:null,a:null,b:null,rel:null,un:0,wit:1});continue}
+  if(WIPES.test(o.k)&&!GARB.test(k)&&(!o.rig||/^(act|bring|over|put)$/.test(o.rig))&&thing(o.tgt)&&(mine||ONHIM.test(cp))&&(!k||SOAK.test(k)||/^(water|cleaner|ice|sponge|spray|perfume|sand|fan|hairdryer|soda|sugar)$/.test(k))){Object.assign(o,{tgt:V,rig:null,a:null,b:null,rel:null});if(SOAK.test(k)&&!/^(cover)$/.test(o.k)||!k&&/^(sweep|suck|remove|tidy)$/.test(o.k))o.k="dry"}}
+ if(don&&!don.it)don.it=g||ext("shirt","ثوب نظيف");
+ // (one wipe, said in two breaths, is one wipe: with what he has for it)
+ const w=L.filter(o=>!o.dead&&me(o)&&o.tgt===V&&/^(dry|wash)$/.test(o.k));if(w.length>1){const a=w.find(o=>o.it)||w[0];w.forEach(o=>{if(o!==a&&(!o.it||o.it===a.it)){o.dead=1;a.cap=CAPS(c.plan&&c.plan.text,a.cap,o.cap)}})}
+ L.forEach(o=>{if(!o.dead&&me(o)&&o.k==="dry"&&o.tgt===V&&!o.it&&soak&&!L.some(q=>q.it===soak))o.it=soak});
+ // (wiped first, changed after)
+ return L}
 function after(L,c){const {W,f,win}=c,Z=gone(W,c.sc);
  // 2) a treat in the hand calls somebody over: nobody is dragged by a balloon
  L.forEach((o,i)=>{if(o.by||!o.it)return;const T=o.rig&&o.a&&o.a!=="hero"?o.a:o.tgt||(Z&&!o.rig?Z:null);if(!live(T)||T===(W.hero&&W.hero.A)||!bait(o.it,T)||o.k==="call"||/^(phone|nokia|umb|coin)$/.test(keyOf(o.it))&&T!==Z)return;
@@ -235,6 +251,7 @@ function after(L,c){const {W,f,win}=c,Z=gone(W,c.sc);
   if(k>=0&&/^(lure|arrive)$/.test(L[k].rig))L[k].first=1}
  // (balloons and a teddy: both of them are shown to him)
  const used=new Set(L.flatMap(o=>[o.it,o.it2]).filter(Boolean));L.forEach(o=>{if(o.rig!=="lure"||!o.it||o.it2)return;const p=(c.props||[]).find(p=>!used.has(p)&&bait(p,o.a));if(p){o.it2=p;used.add(p)}});
+ L=forHim(L,c);
  const R=L.filter(o=>!o.dead);return R.filter((o,i)=>!(i&&R[i-1].k==="stake"&&(!o.by||o.by==="hero")&&!o.rig&&/^(hammer|hit)$/.test(o.k)&&(!o.tgt||o.tgt===f)))}
 return{mind,right,gone,parent,how,HOW,named,keyOf,needy,fill,KID,TREAT,BEASTLY}})();
 if(typeof module!=="undefined")module.exports=WIT;

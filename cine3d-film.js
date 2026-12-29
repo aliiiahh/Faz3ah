@@ -8,7 +8,7 @@
    - fix(W,plan,sc): «what you did and how it went», 10–50 s: the hero walks in, and for every action of the plan
      (read with the game's own lexicon: the verbs, the items and the scene's things it names, in the order they were said)
      he takes out the item, walks around everything to the right spot, acts the verb out ON the target, the target reacts,
-     somebody reacts; then the climax (slow motion) and the ending everyone sees: fixed, fixed by luck, chaos or backfire. */
+     somebody reacts; then the climax (slow motion) and the ending everyone sees: fixed, patched up, chaos or backfire. */
 const CF=(()=>{
 const PI=Math.PI,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,u)=>a+(b-a)*u,ease=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
 const hsh=s=>{let x=7;for(const c of String(s))x=(x*31+c.charCodeAt(0))>>>0;return x};
@@ -221,7 +221,7 @@ const VB={
  film:{m:"face",p:"film",h:"R",d:1.6,u:1.8,f:"k",x:"film"},shout:{m:"face",p:"shout",h:0,d:1.2,u:1.6,f:"k",x:"shout"},sing:{m:"self",p:"sing",h:"R",d:1.4,u:2,f:"k",x:"notes"},
  pray:{m:"self",p:"pray",h:0,d:1.4,u:1.8,f:"k",x:"pray"},distract:{m:"face",p:"wave",h:"R",d:1.4,u:1.8,f:"k",x:"distract"},wave:{m:"self",p:"wave",h:"R",d:1.4,u:2.1,f:"k",x:"sparkle"},
  eat:{m:"self",p:"eat",h:"R",d:1.4,u:2,f:"e",x:"eat"},drink:{m:"self",p:"eat",h:"R",d:1.4,u:1.8,f:"e",x:"drink"},play:{m:"self",p:"steer",h:"B",d:1.4,u:2,f:"k",x:"play"},
- wear:{m:"self",p:"put",h:"R",d:1.4,u:1.4,f:"w",x:"wear"},sit:{m:"on",p:"sit",h:0,d:.3,u:1.8,f:"k",x:"sit"},sleep:{m:"self",p:"sitf",h:0,d:1,u:2,f:"k",x:"zzz"},
+ dress:{m:"give",p:"give",h:"R",d:.35,u:2.5,f:"g",x:"dress"},wear:{m:"self",p:"put",h:"R",d:1.4,u:1.4,f:"w",x:"wear"},sit:{m:"on",p:"sit",h:0,d:.3,u:1.8,f:"k",x:"sit"},sleep:{m:"self",p:"sitf",h:0,d:1,u:2,f:"k",x:"zzz"},
  shade:{m:"give",p:"shade",h:"R",d:.35,u:2.4,f:"k",x:"shade"},
  // what people do to themselves and to each other (his own verbs from js/02b-who.js; everybody else uses them all)
  laugh:{m:"self",p:"laugh",h:0,d:1.4,u:1.7,f:"k",x:"lol"},cry:{m:"self",p:"cry",h:0,d:1.4,u:1.8,f:"k",x:"none"},cheer:{m:"self",p:"cheer",h:0,d:1.4,u:1.6,f:"k",x:"cheer"},clap:{m:"self",p:"clap",h:0,d:1.4,u:1.7,f:"k",x:"cheer"},
@@ -250,7 +250,7 @@ const VB={
 /* words people say (Arabic is the source; English comes from scripts/i18n) */
 const GRR=["يا خي!","خلاص!","والله ما يصير!"];
 const SAY={good:["يا سلام!","كفو!","ذيب!","هذا الكلام!","والله إنها فكرة!"],bad:["وش يسوي ذا؟!","لا لا لا!","يا ساتر!","الله يهديك!","هذا وش دخله؟!"],
- saved:["كفو والله!","يا بطل!","فزعة ولا أحلى!","الله يعطيك العافية!"],absurd_win:["صدفة؟!","معقولة؟!","كيف صارت؟!","والله ما فهمت بس كفو!"],
+ saved:["كفو والله!","يا بطل!","فزعة ولا أحلى!","الله يعطيك العافية!"],absurd_win:["تمشّي الحال!","معقولة؟!","أهم شي انحلّت!","لا تلمسونها!"],
  chaotic_fail:["خربتها!","الحقوا!","يا ويلي!","وش سويت؟!"],backfire:["هههههه!","تستاهل!","ارتدّت عليك!","الله لا يضرّك!"],eat:["بالعافية!","وقت أكل هذا؟!"],call:["ألو؟ تعال بسرعة!","ألو! الحقنا!"],read:["مكتوب هنا…","أول خطوة: افزع!","آها، فهمت!"],
  say:["يا جماعة اسمعوني!","عندي فكرة!","الموضوع بسيط!","هدّوا، هدّوا!"],oh:["يا ويلي!","وش صار؟!","يا ساتر!","الحقونا!","لا لا لا!","راحت علينا!"],ohfire:["نار! نار!","الحقوا النار!"],ohwet:["غرقنا!","الموية! الموية!"],ohman:["بسم الله عليك!","وش فيك؟!"],ohlol:["هههههه!"]};
 /* ---------- the second wave's effects: one table for the hero and for everybody else (cine3d-help.js) ----------
@@ -307,7 +307,7 @@ const FX2=(()=>{
 /* why it did not hold, in a word: what he did, what went wrong */
 const WHYBAD=[[/^(tape|wrap|sew|plug|close)$/,"انفك!"],[/^(tie|pull|hang|lift)$/,"انقطع!",/حبل|سلك|خيط|شماغ|rope/],[/^(cover|shade)$/,"طار الغطا!"],[/^(dry|wash|sweep|tidy|suck)$/,"رجعت تنكب!"],[/^(switch|connect|unplug|repair)$/,"طق الفيوز!"],
  [/^(pour|spray|fill|cool|extinguish)$/,"زاد الطين بلّة!"],[/^(put|insert|swap)$/,"ما تحمّل!"],[/^(hammer|hit|smash|cut|kick)$/,"انكسر!"],[/^(pull|push|lift|move|open|remove)$/,"رجع مكانه!"],[/^(blow)$/,"تنسّم!"]];
-const OUT={saved:["انحلّت!","#3ddc84","#063d1e"],absurd_win:["انحلّت بالحظ!","#ffd23a","#4a3a06"],chaotic_fail:["خربت!","#ff4b5c","#3d060c"],backfire:["ارتدّت عليه!","#ff9a3a","#3d1c06"]};
+const OUT={saved:["انحلّت!","#3ddc84","#063d1e"],absurd_win:["ترقيعة!","#ffd23a","#4a3a06"],chaotic_fail:["خربت!","#ff4b5c","#3d060c"],backfire:["ارتدّت عليه!","#ff9a3a","#3d1c06"]};
 /* the hit of the disaster: what bursts out when it happens */
 function nature(st){return({burning:[["flare",1.15],["burst",.7,{col:0xff8a1e}]],exploded:[["flare",1.15],["burst",.7],["debris",1.5]],smoking:[["puff1",1.6,{col:0x8f8f98}]],
  spill:[["splash1",1.3]],leaking:[["splash1",1.3]],flooded:[["splash1",1.3],["wave1",1.3]],broken:[["debris",1.5],["spark1",.7]],stuck:[["puff1",1.6]],fallen:[["puff1",1.6,{col:0xcfc4b0}],["shock",.6]],
@@ -519,7 +519,8 @@ function legalize(F,W){const T1=F.dur>1e8?F.acted+4:F.dur,CK=mkCheck(F,W),{H,cue
  landings(F,W);try{idles(F,W,CK)}catch(e){console.warn("rest: "+(e&&e.stack||e))}
  return F}
 /* what is on his clothes: it is there from t on (v: is it there already); links: the cloth on his head is caught on a nail */
-function stains(F,W,t,v){W.A.forEach(A=>{if(A.I.R&&A.I.R.stain)F.tracks.push({A,k:"stain",L:v?[[0,1],[t,1],[t+.7,0]]:[[0,0],[t,0],[t+.35,1]]})})}
+/* (every wipe takes some of it off; new clothes have none; when all is well it is gone) */
+function stains(F,W,t,v,keep){W.A.forEach(A=>{if(!A.I.R||!A.I.R.stain)return;if(!v)return F.tracks.push({A,k:"stain",L:[[0,0],[t,0],[t+.35,1]]});const c=F.cueOf(A),L=[[0,1]];let a=1;(F.wiped&&F.wiped.get(A)||[]).sort((p,q)=>p[0]-q[0]).forEach(([t0,t1,k])=>{L.push([t0,a]);a*=k;L.push([t1,a])});const fr=c&&c.fresh;if(fr)L.push([Math.max(fr-.02,L[L.length-1][0]),a],[fr,0]);else if(!keep&&L[L.length-1][0]<t+.6)L.push([Math.max(t,L[L.length-1][0]),a],[t+.7,0]);else if(!keep)L.push([L[L.length-1][0]+.4,0]);F.tracks.push({A,k:"stain",L})})}
 function links(F,W,t){W.A.forEach(A=>{const B=A.o.link!=null&&W.A.find(b=>b.i===A.o.link);if(!B)return;const b=W.box(B);F.ropes.push({t0:t,t1:1e9,a:{A,on:"head",lo:[0,.28,-.4]},b:{A:B,on:"model",w:[b.x,b.y1-.1,b.z],tk:0},g0:1,cloth:1,link:1,sl:[[0,.16]]})})}
 /* ============ THE DISASTER (intro) ============ */
 function intro(W,sc,opt){opt=opt||{};WW=W;const F=(FF=Film(W,"intro")),R=W.RES,f=W.focus,h0=hsh(sc&&sc.t);
@@ -1067,7 +1068,7 @@ function fix(W,plan,sc,opt){opt=opt||{};plan=plan||{};WW=W;const F=(FF=Film(W,"f
  /* 1) the clapper + establishing shot: the problem, as the players left it */
  F.clap=[0,1.05];F.snd(.55,"snap");
  const own=[f].concat(f.riders||[],f.sup||[]),e0=goodShot(W,[fit0.c[0]+1,fit0.c[1]*.6,fit0.c[2]],yaw0+8,26,fit0.d*1.08,34,own),e1=goodShot(W,[fitAll.c[0],fitAll.c[1]*.6,fitAll.c[2]],yaw0,20,fitAll.d*1.02,34,own);
- F.shots.push({t0:0,t1:2.6,a:e0,b:e1});
+ F.shots.push({t0:0,t1:1.75,a:e0,b:e1});
  /* 2) the hero walks in along the front, stops, looks at the problem: an idea */
  /* (they saw him coming: whoever stands right up against it, or against what he is going to work on, steps back and gives him room, still
     looking at it. He can stand on the side we see him from then, and nobody is in front of his hands) */
@@ -1086,10 +1087,10 @@ function fix(W,plan,sc,opt){opt=opt||{};plan=plan||{};WW=W;const F=(FF=Film(W,"f
    const p=W.path({x:-11,z:ST.lane},{x,z},[]);if(!p)continue;look={x,z};pth=p;break search}}
  if(!look){look={x:cl(fp.x-4.2,-8.5,6),z:ST.lane};pth=W.path({x:-11,z:ST.lane},look,[])||[look]}
  // (a short way in starts later: he comes into his own shot, not before it)
- {const l=pth.reduce((s,q,i)=>s+Math.hypot(q.x-(i?pth[i-1].x:-11),q.z-(i?pth[i-1].z:ST.lane)),0);t=walk(hc,Math.max(1.2,4.2-l/2.6),pth,2.6)}pose(hc,t,"stand");face(hc,t,Math.atan2(fp.x-look.x,fp.z-look.z),.35);
- F.shots.push({t0:2.6,t1:t,a:Object.assign(aim([-6.5,1.8,ST.lane],34,10,8.5,32),{fol:hc,off:"walk"}),b:Object.assign(aim([-6.5,1.8,ST.lane],24,10,8,32),{fol:hc,off:"walk"})});
+ {const l=pth.reduce((s,q,i)=>s+Math.hypot(q.x-(i?pth[i-1].x:-11),q.z-(i?pth[i-1].z:ST.lane)),0);F.in0=Math.max(.7,3-l/4.4);t=walk(hc,F.in0,pth,4.4,"run",1.6)}F.addFx("puff1",t-.12,t+.9,{a:"feet",c:hc},{s:.6,col:0xe8e0d0});F.snd(t-.1,"pop");pose(hc,t,"stand");face(hc,t,Math.atan2(fp.x-look.x,fp.z-look.z),.35);
+ F.shots.push({t0:1.75,t1:t,a:Object.assign(aim([-6.5,1.8,ST.lane],34,10,8.5,32),{fol:hc,off:"walk"}),b:Object.assign(aim([-6.5,1.8,ST.lane],24,10,8,32),{fol:hc,off:"walk"})});
  F.shots[F.shots.length-1].fol=hc;
- pose(hc,t+.35,"point");F.pop(t+.5,"💡",{a:"head",c:hc,dy:1.2},"#ffe14d");F.snd(t+.5,"pop");pose(hc,t+1.15,"stand");
+ const tI=t+.35;pose(hc,t+.35,"point");F.pop(t+.5,"💡",{a:"head",c:hc,dy:1.2},"#ffe14d");F.snd(t+.5,"pop");pose(hc,t+1.15,"stand");
  const twoP=grpPts(W,f).concat([[look.x-.5,0,look.z],[look.x+.5,H.I.h+.2,look.z]]),tf2=fitD(twoP,yaw0-10,14,32),sTwo=goodShot(W,[tf2.c[0],Math.min(tf2.c[1],2.1),tf2.c[2]],yaw0-10,14,Math.max(8,tf2.d*1.15),32,[]);
  F.shots.push({t0:t,t1:t+1.3,a:sTwo,b:sTwo,who:[H,f]});t+=1.3;
  /* 3) every action of the plan */
@@ -1218,7 +1219,7 @@ function fix(W,plan,sc,opt){opt=opt||{};plan=plan||{};WW=W;const F=(FF=Film(W,"f
     if(fl||pud){const B=pud||TBx;let q=null,qs=1e9;const wee=pud||Math.max(TBx.hx,TBx.hz)<1.7;for(const e of wee?[0,.35,-.35,.7,-.7,1.1,-1.1,1.5,-1.5,1.9,-1.9,2.4,-2.4,2.9]:[0,.35,-.35,.7,-.7,1.1,-1.1]){const a=Math.atan2(c.x-B.x,c.z-B.z)+e,ux=Math.sin(a),uz=Math.cos(a),d=Math.max(.78,(pud?hyp2(ux*pud.hx,uz*pud.hz):W.ext(TBx,ux,uz))+.34),r={x:B.x+ux*d,z:B.z+uz*d,yaw:Math.atan2(-ux,-uz)};/* (over a stain on the floor he bends so that we see what his hands do) */const v=Math.abs(e)*.35+Math.max(0,uz-.05)*4;if(v<qs&&W.posedFree(r.x,r.z,r.yaw,W.poseSl(HI,"stand"))&&W.path({x:c.x,z:c.z},r,[])){q=r;qs=v}}return q}
     return W.approach(T,c,SS,gapR,[])};
    // (of all the places he could stand at, the one from where his hands reach it best)
-   const best=cands=>{let b=null;cands.forEach((c,i)=>{const r=near(c);if(!r||no(c.x,c.z)||!c.r&&!W.posedFree(r.x,r.z,r.yaw,W.poseSl(HI,"stand")))return;const far=pud||c.r?0:Math.max(0,W.cdist(TBx,r.x,r.z)-(T.per||T.ani?1.15:.72)),cz=Math.cos(r.yaw),hT=(/^(broken|spill|fallen|dirty|exploded|torn)$/.test(T.I.st||"")?W.lowY(T):TBx.y1)-(T.y||0),SL=T.slot?T:T.sup&&T.sup.slot?T.sup:null,ox=SL?Math.abs(r.x-T.x):0,q=i*.06+far*3.2+(SL?/* (built into the wall: he stands in front of it, a little to one side so that we see what his hands do; never beside it, where the counter is) */Math.max(0,ox-Math.max(.5,Math.min(.8,W.box(SL).hx*.7)))*5+Math.max(0,.4-ox)*.9+Math.max(0,cz+.5)*4:T.per?Math.max(0,Math.abs(cz)-.3)*3.6:hT<1.8?(1-cz)*.35+(cz<-.05?(-.05-cz)*4.2:0):cz<-.35?(-.35-cz)*4.2:Math.max(0,cz+.1)*3.4)+(1-W.seen(r.x,r.z,[T].concat(T.sup||[])))*2.6+(/^(push|tow)$/.test(op.k)&&!T.per&&Math.max(TBx.hx,TBx.hz)>1.35&&Math.max(TBx.hx,TBx.hz)>Math.min(TBx.hx,TBx.hz)*1.5?(1-Math.abs((TBx.hx>TBx.hz?Math.sin(r.yaw)*TBx.c-cz*TBx.s:Math.sin(r.yaw)*TBx.s+cz*TBx.c)))*6:0);if(!b||q<b.q)b={q,c,r}});if(!b)return;sp=b.c;act=b.r;P=tries[0][0];more=true};
+   const best=cands=>{let b=null;cands.forEach((c,i)=>{const r=near(c);if(!r||no(c.x,c.z)||!c.r&&!W.posedFree(r.x,r.z,r.yaw,W.poseSl(HI,"stand")))return;const far=pud||c.r?0:Math.max(0,W.cdist(TBx,r.x,r.z)-(T.per||T.ani?1.15:.72)),cz=Math.cos(r.yaw),hT=(/^(broken|spill|fallen|dirty|exploded|torn)$/.test(T.I.st||"")?W.lowY(T):TBx.y1)-(T.y||0),SL=T.slot?T:T.sup&&T.sup.slot?T.sup:null,ox=SL?Math.abs(r.x-T.x):0,q=i*.06+far*3.2+(SL?/* (built into the wall: he stands in front of it, a little to one side so that we see what his hands do; never beside it, where the counter is) */Math.max(0,ox-Math.max(.5,Math.min(.8,W.box(SL).hx*.7)))*5+Math.max(0,.4-ox)*.9+Math.max(0,cz+.5)*4:T.per?/* (beside him, never with his back to us in front of him: what is done to him is what we came to see) */Math.max(0,Math.abs(cz)-.3)*3.6+Math.max(0,-cz-.15)*5:hT<1.8?(1-cz)*.35+(cz<-.05?(-.05-cz)*4.2:0):cz<-.35?(-.35-cz)*4.2:Math.max(0,cz+.1)*3.4)+(1-W.seen(r.x,r.z,[T].concat(T.sup||[])))*2.6+(/^(push|tow)$/.test(op.k)&&!T.per&&Math.max(TBx.hx,TBx.hz)>1.35&&Math.max(TBx.hx,TBx.hz)>Math.min(TBx.hx,TBx.hz)*1.5?(1-Math.abs((TBx.hx>TBx.hz?Math.sin(r.yaw)*TBx.c-cz*TBx.s:Math.sin(r.yaw)*TBx.s+cz*TBx.c)))*6:0);if(!b||q<b.q)b={q,c,r}});if(!b)return;sp=b.c;act=b.r;P=tries[0][0];more=true};
    const look=(cands,L)=>{for(const [ps,sh] of L||PASS)for(const c of cands){
     if(V.m==="proj"){if(!W.clear(c.x,c.z,T.x,T.z,.2,thru))continue;const a=Math.atan2(T.x-c.x,T.z-c.z);if(ps.every(q=>W.posedFree(c.x,c.z,a,W.actSl(HI,q)))){if(no(c.x,c.z))continue;
       sp=c;act={x:c.x,z:c.z};P=ps[1];more=true;return}}
@@ -1386,6 +1387,10 @@ function fix(W,plan,sc,opt){opt=opt||{};plan=plan||{};WW=W;const F=(FF=Film(W,"f
    else if(X==="give"&&T&&T.ani&&it&&held===it.id&&typeof CEND!=="undefined"&&CEND.EATS.test(String(it.id)+" "+(it.label||""))&&(()=>{const e=CEND.feed({F,W,A:T,t:ta+u*.55,hero:act,it,ik});if(!e)return false;held=null;pose(hc,ta+u*.55+.5,"stand");te=Math.max(te,e);return true})()){}
    else if(X==="give"&&T.per){if(it){ik(it.id,ta+u*.55,{m:"hand",c:F.cueOf(T),h:"R"});held=null}const tc=F.cueOf(T);if(tc&&!T.sup){gaze(tc,ta+u*.1,Math.atan2(act.x-T.x,act.z-T.z),.3,good?"laugh":"shocked");pose(tc,ta+u*.72,good?"laugh":"shocked")}}
    else if(X==="eat"||X==="drink"){if(it){ik(it.id,ta+u*.7,{m:"poof"});held=null}F.addFx(X==="eat"?"debris":"bubbles",ta+.4,ta+u,{a:"head",c:hc},{s:.25,col:0xd9a55a});F.addFx("sparkle",te,te+1.2,{a:"head",c:hc},{s:.9});F.pop(te,"😋",{a:"head",c:hc,dy:.9});pose(hc,te,"cheer");te+=.6}
+   // clean clothes: he takes them, spins once in a cloud, and there he stands in them
+   else if(X==="dress"&&T&&T.per||X==="wear"&&it&&typeof WIT!=="undefined"&&WIT.keyOf(it)==="shirt"){const him=X==="dress"?F.cueOf(T):hc,t1=ta+(X==="dress"?.75:.35),t2=t1+.55,P0=T0=>({a:"world",p:[posAt(him,T0).x,1.2,posAt(him,T0).z]});if(it){if(X==="dress")ik(it.id,t1-.15,{m:"hand",c:him,h:"R"});ik(it.id,t2,{m:"poof"});held=null}
+    if(him){pose(him,t1,"cheer");{const y0=yawAt(him,t1);/* (and out of the cloud he comes facing us: we want to see it) */him.Y.push({t:t1+.1,v:y0+angL(y0,.12,1)-y0+PI*2,d:.95,f:y0})}if(X==="dress"){const p=posAt(him,t1),h=him.A.I.h*him.A.I.g.scale.x,g=fitD([[p.x-1.5,0,p.z],[p.x+1.5,h+.8,p.z]],0,9,32),l=[g.c[0],g.c[1]*.98,g.c[2]];(F.cut=F.cut||[]).push({t0:t1+.12,t1:t2+1.9,who:[him.A],a:goodShot(W,l,-6,9,Math.max(7,g.d*1.1),32,[him.A,H]),b:goodShot(W,l,5,8,Math.max(6.2,g.d*.96),32,[him.A,H])})}F.addFx("whirl",t1+.1,t2+.75,P0(t1),{to:null,s:1.25});[0,.2,.4,.6].forEach((q,i)=>F.addFx("puff1",t1+.1+q,t1+1+q,{a:"world",p:[P0(t1).p[0]+(i%2?.4:-.4),.6+i*.55,P0(t1).p[2]+.35]},{s:.75,col:0xf4efe2}));F.tracks.push({A:him.A,k:"outfit",L:[[0,0],[t2+.1,0],[t2+.12,1]]});him.fresh=t2+.1;F.snd(t1,"pop");F.snd(t2+.1,"magic");
+     pose(him,t2+.8,good||win?"cheer":"look");F.addFx("sparkle",t2+.5,t2+1.9,{a:"head",c:him},{s:1});F.pop(t2+.75,(good||win?["كشخة!","مقاسي بالضبط!","ولا كأن شي صار!"]:["ضيّق!","مين كواه؟!","ريحته بخور قديم!"])[(h0>>>oi)%3],{a:"head",c:him,dy:.95},"#ff8ad8");if(X==="dress"){pose(hc,t1+.1,"stand");pose(hc,t2+.8,good||win?"clap":"think")}te=Math.max(te,t2+1.7)}}
    else if(X==="wear"){const tw=ta+u*(V.then?.38:.6);if(it){ik(it.id,tw,{m:"head",c:hc});held=null}if(V.then)pose(hc,tw+.05,V.then,1);if(V.then)F.pop(tw+.15,["كشخة!","وش رايكم؟","مقاسي بالضبط!"][(h0>>>oi)%3],{a:"head",c:hc,dy:.95},"#ff8ad8");F.addFx("sparkle",ta+u*.6,ta+u*.6+1.2,{a:"head",c:hc},{s:.6})}
    else if(X==="call"){F.addFx("ring",ta+.2,te,hand,{s:.6});F.bub(ta+.3,te+.2,H,SAY.call[(h0>>>oi)%2])}
    else if(X==="read")F.bub(ta+.3,te+.3,H,SAY.read[(h0>>>oi)%SAY.read.length]);
@@ -1403,7 +1408,7 @@ function fix(W,plan,sc,opt){opt=opt||{};plan=plan||{};WW=W;const F=(FF=Film(W,"f
    else if(X==="jump"){F.addFx("puff1",ta+.1,ta+1.7,{a:"feet",c:hc},{s:.5,col:0xe8e0d0})}
    else if(X==="zzz"){F.addFx("zzz",ta+.4,te,{a:"head",c:hc},{s:.8})}
    else if(X==="heat"){F.addFx("heat",ta+.2,te,{a:"world",p:cp},{s:.8});F.addFx("steam",ta+.6,te+.6,{a:"world",p:cp},{s:.6})}
-   else if(X==="wipe"||X==="wash"){F.addFx(X==="wash"?"foam":"sparkle",ta+.3,ta+1.5,{a:"world",p:cp},{s:.6})}
+   else if(X==="wipe"||X==="wash"){if(T&&T.per&&T.I.R&&T.I.R.stain){(F.wiped=F.wiped||new Map()).set(T,(F.wiped.get(T)||[]).concat([[ta+.3,te-.1,good||win?.45:.8]]));F.addFx("splash1",ta+.5,ta+1.1,{a:"world",p:cp},{s:.3,col:0x7a4420})}F.addFx(X==="wash"?"foam":"sparkle",ta+.3,ta+1.5,{a:"world",p:cp},{s:.6})}
    else if(X==="drip"){F.addFx("drip",ta+.3,te,hand,{col:0x6fc3ff,h:1.2,spread:.1})}
    else if(X==="dig"||X==="dust"){F.addFx("dust",ta+.2,te,{a:"feet",c:hc},{col:W.ctx.dust||W.ctx.sand||0xd2b07a,s:.8})}
    else if(X==="switch"||X==="zap"){F.addFx(X==="zap"?"zap1":"spark1",ta+u*.5,ta+u*.5+1,{a:"world",p:cp},{s:.5});F.snd(ta+u*.5,"snap")}
@@ -1507,7 +1512,7 @@ function fix(W,plan,sc,opt){opt=opt||{};plan=plan||{};WW=W;const F=(FF=Film(W,"f
  /* what the last act does to the problem is seen while his hands are on it, and why:
     it works           → it comes right under his hands; then he steps back, turns to us, and cheers
     it does not hold   → it comes right, he turns to us pleased with himself, and then it gives, for a reason that is said (the tape came off)
-    it does nothing    → a silence, then he loses his temper and kicks it. That does it (by luck), or makes it worse
+    it does nothing    → a silence, then he loses his temper and kicks it. That does it, or makes it worse
     it turns on him    → at once */
  const L0=finT||{},lop=L0.op||ops[ops.length-1]||{},lgood=finT?L0.good:!(lop.it&&!lop.by&&!lop.rig&&!fits0(lop.it.id)),NOFAKE=/^(call|shout|sing|dance|pray|read|say|sorry|wait|look|film|run|trip|laugh|cry|sleep|eat|drink|play|jump|hide|scare|wave|breathe|earplug|wear|shade|heal|sit|sleep)$/;
  const swept0=()=>F.swp===f||win&&/^(sweep|tidy|suck)$/.test(lop.k)&&L0.T===f&&/^(plate|cup|finjan|egg|food|juice|milk|teapot|bulb|sand|papers|sweets)$/.test(f.k)&&/^(broken|spill|exploded|fallen|dirty)$/.test(f.st0)&&!f.riders.length;
@@ -1542,8 +1547,8 @@ function fix(W,plan,sc,opt){opt=opt||{};plan=plan||{};WW=W;const F=(FF=Film(W,"f
  const dwn=(q,k)=>{const d=Math.hypot(q.e[0]-q.l[0],q.e[1]-q.l[1],q.e[2]-q.l[2])*Math.tan(q.f*PI/360)*k;q.l[1]+=d;q.e[1]+=d;return q};// (the verdict is stamped over the picture's top: what it is about stands below it)
  const cd=Math.max(6.2,fitD(gP,yaw0*.5,8,32).d*1.16),help=F.cues.some(c=>c.A.help);let gs=null;
  if(help){// (with a fire truck, a crane, a crowd… round it: from wherever he and it are in plain sight)
-  gs=groupShot(F,W,hc,tH,gP,yaw0*.5,8,1.2,32,1);const y=gs.y,d=s=>Math.hypot(s.e[0]-s.l[0],s.e[1]-s.l[1],s.e[2]-s.l[2]),b=aim([gC[0],gY,gC[2]],y+3,gs.pt+1,d(gs.s)*1.02,gs.s.f);F.shots.push({t0:tS,t1:tX,len:1.75,who:[f,H],co:W.A.filter(A=>A!==f&&A!==H&&(A.per||A.ani||A.help)),a:aim([gC[0],gY,gC[2]],y-5,gs.pt,d(gs.s),gs.s.f),b:dwn(b,.24)})}
- else F.shots.push({t0:tS,t1:tX,len:1.75,who:[f,H],a:goodShot(W,[gC[0],gY,gC[2]],yaw0*.5-4,8,cd*1.1,32,gS),b:dwn(goodShot(W,[gC[0],gY,gC[2]],yaw0*.5+8,9,cd*1.12,32,gS),.24)});
+  gs=groupShot(F,W,hc,tH,gP,yaw0*.5,8,1.2,32,1);const y=gs.y,d=s=>Math.hypot(s.e[0]-s.l[0],s.e[1]-s.l[1],s.e[2]-s.l[2]),b=aim([gC[0],gY,gC[2]],y+3,gs.pt+1,d(gs.s)*1.02,gs.s.f);F.shots.push({t0:tS,t1:tX,len:1.75,say:1,who:[f,H],co:W.A.filter(A=>A!==f&&A!==H&&(A.per||A.ani||A.help)),a:aim([gC[0],gY,gC[2]],y-5,gs.pt,d(gs.s),gs.s.f),b:dwn(b,.24)})}
+ else F.shots.push({t0:tS,t1:tX,len:1.75,say:1,who:[f,H],a:goodShot(W,[gC[0],gY,gC[2]],yaw0*.5-4,8,cd*1.1,32,gS),b:dwn(goodShot(W,[gC[0],gY,gC[2]],yaw0*.5+8,9,cd*1.12,32,gS),.24)});
  if(held&&oc!=="backfire"&&!(win&&IT[held]&&IT[held].keys[IT[held].keys.length-1].m==="shade")){ik(held,tH+.05,{m:"poof"});held=null}if(held2){ik(held2,tH+.05,{m:"poof"});held2=null}
  F.slow.push(win?[tc-.05,tc+.45,.5]:[tc-.1,tc+.5,.4]);if(!win)F.flash.push([tc,.35]);if(mode!=="ok")F.shk.push([tc,win?.2:.4,.9]);
  // anyone sitting on the problem gets off it first (a hop to a free spot next to it)
@@ -1563,12 +1568,15 @@ function fix(W,plan,sc,opt){opt=opt||{};plan=plan||{};WW=W;const F=(FF=Film(W,"f
   const L=[s,s-Math.sign(s)*2*PI,s*.85,s*.7,s*.5].map(q=>cur+q);for(const v of[then].concat((FALL[then]||[]).filter(q=>q!=="stand").slice(0,2)))for(const a1 of L)if(act(a1,v))return true;
   hc.Q=Q0;hc.Y=Y0;return false};
  // (no room to turn where he stands: a few steps to where there is, and then round to us)
+ // (whoever it is about stands between him and us: nobody would see him cheer)
+ const hidBy=(x,z)=>W.A.some(A=>{if(!A.per||A===H)return false;const c=F.cueOf(A);if(!c||c.gone||A.sup&&!off0(A))return false;const q=posAt(c,tc);return z<q.z-.3&&Math.abs(x-q.x)<(A===f?1.45:.95)||A===f&&z>q.z+.3&&Math.abs(x-q.x)<1});
  const stepUs=(t0,then)=>{const p=posAt(hc,t0);if(p.y>.06||hc.off)return false;const P0=hc.P.slice(),Q0=hc.Q.slice(),Y0=hc.Y.slice(),I=hero.A.I,ST0=W.poseSl(I,"stand"),AC=W.actSl(I,then),L=[];
-  for(let i=0;i<20;i++)for(const r of[.7,1.1,1.6,2.2,2.9]){const a=i/20*PI*2,x=p.x+Math.sin(a)*r,z=p.z+Math.cos(a)*r;if(z>ST.lane+.6||!W.posedFree(x,z,toUs,AC,[])||!W.posedFree(x,z,a,ST0,[]))continue;L.push([r+(z<p.z-.1?1.2:0)+Math.abs(x-fC[0])*.05,x,z])}
+  for(let i=0;i<20;i++)for(const r of[.7,1.1,1.6,2.2,2.9]){const a=i/20*PI*2,x=p.x+Math.sin(a)*r,z=p.z+Math.cos(a)*r;if(z>ST.lane+.6||!W.posedFree(x,z,toUs,AC,[])||!W.posedFree(x,z,a,ST0,[]))continue;L.push([r+(z<p.z-.1?1.2:0)+Math.abs(x-fC[0])*.05+(hidBy(x,z)?4:0),x,z])}
   L.sort((a,b)=>a[0]-b[0]);for(const q of L.slice(0,7)){const pts=W.path({x:p.x,z:p.z},{x:q[1],z:q[2]},[]);if(!pts)continue;pose(hc,t0,"stand");const t1=walk(hc,t0+.05,pts,2.6,"walk");let ok=t1-t0<2.2;const CK=mkCheck(F,W);for(let u=t0+.1;ok&&u<t1;u+=.08)if(CK.clash(hc,u,CK.at(hc,u),null,1))ok=false;if(ok&&turnUs(t1,.4,then))return true;hc.P=P0.slice();hc.Q=Q0.slice();hc.Y=Y0.slice()}
   return false};
  // (no arms up over a disaster: his hands go to his head, and then to his face)
  const down=q=>{pose(hc,q,"oops");const l0=hc.Q.slice();pose(hc,q+.95,"cry");if(stuckBy(q+.95,q+1.6))hc.Q=l0};
+ if(!win&&(F.wiped||F.cues.some(c=>c.fresh)))stains(F,W,tc,1,1);
  if(win){stains(F,W,tc,1);F.ropes.forEach(q=>{if(q.link)q.t1=Math.min(q.t1,tc)});}
  // (whoever was stuck half-way up the escalator comes down with it, the lowest first, and steps off at its foot)
  if(win)W.A.filter(A=>A.k==="escalator").forEach(E=>{const L=E.riders.filter(r=>r.per&&r.at).map(r=>({r,c:F.cueOf(r)})).filter(q=>q.c&&!q.c.off).sort((a,b)=>posAt(a.c,tc).y-posAt(b.c,tc).y);if(!L.length)return;const lo=posAt(L[0].c,tc),hi=posAt(L[L.length-1].c,tc),m=L.length>1&&Math.abs(hi.x-lo.x)>.3?(hi.y-lo.y)/(hi.x-lo.x):.54,CK=mkCheck(F,W);
@@ -1584,7 +1592,7 @@ function fix(W,plan,sc,opt){opt=opt||{};plan=plan||{};WW=W;const F=(FF=Film(W,"f
  if(win){okAll(tc,.7);if(mode==="luck")F.pop(tH+.1,"اشتغلت؟!",{a:"head",c:hc,dy:.9},"#ffd23a");
   W.A.filter(A=>A.per||A.ani).forEach((A,i)=>{const c=F.cueOf(A);if(A.sup&&!A.at&&!off0(A)||A.sup&&A.sup.k==="escalator"&&c.off)return;pose(c,tc+.15+i*.12,A.per?okSt(A):cur0(A)==="eat"?"eat":(A.st0==="angry"||A.st0==="run"?(i%2?"sit":"happy"):cur0(A)));if(A.per&&A.st0==="stuck")state(c,tc,"stand",.6)});
   F.addFx("sparkle",tc,tc+1.2,{a:"world",p:fC},{s:1.6});F.addFx(W.env.indoor||W.spec.time!=="night"?"confetti":"fireworks",tc+.3,tc+6,{a:"world",p:[fp.x,4.6,fp.z]},{s:1});F.addFx("burst",tc,tc+.7,{a:"world",p:[fC[0],Math.min(fC[1],.15),fC[2]]},{col:0x3ddc84,s:.85});/* (low, round its foot: what came of it stays in sight) */
-  if(!turnUs(tH,.42,"cheer")&&!stepUs(tH,"cheer"))pose(hc,tH+.1,"cheer");F.snd(tc,"win");m=0}
+  {const p=posAt(hc,tH),hid=hidBy(p.x,p.z);if(!(hid&&stepUs(tH,"cheer"))&&!turnUs(tH,.42,"cheer")&&(hid||!stepUs(tH,"cheer")))pose(hc,tH+.1,"cheer")}F.snd(tc,"win");m=0}
  else if(oc==="backfire"){const hp=posAt(hc,tc);
   things.forEach(A=>{const s=badSt(A);if(s!==cur(A)&&A===f)state(F.cueOf(A),tc,s,.7)});
   F.addFx(/spill|leak|flood/.test(f.st0)?"splash1":/burn|smok|hot/.test(f.st0)?"puff1":/off|elec|broken/.test(f.st0)?"zap1":"debris",tc,tc+1.5,{a:"world",p:[hp.x,.5,hp.z]},{s:.8,r:.78,col:/spill|leak|flood/.test(f.st0)?null:/burn|smok|hot/.test(f.st0)?0x6a6a74:0xb9b2a6});
@@ -1611,13 +1619,19 @@ function fix(W,plan,sc,opt){opt=opt||{};plan=plan||{};WW=W;const F=(FF=Film(W,"f
   // (it had to go up high to see him: then from wherever they are all in plain sight, lower down)
   if([ea,eb].some(q=>(q.e[1]-q.l[1])/Math.hypot(q.e[0]-q.l[0],q.e[1]-q.l[1],q.e[2]-q.l[2])>.5))byAll()}
  // (everybody is in it, and nobody hides him)
- F.shots.push({t0:te,t1:1e9,a:dwn(ea,.2),b:dwn(eb,.2),len:3.6,full:1,who:[H],co:W.A.filter(A=>A.per||A.ani||A===f||A.help)});
+ F.shots.push({t0:te,t1:1e9,a:dwn(ea,.2),b:dwn(eb,.2),len:3.6,full:1,who:f.per&&F.cueOf(f)&&!F.cueOf(f).gone&&!W.LYING.test(cur0(f))?[H,f]:[H],co:W.A.filter(A=>A.per||A.ani||A===f||A.help)});
+ // (a picture of its own cut into whatever was running then)
+ (F.cut||[]).forEach(q=>{const L=[];for(const s of F.shots){if(s.t1<=q.t0||s.t0>=q.t1){L.push(s);continue}if(s.t0<q.t0-.3)L.push(Object.assign({},s,{t1:q.t0}));else q.t0=Math.min(q.t0,s.t0);if(s.t1>q.t1+.45)L.push(Object.assign({},s,{t0:q.t1}));else q.t1=Math.max(q.t1,s.t1)}F.shots=L.concat(q).sort((a,b)=>a.t0-b.t0)});
  // (a step back that takes less than a moment is not a shot of its own: the next one, which is his too, starts with it)
  for(let i=F.shots.length-2;i>0;i--){const s=F.shots[i],n=F.shots[i+1];if(s.back&&s.t1-s.t0<1.25&&(n.who||[]).includes(H)){n.t0=s.t0;F.shots.splice(i,1)}}
  F.win=win;F.stamp={t:Math.max(tc+.7,tH+.35),txt:OUT[oc][0],col:OUT[oc][1],bg:OUT[oc][2]};
- const ender=ppl.find(A=>!A.sup&&!/^(faint|sleep)$/.test(A.st0));if(ender)F.bub(te+.3,te+2.4,ender,SAY[oc][(h0>>>3)%SAY[oc].length]);
- let more1=0;if(typeof CEND!=="undefined"&&win)try{more1=CEND.epilogue(Object.assign(EX,{t0:te}))||0}catch(e){console.warn("end: "+(e&&e.stack||e))}
- F.dur=te+3.6+more1;F.acted=Math.max(tc,tH)+1.2;F.mode=mode;F.oc=oc;F.ops=ops;W.FLAT=CW.FLAT;if(F.gone)LURE.tidy(F);
+ // (what he did comes back at him: cine3d-gag.js. The price of a patch-up is paid before the last picture, the price of a failure is the last picture)
+ let gn=0;if(oc!=="saved"&&plan.gag&&typeof GAG!=="undefined")try{const u=props.find(p=>p.id===plan.gi)||(lop.it&&props.includes(lop.it)?lop.it:null)||props[0]||null;gn=GAG.play({F,W,H,hc,ppl,te,gag:plan.gag,ik,it:u,win,h0})||0}catch(e){console.warn("gag: "+(e&&e.stack||e))}
+ if(gn){const p=posAt(hc,te+.4),hh=H.I.h*H.I.g.scale.x,L=F.shots[F.shots.length-1],pts=[[p.x-1.1,p.y||0,p.z],[p.x+1.1,(p.y||0)+hh+.9,p.z]],g=fitD(pts,yaw0*.4,8,32),l=[g.c[0],g.c[1]*.96,g.c[2]],d=Math.max(7.4,g.d*1.12);
+  L.t0=te+gn;F.shots.push({t0:te,t1:te+gn,len:gn,who:[H],gag:1,a:goodShot(W,l,yaw0*.4-6,9,d*1.12,32,[H]),b:goodShot(W,l,yaw0*.4+5,8,d*.94,32,[H])});F.shots.sort((a,b)=>a.t0-b.t0)}
+ const ender=ppl.find(A=>!A.sup&&!/^(faint|sleep)$/.test(A.st0));if(ender)F.bub(te+gn+.3,te+gn+2.4,ender,SAY[oc][(h0>>>3)%SAY[oc].length]);
+ let more1=0;if(typeof CEND!=="undefined"&&win)try{more1=CEND.epilogue(Object.assign(EX,{t0:te+gn}))||0}catch(e){console.warn("end: "+(e&&e.stack||e))}
+ F.dur=te+gn+(gn&&!win?2.6:3.6)+more1;if(typeof GAG!=="undefined")GAG.talk(F,{tIn:F.in0+.2,tIdea:tI,ops:F.caps.map((c,i)=>[c.t0+.35,ops.find(o=>o.cap===c.txt)||ops[i]||{k:"use"}]),tHit:tc+.15,oc,gag:gn?plan.gag:null,gt:te+.25,h0});F.acted=Math.max(tc,tH)+1.2;F.mode=mode;F.oc=oc;F.ops=ops;W.FLAT=CW.FLAT;if(F.gone)LURE.tidy(F);
  Object.values(IT).forEach(x=>{const L=x.keys;for(let i=0;i<L.length;i++){const k=L[i];if(k.m!=="at"||!k.p)continue;
    // (what lies under it stays under it; out of the sand, the plank lies on the ground)
    if(k.rel==="under"){if(k.y0){const c=F.cueOf(k.T),sk=c&&c.S.find(z=>z.t>k.t+.05&&z.v!=="stuck");if(sk&&!(L[i+1]&&L[i+1].t<sk.t))L.splice(i+1,0,Object.assign({},k,{t:sk.t,p:[k.p[0],k.p[1]-k.y0,k.p[2]],y0:0,tilt:null,d:.5,h:0}))}continue}
@@ -1632,6 +1646,13 @@ function fix(W,plan,sc,opt){opt=opt||{};plan=plan||{};WW=W;const F=(FF=Film(W,"f
  if(W.hero){const L=hc.P,S=F.shots.slice().sort((a,b)=>a.t0-b.t0);for(let i=1;i<L.length;i++){const p=L[i-1],q=L[i];if(!((p.y||0)>.6&&(q.y||0)<.1&&q.t-p.t<1.4))continue;
   S.forEach((s,j)=>{const b=S[j-1];if(b&&s.t0>p.t-.12&&s.t0<q.t&&s.t1-q.t>.9&&!b.place&&Math.abs(b.t1-s.t0)<.06){b.t1=q.t;s.t0=q.t}})}}
  traffic(F,W);return legalize(F,W)}
+/* the end is about their faces: whoever has his back to us once it is decided turns round (cine3d.js asks for this last of all, once everybody is where he
+   will be, so nothing moves him again), and whoever it was all about shows what he thinks of it */
+function bow(F,W){if(!F.hit)return F;const T1=Math.min(F.dur,F.hit+30),CK=mkCheck(F,W),free=(c,a,b)=>{for(let u=a;u<b;u+=.08)if(CK.clash(c,u,CK.at(c,u),null,1))return false;return true};
+ F.cues.forEach((c,i)=>{const A=c.A;if(!A.per||A===W.hero.A||A.board||A.I.R.seated||c.gone||A.sup&&!c.off)return;let t0=F.hit+.5+(i%4)*.1;const last=c.P[c.P.length-1];if(last.t>t0)t0=last.t+.05;if(t0>F.dur-1)return;const h=(stepAt(c.Q,t0+.1)||{}).v||"";if(/^(sit|sitf|sleep|faint|run|walk|ride|swim|fly|climb|stuck|hide)$/.test(h))return;
+  const y=angL(0,yawAt(c,t0+.45),1);if(Math.abs(y)>=.95){const Y0=c.Y;for(const k of[.6,.85,.3,.05]){const cur=yawAt({A,Y:Y0,P:c.P,Q:c.Q},t0),to=angL(cur,Math.sign(y)*k,1);c.Y=Y0.filter(q=>q.t<t0).concat([{t:t0,v:to,d:.45,f:cur}]);if(free(c,t0+.04,T1<t0+6?T1:t0+6))break;c.Y=Y0}}
+  if(A===W.focus&&F.win){const q=c.Q[c.Q.length-1];if(q.v==="stand"&&q.t<F.hit+4){const Q0=c.Q.slice(),t=Math.max(t0+.5,F.hit+.3);for(const v of["cheer","laugh","clap","happy"]){c.Q=Q0.filter(q=>q.t<t).concat([{t,v}]);if(free(c,t+.05,Math.min(T1,t+5)))return;c.Q=Q0.slice()}}}});
+ return F}
 /* two who are on their way at the same time do not walk through each other, and nobody runs through a man who stands there: whoever is moving
    gives way, a step to the side and back again (posAt's «sh») */
 function traffic(F,W){const T1=Math.min(F.dur>1e8?F.acted+3:F.dur,70),L=F.cues.filter(c=>(c.A.per||c.A.ani)&&!c.A.gear),seen=(c,t)=>!(c.hid&&c.hid.some(h=>t>=h[0]&&t<h[1]))&&!(c.on&&(t<c.on[0]||t>c.on[1]))&&(!c.A.help||c.on)&&!(c.A.sup&&!(c.off&&t>c.offT))&&!c.ride;
@@ -1645,6 +1666,6 @@ function traffic(F,W){const T1=Math.min(F.dur>1e8?F.acted+3:F.dur,70),L=F.cues.f
 /* before the film: is there anything in his plan that it would not know how to show? {miss: the words, n: how many steps it reads, cast} */
 function unread(sc,text,props,spec){const sp=spec&&spec.objects?spec:SSPEC.forScenario(sc),fam=k=>SSPEC.FAMOF[k],W={A:sp.objects.map((o,i)=>({i,k:o.k,fam:fam(o.k),per:fam(o.k)==="person",ani:fam(o.k)==="animal",st0:o.st,riders:[],o})),spec:sp,hero:null,env:{indoor:!/^(street|desert|park|beach|farm|parking)$/.test(sp.place)}};W.focus=W.A[sp.focus|0]||W.A[0];
  const R=readPlan({text,props},W,props);return{miss:R.miss||[],sure:R.sure?1:0,n:R.filter(o=>!o.un).length,cast:[...new Set(sp.objects.map(o=>o.k+(o.st&&/^[a-z]+$/.test(o.st)&&!/^(idle|stand)$/.test(o.st)?":"+o.st:"")))]}}
-return{TALL,unread,TF0,tfAt,tfSl,wheelOf,state,intro,fix,readPlan,legalize,mkCheck,FALL,VB,FX2,SAY,OUT,cue,posAt,yawAt,turnsOk,ramp,leap,stepAt,walks,gait,trot,aim,fitD,blocked,goodShot,nature,hsh,
+return{bow,TALL,unread,TF0,tfAt,tfSl,wheelOf,state,intro,fix,readPlan,legalize,mkCheck,FALL,VB,FX2,SAY,OUT,cue,posAt,yawAt,turnsOk,ramp,leap,stepAt,walks,gait,trot,aim,fitD,blocked,goodShot,nature,hsh,
  // (what cine3d-help.js builds with)
  K:{face,gaze,pose,state,walk,hop,holdP,lastP,turnWay,actShot,faceShot,pts3,grpPts,grpC,faceY,castPts,angL,ease,cl,lerp,FW,bodySl}}})();

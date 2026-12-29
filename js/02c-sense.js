@@ -100,6 +100,6 @@ function of(sc){if(sc._need)return sc._need;const hit=s=>s.trim()?T.filter(q=>q.
 /* «ما طفيت النار», «بدون ما اتصل»: said, and not done */
 const not=(low,at)=>/(?:^|\s)(?:ما|لا|مو|ماني|بدون|بدون ما|من غير|من غير ما|ولا)\s*$/.test(low.slice(0,at));
 /* words that the grammar of who-does-what keeps to itself (js/02b-who.js), as deeds of his own: «طلبت كيكة ثانية», «استلفت شاحن», «لوحت للسيارات» */
-const EXTRA=[[/(?:^|\s)[وف]?[انت]?طلب(?:ت|نا|ته|تها)?(?=\s|$)/,"call"],[/(?:^|\s)[وف]?(?:[ان]?(?:ستلف|ستعير)|استلف|تسلف|استعر)(?:ت|نا|ته|تها)?(?=\s|$)/,"fetch"]];
+const EXTRA=[[/(?:^|\s)[وف]?[انت]?طلب(?:ت|نا|ته|تها)?(?=\s|$)/,"call"],[/(?:^|\s)[وف]?(?:[ان]?(?:ستلف|ستعير)|استلف|تسلف|استعر)(?:ت|نا|ته|تها)?(?=\s|$)/,"fetch"],[/(?:^|\s)[وف]?(?:كمل|نزل|طلع|صعد|اخذ|خذ)(?:ت|نا)?\s+(?:مع\s+|على\s+)?ال?درج(?=\s|$)/,"climb"]];
 const more=low=>EXTRA.map(([re,k])=>{const m=re.exec(low);return m?{k,t:"spin",at:m.index}:null}).filter(Boolean);
 return{of,not,more,EXTRA,T}})();

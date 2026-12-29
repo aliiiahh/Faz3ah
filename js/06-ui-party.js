@@ -3,8 +3,8 @@
 const N={used:new Set(),cats:[],room:null,host:false,code:"",key:"",tm:0,deck:[],gl:null,adv:0,plan:null};
 function show(n){Eng.stop();if(n!==4&&curV3){curV3.dispose();curV3=null;stageTok++}clearTimeout(N.tm);const was=document.querySelector(".scr.on:not(.tab)"),nx=$("#s"+n);unleave(nx);if(was&&was!==nx&&!document.body.classList.contains("intab"))leave(was);
  document.querySelectorAll(".scr:not(.tab)").forEach(s=>s.classList.toggle("on",s.id==="s"+n));window.scrollTo(0,0);stag(nx);navSync();sky(n,was)}
-/* the night behind the screens follows the game (js/09-sky.js), and a pixel curtain falls between its big moments */
-function sky(n,was){if(typeof SKY==="undefined")return;document.body.dataset.scr=n;SKY.mood(n===2?"hot":"calm");if(was&&was.id!=="s"+n&&!document.body.classList.contains("intab")&&(n===2||n===4||n===8||n===3&&was.id==="s2"||n===5&&was.id==="s8"))SKY.wipe(n===1?-1:1)}
+/* the night behind the screens follows the game (js/09-sky.js), and the pixel curtain falls whenever the whole screen changes inside the game (never between the menu's own tabs) */
+function sky(n,was){if(typeof SKY==="undefined")return;document.body.dataset.scr=n;SKY.mood(n===2?"hot":"calm");if(was&&was.id!=="s"+n&&!document.body.classList.contains("intab"))SKY.wipe(n===1?-1:1)}
 /* «القائمة الرئيسية» shows inside a game or party; the «العب» tab hides while the main menu itself is on screen */
 function navSync(){const sc=document.querySelector(".scr.on:not(.tab)"),home=!sc||sc.id==="s1",cur=typeof T==="undefined"?"play":T.cur,b=document.body;
  b.classList.toggle("ingame",!home||!!(typeof N!=="undefined"&&N.room&&N.code));b.classList.toggle("home",home&&cur==="play")}
@@ -69,9 +69,9 @@ function jokers(){const box=$("#jkr");if(!box)return;box.textContent="";const sc
     Rules.juse("h");G.rev=(G.rev||[]).concat(a.it.id);G.hint=a.it.id;Case.render();Case.insp(a.it);Snd.win();toast("🔎 هذا واحد صح: «"+a.it.n+"»");try{Meta.ev("joker",{j})}catch(e){}}
    else if(j==="s"){Rules.juse("s");G.hint="";G.rev=[];Case.fresh();Snd.boom();toast("🔄 شنطة جديدة!");const c=$("#case");c.classList.remove("shuf");void c.offsetWidth;c.classList.add("shuf");try{Meta.ev("joker",{j})}catch(e){}}
    jokers()};box.appendChild(b)}}
-function startTimer(){clearInterval(N.tk);N.late=0;N.nonce=Math.random().toString(36).slice(2,6);const sc=D.sc[G.sc];if(sc.mode!=="timed")return;let left=TIMED;const b=$("#mbd");
+function startTimer(){clearInterval(N.tk);N.late=0;const sc=D.sc[G.sc];if(sc.mode!=="timed")return;let left=TIMED;const b=$("#mbd");
  const tick=()=>{if(!$("#s3").classList.contains("on")||N.sub){clearInterval(N.tk);return}b.textContent="⏱ باقي "+left+" ثانية";b.classList.toggle("hot",left<=8);if(left<=8&&left>0){Snd.pop();if(typeof SKY!=="undefined")SKY.mood("hot")}
-  if(((typeof Dev!=="undefined")&&Dev.freeze()?left:left--)<=0){clearInterval(N.tk);N.late=1;if(!G.sel.length){const a=G.lay[Math.random()*G.lay.length|0];if(a)Case.pick(a.it)}if(!planOk())$("#plan").value="ما لحقت أفكّر!";try{Meta.ev("late")}catch(e){}submitPlan(false)}};N.tk=setInterval(tick,1000);tick()}
+  if(((typeof Dev!=="undefined")&&Dev.freeze()?left:left--)<=0){clearInterval(N.tk);N.late=1;if(!G.sel.length){const a=G.lay[0];if(a)Case.pick(a.it)}if(!planOk())$("#plan").value="ما لحقت أفكّر!";try{Meta.ev("late")}catch(e){}submitPlan(false)}};N.tk=setInterval(tick,1000);tick()}
 let stageTok=0;
 function stage(){const tok=++stageTok,sc=D.sc[G.sc],S=Stage(N.plan,sc);if(curV3){curV3.dispose();curV3=null}
  const rdy=()=>{if(S.res&&S.res.a>1.1)gateOn("#hnx4")};
@@ -180,7 +180,7 @@ function play(g,ps){G.sc=matSc(g);N.local=0;$("#hnx4").style.display="";const p=
  // safety net only for the button (never advances): if the result somehow never shows, «التالي» still unlocks
  {const r=g.r,k=g.k;N.tm=setTimeout(()=>{const q=N.gl;if(q&&q.ph==="play"&&q.r===r&&(q.k||0)===(k||0))gateOn("#hnx4")},(N.plan.timeline.reduce((a,x)=>a+x.dur,0)+6)*1000)}}
 /* ===== the result screen: whose plan this is (avatar, name, the plan, the items), then how it ended ===== */
-const OCL={saved:["✅","انحلّت!","ok"],absurd_win:["🍀","انحلّت بالحظ!","lk"],chaotic_fail:["💥","خربت!","no"],backfire:["🪃","ارتدّت عليه!","bf"]};
+const OCL={saved:["✅","انحلّت!","ok"],absurd_win:["🩹","ترقيعة!","lk"],chaotic_fail:["💥","خربت!","no"],backfire:["🪃","ارتدّت عليه!","bf"]};
 function rhd(g,p){const h=$("#rhd");if(!h)return;const s=p.presence.s,mine=!!p.isMe,its=itemsOf(s);h.className="rhd"+(mine?" me":"");h.dataset.o="";
  const n=(g.o||[]).length,k=(g.k||0)+1,tw=Rules.tw();
  h.innerHTML='<span class="av"></span><span class="rhm"><span class="rht"><b class="rnm"></b>'+(n>1?'<small class="rk">'+k+"/"+n+'</small>':'')+(s.j==="x2"?'<small class="rjx">✖️2</small>':'')+(tw?'<small class="rtw">'+TWS[tw].ic+'</small>':'')+'</span><q class="rpl"></q><span class="rit"></span></span><span class="rout" aria-live="polite"></span>';
@@ -190,7 +190,8 @@ function rhd(g,p){const h=$("#rhd");if(!h)return;const s=p.presence.s,mine=!!p.i
 function rhdReveal(){const h=$("#rhd"),pl=N.plan,g=N.gl||N.lastG;if(!h||!pl||!g||h.dataset.o)return;const o=pl.outcome,L=OCL[o]||OCL.chaotic_fail,tw=g.tw||"",base=(tw==="chaos"?{backfire:2,chaotic_fail:1,absurd_win:1}:{saved:2,absurd_win:1})[o]||0;
  h.dataset.o=o;const r=h.querySelector(".rout");r.className="rout "+L[2];r.innerHTML='<i aria-hidden="true">'+L[0]+'</i><b>'+L[1]+'</b>'+(base?'<em dir="ltr">+'+base+'</em>':'');
  const win=tw==="chaos"?base>0:(o==="saved"||o==="absurd_win");if(typeof SKY!=="undefined")SKY.mood(win?"win":"lose");if(g.solo&&!g.daily&&!win){const hb=el("span","hbrk","💔");hb.title="راح قلب";r.appendChild(hb)}
- try{Verdict.show(g,N.vdp,pl)}catch(e){console.warn("verdict:",e&&e.message)}}
+ try{Verdict.show(g,N.vdp,pl)}catch(e){console.warn("verdict:",e&&e.message)}
+ try{Paper.shoot(g,N.vdp,pl,curV3)}catch(e){console.warn("paper:",e&&e.message)}}
 /* live reactions while a plan plays: everybody's taps float up on every screen (presence x:{r,k,e,c}) */
 const RX=["😂","🔥","😱","👏","🤦"];
 function rxBar(g){const b=$("#rxb");if(!b)return;const on=!!(N.code&&!N.tv);b.hidden=!on;if(!on||b.childElementCount)return;
@@ -287,7 +288,7 @@ const pn=n=>n===1?"لاعب واحد":n===2?"لاعبان":n<=10?n+" لاعبي�
   // one card per plan: avatar, name, the plan, how it ended; after voting, your pick stays lit and the rest dim
   const pick=v?m.presence.v.f:N.vp&&N.vp.r===g.r?N.vp.f:"",sg=vs.map(p=>pk(p)+(p.presence.s.t||"")).join("|")+"|"+pick;if(sg!==N.vsig){const again=N.vsr===g.r;N.vsig=sg;N.vsr=g.r;fill($("#vl"),vs.filter(p=>!p.isMe&&!N.tv||N.tv),(d,p,i)=>{
    const b=el("button","vc"+(pick===p.peer?" pick":pick?" dim":"")+(again?" st":""));b.type="button";b.disabled=!!pick||N.tv;b.style.setProperty("--i",i);
-   const o=(()=>{try{return planFor(g,p).outcome}catch(e){return""}})(),OL={saved:["انحلّت","ok"],absurd_win:["بالصدفة","lk"],backfire:["ارتدّت","bf"],chaotic_fail:["خربت","no"]}[o];
+   const o=(()=>{try{return planFor(g,p).outcome}catch(e){return""}})(),OL={saved:["انحلّت","ok"],absurd_win:["ترقيعة","lk"],backfire:["ارتدّت","bf"],chaotic_fail:["خربت","no"]}[o];
    const av=el("span","av");av.innerHTML=avHtml(p.presence);setFc(av,p.presence.fc);const tx=el("span","vx"),nm=el("b","",p.presence.n);nameCol(nm,p.presence.nc,p.presence.ns);devTag(nm,p.presence);tx.appendChild(nm);tx.appendChild(said("span","vp",p.presence.s.t,"بدون كلام"));
    b.appendChild(av);b.appendChild(tx);if(OL)b.appendChild(el("small","vo "+OL[1],OL[0]));if(pick===p.peer)b.appendChild(el("i","vk","صوتك"));
    b.onclick=()=>{if(b.disabled)return;N.vp={r:g.r,f:p.peer};N.room.presence({v:N.vp});Snd.win();sync()};d.appendChild(b)})}
@@ -350,7 +351,7 @@ function scoreboard(g,ps){
  top3.forEach((_,j)=>later(drop+(top3.length-1-j)*260+180,()=>Snd.beep(260+(3-j)*90,.09,"square",.07,-120)));
  later(drop+(top3.length-1)*260+520,()=>{if(won){Snd.win();confetti(true);if(typeof SKY!=="undefined")SKY.mood("win")}else Snd.pop()})}
 /* under the scoreboard: the round's best plan (party), the game's awards (party won), the run's record (solo) or the share card (daily) */
-function endCard(g,ps,L,f){const mv=$("#mvp"),aw=$("#awd"),ds=$("#dshare"),rc=$("#rec");if(!mv)return;mv.hidden=aw.hidden=rc.hidden=ds.hidden=true;mv.textContent=aw.textContent=rc.textContent="";
+function endCard(g,ps,L,f){try{Paper.album(f.won||f.over)}catch(e){}const mv=$("#mvp"),aw=$("#awd"),ds=$("#dshare"),rc=$("#rec");if(!mv)return;mv.hidden=aw.hidden=rc.hidden=ds.hidden=true;mv.textContent=aw.textContent=rc.textContent="";
  const rp=g.rp||{},mini=p=>{const a=el("span","av");a.innerHTML=avHtml(p.presence);setFc(a,p.presence.fc);return a},nmEl=(p,c)=>{const b=el("b",c||"",p.presence.n);nameCol(b,p.presence.nc,p.presence.ns);return b};
  if(!g.solo){const ids=Object.keys(rp).filter(id=>ps.some(p=>p.peer===id));if(ids.length>1){const id=ids.sort((a,b)=>rp[b]-rp[a])[0],p=ps.find(x=>x.peer===id);
   if(p&&rp[id]>0&&!f.won){mv.hidden=false;mv.appendChild(el("small","mvh","⭐ فزعة الجولة"));const r=el("div","mvr");r.appendChild(mini(p));const x=el("div","mvx");x.appendChild(nmEl(p));
@@ -492,7 +493,7 @@ function renderLog(){const box=$("#clog");if(!box||box.childElementCount)return;
 /* Settings: how to play (the rules, the scoring lines, the twists and the jokers) */
 function renderHow(){const b=$("#howb");if(!b||b.childElementCount)return;const sec=(h,rows)=>{b.appendChild(el("h4","",h));const u=el("ul");rows.forEach(r=>{const li=el("li");li.innerHTML='<i aria-hidden="true">'+r[0]+'</i><span><b>'+r[1]+'</b> '+r[2]+'</span>';u.appendChild(li)});b.appendChild(u)};
  sec("الجولة",[["🌪","كارثة","تصير قدامك بثلاثي الأبعاد."],["🎒","الشنطة","اختر الأغراض حسب نوع الجولة، واكتب خطتك بسطر."],["🎬","المشهد","تشوف فزعة كل واحد تتمثّل، وتتفاعل بالإيموجي."],["🗳","التصويت","صوّت لأضحك فزعة (مو فزعتك)."]]);
- sec("النقاط",[["✅","نجاة","+٢"],["🍀","بالحظ","+١"],["💀","صعبة","+١ إذا انحلّت الجولة الصعبة"],["⚡","الأسرع","+١ لأسرع فزعة ناجحة"],["😂","الضحك","+١ لكل صوت"],["🔥","على نار","+١ كل جولة بعد ٣ نجاحات ورا بعض"]]);
+ sec("النقاط",[["✅","نجاة","+٢"],["🩹","ترقيعة","+١: انحلّت، بس لها ثمن"],["💀","صعبة","+١ إذا انحلّت الجولة الصعبة"],["⚡","الأسرع","+١ لأسرع فزعة ناجحة"],["😂","الضحك","+١ لكل صوت"],["🔥","على نار","+١ كل جولة بعد ٣ نجاحات ورا بعض"]]);
  sec("الجوكرات (كل واحد مرة بالحفلة)",Object.keys(JKS).map(k=>[JKS[k].ic,JKS[k].t,JKS[k].d]));
  sec("مفاجآت الجولات",TWK.map(k=>[TWS[k].ic,TWS[k].t,TWS[k].d]));
  sec("العب لحالك",[["❤️","ثلاث قلوب","كل فزعة تخرب تاخذ قلب. كم جولة تصمد؟"],["🗓","تحدي اليوم","خمس كوارث نفسها للكل كل يوم، وشارك نتيجتك."]])}

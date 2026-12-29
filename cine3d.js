@@ -68,7 +68,7 @@ void main(){
 const V3={T:null,p:null,R:null,gl:null,P:null,
  /* the 3D engine is not part of the first screen: its files are fetched together but run one after another, each only once; if one
     does not arrive the rest wait for it, and it is asked for again next time */
- PACK:["vendor/three.min.js","models3d.js","bake3d.js","people3d.js","touch3d.js","animals3d.js","kinds3d-out.js","kinds3d-home.js","kinds3d-tools.js","kinds3d-ways.js","patch3d.js","cast3d.js","odds3d.js","odds3d-fine.js","items3d-fine.js","items3d.js","env3d.js","env3d-sides.js","env3d-rich.js","cine3d-world.js","cine3d-cause.js","cine3d-wits.js","cine3d-lure.js","cine3d-mean.js","cine3d-end.js","cine3d-film.js","cine3d-help.js","cine3d-moves.js","cine3d-tools.js","cine3d-rig.js","cine3d-eyes.js","cine3d-life.js","cine3d-reach.js","cine3d-improv.js"],got:{},
+ PACK:["vendor/three.min.js","models3d.js","bake3d.js","people3d.js","touch3d.js","animals3d.js","kinds3d-out.js","kinds3d-home.js","kinds3d-tools.js","kinds3d-ways.js","patch3d.js","cast3d.js","odds3d.js","odds3d-fine.js","items3d-fine.js","items3d.js","env3d.js","env3d-sides.js","env3d-rich.js","cine3d-world.js","cine3d-cause.js","cine3d-wits.js","cine3d-lure.js","cine3d-mean.js","cine3d-end.js","cine3d-gag.js","cine3d-film.js","cine3d-help.js","cine3d-moves.js","cine3d-tools.js","cine3d-rig.js","cine3d-eyes.js","cine3d-life.js","cine3d-reach.js","cine3d-improv.js"],got:{},
  url(f){return/^vendor/.test(f)?f:f+"?v="+VERSION},
  load(){if(this.ready)return Promise.resolve(true);if(this.p)return this.p;
   for(const f of this.PACK)if(!this.got[f]){const l=document.createElement("link");l.rel="preload";l.as="script";l.href=this.url(f);document.head.appendChild(l)}
@@ -451,6 +451,8 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
      for(const [h,w] of FULL)if(hid([a.key[0]+sx*w,y0+hh*h,a.key[2]+sz*w]))n++;if(n>(lv>1?5:lv?3:2))return 7}}
    // (nor is a third of the picture the back of his head)
    if(!own&&!sh.cu&&!sm.wk&&W.hero&&G.main.has(W.hero.A)){const a=sm.acts.find(h=>h.A===W.hero.A);if(a&&!a.lie){const dx=E[0]-a.key[0],dz=E[2]-a.key[2],l=Math.hypot(dx,dz)||1;if((dx*Math.sin(a.yw)+dz*Math.cos(a.yw))/l<-.3&&cover(P,a.S)>.2)return 13}}
+   // (a picture that is about people is of their faces: not from behind the man it is about, nor over the back of whoever stands between)
+   if(!own&&!sm.wk&&!sh.cu&&!sh.place&&!sh.fol&&!sh.a.fol&&(sh.full||sh.say||W.focus.per)&&G.main.size){for(const a of sm.acts){if(!a.A.per||a.lie||a.A===W.hero?.A&&!sh.full)continue;const mn=G.main.has(a.A)||a.A===W.focus;const dx=E[0]-a.key[0],dz=E[2]-a.key[2],l=Math.hypot(dx,dz)||1,d=(dx*Math.sin(a.yw)+dz*Math.cos(a.yw))/l;if(mn?d<-.25:d<-.45&&l<dS+.2&&cover(P,a.S)>.07)return 14}}
    return own?11:sh.full&&behind(sm,P,G.first)?12:0};
   const FULL=[[.76,-1],[.76,1],[.6,0],[.46,-1],[.46,1],[.3,0],[.16,0]],SOFT=new Set([5,7,8,10]),NONE={},groups=new Map();for(let i=0;i<GN;i++){const r=raw(i);if(!r)continue;if(!groups.has(r.s))groups.set(r.s,[]);groups.get(r.s).push(i)}
   const plan=(sh,idx)=>{const G=subjOf(sh),one=G.main.size===1&&!(sh.fol||sh.a.fol)?[...G.main][0]:null,oc=one&&one.per&&F.cueOf(one);
@@ -463,7 +465,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
    // the moment the shot is there for (sh.key) must be in plain sight from first to last; on the way to it (and for a blink in any other shot)
    // somebody may pass in front of him or be cut at the edge: that is only life, and better than watching it all from a bad place
    const inKey=i=>sh.key?i*GD>=sh.key[0]-.06&&i*GD<=sh.key[1]+.06:false,most=sh.key?.5:.1,
-    rate=(tf,lv,top)=>{let s=0,n=0;for(const i of order){const b=bad(i,tf,sh,lv);if(!b)continue;if(b>10){s+=b===11?5.2:3.4;if(s/idx.length>=top)return 1e9;continue}if(sh.ent&&(b===6||b===10)&&i*GD<sh.key[0]-.06){s+=.3;continue}/* (he drops into the picture) */if(!SOFT.has(b)||inKey(i)||bad(i,tf,sh,3))return 1e9;n++;s+=b===10?4:2.4;if(n>idx.length*most||s/idx.length>=top)return 1e9}return s/idx.length};
+    rate=(tf,lv,top)=>{let s=0,n=0;for(const i of order){const b=bad(i,tf,sh,lv);if(!b)continue;if(b>10){s+=b===11?5.2:b===14?3.8:3.4;if(s/idx.length>=top)return 1e9;continue}if(sh.ent&&(b===6||b===10)&&i*GD<sh.key[0]-.06){s+=.3;continue}/* (he drops into the picture) */if(!SOFT.has(b)||inKey(i)||bad(i,tf,sh,3))return 1e9;n++;s+=b===10?4:2.4;if(n>idx.length*most||s/idx.length>=top)return 1e9}return s/idx.length};
    for(const lv of[0,1,2]){let bc=1e9;if(!lv){const c=rate(null,0,1e9)+back(null);if(c<1e9){bc=c;pick=NONE}}
     for(const [tf,c0] of cams){if(c0>=bc)break;const c=c0+rate(tf,lv,bc-c0);if(c<bc){bc=c;pick=Object.assign(lv?{lv}:{},tf)}}if(pick)break}
    if(pick===NONE){if(sh.cu&&away(null)>1.25)return{drop:1};return null}
@@ -679,9 +681,10 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
      HC.set(i,W.A.concat(W.hero?[W.hero.A]:[]).map(A=>{const e=A.per&&mouthOf(A);return e&&e.x>-120&&e.x<W2+120?{A,x:e.x,y:e.y,r:e.r,K:0}:null}).filter(Boolean))}return m.get(k)}};
   // (what it was all about: the verdict is not stamped over it)
   const focOf=q=>{const A=W.focus;if(!A||A.per||!W.box)return[];camAt(q);cam.updateMatrixWorld();const c=F.cueOf(A),p=c?CF.posAt(c,q):A,b=W.box(A),y0=p.y||0,h=Math.min(3,b.y1-b.y0),m=scr(p.x,y0+h/2,p.z),t1=scr(p.x,y0+h,p.z);return m.ok&&!(c&&c.hid&&c.hid.some(k=>q>=k[0]&&q<k[1]))?[{x:m.x,y:m.y,r:Math.min(70,Math.max(14,Math.abs(t1.y-m.y)))}]:[]};
-  if(F.stamp){const w=lay(cc,F.stamp.txt,420,1,42,24).w+52,y=fx?96:92;put(F.stamp,F.stamp.t+.1,Math.min(F.stamp.t+6,intro?F.acted+4:F.dur),w,64,q=>({x:400,y,foc:focOf(q)}),()=>[[0,0,0],[0,-14,.15],[-90,0,.4],[90,0,.4],[-170,0,.7],[170,0,.7],[-230,0,1],[230,0,1],[0,236,1.3],[-150,236,1.5],[150,236,1.5]],1)}
+  if(F.stamp){const w=lay(cc,F.stamp.txt,420,1,42,24).w+52,y=fx?96:92;if(F.gagT)BX.push({t0:F.gagT+.2,t1:F.dur,at:()=>({x:14+w*.3,y:64,w:w*.6,h:40})});put(F.stamp,F.stamp.t+.1,F.gagT?F.gagT+.3:Math.min(F.stamp.t+6,intro?F.acted+4:F.dur),w,64,q=>({x:400,y,foc:focOf(q)}),()=>[[0,0,0],[0,-14,.15],[-90,0,.4],[90,0,.4],[-170,0,.7],[170,0,.7],[-230,0,1],[230,0,1],[0,236,1.3],[-150,236,1.5],[150,236,1.5]],1)}
   if(!intro&&opt.who&&F.clap&&W.hero){for(let q=F.clap[1]+.15;q<F.clap[1]+12;q+=.1){const e=heads(q).find(e=>e.A===W.hero.A);if(e&&e.x>46&&e.x<W2-46&&e.y>30&&e.y<H2-50){NT={t0:q,t1:q+2.6,who:W.hero.A};break}}}
   (F.cards||[]).forEach(q=>{const w=cardW(cc,q);BX.push({t0:q.t0,t1:q.t1,at:()=>({x:400,y:78,w:w+20,h:62})})});
+  (F.comm||[]).forEach(q=>{const w=Math.min(520,lay(cc,q.txt,470,1,q.big?18:15,11).w+26);BX.push({t0:q.t0,t1:q.t1,at:()=>({x:40+w/2,y:H2-66,w:w+60,h:40})})});
   F.bubs.slice().sort((a,b)=>a.t0-b.t0).forEach(b=>{const L=lay(cc,b.txt,190,2,16,11),w=Math.min(220,L.w+24),h=L.Ls.length*L.z*1.3+14;put(b,b.t0,b.t1,w,h,hAt(b.who),over(w,h))});
   if(NT){const w=Math.min(230,lay(cc,I18N.raw(opt.who),200,1,18,12).w+30);put(NT,NT.t0,NT.t1,w,30,hAt(W.hero.A),over(w,30))}
   (F.tags||[]).forEach(g=>{const w=Math.min(220,lay(cc,g.txt,200,1,16,11).w+26);actAt(g.t0+Math.min(.8,(g.t1-g.t0)*.5));(g.L&&hcue.A.I.R.handL||hcue.A.I.R.hand).getWorldPosition(TV);if(!g.at)g.at={a:"world",p:[TV.x,TV.y+.4,TV.z]};put(g,g.t0,g.t1,w,28,live(g.at,1),()=>[[0,-44,0],[-w/2-20,-20,.3],[w/2+20,-20,.3],[0,44,.35],[-w/2-24,16,.4],[w/2+24,16,.4],[-w*.4,-60,.5],[w*.4,-60,.5],[-w*.4,54,.5],[w*.4,54,.5],[-w/2-70,-10,.6],[w/2+70,-10,.6],[-w/2-60,40,.65],[w/2+60,40,.65],[0,84,.7],[-w/2-120,0,.8],[w/2+120,0,.8],[0,124,.9]])});
@@ -692,6 +695,10 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
   c.fillStyle="#f4f1e6";c.strokeStyle="#000";c.lineWidth=3;c.beginPath();c.arc(cx,y,r,0,7);c.fill();c.stroke();c.fillStyle="#8a8f9c";for(let i=0;i<4;i++)c.fillRect(Math.round(cx+Math.cos(i*Math.PI/2)*(r-5)-1),Math.round(y+Math.sin(i*Math.PI/2)*(r-5)-1),3,3);
   const hand=(g,l,k,z)=>{c.strokeStyle=z;c.lineWidth=k;c.lineCap="round";c.beginPath();c.moveTo(cx,y);c.lineTo(cx+Math.sin(g)*l,y-Math.cos(g)*l);c.stroke()};hand(v*1.15,8,4,"#1a1a22");hand(v*13.8,12,3,"#d3262b");
   txt(c,q.txt,x-24,q.sub?y-11:y+1,24,"#fff",null,330,1);if(q.sub)txt(c,q.sub,x-24,y+14,17,"#ffe14d",null,330,1);c.restore();seenAs("card",{x,y,w,h})}
+ const MIC=["...kkkkkk...","..kwrwrwrk..",".kwrwrwrwrk.",".kkkkkkkkkk.",".kssssssssk.",".kskksskksk.",".kswkssKwsk.","..kssssssk..","..kbkkkkbk.g","..kbbMMbbkgg","...kbbbbk.kg","..kwwwwwwkk."],MCOL={k:"#111",w:"#f4f1e6",r:"#d3262b",s:"#d79a6a",b:"#2a1a14",M:"#8c1f24",K:"#111",g:"#b9c0cc"};
+ function comm(c,q,t){const v=t-q.t0,a=Math.max(0,Math.min(1,v/.12,(q.t1-t)/.16)),z=q.big?18:15,w=Math.min(520,lay(c,q.txt,470,1,z,11).w+26),h=q.big?32:27,x0=52,y=H2-(intro?22:62),up=q.big?Math.abs(Math.sin(t*16))*4:Math.sin(t*22)>0?1.5:0,open=Math.sin(t*22)>0;c.save();c.globalAlpha=a;
+  panel(c,x0+w/2-4+(1-a)*-20,y,w,h,q.big?"rgba(255,225,77,.95)":"rgba(10,10,20,.86)",q.big?"#111":"#ffe14d");txt(c,q.txt,x0+w/2-2+(1-a)*-20,y,z,q.big?"#111":"#fff",null,470,1);
+  const s=3.4,X=8,Y=Math.round(y+h/2-12*s-up);for(let j=0;j<12;j++)for(let i=0;i<12;i++){let k=MIC[j][i];if(k===".")continue;if(k==="M"&&!open)k="b";c.fillStyle=MCOL[k];c.fillRect(Math.round(X+i*s),Math.round(Y+j*s),4,4)}c.restore();seenAs("comm",{x:x0+w/2,y,w,h})}
  function hud(c,t){if(typeof txt!=="function")return;const fixm=!intro;
   if(fixm){// letterbox bars slide in, and back out once the verdict is in
    const bin=Math.min(1,t/.6),bout=F.stamp&&t>F.stamp.t+2.4?Math.max(0,1-(t-F.stamp.t-2.4)/.6):1,bh=Math.round(38*bin*bout);c.fillStyle="#000";c.fillRect(0,0,W2,bh);c.fillRect(0,H2-bh,W2,bh)}
@@ -708,6 +715,8 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
   if(fixm){const cp=F.caps.find(q=>t>=q.t0&&t<q.t1&&q.txt);if(cp){const a=Math.min(1,(t-cp.t0)/.25,(cp.t1-t)/.25),s0=cp.txt.length>46?cp.txt.slice(0,44)+"…":cp.txt,s=plan&&plan.text&&String(plan.text).includes(cp.txt.trim())?I18N.raw(s0):s0;   // (his own words stay as he wrote them on the English page too)
     c.save();c.globalAlpha=Math.max(0,a);
     const r=txt(c,"«"+s+"»",400,H2-19,19,"#fff","#000",640,1);const ic=cp.ic&&F.items.find(i=>i.p.id===cp.ic),ik=ic&&icOf(ic.p),sp=ik&&SPEC[ik]?sprite(ik):null;if(sp){c.imageSmoothingEnabled=false;c.drawImage(sp,400+r.w/2+10,H2-33,28,28)}c.restore()}}
+  // the commentator, down in his corner with his microphone, beside himself about all of it
+  if(fixm){const q=(F.comm||[]).find(q=>t>=q.t0&&t<q.t1);if(q)comm(c,q,t)}
   // item name tags as it comes out of the bag
   (F.tags||[]).forEach(g=>{if(t<g.t0||t>g.t1)return;const p=atPos(g.at||{a:g.L?"handL":"hand",c:hcue},t);if(!p||!p.ok)return;const a=Math.min(1,(t-g.t0)/.2,(g.t1-t)/.3),w=Math.min(220,lay(c,g.txt,200,1,16,11).w+26),k=labAt(g,t),b=box2(p.x+k.dx,p.y+k.dy-Math.min(1,(t-g.t0)/.3)*10+10,w,28,fixm);c.save();c.globalAlpha=Math.max(0,a);
    panel(c,b.x,b.y,w,28,"rgba(10,10,20,.85)","#ffe14d");txt(c,g.txt,b.x,b.y,16,"#ffe14d",null,200,1);c.restore();seenAs("tag",b)});
@@ -723,8 +732,8 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
   // comic pops at the action
   F.pops.forEach(q=>{const v=t-q.t;if(v<0||v>1)return;const p=atPos(q.at,t);if(!p||!p.ok||p.x<-12||p.x>W2+12||p.y>H2+12||p.y<-150)return;const s=v<.15?v/.15*1.25:1.25-.25*Math.min(1,(v-.15)/.2),k=labAt(q,t),w=lay(c,q.txt,260,1,26,14).w,x=Math.max(w/2+8,Math.min(W2-w/2-8,p.x+k.dx)),y=Math.max(fixm?64:26,Math.min(H2-56,p.y+k.dy));c.save();c.globalAlpha=v>.75?(1-v)/.25:1;c.translate(x,y-v*18);c.scale(s,s);c.rotate(-.06);txt(c,q.txt,0,0,26,q.col,"#000",260,1);c.restore();seenAs("pop",{x,y:y-v*18,w,h:26})});
   // the verdict stamp
-  if(F.stamp&&t>=F.stamp.t){const v=t-F.stamp.t,s=v<.16?2.4-1.4*(v/.16):1+Math.max(0,.06*Math.sin((v-.16)*14)*Math.exp(-(v-.16)*5)),st=F.stamp,k=labAt(st,t);c.save();c.translate(400+k.dx,(fixm?96:92)+k.dy);c.rotate(-.05);c.scale(s,s);
-   const L=lay(c,st.txt,420,1,42,24),w=L.w+52;c.globalAlpha=Math.min(1,v/.1);panel(c,0,0,w,64,st.bg,st.col,st.col);txt(c,st.txt,0,2,42,st.col,"#000",420,1);c.restore();if(v>.16)seenAs("stamp",{x:400+k.dx,y:(fixm?96:92)+k.dy,w,h:64})}
+  if(F.stamp&&t>=F.stamp.t){const v=t-F.stamp.t,s=v<.16?2.4-1.4*(v/.16):1+Math.max(0,.06*Math.sin((v-.16)*14)*Math.exp(-(v-.16)*5)),st=F.stamp,k=labAt(st,t),/* (the joke is on: the verdict steps aside, into the corner) */g0=F.gagT?Math.max(0,Math.min(1,(t-F.gagT)/.35)):0,ge=g0*g0*(3-2*g0),sx=(400+k.dx)*(1-ge)+(14+(lay(c,st.txt,420,1,42,24).w+52)*.3)*ge,sy=((fixm?96:92)+k.dy)*(1-ge)+64*ge;c.save();c.translate(sx,sy);c.rotate(-.05);c.scale(s*(1-.4*ge),s*(1-.4*ge));
+   const L=lay(c,st.txt,420,1,42,24),w=L.w+52;c.globalAlpha=Math.min(1,v/.1);panel(c,0,0,w,64,st.bg,st.col,st.col);txt(c,st.txt,0,2,42,st.col,"#000",420,1);c.restore();if(v>.16)seenAs("stamp",{x:sx,y:sy,w:w*(1-.4*ge),h:64*(1-.4*ge)})}
   // tap to speed up
   if(fixm&&opt.skip&&F.stamp&&t<F.stamp.t-.5&&t>1.2){c.save();c.globalAlpha=.75;txt(c,"⏩ اضغط للتسريع",80,20,12,"#fff","#000",150,1);c.restore()}}
  // (head cloths and beads swing after whoever wears them: only in what is drawn)
@@ -734,6 +743,9 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
   tick(dt){if(disposed)return;t+=dt*rate(t)*(api.ff||1);if(!intro&&t>F.dur)t=F.dur},
   draw(c){if(disposed)return;evalAt(t);swayAll(t);sounds(t);let flash=0;for(const f of F.flash){const v=t-f[0];if(v>=0&&v<.3)flash=Math.max(flash,f[1]*(1-v/.3))}
    V3.frame(scene,cam,c,{flash,exp:.8});hud(c,t)},
+  /* a photograph of this very film, without the words on it: the paper prints it (js/06e-paper.js). moment() is when to take it */
+  still(c,x){if(disposed)return false;evalAt(x);swayAll(x);V3.frame(scene,cam,c,{flash:0,exp:.8});evalAt(t);return true},
+  moment:()=>F.gagT?Math.min(F.dur-.3,F.gagT+1.5):Math.max(F.stamp?F.stamp.t+.5:0,F.dur-1),
   time:()=>t,seek(x){t=Math.max(0,x)},at(x){t=Math.max(0,x);evalAt(t)},rate:()=>1,hit:()=>F.hit,acted:()=>t>=F.acted,done:()=>!intro&&F.stamp&&t>=F.stamp.t+.4,dur:()=>intro?F.acted:F.dur,
   skip(){if(intro){t=Math.max(t,F.acted);return}const tc=F.hit-.7;t=t<tc?tc:Math.max(t,F.stamp.t+.4)},
   /* what the 2D layer writes over whom at time x: the boxes of the words and the heads as they really are */
@@ -784,9 +796,10 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
  if(!intro&&typeof CRH!=="undefined")try{const r=CRH.make({T,W,F,items:ITM,base:q=>{actAt(q);scene.updateMatrixWorld()},hero:()=>hcA});r.prep();REACH=r;F.cues.forEach(CF.turnsOk)}catch(e){console.warn("reach: "+(e&&e.stack||e))}
  try{reframe()}catch(e){console.warn("reach: "+(e&&e.stack||e))}
  if(REACH&&hcue){const mid=w=>(w.t0+w.t1)/2;try{REACH.room(w=>{const r=camRaw(mid(w));return r&&r.E})}catch(e){console.warn("reach: "+(e&&e.stack||e))}
+  const bow=()=>{try{CF.bow(F,W)}catch(e){console.warn("bow: "+(e&&e.stack||e))}};bow();
   PL=mkPL();
   // (from where the lens has ended up somebody is in the way after all: he steps aside too, and the shots are planned anew)
-  try{if(REACH.room(w=>{const r=camRaw(mid(w));return r&&xf(r.E,r.L,GFX.get(r.s))})){GFX.clear();PL=mkPL()}}catch(e){console.warn("reach: "+(e&&e.stack||e))}
+  try{if(REACH.room(w=>{const r=camRaw(mid(w));return r&&xf(r.E,r.L,GFX.get(r.s))})){bow();GFX.clear();PL=mkPL()}}catch(e){console.warn("reach: "+(e&&e.stack||e))}
   F.cues.forEach(CF.turnsOk)}
  else PL=mkPL();
  if(typeof CEYE!=="undefined")try{EYES=CEYE.make({T,W,F,intro,reach:REACH})}catch(e){console.warn("eyes: "+(e&&e.stack||e))}
@@ -795,7 +808,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
  evalAt(0);return api}
 /* stretch or squeeze a compiled film in time (it must last 10–50 s) */
 function rescale(F,k){const s=x=>x>1e8?x:x*k;(F.eye||[]).forEach(e=>{e.t0=s(e.t0);e.t1=s(e.t1)});F.cues.forEach(c=>{c.P.forEach(p=>p.t=s(p.t));c.Y.forEach(y=>{y.t=s(y.t);y.d*=Math.min(1,k)});c.Q.forEach(q=>q.t=s(q.t));c.S.forEach(q=>{q.t=s(q.t)});if(c.on)c.on=c.on.map(s);if(c.eng)c.eng=c.eng.map(s);if(c.engs)c.engs=c.engs.map(q=>[s(q[0]),s(q[1]),q[2]]);if(c.offT!=null)c.offT=s(c.offT);if(c.shr)c.shr=c.shr.map(s);if(c.hid)c.hid=c.hid.map(h=>h.map(s));if(c.grow)c.grow=c.grow.map(s);if(c.roll!=null)c.roll=s(c.roll);if(c.held){c.held.t1=s(c.held.t1);c.held.t2=s(c.held.t2)}if(c.hush)c.hush=c.hush.map(s);if(c.supT)c.supT=s(c.supT);if(c.grab){c.grab.t0=s(c.grab.t0);c.grab.t1=s(c.grab.t1)}if(c.tf)c.tf.forEach(q=>{q.t=s(q.t);q.d*=k});for(const q of[c.skin,c.cut,c.wk])if(q){q.t=s(q.t);if(q.d)q.d*=k}if(c.ride)c.ride.forEach(r=>{for(const k of['t0','t1','t2','t3'])r[k]=s(r[k])});if(c.X)c.X.forEach(x=>{x.t0=s(x.t0);x.t1=s(x.t1)})});(F.ropes||[]).forEach(r=>{r.t0=s(r.t0);r.t1=s(r.t1);if(r.tw!=null)r.tw=s(r.tw);if(r.snap!=null)r.snap=s(r.snap);if(r.sl)r.sl=r.sl.map(q=>[s(q[0]),q[1]]);[r.a,r.b].forEach(e=>{if(e.tk!=null&&!e.done)e.tk=s(e.tk)})});
- (F.items||[]).forEach(it=>it.keys.forEach(q=>{q.t=s(q.t);if(q.t1!=null)q.t1=s(q.t1)}));F.fx.forEach(e=>{e.t0=s(e.t0);e.t1=s(e.t1)});F.shots.forEach(q=>{q.t0=s(q.t0);q.t1=s(q.t1);if(q.len)q.len*=k;if(q.key)q.key=q.key.map(s)});(F.cards||[]).forEach(q=>{q.t0=s(q.t0);q.t1=s(q.t1)});
+ (F.items||[]).forEach(it=>it.keys.forEach(q=>{q.t=s(q.t);if(q.t1!=null)q.t1=s(q.t1)}));F.fx.forEach(e=>{e.t0=s(e.t0);e.t1=s(e.t1)});F.shots.forEach(q=>{q.t0=s(q.t0);q.t1=s(q.t1);if(q.len)q.len*=k;if(q.key)q.key=q.key.map(s)});(F.cards||[]).concat(F.comm||[]).forEach(q=>{q.t0=s(q.t0);q.t1=s(q.t1)});if(F.gagT)F.gagT=s(F.gagT);
  F.caps.forEach(q=>{q.t0=s(q.t0);q.t1=s(q.t1)});F.pops.forEach(q=>q.t=s(q.t));F.bubs.forEach(q=>{q.t0=s(q.t0);q.t1=s(q.t1)});(F.tags||[]).forEach(q=>{q.t0=s(q.t0);q.t1=s(q.t1)});
  F.meter.forEach(q=>q[0]=s(q[0]));F.sfx.forEach(q=>q.t=s(q.t));F.slow.forEach(q=>{q[0]=s(q[0]);q[1]=s(q[1])});(F.dim||[]).forEach(q=>q[0]=s(q[0]));F.flash.forEach(q=>q[0]=s(q[0]));F.shk.forEach(q=>q[0]=s(q[0]));
  (F.tracks||[]).forEach(q=>q.L.forEach(p=>p[0]=s(p[0])));

@@ -66,8 +66,8 @@ const CASES = [
   ["الدلة انكبت", "نظفت السجادة بالمكنسة الكهربائية", [], "wash carpet +مكنسة كهربائية"],
   ["الدي جي نسي", "مسكت المايك وغنيت", [], "sing +مايك"],
   ["الثلاجة", "وصلت الثلاجة بالكهرباء ورميت الأكل الخربان", [], "plug fridge +فيش كهرباء · toss food"],
-  ["القهوة انسكبت", "عطيته ثوب ثاني", [], "give man +جاكيت"],
-  ["القهوة انسكبت", "غسلت الثوب بالصابون", [], "wash man +صابون"],
+  ["القهوة انكبت", "عطيته ثوب ثاني", [], "give groom +جاكيت"],
+  ["القهوة انكبت", "غسلت الثوب بالصابون", [], "wash groom +صابون"],
 ];
 if (process.argv.includes("--print")) { for (const [t, x, it] of JSON.parse(process.env.CASES)) console.log(x + " → " + read(t, x, it)); process.exit(0); }
 test("every deed is read as anybody would read it", () => { for (const [t, x, it, want] of CASES) assert.equal(read(t, x, it), want, "«" + x + "» on «" + t + "»"); });

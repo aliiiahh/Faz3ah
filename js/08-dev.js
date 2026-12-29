@@ -4,7 +4,7 @@
    Developer: a live player counter, special abilities for your own rounds, and a look (aura + DEV badge) that no one else can pick. */
 const Dev=(()=>{const H=LK.H,K="fz_dev",KA="fz_devab";
  const AU=[["بدون",0],["نيون",1],["نار",2],["جليتش",3],["ذهب ملكي",4]];
- const ab={fo:"",it:0,tm:0,dg:0,tg:1,au:1,pk:0};try{Object.assign(ab,JSON.parse(ls(KA)||"{}"))}catch(e){}
+ const ab={fo:"",it:0,tm:0,dg:0,tg:1,au:1,pk:0,sk:""};try{Object.assign(ab,JSON.parse(ls(KA)||"{}"))}catch(e){}
  const on=()=>ls(K)===H,saveAb=()=>ls(KA,JSON.stringify(ab));
  const hex=async s=>{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")};
  /* what other players see on me (presence): the aura and the badge, only while I am a developer */
@@ -33,12 +33,18 @@ const Dev=(()=>{const H=LK.H,K="fz_dev",KA="fz_devab";
    box.querySelectorAll(".dvopt").forEach(b=>b.onclick=()=>{ab.au=+b.dataset.v;saveAb();Snd.pop();look();push()})}
   box.querySelectorAll(".dvopt").forEach(b=>{const v=+b.dataset.v,m=b.querySelector(".av");if(m.dataset.k!==v+"|"+d.a+"|"+d.b){m.dataset.k=v+"|"+d.a+"|"+d.b;m.innerHTML=avHtml({n:d.n||noName(),av:d.a,bg:d.b,dv:v});m.style.setProperty("--fc",AVC[d.c])}b.classList.toggle("on",v===(ab.au|0))});
   if(typeof Prof.apply==="function")Prof.apply()}
+ /* ---- the night behind the screens: any season or feast, on this device only ---- */
+ const skyOn=()=>on()&&ab.sk||"";
+ function skies(){if(typeof SKY==="undefined")return;const b=$("#dvsk"),A=SKY.auto(),L=SKY.LOOKS();if(!b.dataset.k){b.dataset.k=1;[["","تلقائي"]].concat(L).forEach(([k,n])=>{const q=el("button","dvsky");q.type="button";q.dataset.v=k;q.appendChild(el("i",""));q.appendChild(el("b","",n));q.onclick=()=>{ab.sk=k;saveAb();Snd.pop();$("#dvskd").value="";SKY.style(k);skies()};b.appendChild(q)});
+   const thumbs=()=>{const q=b.querySelector("i:not([style])");if(!q||T.cur!=="dev")return;const k=q.parentNode.dataset.v||SKY.auto();q.style.backgroundImage="url("+SKY.thumb(k)+")";setTimeout(thumbs,20)};b._t=thumbs}
+  setTimeout(b._t,60);b.querySelectorAll(".dvsky").forEach(q=>{const o=q.dataset.v===(ab.sk||"");q.classList.toggle("on",o);q.setAttribute("aria-pressed",o)});
+  const nm=k=>(L.find(q=>q[0]===k)||["",""])[1];$("#dvskm").textContent="الليلة تلقائياً: "+nm(A)}
  function render(){if(!on()){tabTo("play");return}
   document.querySelectorAll("#dvfo button").forEach(b=>b.classList.toggle("on",b.dataset.v===(ab.fo||"")));
   $("#dvit").checked=!!ab.it;$("#dvpk").checked=!!ab.pk;$("#dvtm").checked=!!ab.tm;$("#dvdg").checked=!!ab.dg;$("#dvtg").checked=!!ab.tg;
-  look();paint();beat();try{Ann.render()}catch(e){}clearInterval(poll);poll=setInterval(()=>{if(T.cur!=="dev"){clearInterval(poll);poll=0;return}beat()},15000)}
+  look();skies();paint();beat();try{Ann.render()}catch(e){}clearInterval(poll);poll=setInterval(()=>{if(T.cur!=="dev"){clearInterval(poll);poll=0;return}beat()},15000)}
  function apply(){const o=on();if(typeof Prof!=="undefined"&&Prof.d)Prof.save({});   /* shows / hides + resets the developer-only looks */
-  $("#tdev").hidden=!o;try{Studio.dev(o)}catch(e){}if(o&&$("#dvau"))look();document.body.classList.toggle("isdev",o);
+  $("#tdev").hidden=!o;if(typeof SKY!=="undefined")SKY.style(skyOn());try{Studio.dev(o)}catch(e){}if(o&&$("#dvau"))look();document.body.classList.toggle("isdev",o);
   if(o&&ab.dg)$("#tdbg").style.display="";else if(!DEBUG)$("#tdbg").style.display="none";try{Meta.dev()}catch(e){}}
  /* ---- the hidden way in: 7 quick taps on the version badge ---- */
  let taps=0,tapT=0;const knock=()=>{const now=Date.now();taps=now-tapT<900?taps+1:1;tapT=now;
@@ -54,9 +60,13 @@ const Dev=(()=>{const H=LK.H,K="fz_dev",KA="fz_devab";
  document.querySelectorAll("#dvfo button").forEach(b=>b.onclick=()=>{ab.fo=b.dataset.v;saveAb();Snd.pop();render()});
  const tog=(id,k,f)=>$("#"+id).addEventListener("change",e=>{ab[k]=e.target.checked?1:0;saveAb();Snd.pop();if(f)f()});
  tog("dvit","it",()=>{if($("#s3").classList.contains("on"))Case.render()});tog("dvtm","tm");tog("dvpk","pk",()=>{if($("#s3").classList.contains("on"))Case.render()});tog("dvdg","dg",apply);tog("dvtg","tg",()=>{look();push()});
+ $("#dvskd").addEventListener("change",e=>{const v=e.target.value;if(!v||typeof SKY==="undefined")return;const d=new Date(v+"T20:00:00"),k=SKY.auto(d);if(isNaN(d))return;SKY.style(k);$("#dvskm").textContent=v+": "+(SKY.LOOKS().find(q=>q[0]===k)||["",""])[1]});
+ $("#dvskf").onclick=()=>{const b=document.body;b.classList.add("skyonly");const out=()=>{b.classList.remove("skyonly");removeEventListener("pointerdown",out,true);removeEventListener("keydown",out,true)};setTimeout(()=>{addEventListener("pointerdown",out,true);addEventListener("keydown",out,true)},250)};
+ $("#dvskw").onclick=()=>SKY.wipe(1);$("#dvskx").onclick=()=>SKY.works();
+ $("#dvskl").querySelectorAll("button").forEach(b=>b.onclick=()=>{SKY.mood(b.dataset.v);Snd.pop();$("#dvskl").querySelectorAll("button").forEach(q=>q.classList.toggle("on",q===b))});
  $("#dvout").onclick=()=>{try{localStorage.removeItem(K)}catch(e){}apply();push();tabTo("play");toast("رجعت لاعب عادي")};
  $("#dvnew").onclick=()=>{const m=$("#dvnewm");if(!(N.host&&N.gl)){m.textContent="لازم تكون المضيف (أو لعب فردي) وداخل جولة";Snd.snap();return}m.textContent="";tabTo("play");startRound()};
  
  apply();setTimeout(()=>{try{Meta.dev()}catch(e){}},1000);if(on()){setTimeout(push,1500);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}   /* once unlocked it stays on this device for good (asks the browser not to evict it) */
  const badge=v=>{if(v!==undefined){ab.tg=v?1:0;saveAb();$("#dvtg").checked=!!ab.tg;look();push()}return !!ab.tg};
- return{on,ab,pres,render,look,badge,fo:()=>on()&&ab.fo||"",items:()=>on()&&!!ab.it,peek:()=>on()&&!!ab.pk,freeze:()=>on()&&!!ab.tm,live:last}})();
+ return{on,ab,pres,render,sky:skyOn,look,badge,fo:()=>on()&&ab.fo||"",items:()=>on()&&!!ab.it,peek:()=>on()&&!!ab.pk,freeze:()=>on()&&!!ab.tm,live:last}})();

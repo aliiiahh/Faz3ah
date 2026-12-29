@@ -13,7 +13,7 @@ const Meta=(()=>{
   ["sv1","✅","أول نجاة","انجح في أول فزعة","sv",1],
   ["sv10","🧯","يد الإطفاء","انجح في ١٠ فزعات","sv",10],
   ["sv50","🦸","منقذ الحي","انجح في ٥٠ فزعة","sv",50,47],
-  ["aw10","🍀","ابن الحظ","انجح بالحظ ١٠ مرات","aw",10,48],
+  ["aw10","🩹","ملك الترقيع","حلّها بترقيعة ١٠ مرات","aw",10,48],
   ["cf10","💥","خبير الخراب","خرّبها ١٠ مرات… عادي!","cf",10],
   ["bf5","🪃","بومرنغ","خلّ الخطة ترتد عليك ٥ مرات","bf",5,49],
   ["one5","🎯","قنّاص","انجح في ٥ جولات «غرض واحد بس»","one",5,50],
@@ -82,7 +82,7 @@ const Meta=(()=>{
  const NUM=n=>Number(n||0).toLocaleString("en-US");
  function render(){const hd=$("#ahd"),st=$("#ast"),gr=$("#agr");if(!hd)return;const V=vis(),got=V.filter(a=>A[a.id]).length,pc=Math.round(got/V.length*100);
   hd.innerHTML='<div class="ahb"><b dir="ltr">'+got+' / '+V.length+'</b><span>'+pc+'%</span></div><div class="abar"><i style="width:'+pc+'%"></i></div>';
-  const ST=[["🎮","جولات",S.r],["✅","نجاة",S.sv],["🍀","بالحظ",S.aw],["💥","خراب",S.cf],["👑","فوز بحفلة",S.win],["😂","تصويت",S.vt],["🔥","أطول سلسلة",S.stk],["❤️","أفضل محاولة",Rules.best()],["🗓","تحديات اليوم",S.day],["📅","أيام ورا بعض",Rules.dStreak()]];
+  const ST=[["🎮","جولات",S.r],["✅","نجاة",S.sv],["🩹","ترقيعة",S.aw],["💥","خراب",S.cf],["👑","فوز بحفلة",S.win],["😂","تصويت",S.vt],["🔥","أطول سلسلة",S.stk],["❤️","أفضل محاولة",Rules.best()],["🗓","تحديات اليوم",S.day],["📅","أيام ورا بعض",Rules.dStreak()]];
   st.textContent="";ST.forEach((x,i)=>{const c=el("div","asc");c.style.setProperty("--i",i);c.appendChild(el("i","",x[0]));c.appendChild(el("b","",NUM(x[2])));c.appendChild(el("small","",x[1]));st.appendChild(c)});
   gr.textContent="";V.slice().sort((a,b)=>(b.dev?1:0)-(a.dev?1:0)||(A[b.id]?1:0)-(A[a.id]?1:0)||(val(b)/b.goal)-(val(a)/a.goal)).forEach((a,i)=>{const on=!!A[a.id],v=Math.min(a.goal,val(a)),c=el("div","acd"+(on?" on":"")+(a.dev?" dev":""));c.style.setProperty("--i",Math.min(i,14));
    c.appendChild(el("i","aic",on?a.ic:"🔒"));const tx=el("div","atx");tx.appendChild(el("b","",a.n));tx.appendChild(el("small","",a.d));

@@ -7,6 +7,7 @@
      ^X from dx,dz [run] somebody walks (or runs) in from there
      ^X on Y [dx,dz,dy]  it stands on Y first; at the hit it slides over the edge and falls to its place
      ^X hand P           it is in P's hands first; at the hit it slips out of them and falls (or flies away)
+     ^X toss P to Q      it is in P's hands; at the hit P trips, it flies out of them, and what was in it lands all over Q
      ^X above h          it hangs h higher; at the hit it comes down
      ^P sit S [down]     P sits on S (down: he stands next to it first, and sits down on it without looking); at the hit S gives way and P lands on the floor
      ^X wait             it has been so all along (they were asleep before it began)
@@ -16,7 +17,7 @@
    A cause that would run through somebody is left out: then it simply happens in its place, as before. */
 const CAUSE=(()=>{
 const PI=Math.PI,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=Math.hypot;
-const PRE=/^(drive|loop|from|on|hand|above|sit|wait|stray)$/,POST=/^(leave)$/;
+const PRE=/^(drive|loop|from|on|hand|toss|above|sit|wait|stray)$/,POST=/^(leave)$/;
 /* the beats of a scene: those that come before the hit, and the rest as they were */
 function split(beats){const pre=[],post=[];String(beats||"").split(";").map(s=>s.trim()).filter(Boolean).forEach(b=>{const m=b.replace(/^\^\s*/,"").match(/^(\S+)\s+(\S+)\s*(.*)$/);
   if(m&&(b[0]==="^"&&PRE.test(m[2])||b[0]!=="^"&&POST.test(m[2])))pre.push({x:m[1],v:m[2],a:m[3].trim().split(/\s+/).filter(Boolean)});else if(b[0]!=="^")post.push(b)});return{pre,post}}
@@ -60,6 +61,10 @@ function run(E,pre){const {W,F,hit,who,walk,pose,face,mkCheck}=E,out={land:new M
    else out.land.set(A,fall(c,hit,p,y0));
    carry(A,c);out.moved.add(c);out.pts.push([p.x,y0+.9,p.z]);out.lead=Math.max(out.lead,.75)}
   else if(v==="hand"){const P=who(b.a[0]),pc=P&&F.cueOf(P);if(!pc||!P.per)continue;const k=A.I.g.scale.x,up=/^(balloon)$/.test(A.k)?0:-.32*Math.min(1,k),fly=A.st0==="flying",t2=hit+(fly?1.7:.5);c.held={c:pc,up,t1:hit,t2,g:fly?0:1,yaw:1};if(!out.busy.has(P))pose(pc,0,b.a[1]||"carry");pc.noBox=1;eng(c,[P].concat(P.sup||[],P.riders||[]),0,t2+.2);out.land.set(A,fly?hit:t2-.06);out.moved.add(c);out.pts.push([P.x,2.6,P.z]);out.lead=Math.max(out.lead,.75)}
+  else if(v==="toss"){const P=who(b.a[0]),Q=who(b.a[2]||b.a[1]),pc=P&&F.cueOf(P);if(!pc||!P.per||!Q)continue;const k=A.I.g.scale.x,qb=W.box(Q),d=.34,cy=qb.y0+(qb.y1-qb.y0)*.5,yw=Math.atan2(Q.x-P.x,Q.z-P.z),l=hyp(Q.x-P.x,Q.z-P.z)||1,ch=[Q.x-(Q.x-P.x)/l*.42,cy,Q.z-(Q.z-P.z)/l*.42];
+   c.held={c:pc,up:-.32*Math.min(1,k),t1:hit-d,t2:hit+.4,g:1,yaw:1};pc.Y=[{t:0,v:yw,d:0}];pose(pc,0,b.a[3]||"give");pose(pc,hit-d-.12,"oops");pose(pc,hit+.7,P.st0==="sit"&&!P.sup?"sitf":P.st0);pc.noBox=1;eng(c,[P,Q],0,hit+.6);
+   const from={a:"world",p:[P.x+(Q.x-P.x)/l*.55,2.05*(P.I.g.scale.x||1),P.z+(Q.z-P.z)/l*.55]};F.addFx("stream",hit-d,hit+.16,from,{to:ch,col:0x7a4420,s:1.5});F.addFx("splash1",hit-.02,hit+1,{a:"world",p:ch},{s:1,col:0x7a4420});F.addFx("steam",hit+.1,hit+3,{a:"world",p:[ch[0],cy+.3,ch[2]]},{s:.7});F.snd(hit-.05,"water");
+   out.land.set(A,hit+.34);out.moved.add(c);out.busy.add(P);out.pts.push([P.x,2.6,P.z]);out.lead=Math.max(out.lead,1)}
   else if(v==="sit"){const S=who(b.a[0]),sc=S&&F.cueOf(S),down=b.a[1]==="down";if(!S||!A.per||A.sup)continue;const s0=S.I.st,c0=S.I.ctx,t0=S.I.t0;S.I.ctx=Object.assign({},c0,{fx:null});S.I.set(W.RES.calm[S.st0]||S.st0);const top=Math.max(.3,W.topAt(S,S.x,S.z)),k=A.I.bs*A.I.g.scale.y;S.I.set(s0);S.I.ctx=c0;S.I.t0=t0;const y0=Math.max(0,top-k*.38);
    const bk=down?{x:S.x+Math.sign(x-S.x||1)*(W.box(S).hx+.55),z:S.z+.15}:null;
    c.P=(down?[{t:0,x:bk.x,z:bk.z,y:0},{t:hit-1.0,x:bk.x,z:bk.z,y:0},{t:hit-.35,x:S.x,z:S.z+.1,y:y0,ez:1}]:[{t:0,x:S.x,z:S.z+.1,y:y0}]).concat([{t:hit,x:S.x,z:S.z+.1,y:y0},{t:hit+.42,x,z,y:0,arc:down?.9:.35}]);c.Y=[{t:0,v:S.yaw,d:0},{t:hit,v:A.yaw,d:.42}];c.Q=(down?[{t:0,v:"stand"},{t:hit-.8,v:"sit"}]:[{t:0,v:"sit"}]).concat([{t:hit-.02,v:"panic"},{t:hit+.36,v:A.st0==="sit"?"sitf":A.st0}]);eng(c,[S].concat(S.riders||[]),0,hit+1);out.busy.add(A);out.moved.add(c);out.pts.push([S.x,3.2,S.z]);out.lead=Math.max(out.lead,.6);F.snd(hit+.4,"boom")}
