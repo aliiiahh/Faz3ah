@@ -30,13 +30,13 @@ async function watch(part) {
         if (W.FLAT.test(A.k)) continue; let near = 9;
         A.I.g.traverseVisible(o => { if (!o.isMesh) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); near = Math.min(near, box.distanceToPoint(cam.position)); });
         if (near < .12) return "the camera is inside " + A.k + " at " + t.toFixed(1);
-        if (who.has(A) && A.per && A.I.R && A.I.R.head) { A.I.R.head.getWorldPosition(p); p.y += .75; p.applyMatrix4(cam.matrixWorldInverse); const y = p.z < -.1 ? p.y / (-p.z * tv) : 9, x = p.z < -.1 ? p.x / (-p.z * th) : 9; if (y > .9 || Math.abs(x) > 1.02) return "the head of " + A.k + " is cut off at " + t.toFixed(1); }
+        if (who.has(A) && A.per && A.I.g.visible && A.I.R && A.I.R.head) { A.I.R.head.getWorldPosition(p); p.y += .75; p.applyMatrix4(cam.matrixWorldInverse); const y = p.z < -.1 ? p.y / (-p.z * tv) : 9, x = p.z < -.1 ? p.x / (-p.z * th) : 9; if (y > .9 || Math.abs(x) > 1.02) return "the head of " + A.k + " is cut off at " + t.toFixed(1); }
       }
     } return ""; };
   const THROW = /^(throw|shoot|roll|kick)$/;
   // one fix film, everything about it
   const check = (t, plan, o) => {
-    const v = film(t, plan); if (!v) return; const F = v.film, name = "«" + plan.text + "» on «" + t + "» [" + plan.outcome + "]: ", ks = F.ops.map(x => x.k), out = v.audit(.25, real);
+    const v = film(t, plan); if (!v) return; const F = v.film, name = "«" + plan.text + "» on «" + t + "» [" + plan.outcome + "]: ", ks = F.ops.map(x => x.k).concat(F.ops.map(x => x.v0).filter(k => k === "sing")), out = v.audit(.25, real);   // (he sings to call the lost boy: v0)
     if (F.dur < 10 || F.dur > 50) out.push(F.dur.toFixed(1) + " s long");
     if ((F.items || []).some(x => x.keys.some(k => k.m === "fly")) && !ks.some(k => THROW.test(k))) out.push("an item is thrown, nobody said throw");
     (o && o.verbs || []).forEach(k => { if (!ks.includes(k) && !(k === "fetch" && ks.some(q => /^(put|give|bring)$/.test(q)))) out.push("the action " + k + " is not acted (" + ks.join(",") + ")"); });

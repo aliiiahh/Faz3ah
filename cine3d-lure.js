@@ -75,7 +75,7 @@ function make(K){const{X,E,goTo,clean,best,free,result,squish,cq,at,dbg,bump,W,F
  function posts(T,r0,r1,G){const L=[],p=at(X.t),sl=W.actSl(H.I,"wave"),b=W.box(T);for(let r=r0;r<=r1;r+=.35)for(let k=0;k<20;k++){const a=k/20*2*PI,x=b.x+Math.sin(a)*r,z=b.z+Math.cos(a)*r;if(Math.abs(x)>8.2||z>3.2||z<-3.2)continue;const yw=G?G.sd*.85:Math.atan2(b.x-x,b.z-z);/* (whoever is away is called out of the picture, not at his own outline) */if(!W.free(x,z,.55,[T])||!W.posedFree(x,z,cl(yw,-1.25,1.25),sl,[]))continue;const s=W.seen?W.seen(x,z,[T]):1,hides=W.A.some(B=>B.per&&B!==H&&B.z<z-.3&&Math.abs(B.x-x)<1.05+(z-B.z)*.12)||Math.abs(b.x-x)<1.1&&z>b.z;L.push({x,z,a:cl(yw,-1.25,1.25),s:(1-s)*4+(hides?3:0)+(G?Math.max(0,2.2-(x-b.x)*G.sd)*1.6:0)+hyp(x-p.x,z-p.z)*.12+(z<b.z-.4?1.6:0)+(Math.abs(yw)>1.9?1:0)})}
   return L.sort((a,b)=>a.s-b.s).slice(0,14)}
  // up goes the bait, this way and that, and he calls
- function call(t,d,L,T,s){const act=W.posedFree(at(t).x,at(t).z,yawAt(hc,t),W.actSl(H.I,"wave"),[H])?"wave":"give";pose(hc,t,act);
+ function call(t,d,L,T,s,s0){const act=W.posedFree(at(t).x,at(t).z,yawAt(hc,t),W.actSl(H.I,"wave"),[H])?"wave":"give";pose(hc,t,s0==="sing"?"sing":act);if(s0==="sing")F.addFx("notes",t+.15,t+d,{a:"head",c:hc},{s:.8});
   L.forEach((it,i)=>{X.ik(it.id,t-.05,{m:"hand",c:hc,h:i?"L":"R"});F.tags.push({t0:t,t1:t+1.6,id:it.id,txt:nameOf(it)});F.addFx("sparkle",t+.1,t+d,{a:i?"handL":"hand",c:hc},{s:.6})});F.snd(t,"pop");for(let u=t+.35;u<t+d;u+=.55)F.snd(u,L.length?"tick":"pop");if(s)F.bub(t+.15,t+Math.max(1.5,d),H,s);if(!L.length)F.addFx("wave1",t+.1,t+d,{a:"head",c:hc},{s:1})}
  // he is given it: from hand to hand
  const hand=(L,c,t)=>{L.forEach((it,i)=>{X.ik(it.id,t,{m:"hand",c,h:i?"L":"R"})});if(L.length){X.held=X.held2=null;F.snd(t,"pop");F.addFx("sparkle",t,t+1,{a:"hand",c},{s:.8})}};
@@ -110,7 +110,7 @@ function make(K){const{X,E,goTo,clean,best,free,result,squish,cq,at,dbg,bump,W,F
   const C=posts(T,G?1.7:2.5,G?4:3.6,G);if(!C.length){dbg("lure: no place");return false}
   const r=best(C.length,v=>{const q=C[v],t0=X.t;free(t0,L[0]&&L[0].id);const ta=goTo(H,hc,t0+.05,{x:q.x,z:q.z,act:{x:q.x,z:q.z,yaw:q.a}},false);return ta==null?null:{bad:clean([hc],t0,ta+.3,2),t0,ta,q}});if(!r)return false;const{t0,ta}=r;let P=[];
   E.tall(hc,ta-.4,ta+.4,P);const b=W.box(T);P.push([b.x-.7,0,b.z],[b.x+.7,Math.max(2.6,b.y1+.7),b.z]);P.push([at(ta).x,5,at(ta).z]);
-  const d=1.9;call(ta,d,L,T,HAIL);still(P,t0,ta+(win?1.5:d),cl(yaw0*.3,-18,18),11,G?[H]:[H,T],1.02,[ta,ta+d-.1]);
+  const d=1.9;call(ta,d,L,T,HAIL,op.v0);still(P,t0,ta+(win?1.5:d),cl(yaw0*.3,-18,18),11,G?[H]:[H,T],1.02,[ta,ta+d-.1]);
   if(!G){// (he is right there: he hears it, looks round, and comes)
    let p0=posAt(cT,ta),tw=ta+1.25;const q=at(ta);pose(cT,ta+.45,T.per?"shocked":"idle");face(cT,ta+.45,Math.atan2(q.x-p0.x,q.z-p0.z),.3);F.pop(ta+.5,"؟!",{a:T.I.R.head?"head":"top",c:cT,dy:.8},WIN.y);
    if(!win){pose(cT,ta+1.5,T.per?"angry":"idle");bub(T,ta+1.45,T.per?F.say("crowd.no"):"هممم…",1.4);X.t=ta+d;pose(hc,X.t,"stand");result(T,X.t,oi);X.t+=.7;F.shots[F.shots.length-1].t1=X.t;return true}

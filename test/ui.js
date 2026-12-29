@@ -558,7 +558,7 @@ const okv = (v, m) => ok(v === true, v === true ? m : m + "\n      got: " + Stri
     return (pub && noUnlock && noCard && got && first && hdr && toast && hidden) || JSON.stringify({ pub, noUnlock, noCard, got, first, hdr, toast, hidden, at: $("#achT").className + " " + $("#achT").textContent }); });
     ok(r === true, "the 'Made the Game' achievement: invisible and locked for players, unlocked at once with its own gold card and toast in developer mode, hidden again when developer mode is off" + (r === true ? "" : " " + r)); }
   { await go(base); await pg.evaluate(() => { Meta.reset(); localStorage.setItem("fz_dev", LK.H); localStorage.removeItem("fz_dvk"); }); await goRaw(base); await pg.waitForFunction(() => Meta.has("dev") && !!$("#dvsay"), null, { timeout: 5000 }).catch(() => {});
-    const r = await pg.evaluate(() => ({ got: Meta.has("dev"), one: !$("#dvsk") && !!$("#dvsay") }));
+    const r = await pg.evaluate(() => ({ got: Meta.has("dev"), one: !!$("#dvsay") && !document.querySelector("#tdv input[type=password], #dvsay input[type=password]") && document.querySelectorAll("input[type=password]").length <= 1 }));
     await pg.evaluate(() => { tabTo("dev"); $("#dvsm").value = "x"; $("#dvsgo").click(); }); await pg.waitForTimeout(150);
     const gate = await pg.evaluate(() => $("#dvgate").open); await pg.evaluate(() => { $("#dvgate").close(); localStorage.removeItem("fz_dev"); Meta.reset(); });
     ok(r.got && r.one && gate, "a returning developer gets «سوّي اللعبة» on load, and there is no second password: sending without a key opens the normal developer lock " + JSON.stringify({ r, gate })); }
