@@ -114,7 +114,7 @@ const icOf=p=>{const ic=String(p.icon||"");/* (a hat, a sword: no picture of it 
 function cine(T,plan,sc,opt){
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,16/9,.1,220),fx=MD3.FXSys(scene),own=[];
  const spec=opt.spec||(typeof SSPEC!=="undefined"?SSPEC.forScenario(sc):null)||{place:"desert",time:"day",weather:"clear",objects:[{k:"crate",st:"broken",x:0,z:0}],focus:0};
- const W=CW.build(scene,spec,sc,fx,{}),intro=!!opt.intro;
+ const intro=!!opt.intro,W=CW.build(scene,intro?spec:SSPEC.after(spec),sc,fx,{});
  /* ---- items: their pixel pictures as little voxel blocks ---- */
  const BOXG=new T.BoxGeometry(1,1,1),VMAT=MD3.std({color:0xffffff});own.push(BOXG,VMAT);
  const voxel=(id,size)=>{const L=sprList(id),im=new T.InstancedMesh(BOXG,VMAT,L.length),M=new T.Matrix4(),C=new T.Color(),q=new T.Quaternion();
@@ -541,6 +541,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
   unwob();
   for(const c of F.cues){const A=c.A,I=A.I,p=CF.posAt(c,t);I.g.position.set(p.x,p.y,p.z);if(A.sup||c.ride||c.tf)I.g.rotation.set(0,CF.yawAt(c,t),0);else I.g.rotation.y=CF.yawAt(c,t);
    if(c.shr){A.s0=A.s0||I.g.scale.x;I.g.scale.setScalar(A.s0*(1-.84*sm01((t-c.shr[0])/(c.shr[1]-c.shr[0]))))}                  // (up the beam it goes, smaller and smaller)
+   if(c.swell){A.s0=A.s0||I.g.scale.x;const u=sm01((t-c.swell[0])/(c.swell[1]-c.swell[0]));I.g.scale.set(A.s0*(.12+.88*u),A.s0,A.s0*(.12+.88*u))}
    if(c.bob)I.g.position.y+=Math.sin(t*1.9)*c.bob;                                        // (what hangs in the air is never quite still)
    if(c.hid){I.g.visible=!c.hid.some(h=>t>=h[0]&&t<h[1]);if(!I.g.visible)continue}   // (he is away: at home, at the shop…)
    if(!A.gear&&!c.pop){if(A.help||c.on){I.g.visible=!!c.on&&t>=c.on[0]&&t<=c.on[1];if(!I.g.visible)continue}}
@@ -584,7 +585,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
   if(EYES)EYES.frame(t);
   // (and nobody's arm is in his own head, scarf or thobe: touch3d.js)
   if(typeof TOUCH!=="undefined"){for(const c of PPS)if(c.A.I.g.visible)c.A.I.g.updateMatrixWorld(true);for(const c of PPS)if(c.A.I.g.visible)if(TOUCH.clear(c.A.I.R,PPS,c)>0&&REACH&&REACH.nudge)REACH.nudge(c,t)}
-  if(ROPE.length)ropesAt(t)}
+  if(PRP.length)propsAt(t);if(ROPE.length)ropesAt(t)}
  /* a thing turned over, blown up, shrunk… (c.tf), turned into another (c.skin) or cut in two (c.cut): done to the whole of it, last of all */
  const TQ1=new T.Quaternion(),TQ2=new T.Quaternion(),XA=new T.Vector3(1,0,0),ZA=new T.Vector3(0,0,1),TO=V();
  const SHP=F.cues.filter(c=>c.tf&&c.tf.length||c.skin||c.cut||c.wk);
@@ -609,6 +610,9 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
   const gy=g.rotation.y;VP.set(C.x-(cx*Math.cos(gy)+cz*Math.sin(gy)),C.y-hh-b.min.y*k,C.z-(cz*Math.cos(gy)-cx*Math.sin(gy)));
   const e=t<=h.t1?1:Math.max(0,1-(t-h.t1)/.16);if(e<=0||!R.aR||t<=h.t1&&!/^carry$/.test(R._ps||"carry"))return;
   const un=W2>.62*ps,/* (under it, by the edge that is nearest to him) */bk=Math.max(Math.min(.14,D2*.5),D2-.5*ps),q=HV[1],n=HV[2];for(const s of[-1,1]){if(un){q.copy(C);q.x+=cs*s*.4*ps-sn*bk;q.z+=-sn*s*.4*ps-cs*bk;q.y-=hh+.012;n.set(0,-1,0)}else{q.copy(C);q.x+=cs*s*(W2+.012);q.z+=-sn*s*(W2+.012);q.y-=Math.min(.12*ps,hh*.3);n.set(s*cs,0,-s*sn)}PPL.armTo(R,s,q,n,null,e)}}
+ // (what somebody has in his hand, or an animal in its mouth, while it happens: the remote, the shoe it steals)
+ const PRP=(F.props||[]).map(q=>{let m=null;try{m=ITEM3D.make(q.id)}catch(e){}if(!m)return null;const g=new T.Group();m.g.position.set(-(m.grip[0]||0),-(m.grip[1]||0),-(m.grip[2]||0));g.add(m.g);g.traverse(o=>{o.userData.nb=1});scene.add(g);return Object.assign({g},q)}).filter(Boolean);
+ function propsAt(t){for(const q of PRP){const I=q.c.A.I;q.g.visible=t>=q.t0&&t<q.t1&&I.g.visible;if(!q.g.visible)continue;I.g.updateMatrixWorld(true);handPos(q.c,"R",q.g.position);if(q.mouth)q.g.position.y=Math.max(.16,q.g.position.y-.02);q.g.rotation.set(q.aim?-.25:0,I.g.rotation.y+(q.mouth?0:0),0);if(q.aim)q.g.rotation.y=I.g.rotation.y}}
  const HLD=F.cues.filter(c=>c.held),GRB=F.cues.filter(c=>c.grab);
  /* a coat of paint that runs over the thing from one end to the other */
  const TIN=(F.tints||[]).map(q=>{const U={uTC:{value:new T.Color(q.col)},uTF:{value:-99},uTD:{value:new T.Vector3(1,0,0)}},g=q.A.I.g;g.traverse(o=>{if(!o.isMesh||o.userData.nt)return;const f=x=>{if(x.transparent&&x.opacity<.5||x.isShaderMaterial)return x;const y=x.clone(),b=x.onBeforeCompile,key=x.customProgramCacheKey&&x.customProgramCacheKey!==T.Material.prototype.customProgramCacheKey?x.customProgramCacheKey():"";y.userData=Object.assign({},x.userData,{keep:0});if(x.clippingPlanes)y.clippingPlanes=x.clippingPlanes;
@@ -794,7 +798,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
  ITM.forEach(x=>{if(x.M)x.it.keys.forEach(k=>{if(k.m!=="at"||!k.T||!(k.rs||k.pr)||k.T.per||k.t>1e8)return;try{actAt(k.t+(k.d||.24));if(k.T.I.model){k.T.I.model.updateWorldMatrix(true,false);k.mi=k.T.I.model.matrixWorld.clone().invert()}if(k.rs&&k.p)k.ry=topUnder(k.T,x,k,new T.Vector3(k.p[0],k.p[1],k.p[2]))}catch(e){console.warn("top: "+e.message)}})});
  // (where a rope is tied: that very point of the thing, as it stands when the knot is made)
  (F.ropes||[]).forEach(r=>[r.a,r.b].forEach(e=>{if(e.on==="head"){e.par=e.A.I.R.head;e.lo=new T.Vector3(e.lo[0],e.lo[1],e.lo[2]);return}if(!e.A||!e.w)return;try{actAt(e.tk+.02);const I=e.A.I,par=e.A.per?I.R.spine:I.model;par.updateWorldMatrix(true,false);e.lo=par.worldToLocal(new T.Vector3(e.w[0],e.w[1],e.w[2]));e.par=par}catch(q){console.warn("rope: "+q.message)}}));
- if(!intro&&typeof CRH!=="undefined")try{const r=CRH.make({T,W,F,items:ITM,base:q=>{actAt(q);scene.updateMatrixWorld()},hero:()=>hcA});r.prep();REACH=r;F.cues.forEach(CF.turnsOk)}catch(e){console.warn("reach: "+(e&&e.stack||e))}
+ if((!intro||F.works.length)&&typeof CRH!=="undefined")try{const r=CRH.make({T,W,F,items:ITM,base:q=>{actAt(q);scene.updateMatrixWorld()},hero:()=>hcA});r.prep();REACH=r;F.cues.forEach(CF.turnsOk)}catch(e){console.warn("reach: "+(e&&e.stack||e))}
  try{reframe()}catch(e){console.warn("reach: "+(e&&e.stack||e))}
  if(REACH&&hcue){const mid=w=>(w.t0+w.t1)/2;try{REACH.room(w=>{const r=camRaw(mid(w));return r&&r.E})}catch(e){console.warn("reach: "+(e&&e.stack||e))}
   const bow=()=>{try{CF.bow(F,W)}catch(e){console.warn("bow: "+(e&&e.stack||e))}};bow();

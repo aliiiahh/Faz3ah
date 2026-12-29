@@ -161,7 +161,7 @@ function build(scene,spec,sc,fx,opt){T=MD3.T;opt=opt||{};
  const W={env,ctx,A:[],all:[],spec,dark,ST,RES,scene,focus:null,hero:null};
  const fam=k=>SSPEC.FAMOF[k]||"misc";
  // every model's look and rhythm (skin, wool, shreds, its animation phase) seeded by the scene itself: the same on every build and device
- let h0=2166136261;for(const ch of SCT+"|"+(spec.objects||[]).map(o=>o.k).join(",")){h0^=ch.charCodeAt(0);h0=Math.imul(h0,16777619)>>>0}
+ let h0=2166136261;for(const ch of SCT+"|"+(spec.objects||[]).filter(o=>o.v!=="thief").map(o=>o.k).join(",")){h0^=ch.charCodeAt(0);h0=Math.imul(h0,16777619)>>>0}
  (spec.objects||[]).forEach((o,i)=>{let I;/* (whoever drives stands up out of the open roof) */const dr=fam(o.k)==="vehicle"&&(spec.objects||[]).find(q=>q.v==="seat"&&q.on!=null&&+q.on===i&&q.at);try{I=MD3.inst(Object.assign({},o,dr?{sun:dr.at[0]}:{},{fx:o.fx,seed:(h0+i*7919)%1000003+1}),ctx)}catch(e){return}
   const F=fam(o.k),A={i,o,I,k:o.k,fam:F,per:F==="person",ani:F==="animal",x:ST.ox+(+o.x||0)*ST.kx,z:ST.oz+(+o.z||0)*ST.kz,y:0,yaw:0,w:F==="vehicle"?9:F==="person"?1:F==="animal"?1.3:1.6,riders:[],sup:null,st0:o.st,core:i===(spec.focus|0)};if(o.up!=null)A.up=A.y=+o.up;else if(I.R&&I.R.up)A.up=A.y=I.R.up*I.g.scale.y;if(A.up){I.up=A.up;I.g.position.y=A.y}
   I.g.scale.setScalar(Math.max(.35,Math.min(2.4,+o.s||1)));scene.add(I.g);W.A.push(A);W.all.push(A)});
@@ -210,11 +210,14 @@ function build(scene,spec,sc,fx,opt){T=MD3.T;opt=opt||{};
  W.A.forEach(A=>{if(!A.sup||A.per||A.at||SEAT.test(A.sup.k)||A.sup.per||A.wx==null)return;const f=A.sup.fp,g=A.fp,k=/^round_table$|^tray$/.test(A.sup.k)?.7:.94,lx=Math.max(0,(f.x1-f.x0)/2*k-(g.x1-g.x0)/2),lz=Math.max(0,(f.z1-f.z0)/2*k-(g.z1-g.z0)/2);A.dx=Math.max(-lx,Math.min(lx,A.wx));A.dz=Math.max(-lz,Math.min(lz,A.wz))});
  // a person can never be smaller than a person-sized cylinder; nobody is thinner than a hand
  const fat=b=>{if(!b)return;if(b.x1-b.x0<.3){const c=(b.x0+b.x1)/2;b.x0=c-.15;b.x1=c+.15}if(b.z1-b.z0<.3){const c=(b.z0+b.z1)/2;b.z0=c-.15;b.z1=c+.15}};W.A.forEach(A=>{fat(A.fp);A.sl.forEach(fat)});
+ // (a thief of the first film (cine3d-cause.js) has no place here: the others stand as they would without him, and he waits out of the picture)
+ const TH=W.A.filter(A=>A.o.v==="thief");W.A=W.A.filter(A=>!TH.includes(A));
  // (somebody asleep in front of a tent: if his lying across leaves no room for something, he lies straighter, then feet to us)
  {const all=W.A.slice(),was=all.map(A=>[A.x,A.z,A.yaw,A.riders.slice()]),lie=all.some(A=>A.per&&!A.sup&&LYING.test(A.st0));let best=null;
   for(const q of lie?[.26,0,1.32]:[null]){W.lie=q;W.A=all.slice();all.forEach((A,i)=>{[A.x,A.z,A.yaw]=was[i];A.riders=was[i][3].slice();A.out=0;A.I.g.visible=true;if(q!=null&&A.per&&!A.sup&&LYING.test(A.st0)&&!+A.o.rot)A.yaw=W.faceYaw(A,A.x,A.z)});
    solve(W);if(!best||W.lost.length<best.n)best={n:W.lost.length,q,A:W.A,lost:W.lost,at:all.map(A=>[A.x,A.z,A.yaw,A.riders,A.out])};if(!best.n)break}
   if(W.lie!==best.q||W.A!==best.A){W.lie=best.q;W.A=best.A;W.lost=best.lost;all.forEach((A,i)=>{[A.x,A.z,A.yaw,A.riders,A.out]=best.at[i];A.I.g.visible=!A.out})}}
+ TH.forEach(A=>{A.ghost=1;A.x=16;A.z=7;W.A.push(A)});
  W.hang=[];try{W.hang=hangOf(W)}catch(e){}
  try{W.front=frontOf(W)}catch(e){console.warn("front: "+e.message)}
  // (whoever would stand with an arm in the wall's pipes or counters takes a small step out)

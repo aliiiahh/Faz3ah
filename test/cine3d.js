@@ -44,8 +44,11 @@ async function watch(part) {
     if (o && o.cam) { const c = camera(v); if (c) out.push(c); }
     if (out.length) bad.push(name + out.slice(0, 3).join("; ")); v.dispose(); };
 
+  // (whoever was only in the first film, the cat that took the shoe: in that film the others stand as they would without it, and it is not in the film of the fix)
+  const thief = (t, v) => { const sp = SSPEC.forScenario({ t, s: "" }); if (!sp.objects.some(o => o.v === "thief")) return ""; const w = film(t, null, { intro: 1, spec: SSPEC.after(sp) }), x = film(t, { outcome: "saved", props: [], text: "شي" }); if (!w || !x) return "";
+    const e = w.W.A.some((A, i) => { const B = v.W.A[i]; return A.k !== B.k || Math.hypot(A.x - B.x, A.z - B.z) > .02; }) ? "the thief moves the others" : x.W.A.some(A => A.ghost) ? "the thief is still there in the film of the fix" : ""; w.dispose(); x.dispose(); return e; };
   if (part === "intro") for (const t of titles) {
-    const v = film(t, null, { intro: 1 }); if (!v) continue; const a = v.audit(.25, real); if (v.W.lost && v.W.lost.length) a.push("left out: " + v.W.lost.join(",")); if (a.length) bad.push("the intro of «" + t + "»: " + a.slice(0, 3).join("; ")); v.dispose(); }
+    const v = film(t, null, { intro: 1 }); if (!v) continue; const a = v.audit(.25, real); if (v.W.lost && v.W.lost.length) a.push("left out: " + v.W.lost.join(",")); if (v.film.skip && v.film.skip.length) a.push("no room for its cause: " + v.film.skip.join(", ")); { const e = thief(t, v); if (e) a.push(e); } if (a.length) bad.push("the intro of «" + t + "»: " + a.slice(0, 3).join("; ")); v.dispose(); }
 
   if (part === "fix") {
     // the plan of the bug report, word for word

@@ -62,6 +62,8 @@ function lost(ops,c){const W=c.W;ops=gifts(ops);
   const cm=ops.find(o=>o.k==="come"&&o.cs&&o.cs.length===1&&o.cs[0]===x);if(cm&&ops.indexOf(cm)<ops.indexOf(p)){p.by="hero";p.to={c:x};continue}ops=ops.filter(o=>o!==cm&&!(o.auto&&o.by&&o.by.c===x));ops.splice(ops.indexOf(p),0,{k:"come",it:null,tgt:null,cs:[x],cap:p.cap,w:p.w-.1});if(p.k==="take"||p.k==="lift")p.k="hold";p.by="hero";p.to={c:x};p.tgt=null}
  // («ناديت الشرطة تمسك الحرامي»: whoever is worked on comes before the one who works on him has begun)
  ops.slice().forEach(p=>{if(!p.by||!p.to||!p.to.c)return;const cm=ops.find(o=>o.k==="come"&&o.cs&&o.cs.length===1&&o.cs[0]===p.to.c);if(cm&&ops.indexOf(cm)>ops.indexOf(p)){ops.splice(ops.indexOf(cm),1);ops.splice(ops.indexOf(p),0,cm);ops=ops.filter(o=>!(o.auto&&o.by&&o.by.c===p.to.c))}});
+ // («الحرامي» is the one they saw in the first film: the cat)
+ const cul=W.spec&&W.spec.culprit;if(cul)ops.forEach(o=>{if(o.cs)o.cs=o.cs.map(x=>x==="thief"?cul:x);if(o.by&&o.by.c==="thief")o.by=Object.assign({},o.by,{c:cul});if(o.to&&o.to.c==="thief")o.to=Object.assign({},o.to,{c:cul})});
  const mine=o=>!o.by||o.by==="hero";let named=0,got=0,thief=null,gb=null;const out=[],same=(o,b)=>!!b&&(o.by&&!Array.isArray(o.by)&&typeof o.by==="object"?b.c!=null&&o.by.c===b.c||b.i!=null&&o.by.i===b.i:o.a&&o.a===b||o.who&&o.who===b),isZ=o=>o.a===Z||o.tgt===Z||o.to&&o.to.i!=null&&W.A[o.to.i]===Z;
  ops.forEach((o,i)=>{const s=nrm(o.cap),w=s.split(/[^a-z\u0621-\u064a]+/).filter(Boolean),g=w.findIndex(x=>GOTW.test(x)),no=g>0&&/^(?:ما|مو|لم|لن|not|never|didnt)$/.test(w[g-1]);
   // (he asks who took it, or where it is: that is said, nobody does it)
@@ -89,7 +91,7 @@ function lost(ops,c){const W=c.W;ops=gifts(ops);
   if(sh)named=1;out.push(o);if(o.back&&thief&&!got&&c.win&&!ops.slice(i+1).some(p=>GOTW.test(nrm(p.cap).split(/[^a-z\u0621-\u064a]+/).filter(Boolean)[0]||""))){got=1;out.push({k:"fetch",rig:"found",a:Z,b:null,tgt:Z,it:oneShoe(1),from:thief,cap:o.cap,w:o.w+.1})}
   // (he looked for it, and all went well: then he has found it)
   if(!o.by&&(o.k==="seek"||SEEKW.test(s)&&/^(look|check|use|trip|search)$/.test(o.k))&&(sh||o.tgt===Z||/عليه|عليها|for it/.test(s))&&!ops.slice(i+1).some(p=>!p.by&&GOTW.test(nrm(p.cap).split(/[^a-z\u0621-\u064a]+/).filter(Boolean)[0]||""))&&c.win&&i===ops.length-1){got=1;out.push({k:"fetch",it:oneShoe(1),tgt:null,dest:"",cap:o.cap,w:o.w+.1},{k:"fetch",rig:"found",a:Z,b:null,tgt:Z,it:oneShoe(1),cap:o.cap,w:o.w+.2})}
- });if(!got&&!thief&&c.win){const cm=out.filter(p=>p.k==="come"&&p.cs&&p.cs[0]==="thief").pop();if(cm){const l=out[out.length-1];out.push({k:"fetch",rig:"thief",by:{c:"thief"},pumps:1,a:Z,b:null,tgt:Z,it:oneShoe(1),cap:l.cap,w:l.w+.2,alone:1})}}
+ });if(!got&&!thief&&c.win){const cm=out.filter(p=>p.k==="come"&&p.cs&&(p.cs[0]==="thief"||cul&&p.cs[0]===cul&&/(?:^|\s)(?:ال|لل)?(?:حرامي|لص|سارق)|thief|burglar/.test(nrm(p.cap)))).pop();if(cm){const l=out[out.length-1];out.push({k:"fetch",rig:"thief",by:{c:cm.cs[0]},pumps:1,a:Z,b:null,tgt:Z,it:oneShoe(1),cap:l.cap,w:l.w+.2,alone:1})}}
  return out}
 /* ============ one item, one use ============ */
 const wornAt=id=>{try{return typeof ITEM3D!=="undefined"&&ITEM3D.wear&&ITEM3D.wear(id)||"head"}catch(e){return"head"}};

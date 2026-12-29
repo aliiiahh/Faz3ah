@@ -144,7 +144,8 @@ function FXSys(scene){const ico=n=>{const q=new T.IcosahedronGeometry(1,n),a=q.a
   paper:(o,t,x,y,z,s,i)=>{for(let k=0;k<12;k++){const u=(t*.3+rnd(k+i))%1;put("g",x+(rnd(k*3+i)-.5)*2*s+u*1.5*s*(o.wind||0),y+Math.sin(u*Math.PI)*2*s+.2,z+(rnd(k*5)-.5)*1.5*s,.2*s,0xf7f7f2,t*2+k,t*3+k,1.4,.05,1)}},
   heat:(o,t,x,y,z,s,i)=>{for(let k=0;k<8;k++){const u=(t*.6+k/8)%1;put("g",x+(rnd(k+i)-.5)*1*s+Math.sin(t*5+k)*.1,y+u*1.5*s,z,.05*s*(1-u),0xff6a2a,0,0,1,3,1)}},
   jet:(o,t,x,y,z,s,i)=>{const d=o.dir||1;for(let k=0;k<24;k++){const u=(t*1.6+k/24)%1;put("w",x+d*u*2.2*s,y+(u*1.2-u*u*2)*s+.0,z+(rnd(k+i)-.5)*.2,.07*s,o.col||0x6fc3ff)}},
-  smell:(o,t,x,y,z,s,i)=>{for(let k=0;k<11;k++){const u=(t*.35+k/11)%1;put("c",x+Math.sin(u*8+k)*.32*s,y+u*1.9*s,z+(rnd(k+i)-.5)*.5,s*(.05+u*.13)*Math.pow(1-u,.7),k%2?0x8fc93a:0xb5dc5a,k,u)}},
+  // a stink: green wavy lines that rise from it, thick in the middle, thin at both ends (o.w: how wide they stand, o.n: how many)
+  smell:(o,t,x,y,z,s,i)=>{const n=o.n||5,w=(o.w||1.1)*s,Hm=o.h||1.15;for(let k=0;k<n;k++){const u=(t*.24+k/n+rnd(k+i)*.1)%1,H=(.6+rnd(k*3+i)*.4)*Hm*s,bx=x+((k+.5)/n-.5)*w,bz=z+(rnd(k*7+i)-.5)*.3*s,y0=y+u*.55*Hm*s,f=Math.sin(u*Math.PI);if(f<.06)continue;const N2=34;for(let j=0;j<N2;j++){const v=j/(N2-1),q=Math.sin(v*Math.PI)*f;put("w",bx+Math.sin(v*8.5-t*3.2+k*1.7)*.1*s*(1+u*.4),y0+v*H,bz,.03*s*(.3+.75*q),k%2?0x3fae1e:0x6cd02a,0,0,1,1.5,.7)}}},
   bark:(o,t,x,y,z,s,i)=>{for(let k=0;k<3;k++){const u=(t*1.5+k/3)%1;for(let j=0;j<6;j++){const a=-.6+j*.24;put("g",x+Math.cos(a)*u*1.2,y+Math.sin(a)*u*1.2,z,.05*(1-u),0xffffff)}}},
   ring:(o,t,x,y,z,s,i)=>{for(let k=0;k<2;k++){const u=(t*1.2+k/2)%1;for(let j=0;j<10;j++){const a=j/10*6.28;put("g",x+Math.cos(a)*u*1*s,y+Math.sin(a)*u*1*s,z,.05*s*(1-u),0xffe14d)}}},
   // rain: long slanting drops, and where each one lands a little crown of water jumps up
@@ -283,7 +284,7 @@ function setState(I,st){clearLayer(I);const R=I.R,m=I.model,h=I.h,w=I.w,bs=I.bs|
   ofx(I);return}
  const anim={};I.anim=anim;
  // (a look of its own for this state, kinds3d-ways.js: a broken plate is in pieces)
- if(R.own&&R.own[st]){R.own[st](1);if(/^(broken|fallen)$/.test(st)){em(I,"dust",[0,0,0],{col:0xcfc4b0,s:.5});if(I.elec){em(I,"sparks",[0,h*.6,.3],{s:.8});em(I,"smoke",[0,h*.8,0],{s:.35})}}if(st==="melted")em(I,"steam",[0,h*.4,0],{s:.6});if(st==="jammed"){anim.shake=.3;em(I,"smoke",[0,h,0],{s:.4})}if(st==="ringing"){anim.shake=.3;em(I,"ring",[0,h+.4,0],{s:1})}if(st==="off"&&R.power)R.power(0)}
+ if(R.own&&R.own[st]){R.own[st](1);if(/^(broken|fallen)$/.test(st)){em(I,"dust",[0,0,0],{col:0xcfc4b0,s:.5});if(I.elec){em(I,"sparks",[0,h*.6,.3],{s:.8});em(I,"smoke",[0,h*.8,0],{s:.35})}}if(st==="melted")em(I,"steam",[0,h*.4,0],{s:.6});if(st==="jammed"){anim.shake=.3;em(I,"smoke",[0,h,0],{s:.4})}if(st==="dirty")em(I,"smell",[0,h*.22,I.wz*.5+.1],{s:1.1,w:1.35,n:4,h:1.05});if(st==="ringing"){anim.shake=.3;em(I,"ring",[0,h+.4,0],{s:1})}if(st==="off"&&R.power)R.power(0)}
  else switch(st){
   case"stuck":if(!isV(I)&&!I.ctx.soft){anim.shake=.35;qmark(I,0xff4b5c);m.rotation.z=.03;break}{const sink=isV(I)?.3:.28;m.position.y=-h*sink;m.rotation.z=isV(I)?.07:.05;m.rotation.x=isV(I)?-.03:0;mound(I,I.ctx.sand||0xd2b07a,Math.max(I.wx,1.2)*.6,h*.2);if(isV(I))[-1,1].forEach(s=>mound(I,I.ctx.sand||0xd2b07a,1.1,.5).position.set(s*I.wx*.31,0,I.wz*.5));if(isV(I))em(I,"dust",[-I.wx*.3,0,.4],{col:I.ctx.sand});anim.spin=isV(I)?14:0;anim.rock=.02;break}
   // (R.air: how much air is back in it, 0 flat … 1 full: cine3d-tools.js pumps it)
@@ -293,6 +294,7 @@ function setState(I,st){clearLayer(I);const R=I.R,m=I.model,h=I.h,w=I.w,bs=I.bs|
   case"broken":{m.rotation.z=I.up?.22:.14;m.rotation.x=.07;/* bits of it all round, a splinter here and a chip there (on the floor, if it hangs on a wall) */const k=Math.max(.45,Math.min(1.25,w*.5)),fl=-(I.up||0)/(I.g.scale.y||1)+.05;
    for(let i=0;i<13;i++){const a=i*2.4+1,q=.5+.42*Math.sqrt((i+1)/13),big=i%3===0,c=add(I.layer,big?GEO.cyl(.13*k,.13*k,.05*k,3):GEO.box((.1+rnd(i)*.12)*k,.035*k,(.05+rnd(i+1)*.05)*k),i%4===1?shade(R.c||0x8a8f98,-.2):R.c||0x8a8f98,R.cv||"",[Math.cos(a)*q*(w*.5+.35),fl+rnd(i)*.02,Math.sin(a)*q*(I.wz*.5+.45)+.12],[big?.2:rnd(i)*.3,rnd(i*2)*6,0]);c.castShadow=big}if(I.elec){em(I,"sparks",[0,h*.6,.3],{s:.8});em(I,"smoke",[0,h*.8,0],{s:.35})}break}
   case"burning":{const L=new T.PointLight(0xffa83e,1.9,9,1.6);L.position.set(0,h*.8+.6,.5);I.layer.add(L);anim.flick=L;/* (a flame as wide as what burns: a small thing keeps its shape under it; and the smoke comes out of the flame, not from the air above) */
+   if(I.k==="ac"&&I.up){/* (on the wall: the fire comes out of its mouth, where it is seen) */[-.95,0,.95].forEach((x,i)=>em(I,"fire",[x,-.12+(i%2)*.1,.62],{s:.62+(i%2)*.16}));em(I,"smoke",[0,h*.8,.5],{s:.8});L.position.set(0,.1,1.2);break}
    const fs=Math.max(Math.min(.9,.34+w*.24),Math.min(2.2,w*.45)),fy=w<1.6?h*.93:h*.75;em(I,"fire",[0,fy,0],{s:fs});em(I,"smoke",[0,fy+fs*1.15,0],{s:Math.max(Math.min(.8,.35+w*.25),Math.min(1.8,w*.35))});break}
   case"smoking":em(I,"smoke",[0,h*.9,0],{s:Math.max(.7,Math.min(1.6,w*.35))});anim.rock=.015;break;
   case"leaking":{if(I.under){// (it hangs up there: it drips on whatever is below, I.under: how far down that is, how far out, where the floor is)
@@ -310,7 +312,7 @@ function setState(I,st){clearLayer(I);const R=I.R,m=I.model,h=I.h,w=I.w,bs=I.bs|
   case"spinning":if(!/^(saw|fan|escalator|compass|traffic_light|clock)$/.test(I.k))anim.spinY=1;/* (those turn in their own way: the blade, not the bench) */break;
   case"moving":anim.move=1;anim.spin=10;break;
   case"open":if(R.open)R.open(1);else m.rotation.x=-.25;break;
-  case"dirty":for(let i=0;i<8;i++){const sp=add(I.layer,GEO.sph(.18+rnd(i)*.18,10,6),0x5a3a1e,"",[(rnd(i*3)-.5)*I.wx,h*(.2+rnd(i*5)*.7),I.wz/2+.02],null,[1,1,.25]);sp.castShadow=false}em(I,"smell",[0,h,0]);break;
+  case"dirty":for(let i=0;i<8;i++){const sp=add(I.layer,GEO.sph(Math.min(.18+rnd(i)*.18,(.09+rnd(i)*.07)*Math.max(I.wx,.8)),10,6),i%2?0x5f9a3e:0x7a8a3e,"",[(rnd(i*3)-.5)*I.wx,h*(.2+rnd(i*5)*.7),I.wz/2+.02],null,[1,1,.25]);sp.castShadow=false}em(I,"smell",[0,h,0]);break;
   case"torn":m.rotation.z=.05;add(I.layer,GEO.shape([[-.4,0],[.1,.5],[.4,-.1],[-.1,-.4]],.04),0x2a1a12,"",[0,h*.6,I.wz/2+.03]);em(I,"foam",[0,h*.6,I.wz/2+.1],{s:.6});break;
   case"ringing":anim.shake=.4;em(I,"ring",[0,h+.4,0],{s:1});break;
   case"empty":if(R.bare&&R.open)R.open(1);if(!R.nq)qmark(I,0xffd23a);break;

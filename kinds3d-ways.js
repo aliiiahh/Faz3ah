@@ -18,7 +18,26 @@ const splat=(B,c,rx,rz,seed,v,y)=>{const P=[],P2=[];for(let i=0;i<34;i++){const 
  y=y||0;B.pr(P,.03,.012,c,[0,y+.016,0],[-PI/2,0,0],v||"s");B.pr(P2,.03,.012,shade(c,.1),[.02,y+.03,.02],[-PI/2,0,0],v||"s");for(let i=0;i<9;i++){const a=i*2.4+seed,r=1.16+rnd(i+seed)*.34,q=.035+rnd(i*3+seed)*.06;B.sp(q,c,[cos(a)*r*rx,y+.02,sin(a)*r*rz],[1,.35,1],v||"s")}};
 /* shards round a middle: f(x, z, turn, i) */
 const strew=(n,r0,r1,seed,f)=>{for(let i=0;i<n;i++){const a=i*2.4+seed,r=r0+(r1-r0)*Math.sqrt((i+.5)/n);f(cos(a)*r,sin(a)*r*.8,rnd(i+seed)*6,i)}};
+/* mould on something round: a pale furry patch with a green heart, on the side that faces us (r: how big it is, k: which way round) */
+const mould=(B,x,y,z,r,k,n)=>{for(let j=0;j<(n||3);j++){const a=k+j*2.1,q=.9,px=x+cos(a)*r*.55,py=y+sin(a)*r*.5,pz=z+r*q*(.72-.1*j);B.sp(r*(.5-.07*j),0xeef4e4,[px,py,pz],[1,1,.45],"");B.sp(r*(.27-.05*j),[0x4fa83a,0x2f8a52,0x7ab83c][j%3],[px,py,pz+r*.19],[1,1,.5],"");for(let i=0;i<7;i++){const b=i*.9+j,u=r*(.36-.06*j);B.sp(r*.055,i%2?0xf4f8ec:0x9ccf6a,[px+cos(b)*u,py+sin(b)*u,pz+r*.12],null,"")}}};
 /* ================= what happened to it ================= */
+W("food","dirty",(g)=>{part(g,"mould",B=>{ring(9,(a,i)=>{const r=i%2?.34:.16,x=cos(a)*r,z=sin(a)*r,q=.13+rnd(i)*.06;B.sp(q,0xe4efd8,[x,.42-r*.45,z],[1,.6,1],"");B.sp(q*.66,[0x5fae4a,0x3f8f52,0x86b83c][i%3],[x,.42-r*.45+q*.35,z],[1,.6,1],"")})})},{keep:1});
+/* the fridge that does not cool: what is on its shelves has gone off. Furry green patches on the fruit, a watermelon that sagged, black bananas, milk that blew up its carton, and flies */
+{const base=MD3.KB.fridge;MD3.def("fridge",(h,o)=>{const R=base(h,o||{});let G=null,fl=null;(R.own=R.own||{}).dirty=on=>{if(on&&!G){G=grp(R.g);fl=[];part(G,"rotten",B=>{
+   // the lower shelf: the watermelon, collapsed and split, in its own juice; a pot with a furry lid of its own
+   B.sp(.29,(x,y,z)=>sin(Math.atan2(z-.08,x+.32)*9)>.1?0x2f8a3a:0x8fc04a,[-.32,1.2,.1],[1.06,.8,1],"s");B.sp(.17,0xe04a4a,[-.24,1.2,.31],[1,.8,.35],"s");splat(B,0x7a3a30,.42,.2,2.2,"s",.985);mould(B,-.4,1.27,.14,.26,.6,2);
+   B.cy(.2,.18,.26,0xb3464b,[.36,1.13,.12],null,"s",14);for(let i=0;i<9;i++){const a=i*.7;B.sp(.085+rnd(i)*.03,i%3?0x7fae52:0xdfe9cf,[.36+cos(a)*.11,1.29+rnd(i+3)*.05,.12+sin(a)*.11],null,"")}
+   // the upper shelf: oranges and apples, half eaten by it; bananas gone black; the milk swollen
+   [[-.47,.165,0xf08a24],[-.11,.155,0xd8392c],[-.3,.14,0xf2a02c]].forEach(([x,r,c],i)=>{const y=i>1?1.97:1.7+r*.92,z=i>1?.16:.2;B.sp(r,c,[x,y,z],[1,.92,1],"s");if(i<2)B.cp(.012,.07,0x5a3a1a,[x,y+r*.95,z],null,"s");mould(B,x,y,z,r*1.08,1.2+i*1.7,2)});
+   [0,1,2].forEach(i=>B.tu([[.0+i*.03,1.76,.36],[.1+i*.04,1.73+.02*i,.42],[.22+i*.03,1.79+.02*i,.36]],.045,i===1?0x6a4a1a:0xc9a02c,null,null,"s",10,7));mould(B,.13,1.76,.34,.1,.4,2);
+   B.rb(.32,.42,.32,.08,0xdfe6e0,[.36,1.93,.06],[0,.1,.06],"s");B.rb(.2,.14,.02,.01,0x3a78c8,[.36,1.95,.235],[0,.1,.06],"s");B.sp(.12,0xe8e6b8,[.4,2.16,.08],[1.2,.6,1],"s");mould(B,.5,1.8,.1,.13,2.2,2);
+   // what ran down over the edge of the shelves
+   [[-.44,1.68,.2],[-.1,1.68,.13],[.3,1.68,.24],[-.2,.96,.26],[.1,.96,.14]].forEach(([x,y,l],i)=>{B.cp(.022,l,[0x6f8f3a,0x7a4a2a][i%2],[x,y-l/2,.41],null,"s");B.sp(.034,[0x6f8f3a,0x7a4a2a][i%2],[x,y-l,.41],null,"s")});
+   // the crisper: a lettuce that is soup now
+   for(let i=0;i<7;i++)B.sp(.11+rnd(i)*.05,[0x7f9a34,0xa8b848,0x5f7f34][i%3],[-.5+i*.17,.6+rnd(i+2)*.05,.2],[1.1,.6,1],"s");mould(B,.1,.62,.26,.2,1,3)});
+  for(let i=0;i<5;i++){const f=part(G,"fly"+i,B=>{B.sp(.035,0x1a1c24,null,[1,1,1.5],"");two(s=>B.sp(.03,0xdfefff,[s*.035,.03,0],[1,.25,1.4],"s"))});fl.push(f)}}
+  if(G)G.visible=on;if(R.fresh)R.fresh.visible=!on;if(R.open)R.open(on?1:0)};
+ const t0=R.tick;R.tick=(t,st,a)=>{if(t0)t0(t,st,a);const bad=st==="dirty";if(G&&G.visible!==bad){G.visible=bad;R.fresh.visible=!bad}if(bad&&fl)fl.forEach((f,i)=>{const u=t*(2.1+i*.3)+i*1.9;f.position.set(sin(u)*.55,1.5+sin(u*1.7+i)*.62,.62+cos(u*1.3)*.24);f.rotation.y=u*2})};return R})}
 /* the cake: the bottom tier squashed, the others tipped off it, cream everywhere */
 W("cake","fallen",(g,o)=>{const c=hex(o.c||0xf47fae),dk=shade(c,-.16),wh=0xfff6ee,sp=0x9a5a34;part(g,"mess",B=>{splat(B,wh,1.62,1.05,1.3,"");splat(B,c,1.16,.74,4.1,"",.03);
   B.cy(1.02,1.08,.07,GOLD,[-1.16,.62,-.42],[.25,0,1.12],"s",30);

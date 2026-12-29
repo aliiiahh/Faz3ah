@@ -222,6 +222,8 @@ const RULES=[[/مصعد|المصعد/,"office","elevator@stuck 0,-1; man@panic 2
  [/عروس|عريس|فرح|حفلة|كيكة|ميكروفون/,"party","round_table 0,-.5; cake@fallen 0,1; guest@film -3,1",""],[/مكتب|اجتماع|طابعة|مدير|موظف|إيميل|ملف|الجهاز/,"office","desk 0,-.6; printer@jammed 0,-.6 on=0; boss@angry -2.8,1",""],
  [/ورشة|مثقاب|مسمار|مطرقة|صبغ|سلم/,"workshop","ladder@shaking 0,-.5; worker@panic 0,.8",""],[/مول|كاشير|عربة|المحل|طابور|سوق/,"mall","cart@fallen 0,.3; egg@broken 1.4,1; guest@shocked -2.6,1",""],
  [/قدر|رز|طبخ|زيت|فرن|الغاز|ثلاجة|مطبخ/,"kitchen","stove 0,-1; pot@smoking 0,-1 on=0 fx=smoke; chef@panic -2.8,1",""]];
+/* the film of the fix starts from what the players were left with: a thief (v=thief) was in the first film only, and is off with it */
+function after(spec){if(!spec||!spec.objects||!spec.objects.some(o=>o.v==="thief"))return spec;const n=spec.objects.findIndex(o=>o.v==="thief");return Object.assign({},spec,{culprit:spec.objects[n].k,objects:spec.objects.filter((o,i)=>i<n||o.v!=="thief")})}
 let BANK=null;function bank(){if(BANK)return BANK;BANK={};const src=typeof SCENES3D!=="undefined"?SCENES3D:(typeof globalThis!=="undefined"&&globalThis.SCENES3D)||null;if(src)for(const t in src){const r=parseLine(src[t]);if(r)BANK[t]=r.spec}return BANK}
 const NIGHT_RE=/النجوم|الليل|ليل |العتمة|ظلام|الظلام/;
 /* The verified scene for a scenario (bank by title -> rules -> generic), with the situation's bystanders added. Never null. */
@@ -237,7 +239,7 @@ function forScenario(sc){sc=sc||{};const env=Number.isInteger(sc.env)&&sc.env>=0
 const r2=v=>Math.round(v*100)/100;
 const pack=sp=>sp?JSON.stringify({p:sp.place,d:sp.side||undefined,t:sp.time,w:sp.weather,f:sp.focus,s:sp.src,b:sp.beats||undefined,c:sp.core&&sp.core.length?sp.core:undefined,o:sp.objects.map(o=>{const a=[o.k,o.st,r2(o.x),r2(o.z)],e={};if(o.rot)e.r=Math.round(o.rot);if(o.s!==1)e.s=r2(o.s);if(o.c)e.c=o.c;if(o.on!=null)e.on=o.on;if(o.to!=null)e.to=o.to;if(o.fx)e.fx=o.fx;if(o.n)e.n=o.n;if(o.parts)e.parts=o.parts;if(o.by)e.by=1;["v","up","at","stain","link"].forEach(q=>{if(o[q]!=null)e[q]=o[q]});if(Object.keys(e).length)a.push(e);return a})}):"";
 function unpack(s){try{const j=typeof s==="string"?JSON.parse(s):s;if(!j||!Array.isArray(j.o))return null;const r=repair({place:j.p,side:j.d,time:j.t,weather:j.w,focus:j.f,beats:j.b,objects:j.o.map(a=>Object.assign({k:a[0],st:a[1],x:a[2],z:a[3]},a[4]||{}))},{});if(!r)return null;r.spec.src=j.s||"ai";if(Array.isArray(j.c))r.spec.core=j.c.filter(x=>typeof x==="string"&&x.length<80).slice(0,6);return r.spec}catch(e){return null}}
-return{SIDES,sideFor,sense,AL,FAM,FAMOF,KINDS,LIKE,pick,STS,FX,PLACES,TIMES,WEATHER,ENV_PLACE,kindOf,stateOf,repair,covers,parseLine,bystanders,forScenario,bank,pack,unpack,
+return{SIDES,sideFor,sense,AL,FAM,FAMOF,KINDS,LIKE,pick,STS,FX,PLACES,TIMES,WEATHER,ENV_PLACE,kindOf,stateOf,repair,covers,parseLine,bystanders,forScenario,after,bank,pack,unpack,
  /* the vocabulary exactly as the Worker prompt lists it (a test compares them) */
  vocab:()=>({kinds:KINDS.join(" "),obj:ST.obj,person:ST.person,animal:ST.animal,fx:FX.join(" "),places:PLACES.join(" ")})}})();
 if(typeof module!=="undefined")module.exports=SSPEC;
