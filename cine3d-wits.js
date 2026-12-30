@@ -112,11 +112,26 @@ function right(L,c){const {W,f,win}=c,H=W.hero&&W.hero.A,me=o=>!o.by||o.by==="he
   if(o.auto&&o.by&&/^(firefighter|firetruck)$/.test(o.by.c||o.by)&&/^(spray|extinguish)$/.test(o.k)&&!W.A.some(A=>/* (their own camp fire is no blaze) */(A===f||!/^(fire_pit|candle|lantern|stove|shisha|grill)$/.test(A.k))&&(/^(burning|fire|smoke|smoking|hot|melted|boiling|overheated)$/.test(A.st0)||A.st0==="exploded"&&A.fam!=="vehicle")||/^(fireworks|volcano)$/.test(A.k)||/fire|smoke|heat|steam/.test(String(A.o&&A.o.fx||"")))&&!/نار|حريق|يحترق|احترق|دخان|حر |ولع|fire|smoke|burn/.test(nrm(cap(o))+" "+(f.text||""))){o.cold=1;o.k=/^(elevator|door|safe|cage|window|fridge|house)$/.test(f.k)?"open":f.per||f.ani?"calm":"repair"}});
  return L}
 
+/* ---------- bought, ordered ----------
+   «شريت حلا من المحل» with a riyal, «طلبت قهوة» with a phone: the money is paid, the phone is rung with, and what he brings back is the thing he named. */
+const NOTIT=/^(?:من|علي|في|ل|الي|عن|مع|لي|لنا|له|لها|لهم|توصيل|بس|واحد|واحده|ثاني|ثانيه|جديد|جديده|اونلاين|بالجوال|بالتلفون|بالتطبيق|بالريال|بالفلوس|كاش|سريع|بسرعه|بعد|the|a|an|some|new|me)$/;
+function shop(L,c){const {W}=c;return L.flatMap(o=>{const k=o.it?keyOf(o.it):"";if(o.by&&o.by!=="hero"||o.k!=="fetch"||!/^(coin|phone|nokia|phonelight)$/.test(k))return[o];
+  const w=nrm(o.cap||"").split(/\s+/).filter(Boolean),raw=String(o.cap||"").trim().split(/\s+/);let i=w.findIndex(x=>/^[وف]?[انت]?(?:شتري|شري|طلب|جيب|اشتري|شريت|جبت|وصي|حجز|ستلف|استلف)/.test(x));i++;while(i<w.length&&(NOTIT.test(w[i])||/^ب(?:ال)/.test(w[i])))i++;const n=w[i]&&!/^(?:من|علي|في)$/.test(w[i])?w[i].replace(/^(?:ال|لل)(?=..)/,""):"";
+  if(!n||LEX.item(w[i],{n:o.it.label})>=0)return[o];
+  const tool={k:k==="coin"?"pay":"call",it:o.it,tgt:null,rel:null,cap:"",w:(o.w||0)-.01,wit:1},q=Object.assign({},o,{it:null});let kd=null;try{kd=SSPEC.kindOf(n)}catch(e){}
+  let cat=null;if(typeof IC!=="undefined"&&IC.cat)for(const z in IC.cat){const l=IC.cat[z][0];if(LEX.item(n,{n:l})>=0&&(!cat||l.length<cat.l.length))cat={z,l}}
+  if(kd&&!/^(person|animal|vehicle|scenery|place)$/.test(SSPEC.FAMOF[kd]||"")&&!/^(house|tree|palm|wall)$/.test(kd)){q.th=kd;q.what=(raw[i]||n).replace(/^ال/,"");q.tgt=null}else if(cat){q.it=ext(cat.z,cat.l);q.tgt=null}else{q.it=ext("box",(raw[i]||n).replace(/^ال/,""));q.tgt=null}
+  return[tool,q]})}
+/* «شريت أنبوبة»: she is here, and he has a riyal in his pocket: it is paid first */
+function paid(L,c){const t=nrm(c.plan&&c.plan.text||""),bought=/(?:^| )[وف]?[انت]?(?:شري|شتري|اشتري)/.test(t),rung=/(?:^| )[وف]?[انت]?(?:طلب|وصي)/.test(t);if(!bought&&!rung)return L;const p=(c.props||[]).find(p=>(bought?/^coin$/:/^(phone|nokia)$/).test(keyOf(p)));if(!p||L.some(o=>o.it===p||o.it2===p||/^(pay|call)$/.test(o.k)))return L;const i=L.findIndex(o=>!o.by||o.by==="hero");return i<0?L:[...L.slice(0,i),{k:bought?"pay":"call",it:p,tgt:null,rel:null,cap:"",w:(L[i].w||0)-.01,wit:1},...L.slice(i)]}
+/* what he picked and never named, while he does just the thing it is for: it is in his hand («لزقت الفستان», and there is tape in the bag) */
+function held(L,c){const used=new Set(L.flatMap(o=>[o.it,o.it2]).filter(Boolean));(c.props||[]).forEach(p=>{if(used.has(p)||L.some(o=>o.it&&o.it.id===p.id))return;let a=null;try{a=LEX.afford(getItem(p.id)||{n:p.label})}catch(e){}if(/^(coin|phone|nokia)$/.test(keyOf(p))){const o=L.find(o=>o.k==="pay"&&(!o.by||o.by==="hero")&&!o.it);if(o){o.it=p;used.add(p);return}}const nat=a?[a].concat(String(typeof AI!=="undefined"&&AI.NAT&&AI.NAT[a]||"").split(" ")):[];const o=L.find(o=>(!o.by||o.by==="hero")&&!o.rig&&(!o.it||o.it.quiet||o.it.ext&&keyOf(o.it)===keyOf(p))&&nat.includes(o.k));if(o){o.it=p;used.add(p)}});return L}
+
 /* (whatever the sentence is about is in his hand while he does it, however it was read) */
 const withAll=(R,its)=>{(R||[]).length&&its.forEach(x=>{if(R.some(o=>o.it===x||o.it2===x))return;const o=R.find(o=>!o.it&&!o.by&&!o.rig);if(o)o.it=x});return R};
 /* ---------- the whole plan, put right ---------- */
 /* c: {W, f, win, sc, plan, props, read(text, props) → deeds} */
-function mind(ops,c){const {W,f,win,sc}=c,text=String(c.plan&&c.plan.text||""),low=nrm(text);let L=right(ops.slice(),c);const spoken=text.trim()?LEX.acts(text,low).map(a=>a.k).filter(k=>k!=="use"):[],
+function mind(ops,c){const {W,f,win,sc}=c,text=String(c.plan&&c.plan.text||""),low=nrm(text);let L=paid(held(right(shop(ops.slice(),c),c),c),c);const spoken=text.trim()?LEX.acts(text,low).map(a=>a.k).filter(k=>k!=="use"):[],
   // (he said it himself: «أكلت العلكة»)
   said=k=>spoken.includes(k);
  // (somebody was only sent for because nothing else was said: if the item has a use of its own here, that is what he meant)
@@ -159,6 +174,19 @@ function after(L,c){const {W,f,win}=c,Z=gone(W,c.sc);
  // (balloons and a teddy: both of them are shown to him)
  const used=new Set(L.flatMap(o=>[o.it,o.it2]).filter(Boolean));L.forEach(o=>{if(o.rig!=="lure"||!o.it||o.it2)return;const p=(c.props||[]).find(p=>!used.has(p)&&bait(p,o.a));if(p){o.it2=p;used.add(p)}});
  L=forHim(L,c);
+  // (a phone in his hand brings somebody by itself only where he named nobody)
+ if(L.some(o=>o.k==="come"&&!o.wit)&&L.some(o=>o.k==="come"&&o.wit)){const w=new Set(L.filter(o=>o.k==="come"&&o.wit).flatMap(o=>o.cs||[])),n=new Set(L.filter(o=>o.k==="come"&&!o.wit).flatMap(o=>o.cs||[]));L.forEach(o=>{if(o.wit&&(o.k==="come"||o.by&&o.by.c&&w.has(o.by.c)&&!n.has(o.by.c)))o.dead=1})}
+ // («فوق المكان المشقوق»: on the place where the trouble is)
+ L.forEach(o=>{if(!o.tgt&&!o.rig&&o.it&&/^(on|in|under)$/.test(o.rel||"")&&o.rel==="on"&&/^(put|tape|cover)$/.test(o.k)&&f&&!live(f)&&f!==(W.hero&&W.hero.A)&&(!o.by||o.by==="hero"))o.tgt=f});
+ // (first he rings, then they set out)
+ {const i=L.findIndex(o=>o.k==="call"&&(!o.by||o.by==="hero")&&!o.dead),j=L.findIndex(o=>o.by&&o.by!=="hero"&&o.k==="go"&&!o.dead);if(i>0&&j>=0&&j<i)L.splice(j,0,L.splice(i,1)[0])}
+ // (what he fries is in the pan: what is in his hand is the thing he said he does it with)
+ L.forEach(o=>{if(!o.it||!o.it.ext||o.by&&o.by!=="hero"||o.rig)return;const k=keyOf(o.it),A=W.A.find(A=>A.k===k&&!A.ext);const p=A&&(c.props||[]).find(p=>!L.some(q=>q.it===p||q.it2===p)&&new RegExp("(?:^| )[وف]?ب").test(nrm(c.plan&&c.plan.text||""))&&LEX.item(nrm(c.plan.text),{n:p.label})>=0);if(p){o.it=p;o.tgt=o.tgt||A}});
+ L.forEach(o=>{if(o.rig==="tie"&&/^(tie|connect)$/.test(o.k)&&o.it&&o.it.quiet&&/rope/.test(keyOf(o.it))){const p=(c.props||[]).find(p=>keyOf(p)==="charger");if(p){o.it=p;o.k="connect"}}});
+ L=paid(held(L,c),c);
+ // (one plumber is enough: called once, comes once, mends once)
+ const here=new Set(),did=new Set();L.forEach(o=>{if(o.k==="come"&&o.cs&&o.cs.length){const k=o.cs.join();if(here.has(k))o.dead=1;here.add(k)}});
+ [0,1].forEach(z=>L.forEach(o=>{if(o.dead||!o.by||!(o.by.c||o.by.i!=null)||(o.cap?0:1)!==z)return;const k=(o.by.c||"#"+o.by.i)+"|"+o.k;if((z||o.wit)&&did.has(k))o.dead=1;did.add(k)}));
  const R=L.filter(o=>!o.dead);return R.filter((o,i)=>!(i&&R[i-1].k==="stake"&&(!o.by||o.by==="hero")&&!o.rig&&/^(hammer|hit)$/.test(o.k)&&(!o.tgt||o.tgt===f)))}
 return{mind,right,gone,parent,how,HOW,named,keyOf,needy,fill,KID,TREAT,BEASTLY}})();
 if(typeof module!=="undefined")module.exports=WIT;

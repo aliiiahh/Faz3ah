@@ -140,6 +140,7 @@ function read(cx){const {ws,obs,its,acts,C,cw,cast,hero,focus,brk,words,skip,OBJ
   if(PUTS.has(k)){let x=ob||(sfx?him(sfx,"what"):null);
    // («رميت الباص بحصاة»: the stone flies, not the bus)
    if(/^(throw|shoot)$/.test(k)&&x&&x.A&&TI[0]&&!dst&&!to&&!/^(box|bag|trash|bucket|chest|cart)$/.test(ik(TI[0]))){S({do:"throw",a:TI[0],b:x,rel:""});return done()}
+   if(/^(throw|shoot)$/.test(k)&&x&&x.A&&!TI[0]&&!dst&&!to){const h=tk(/./);if(h&&h.it&&!/^(pump|plunger|stick|broom|shovel|fan)$/.test(keyOf(h.it))){S({do:"throw",a:h,b:x,rel:""});return done()}}
    // («أعلقها بالمسامير بالمطرقة»: nailed up where it belongs)
    if(/^(hang|put|insert)$/.test(k)&&x&&x.A&&!live(x.A)&&!dst&&!to&&tk(/^nails?$|^screw$/)){const h=tk(/^hammer$/),q=its.find(q=>keyOf(q.p)==="hammer");S({do:"hammer",a:x,with:h||(q?{it:q.p}:{it:HAMM})});return done()}const all=B.map(p=>whoOf(p)).filter(Boolean);
    if(!dst&&!to&&(TI.length||TA.length)&&!(k==="hang"&&tk(/^(rope|tape)$/)&&!TA.length)&&(!/^(throw|shoot)$/.test(k)||TA[0]&&/^(trash|chest|box|bag|cart|sink|fire_pit|puddle|sea|pool|fridge|manhole)$/.test(TA[0].A.k))){dr=TA[0]&&/^(throw|shoot)$/.test(k)?TA[0]:TI[0]||TA[0];dst={rel:"in"}}

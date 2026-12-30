@@ -146,6 +146,10 @@ pay sell bargain sorry:money nice food sweet
 dig:dig long hard
 read write think:read
 throw:food toy hard
+cry:food smell wet
+eat drink bite:food sweet drink smell
+kick step:wear hard heavy
+unplug close switch:elec look
 g_traffic g_line g_lead:wave noise glow read toy long
 g_warn g_signal:wave noise glow call look flame
 g_amuse:noise toy read food sweet glow wear drink alive call
@@ -157,7 +161,7 @@ const GAG=[["glue","stick"],["slip","slip"],["food","food"],["sweet","food"],["n
 const key=it=>{try{return typeof ikey==="function"?ikey(it):it.id}catch(e){return it.id}};
 const of=it=>it&&(I[key(it)]||I[it.id]||I[String(it.icon||"").replace(/^c_/,"")])||null;
 const has=(it,p)=>{const q=of(it);return!!q&&q.p.has(p)};
-const can=(it,k)=>{const q=of(it),c=CAN[k];return!!q&&!!c&&c.some(p=>q.p.has(p))};
+const can=(it,k)=>{const q=of(it),c=CAN[k];return!!q&&(!!c&&c.some(p=>q.p.has(p))||q.p.has("call")&&q.p.has("alive"))};   // (a friend can do whatever it takes)
 const gag=it=>{const q=of(it);if(!q)return"slip";for(const[p,g]of GAG)if(q.p.has(p))return g;return"slip"};
 const fail=it=>{const q=of(it);return q?q.b:""};
 function judge(sc,items,text,o){o=o||{};
@@ -168,7 +172,9 @@ function judge(sc,items,text,o){o=o||{};
  const good=items.filter(i=>fits(sc,i.id)),oth=items.filter(i=>!good.includes(i)),nm=items.filter(said),hand=nm.length?nm:items;
  /* (the things he does the right work with, whether he says the work or only what should come of it) */
  const KS=hits.filter(h=>h.k&&!SENSE.not(low,h.at)).map(h=>h.k),mine=typeof WISH==="undefined"?[]:items.filter(i=>(!N.x.has(key(i))||key(i)!=="water"&&/^عطيت/.test(WISH.sent(sc,key(i),"")||""))&&(Wi.its.includes(i)||(said(i)||items.length===1)&&KS.length&&WISH.same(sc,i,KS)));
- const harm=i=>!good.includes(i)&&!mine.includes(i)&&((sc.bad||[]).includes(i.id)||N.x.has(key(i))),worse=hand.filter(harm),bad=oth.filter(harm);
+ /* («لبست قفاز ورجعت السلسلة»: the glove is only on his hand, and his hands do what is needed) */
+ const HANDS=/^(?:repair|pull|push|open|remove|insert|connect|put|lift|dig|hold|take|fetch|close|tie|sweep|tidy|build)$/,worn=i=>KS.includes("wear")&&has(i,"wear")&&!N.x.has(key(i))&&said(i)&&KS.some(k=>HANDS.test(k)&&N.v.has(k));
+ const harm=i=>!good.includes(i)&&!mine.includes(i)&&!worn(i)&&((sc.bad||[]).includes(i.id)||N.x.has(key(i))),worse=hand.filter(harm),bad=oth.filter(harm);
  const us=mine.some(i=>good.includes(i))&&!worse.length?2:AI.used(sc,items,text,low,hits),need=md==="two"||md==="hard"?2:1;
  const KK=[...new Set(hits.filter(h=>!SENSE.not(low,h.at)).map(h=>h.k))].sort((a,b)=>(N.v.has(b)?1:0)-(N.v.has(a)?1:0));
  const R=(oc,rs,use,it)=>{it=it||hand[0]||items[0]||null;return{oc,rs,use,it,k:KK[0]||(it?LEX.afford(it):""),gag:it?gag(it):"slip"}};
@@ -182,7 +188,7 @@ function judge(sc,items,text,o){o=o||{};
   const w=nm.find(i=>oth.includes(i));if(w)return cap("absurd_win","mix",2,w);           // (the right one did it, the other one left its mark)
   return good.length>=need?cap("saved","full",2,good.find(said)||good[0]):cap("absurd_win","half",2,good.find(said)||good[0])}
  // a deed this disaster needs, with a thing nobody would have thought of: can it?
- const K=KK.filter(k=>N.v.has(k)),im=!worse.length&&mine.find(i=>!good.includes(i))||!worse.length&&!KK.some(k=>AI.IDLE.has(k)&&!N.v.has(k))&&hand.filter(i=>!good.includes(i)).find(i=>K.some(k=>can(i,k)));
+ const K=KK.filter(k=>N.v.has(k)),im=!worse.length&&mine.find(i=>!good.includes(i))||!worse.length&&hand.find(worn)||!worse.length&&!KK.some(k=>AI.IDLE.has(k)&&!N.v.has(k))&&hand.filter(i=>!good.includes(i)).find(i=>K.some(k=>can(i,k)));
  if(im)return cap(md==="luck"?"saved":"absurd_win","improv",2,im);
  if(us===1&&good.length)return cap("absurd_win","clumsy",1,good.find(said)||good[0]);
  if(good.length&&!hits.length){// (he chose well and wrote nothing: the thing does its own work, and nobody claps. He wrote something else altogether: nothing is done)

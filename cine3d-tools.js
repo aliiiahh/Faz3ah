@@ -82,6 +82,8 @@ function lost(ops,c){const W=c.W;ops=gifts(ops);
   if(mine(o)&&o.k!=="come"&&o.rig!=="appear"&&!no&&!got&&g>=0&&!NEWW.test(s)&&(sh&&THATW.test(s)||sf&&(named||o.tgt===Z||!W.A.some(A=>A!==Z&&A===o.tgt&&!A.per&&s.split(" ").length<3)))){
    got=1;const T=o.tgt&&o.tgt!==Z&&o.tgt!=="hero"&&typeof o.tgt==="object"?o.tgt:null,from=/(?:^|\s)(?:من|منه|منها|منهم|from)(?=\s|$)/.test(s),
     here=/(?:^|\s)(?:ورا|خلف|تحت|جنب|عند|فوق|قدام|داخل|وسط|بين|علي|في|جوا|behind|under|beside|near|inside|in|on)(?=\s|$)/.test(s),rack=/دولاب|الرف|رفوف|جزامه|خزانه|shelf|rack|closet/.test(s);
+   // «ناديت بالمكبر اللي لقى جزمة يرجعها»: he calls, and somebody brings it
+   if(!o.by&&/^(shout|call|say|order|write|whistle|sing)$/.test(o.k)&&!thief&&/(?:^| )(?:اللي|الي|مين|من شاف|whoever|anyone)(?= |$)/.test(s)){const j=W.A.findIndex(A=>A.per&&A!==(W.hero&&W.hero.A));out.push(o);if(c.win){got=1;gb=j>=0?{i:j}:{c:"boy"};out.push({k:"fetch",rig:"found",by:gb,pumps:1,a:Z,b:null,tgt:Z,it:oneShoe(c.win),cap:"",w:o.w+.1})}return}
    const f={k:"fetch",rig:"found",a:Z,b:here&&!from&&!rack&&T&&!T.per?T:null,tgt:Z,it:oneShoe(thief?1:c.win),cap:o.cap,w:o.w,rack:rack?1:0};let who=null;if(!thief&&HIMW.test(s)){const cm=out.filter(p=>p.k==="come"&&p.cs&&p.cs.length===1).pop();who=cm?{c:cm.cs[0]}:null;if(!who)for(const p of ops.slice(0,i).reverse()){const x=nameIn(p.cap);if(x&&W.A.some(A=>A.k===x)){who={i:W.A.findIndex(A=>A.k===x)};break}}
     if(who){out.push({k:"fetch",rig:"thief",by:who,pumps:1,a:Z,b:null,tgt:Z,it:oneShoe(1),cap:"",w:o.w-.05,alone:0});thief=who;f.it=oneShoe(1)}}
    if(thief&&!f.b&&!rack){f.from=thief;out.push(f);return}

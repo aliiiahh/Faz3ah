@@ -87,7 +87,7 @@ const arN=s=>s.replace(/[\u064b-\u0652\u0640]/g,"").replace(/[أإآٱ]/g,"ا").
 const TWINS=["ضظ","سصث","ذزدظ","تط","قكغ","حه"];
 function slip(a,b){if(Math.min(a.length,b.length)<5||/^(جولات|مروحيه)$/.test(a))return false;let i=0;while(i<a.length&&a[i]===b[i])i++;if(a.length===b.length)return a.slice(i+2)===b.slice(i+2)&&a[i]===b[i+1]&&a[i+1]===b[i]||a.slice(i+1)===b.slice(i+1)&&TWINS.some(g=>g.includes(a[i])&&g.includes(b[i]));
  const [s,l]=a.length<b.length?[a,b]:[b,a];return l.length===s.length+1&&l.slice(i+1)===s.slice(i)&&(/[اوي]/.test(l[i])||l[i]===l[i-1])}
-function kindOf(raw){const w=norm(raw);if(!w)return null;if(FAMOF[w])return w;if(AL[w])return AL[w];const wn=arN(w);if(ALN[wn])return ALN[wn];
+function kindOf(raw){const w=norm(raw);if(!w)return null;if(kindOf.here){const h=kindOf.here(w);if(h)return h}if(FAMOF[w])return w;if(AL[w])return AL[w];const wn=arN(w);if(ALN[wn])return ALN[wn];
  if(/^[ء-ي]/.test(wn)){// «للسيارة», «بالحبل», «سيارتي», «جوالنا»
   const m=wn.match(/^[وف]?(?:بال|كال|لل|ال)(...+)$/);if(m&&ALN[m[1]])return ALN[m[1]];const q=wn.match(/^(...+?)(?:ي|نا|ه|ها|هم|ك|كم)$/);if(q){const b=q[1];if(ALN[b])return ALN[b];if(/ت$/.test(b)&&ALN[b.replace(/ت$/,"ه")])return ALN[b.replace(/ت$/,"ه")]}}
  const s1=w.replace(/(es|s)$/,"");if(FAMOF[s1])return s1;if(AL[s1])return AL[s1];

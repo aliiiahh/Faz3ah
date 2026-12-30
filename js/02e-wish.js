@@ -299,7 +299,7 @@ function sent(sc,k,n,said){if(said&&MOOD.test(said)){const L=OK.get(String(sc&&s
 /* ---------- his text, clause by clause ----------
    [{txt: his own words, s: normalised, main: without what stands after «عشان، لين، قبل، until, so»}] */
 const THEN=/^(ثم|بعدين|بعدها|وبعدين|وبعدها|then|afterwards|next)$/,WHY=/^(عشان|علشان|عشانهم|لين|الين|حتي|لكي|كي|لاجل|قبل|بدل|until|till|before|so|because|while)$/;
-let GV=null;const gv=()=>GV||(GV=LEX.GOAL.re(LEX.GOAL.V("تحكم|نظم|رتب|وجه|قود|رشد|جمع|شغل|لهي|سلي|ونس|ضحك|حذر|نبه|صالح|صادق|ستسلم|قنع|تفاهم|ترجي|هدي|طمن|حمي|ضيف|وزع|قدم|رشي|نقذ|شجع|دل|انظف|control|direct|manage|guide|organi[sz]e|entertain|distract|warn|convince|persuade|protect|serve|rescue|lead|gather|calm")));
+let GV=null;const gv=()=>GV||(GV=LEX.GOAL.re(LEX.GOAL.V("تحكم|نظم|رتب|وجه|قود|رشد|جمع|شغل|لهي|سلي|ونس|ضحك|حذر|نبه|صالح|صادق|ستسلم|قنع|تفاهم|ترجي|هدي|طمن|حمي|ضيف|وزع|قدم|رشو|نقذ|شجع|دل|انظف|control|direct|manage|guide|organi[sz]e|entertain|distract|warn|convince|persuade|protect|serve|rescue|lead|gather|calm")));
 const starts=w=>/^و?(?:اخلي|خليت|نخلي)/.test(w);
 function clauses(text){const T=String(text||"").replace(/[،؛;,.!؟?\n]+/g," ، ").split(/\s+/).filter(Boolean),L=[];let cur=[],tail=0;const flush=()=>{if(cur.length)L.push(cur);cur=[];tail=0};
  const verb=w=>{if(!w||/^ال|^لل|^بال/.test(w))return false;if(starts(w)||gv().test(" "+w+" "))return true;try{return/^(?:[انيتس]|.*ت$)|^[a-z]/.test(w)&&!/^(?:the|a|an|my|his|with|to|it)$/.test(w)&&LEX.acts(w,w).length>0}catch(e){return false}};
