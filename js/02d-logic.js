@@ -146,6 +146,10 @@ pay sell bargain sorry:money nice food sweet
 dig:dig long hard
 read write think:read
 throw:food toy hard
+g_traffic g_line g_lead:wave noise glow read toy long
+g_warn g_signal:wave noise glow call look flame
+g_amuse:noise toy read food sweet glow wear drink alive call
+g_serve g_gather g_peace g_talk:food sweet drink nice money read call wave noise
 use:*
 `.trim().split("\n").forEach(l=>{const[d,p]=l.split(":");d.split(" ").forEach(k=>{CAN[k]=(CAN[k]||[]).concat(p.split(" "))})});
 /* the price of a job half done, or what comes of a bad idea: the first of its properties that has one */
@@ -156,7 +160,7 @@ const has=(it,p)=>{const q=of(it);return!!q&&q.p.has(p)};
 const can=(it,k)=>{const q=of(it),c=CAN[k];return!!q&&!!c&&c.some(p=>q.p.has(p))};
 const gag=it=>{const q=of(it);if(!q)return"slip";for(const[p,g]of GAG)if(q.p.has(p))return g;return"slip"};
 const fail=it=>{const q=of(it);return q?q.b:""};
-function judge(sc,items,text,o){o=o||{};const low=o.low||AI.norm(text),hits=o.hits||LEX.acts(text,low),md=sc.mode||"two",blank=!String(text||"").trim();
+function judge(sc,items,text,o){o=o||{};const low=o.low||AI.norm(text),hits=(o.hits||LEX.acts(text,low)).concat(typeof SENSE!=="undefined"?SENSE.goals(low):[]),md=sc.mode||"two",blank=!String(text||"").trim();
  const N=typeof SENSE!=="undefined"?SENSE.of(sc):{v:new Set(),x:new Set(),n:0},said=i=>LEX.item(text,i,low)>=0;
  const good=items.filter(i=>fits(sc,i.id)),oth=items.filter(i=>!good.includes(i)),nm=items.filter(said),hand=nm.length?nm:items;
  const harm=i=>!good.includes(i)&&((sc.bad||[]).includes(i.id)||N.x.has(key(i))),worse=hand.filter(harm),bad=oth.filter(harm);
@@ -218,6 +222,14 @@ give distract calm play sing feed|والكل نسى المصيبة أصلاً
 hit hammer push open cut|ضربة معلّم وحدة وكفت
 burn heat cook mix|على نار هادية وانضبطت
 pay sell bargain|وبالمفاصل بعد
+g_traffic|والسيارات مشت بالدور ولا بوق واحد
+g_line|والطابور صار مسطرة
+g_lead|والكل طلع سالم وراك
+g_warn|والكل انتبه قبل ما يصير شي
+g_serve g_amuse|والكل نسى المصيبة أصلاً
+g_gather|والحارة كلها صارت معك
+g_peace g_talk|وانتهت بصلح وفنجال قهوة
+g_signal|وجتك الفزعة من كل مكان
 `.trim().split("\n").forEach(l=>{const[d,t]=l.split("|");d.split(" ").forEach(k=>{DID[k]=t})});
 /* sc.why: the story's own words of what a thing does here («تلهي القطة وترجع الحذاء») */
 function line(sc,items,text,r,h){h=h||0;const it=r.it,n=it?String(it.n||it.label||""):"خطتك",W=it&&sc.why&&sc.why[it.id]||{},win=/saved|absurd_win/.test(r.oc),pick=a=>a[(h>>>4)%a.length],cut=s=>s.length>150?s.slice(0,149)+"…":s;

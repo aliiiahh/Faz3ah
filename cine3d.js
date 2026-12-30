@@ -68,7 +68,7 @@ void main(){
 const V3={T:null,p:null,R:null,gl:null,P:null,
  /* the 3D engine is not part of the first screen: its files are fetched together but run one after another, each only once; if one
     does not arrive the rest wait for it, and it is asked for again next time */
- PACK:["vendor/three.min.js","models3d.js","bake3d.js","people3d.js","touch3d.js","animals3d.js","kinds3d-out.js","kinds3d-home.js","kinds3d-tools.js","kinds3d-ways.js","patch3d.js","cast3d.js","odds3d.js","odds3d-fine.js","items3d-fine.js","items3d.js","env3d.js","env3d-sides.js","env3d-rich.js","cine3d-world.js","cine3d-cause.js","cine3d-wits.js","cine3d-lure.js","cine3d-mean.js","cine3d-end.js","cine3d-gag.js","cine3d-film.js","cine3d-help.js","cine3d-moves.js","cine3d-tools.js","cine3d-rig.js","cine3d-eyes.js","cine3d-life.js","cine3d-reach.js","cine3d-improv.js"],got:{},
+ PACK:["vendor/three.min.js","models3d.js","bake3d.js","people3d.js","touch3d.js","animals3d.js","kinds3d-out.js","kinds3d-home.js","kinds3d-tools.js","kinds3d-ways.js","patch3d.js","cast3d.js","odds3d.js","odds3d-fine.js","items3d-fine.js","items3d.js","env3d.js","env3d-sides.js","env3d-rich.js","cine3d-world.js","cine3d-cause.js","cine3d-wits.js","cine3d-goals.js","cine3d-lure.js","cine3d-mean.js","cine3d-end.js","cine3d-gag.js","cine3d-film.js","cine3d-help.js","cine3d-moves.js","cine3d-tools.js","cine3d-rig.js","cine3d-eyes.js","cine3d-traffic.js","cine3d-life.js","cine3d-reach.js","cine3d-improv.js"],got:{},
  url(f){return/^vendor/.test(f)?f:f+"?v="+VERSION},
  load(){if(this.ready)return Promise.resolve(true);if(this.p)return this.p;
   for(const f of this.PACK)if(!this.got[f]){const l=document.createElement("link");l.rel="preload";l.as="script";l.href=this.url(f);document.head.appendChild(l)}

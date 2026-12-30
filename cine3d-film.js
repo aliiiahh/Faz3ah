@@ -1031,14 +1031,16 @@ function placeFlight(W,HI,T,f,from,P,B,vr){const SL=W.actSl(HI,P),HOP=W.actSl(HI
 function fix(W,plan,sc,opt){opt=opt||{};plan=plan||{};WW=W;const F=(FF=Film(W,"fix",opt.fid,hsh((sc&&sc.t||"")+(plan.text||"")+(plan.outcome||"")))),R=W.RES,f=W.focus,ST=W.ST,hero=W.hero,H=hero.A;
  const oc=["saved","absurd_win","chaotic_fail","backfire"].includes(plan.outcome)?plan.outcome:"chaotic_fail",win=oc==="saved"||oc==="absurd_win",h0=hsh((plan.text||"")+"|"+(sc&&sc.t||""));
  const props=(plan.props||[]).filter(p=>p&&p.id&&!/^k\d+$/.test(p.id)).slice(0,6);   /* (k0, k1…: words of his sentence the old flat stage drew as things. «رميت العظمة للكلب»: the dog is not in his hand) */
- let ops=readPlan(plan,W,props);
+ // (what he is after, when he says that instead of what his hands do: cine3d-goals.js)
+ let ops=null;if(typeof CGOAL!=="undefined"&&opt.thing)try{const n0=W.A.length;ops=CGOAL.read(plan,W,props,{sc,win,rp:(text,P)=>readPlan({text,outcome:plan.outcome},W,P)});if(!ops)W.A.length=n0}catch(e){console.warn("goals: "+(e&&e.stack||e))}
+ const goal=!!ops;if(!ops)ops=readPlan(plan,W,props);
  // (he rang for help, it works, and nobody he named is seen to come: then a man comes and does it. A traffic light is not mended by a phone)
  if(win&&opt.help&&!f.per&&!f.ani&&ops.length<4&&(ops[ops.length-1]||{}).k==="call"&&!ops.some(o=>o.k==="come"||o.by)){const n0=W.A.length,P2=readPlan({text:String(plan.text||"اتصلت بالجوال")+"، وجا العامل وصلح المشكلة",outcome:plan.outcome},W,props);
   if(P2.some(o=>o.k==="come")&&P2.some(o=>o.by)){P2.forEach(o=>{if(o.k==="come"||o.by)o.aux=1;if(o.k==="come")o.cap="وصلت الفزعة";else if(o.by)o.cap="العامل يصلّحها"});ops=P2}else W.A.length=n0}
  const said=ops.said||{},mis0=ops.miss;
  if(!ops.length)ops=props.slice(0,3).map(p=>{let k="use";try{k=LEX.afford(getItem(p.id)||{n:p.label})||"use"}catch(e){}return{k:VB[k]?k:"use",it:p,tgt:null,cap:"«"+p.label+"»",un:1}});
  // a deed nobody has ever animated gets a move of its own, a deed said more exactly is acted more exactly (cine3d-improv.js)
- if(typeof IMP!=="undefined")try{const s0=ops.said;if(!ops.miss)ops.miss=mis0;ops=IMP.refine(IMP.fill(ops,plan.text,W,props));ops.said=s0}catch(e){console.warn("improv: "+(e&&e.stack||e))}
+ if(typeof IMP!=="undefined")try{const s0=ops.said;if(!ops.miss)ops.miss=mis0;ops=IMP.refine(goal?ops:IMP.fill(ops,plan.text,W,props));ops.said=s0}catch(e){console.warn("improv: "+(e&&e.stack||e))}
  // what he left out, and what a sensible person means by the rest (cine3d-wits.js)
  if(typeof WIT!=="undefined"&&opt.thing)try{const s0=ops.said,L=WIT.mind(ops,{W,f,win,sc,plan,props,read:(text,P)=>readPlan({text,outcome:plan.outcome},W,P)});if(L&&L.length){ops=L;ops.said=s0}}catch(e){console.warn("wits: "+(e&&e.stack||e))}
  // (a button is pressed, not held on to: the one on whatever he was busy with)
@@ -1085,7 +1087,7 @@ function fix(W,plan,sc,opt){opt=opt||{};plan=plan||{};WW=W;const F=(FF=Film(W,"f
     looking at it. He can stand on the side we see him from then, and nobody is in front of his hands) */
  {const TT=[...new Set([f].concat(ops.filter(o=>!o.by&&!o.skip&&o.tgt&&o.tgt!==f&&W.A.includes(o.tgt)&&!o.tgt.per&&!o.tgt.ani).map(o=>o.tgt)))].slice(0,3),busy=new Set(ops.flatMap(o=>[o.tgt,o.a,o.b,o.by,o.tgt2]));let nm=0;
   const near=(x,z)=>Math.min(...TT.map(T=>W.cdist(W.box(T),x,z)));
-  ppl.forEach(A=>{if(A.sup||A.out||A.slot||A.board||busy.has(A)||(A.riders||[]).length||W.LYING.test(A.st0)||/^(sit|sitf|stuck|trapped|film|faint|sleep|ride|drive|climb|hide|swim)/.test(A.st0)||A.I.R.seated)return;const c=F.cueOf(A);if(!c||c.P.length>1||(A.y||0)>.05||near(A.x,A.z)>=1.7)return;
+  if(!W.env.jx)/* (at the junction there is a lane on each side of them) */ppl.forEach(A=>{if(A.sup||A.out||A.slot||A.board||busy.has(A)||(A.riders||[]).length||W.LYING.test(A.st0)||/^(sit|sitf|stuck|trapped|film|faint|sleep|ride|drive|climb|hide|swim)/.test(A.st0)||A.I.R.seated)return;const c=F.cueOf(A);if(!c||c.P.length>1||(A.y||0)>.05||near(A.x,A.z)>=1.7)return;
    const T=TT.reduce((b,q)=>W.cdist(W.box(q),A.x,A.z)<W.cdist(W.box(b),A.x,A.z)?q:b,TT[0]),B=W.box(T),SS=W.poseSl(A.I,"stand"),S0=W.poseSl(A.I,A.st0),C=[];
    for(let k=0;k<24;k++)for(const r of[1.75,2.1,2.5,3]){const a=k/24*PI*2,ux=Math.sin(a),uz=Math.cos(a),e=W.ext(B,ux,uz)+r,x=B.x+ux*e,z=B.z+uz*e,L=Math.hypot(x-A.x,z-A.z);if(L>3.4||L<.3||Math.abs(x)>8.4||z>W.ST.lane-1.1||z<(W.env.z0!=null?W.env.z0:W.ST.z0)+.4||near(x,z)<1.62)continue;
      const fr=z>B.z&&Math.abs(x-B.x)<W.ext(B,1,0)+.7;C.push({x,z,L,s:L+(fr?4:0)+(z>B.z+.6?(z-B.z)*.5:0)})}
@@ -1520,7 +1522,7 @@ function fix(W,plan,sc,opt){opt=opt||{};plan=plan||{};WW=W;const F=(FF=Film(W,"f
  pit(ops[ops.length-1]);F.late.forEach(fn=>fn(t));
  /* 4) the climax: slow motion on the moment it is decided */
  const off0=A=>{const c=F.cueOf(A);return!!c&&!!c.off&&c.offT<tc-.7}   // (off0: he got off it earlier, to do something)
- const okSt=A=>A.sat?A.sat:/* (a camp fire that burns is as it should be) */A.k==="fire_pit"&&A!==f?A.st0:A.k==="fire_pit"&&A.st0==="off"?"on":R.ok[A.st0]||(A.per?"clap":"idle"),badSt=A=>{const s=R.bad[A.st0]||(A.per?"panic":A.st0);if(A.per||A.ani||!/^(stuck|flat|fallen)$/.test(s))return s;
+ const okSt=A=>A.sat?A.sat:A.k==="traffic_light"?"green":/* (a camp fire that burns is as it should be) */A.k==="fire_pit"&&A!==f?A.st0:A.k==="fire_pit"&&A.st0==="off"?"on":R.ok[A.st0]||(A.per?"clap":"idle"),badSt=A=>{const s=R.bad[A.st0]||(A.per?"panic":A.st0);if(A.per||A.ani||!/^(stuck|flat|fallen)$/.test(s))return s;
   // (tipped over, up in the air or on top of something by now: it does not sink back into the hole it has left)
   const c=F.cueOf(A),q=c&&c.tf&&c.tf.length?c.tf[c.tf.length-1]:null;return q&&(Math.abs(q.rx||0)>.5||Math.abs(q.rz||0)>.5||(q.y||0)>.3)||A.sup||(A.y||0)>.05?cur(A):s};
  const things=W.A.filter(A=>!A.per&&!A.ani&&(A===f||!/^(idle|on|open)$/.test(A.st0)));
@@ -1649,6 +1651,7 @@ function fix(W,plan,sc,opt){opt=opt||{};plan=plan||{};WW=W;const F=(FF=Film(W,"f
  (F.cut||[]).forEach(q=>{const L=[];for(const s of F.shots){if(s.t1<=q.t0||s.t0>=q.t1){L.push(s);continue}if(s.t0<q.t0-.3)L.push(Object.assign({},s,{t1:q.t0}));else q.t0=Math.min(q.t0,s.t0);if(s.t1>q.t1+.45)L.push(Object.assign({},s,{t0:q.t1}));else q.t1=Math.max(q.t1,s.t1)}F.shots=L.concat(q).sort((a,b)=>a.t0-b.t0)});
  // (a step back that takes less than a moment is not a shot of its own: the next one, which is his too, starts with it)
  for(let i=F.shots.length-2;i>0;i--){const s=F.shots[i],n=F.shots[i+1];if(s.back&&s.t1-s.t0<1.25&&(n.who||[]).includes(H)){n.t0=s.t0;F.shots.splice(i,1)}}
+ if(win&&typeof CGOAL!=="undefined")try{CGOAL.release(F,W,tc,hc)}catch(e){console.warn("goals: "+(e&&e.stack||e))}
  F.win=win;F.stamp={t:Math.max(tc+.7,tH+.35),txt:OUT[oc][0],col:OUT[oc][1],bg:OUT[oc][2]};
  // (what he did comes back at him: cine3d-gag.js. The price of a patch-up is paid before the last picture, the price of a failure is the last picture)
  let gn=0;if(oc!=="saved"&&plan.gag&&typeof GAG!=="undefined")try{const u=props.find(p=>p.id===plan.gi)||(lop.it&&props.includes(lop.it)?lop.it:null)||props[0]||null;gn=GAG.play({F,W,H,hc,ppl,te,gag:plan.gag,ik,it:u,win,h0})||0}catch(e){console.warn("gag: "+(e&&e.stack||e))}
@@ -1690,7 +1693,7 @@ function traffic(F,W){const T1=Math.min(F.dur>1e8?F.acted+3:F.dur,70),L=F.cues.f
      (c.sh=c.sh||[]).push({t0:Math.max(t0,b.t-.15),t1:Math.min(t-.1,b.t+.15),x:nx*pick.k*pick.m,z:nz*pick.k*pick.m,in:.55,out:.55,go:(()=>{const w=c.A.per?Math.atan2(vx,vz):Math.atan2(-vz,vx),y=yaw0At(c,b.t);return Math.cos(w-y)>.6?1:0})()});c.gs=null}}}}}
 /* before the film: is there anything in his plan that it would not know how to show? {miss: the words, n: how many steps it reads, cast} */
 function unread(sc,text,props,spec){const sp=SSPEC.after(spec&&spec.objects?spec:SSPEC.forScenario(sc)),fam=k=>SSPEC.FAMOF[k],W={A:sp.objects.map((o,i)=>({i,k:o.k,fam:fam(o.k),per:fam(o.k)==="person",ani:fam(o.k)==="animal",st0:o.st,riders:[],o})),spec:sp,hero:null,env:{indoor:!/^(street|desert|park|beach|farm|parking)$/.test(sp.place)}};W.focus=W.A[sp.focus|0]||W.A[0];
- const R=readPlan({text,props},W,props);return{miss:R.miss||[],sure:R.sure?1:0,n:R.filter(o=>!o.un).length,cast:[...new Set(sp.objects.map(o=>o.k+(o.st&&/^[a-z]+$/.test(o.st)&&!/^(idle|stand)$/.test(o.st)?":"+o.st:"")))]}}
+ const n0=W.A.length;let g=null;/* (a goal: the film knows how it is done, and needs nobody's steps) */if(typeof CGOAL!=="undefined")try{g=CGOAL.read({text},W,props,{sc,win:1,rp:(t,P)=>readPlan({text:t},W,P)})}catch(e){}W.A.length=n0;const R=g||readPlan({text,props},W,props);return{miss:g?[]:R.miss||[],goal:g?g.map(o=>o.goal||""):undefined,sure:g||R.sure?1:0,n:R.filter(o=>!o.un).length,cast:[...new Set(sp.objects.map(o=>o.k+(o.st&&/^[a-z]+$/.test(o.st)&&!/^(idle|stand)$/.test(o.st)?":"+o.st:"")))]}}
 return{bow,TALL,unread,TF0,tfAt,tfSl,wheelOf,state,intro,fix,readPlan,legalize,mkCheck,FALL,VB,FX2,OUT,cue,posAt,yawAt,turnsOk,ramp,leap,stepAt,walks,gait,trot,aim,fitD,blocked,goodShot,nature,hsh,
  // (what cine3d-help.js builds with)
  K:{face,gaze,pose,state,walk,hop,holdP,lastP,turnWay,actShot,faceShot,pts3,grpPts,grpC,faceY,castPts,angL,ease,cl,lerp,FW,bodySl}}})();

@@ -1,4 +1,4 @@
-// Run: node test/cine3d.js [part…]   (parts: intro fix verbs1 verbs2 places helpers literal steps1 steps2 steps3 looks sides1 sides2 sides3 sense deeds story motion clip1 clip2 sets; all of them, side by side, when none is named)
+// Run: node test/cine3d.js [part…]   (parts: intro fix verbs1 verbs2 places helpers literal steps1 steps2 steps3 looks sides1 sides2 sides3 sense deeds story motion clip1 clip2 sets traffic; all of them, side by side, when none is named)
 // The 3D films, watched by a machine. Every disaster of the bank is played as an intro, every one gets a fix film, and every action a plan can
 // name is acted at least once. A film fails when: anything goes through anything, somebody walks or floats through the scenery, an item flies
 // although the plan never said throw, an action or an item of the plan is not shown, the film is shorter than 10 s or longer than 50 s,
@@ -7,7 +7,7 @@ const { chromium } = require("playwright"); const http = require("http"), fs = r
 const root = path.join(__dirname, "..");
 const TYPE = { ".js": "text/javascript", ".css": "text/css", ".html": "text/html" };
 const srv = http.createServer((q, s) => { const f = q.url.split("?")[0] === "/" ? "index.html" : q.url.slice(1).split("?")[0]; try { const b = fs.readFileSync(path.join(root, f)); s.setHeader("content-type", TYPE[path.extname(f)] || "application/octet-stream"); s.end(b); } catch (e) { s.statusCode = 404; s.end(); } });
-const PARTS = ["intro", "fix", "verbs1", "verbs2", "places", "helpers", "literal", "steps1", "steps2", "steps3", "looks", "sides1", "sides2", "sides3", "sense", "deeds", "story", "motion", "clip1", "clip2", "sets"], want = process.argv.slice(2).filter(a => PARTS.includes(a)), RUN = want.length ? want : PARTS;
+const PARTS = ["intro", "fix", "verbs1", "verbs2", "places", "helpers", "literal", "steps1", "steps2", "steps3", "looks", "sides1", "sides2", "sides3", "sense", "deeds", "story", "motion", "clip1", "clip2", "sets", "traffic"], want = process.argv.slice(2).filter(a => PARTS.includes(a)), RUN = want.length ? want : PARTS;
 
 /* runs in the page */
 async function watch(part) {
@@ -303,6 +303,23 @@ async function watch(part) {
     else for (const [t0, text, outcome] of FIX) { const t = titles.find(x => x.startsWith(t0)); if (!t) { bad.push("no scene " + t0); continue; } const v = film(t, { outcome, props: [], text }); if (v) run("«" + text + "» on «" + t + "»", v, v.film.dur, 1); }
   }
   // ---- the things of a set do not stand in one another: every place and every side of it, box by box (a leaf against a leaf may touch)
+  // the street behind them: it is alive, nobody drives through the story or through another car, and a queue at the light goes when he says so
+  if (part === "traffic") {
+    const drive = (t, plan) => {
+      const v = film(t, plan, plan ? {} : { intro: 1 }), name = "«" + t + "» " + (plan ? "«" + plan.text + "» " + plan.outcome : "(intro)"); if (!v) return null; const TR = v.W.traf, F = v.film; if (!TR || TR.cars.length < 3) { if (/^(junction|cross|highway|)$/.test(v.W.spec.side || "")) bad.push(name + ": the street is empty"); v.dispose(); return null; }
+      const D = Math.min(F.dur || 14, 40), says = new Set(); let moved = 0;
+      for (let t = 0; t < D; t += .2) {
+        const C = TR.where(t); if (t < .1) C.forEach(c => { c.c0 = 1; });
+        for (const c of C) {
+          for (const q of F.cues) { const A = q.A; if (A.sup && !q.off || q.gone && t > q.gone) continue; const P = CF.posAt(q, t); if (P.y > 3) continue; const V = A.fam === "vehicle", y = CF.yawAt(q, t); for (const o of V ? [-1.5, 0, 1.5] : [0]) { const dx = P.x + o * Math.cos(y) - c.x, dz = P.z - o * Math.sin(y) - c.z, co = Math.cos(c.a), si = Math.sin(c.a), r = V ? 1 : .4; if (Math.abs(dx * co - dz * si) < c.l + r && Math.abs(dx * si + dz * co) < 1.05 + r) says.add("a " + c.k + " drives through " + A.k + " at " + t.toFixed(1)); } }
+          for (const d of C) if (d !== c && d.road === c.road && d.i > c.i && Math.hypot(c.x - d.x, c.z - d.z) < (c.l + d.l) * .8) says.add("a " + c.k + " drives into a " + d.k + " at " + t.toFixed(1));
+        } }
+      const red = u => TR.where(u).filter(c => c.road.red).map(c => c.i + ":" + c.s.toFixed(1)).join(); moved = red(0) !== red(D - .3); if (says.size) bad.push(name + ": " + [...says].slice(0, 3).join("; ")); const r = { moved, ops: (F.ops || []).map(o => o.rig || o.k), items: (F.items || []).map(x => x.p.id) }; v.dispose(); return r; };
+    for (const t of titles) if (/^(street|parking)$/.test(SSPEC.forScenario({ t, s: "" }).place)) drive(t, null);
+    const RED = titles.find(t => t.startsWith("الإشارة علقت")), P = [getItem("flag"), getItem("horn")].map(i => ({ id: i.id, label: i.n, icon: i.sp })), SAY = "control the traffic using the flag and the speakerphone";
+    for (const [text, outcome, go] of [[SAY, "saved", 1], ["أتحكم بالمرور بالعلم والبوق", "saved", 1], [SAY, "chaotic_fail", 0]]) { const r = drive(RED, { outcome, props: P, text, summary: "" }); if (!r) { bad.push(text + ": no traffic"); continue; } if (!r.ops.includes("conduct")) bad.push(text + ": he does not direct the traffic (" + r.ops + ")"); if (r.moved !== !!go) bad.push(text + " " + outcome + ": the queue " + (go ? "never goes" : "goes all the same")); P.forEach(q => { if (!r.items.includes(q.id)) bad.push(text + ": without his " + q.label); }); }
+    for (const [text, it] of [["صلحت الإشارة", 1], ["ضربت الإشارة", 0], ["اتصلت على المرور", 1], ["شربت شاي مع السواقين", 0]]) drive(RED, { outcome: it ? "saved" : "chaotic_fail", props: [], text, summary: "" });
+  }
   if (part === "sets") {
     V3.renderer(); MD3.init(T); const LET = /(bush|grass|tree|palm|rock|plant|x_sand|x_bed).* x .*(bush|grass|tree|palm|rock|plant|x_sand|bench|play)|lines x|room x x_|x_mill|tent x x_sand|#sedan x car/, all = [...new Set(Object.keys(MD3.RICH).map(q => q.split("/")[0]))].map(q => [q, null]).concat(Object.keys(MD3.RICH).filter(q => q.includes("/")).map(q => q.split("/")));
     for (const k of Object.keys(MD3.KB)) { const f = MD3.KB[k]; MD3.KB[k] = function () { const R = f.apply(this, arguments); if (R && R.g) R.g.userData.lab = R.g.userData.lab || "#" + k; return R; }; }
@@ -396,7 +413,7 @@ async function watch(part) {
   const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }); let fail = 0;
   const one = async part => {
     const pg = await (await b.newContext()).newPage(), errs = [];
-    pg.on("pageerror", e => errs.push(e.message)); pg.on("console", m => { if (/cine3d:|3D|^(rig|help|moves|tools|who|cast|labels|patch|rope|top):/.test(m.text()) && /warn|error/.test(m.type())) errs.push(m.text().slice(0, 300)); });
+    pg.on("pageerror", e => errs.push(e.message)); pg.on("console", m => { if (/cine3d:|3D|^(rig|help|moves|tools|who|cast|labels|patch|rope|top|traffic|goals|improv):/.test(m.text()) && /warn|error/.test(m.type())) errs.push(m.text().slice(0, 300)); });
     await pg.route(/cdn\.jsdelivr|fonts\.g|vendor\/peerjs|workers\.dev/, r => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
     await pg.goto(base, { waitUntil: "load" }); await pg.waitForFunction(() => typeof V3 !== "undefined" && typeof LEX !== "undefined"); await pg.addScriptTag({ path: path.join(__dirname, "lib", "measure3d.js") });
     if (/^steps/.test(part)) await pg.evaluate(L => { window.__DO = L; }, (await import("../worker/ai-worker.mjs"))._test.ACT.do);

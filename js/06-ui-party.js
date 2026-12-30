@@ -576,7 +576,7 @@ function planRead(){const box=$("#pread");if(!box)return;const t=planText();if(t
  const miss=its.filter(i=>!R.named.includes(i.n));box.textContent="";box.hidden=false;
  const ch=(k,txt)=>{const c=el("span","pr-c "+k,txt);box.appendChild(c)};
  box.appendChild(el("b","pr-h",R.acts.length||R.named.length?"اللعبة فاهمة:":"اللعبة للحين ما فهمت وش بتسوي"));
- R.acts.slice(0,4).forEach(a=>LEX.byK[a]&&ch("a",LEX.chip(a,its)));R.named.forEach(n=>ch("i",n));
+ R.acts.slice(0,4).forEach(a=>LEX.chip(a,its)&&ch("a",LEX.chip(a,its)));R.named.forEach(n=>ch("i",n));
  if(miss.length&&its.length){box.appendChild(el("small","pr-m","اذكر بخطتك:"));miss.slice(0,2).forEach(i=>ch("m",i.n))}
  else if(!R.acts.length)box.appendChild(el("small","pr-m","قول وش تسوي بالغرض: ترمي، تضرب، تدخّل، تلزق، تسحب، ترش…"))}
 $("#plan").addEventListener("input",()=>{gate(false);planRead()});

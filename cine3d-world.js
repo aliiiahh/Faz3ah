@@ -252,6 +252,8 @@ function rideY(W,A){const S=A.sup;if(!S)return A.up||0;if(A.at)return S.y+A.at[1
 const seatOf=(A,y)=>Math.max(0,y)/(A.I.bs*A.I.g.scale.y||1);
 /* ---- the layout solver ---- */
 function solve(W){const Z0=W.env.wall!=null?Math.max(ST.z0,W.env.z0!=null?W.env.z0:W.env.wall+.08):ST.z0,L=W.A,roots=()=>L.filter(A=>!A.sup&&!A.out);
+ // (cars that queue at a light stand in their lane, one behind the other, whoever else has to make room)
+ if(W.env.jx)L.forEach(A=>{if(!A.sup&&!A.help&&!A.out&&A.o.x!=null&&A.v!=="thief"){A.x=+A.o.x||0;A.z=+A.o.z||0;A.fix=1}});
  const place=()=>L.forEach(A=>{if(A.sup){A.x=A.sup.x+A.dx;A.z=A.sup.z+A.dz}});
  const mem=R=>[R].concat(R.riders.filter(q=>!q.out));
  const clampR=R=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;mem(R).forEach(A=>{const B=box(A);const ex=ext(B,1,0),ez=ext(B,0,1);x0=Math.min(x0,B.x-ex);x1=Math.max(x1,B.x+ex);z0=Math.min(z0,B.z-ez);z1=Math.max(z1,B.z+ez)});
@@ -320,7 +322,9 @@ const zb=W=>W.env&&W.env.wall!=null?W.env.wall+.62:ST.z0-.3;
 const low=A=>{const q=A._lo,y=A.y||0;if(q&&q.x===A.x&&q.z===A.z&&q.a===A.yaw&&q.y===y&&q.sl===A.sl)return q.v;const v=slabs(A).filter(s=>s.y0<3.62);A._lo={x:A.x,z:A.z,a:A.yaw,y,sl:A.sl,v};return v};
 /* (an open hole in the ground: flat, but nobody walks over it or stands on it) */
 const pit=A=>A.k==="manhole"&&(A.sat||A.st0)==="open"?{x:A.x,z:A.z,c:1,s:0,hx:.66,hz:.66,y0:0,y1:.5}:null;
-const obst=(W,ign)=>{const B=[];for(const A of W.A)if(!(ign&&ign.includes(A))){if(!FLAT.test(A.k))for(const s of low(A))B.push(s);else{const q=pit(A);if(q)B.push(q)}}if(W.put)B.push(...W.put);B.zb=zb(W);B.fr=W.front;return B};
+// (what he has put down, and the cars that wait in the next lane)
+const puts=W=>W.env&&W.env.solid?(W.put||[]).concat(W.env.solid):W.put||[];
+const obst=(W,ign)=>{const B=[];for(const A of W.A)if(!(ign&&ign.includes(A))){if(!FLAT.test(A.k))for(const s of low(A))B.push(s);else{const q=pit(A);if(q)B.push(q)}}B.push(...puts(W));B.zb=zb(W);B.fr=W.front;return B};
 const rOf=(s,r)=>s.y0<3?r:s.y0<3.5?Math.min(r,.78):Math.min(r,.5);
 function grid(W,ign,rr){const r=(rr||ST.r)+.06,B=obst(W,ign),g=new Uint8Array(GNX*GNZ);
  for(let j=0;j<GNZ;j++)for(let i=0;i<GNX;i++){const x=GX0+(i+.5)*GC,z=GZ0+(j+.5)*GC;let b=x<-11.2||x>11.2||z<(B.fr?B.fr.z(x):B.zb)||z>4.6?1:0;if(!b)for(const q of B)if(cdist(q,x,z)<rOf(q,r)){b=1;break}g[j*GNX+i]=b}
@@ -392,7 +396,7 @@ function room(W,HI,push){const f=W.focus;if(!f||f.per||f.up>2.2||f.sup)return 0;
 const nook=(W,x,z,y)=>{const n=W.nook;return!!n&&z>=n.z-.05&&(Math.abs(x-n.x)<.25||(y||0)>1.7&&Math.abs(x-n.x)<4)};
 function posedFree(W,x,z,a,psl,ign,y){const HS=psl.map((b,k)=>b?Object.assign(obbR(b,x,z,a,0,y||0),{k}):null).filter(Boolean);if(x<-11.2||x>11.2||z<zb(W)&&!nook(W,x,z,y)||z>4.6)return false;if(W.front&&W.front.hit(HS))return false;
  for(const A of W.A){if(ign&&ign.includes(A))continue;if(FLAT.test(A.k)){const q=pit(A);if(q&&!y){const m=sepA(null,null,0,0,HS,[q]);if(m&&m.o>.005)return false}continue}const m=sepA(null,A,0,0,HS);if(m&&m.o>.005)return false}
- if(W.put&&W.put.length){const m=sepA(null,null,0,0,HS,W.put);if(m&&m.o>.005)return false}return true}
+ const PT=puts(W);if(PT.length){const m=sepA(null,null,0,0,HS,PT);if(m&&m.o>.005)return false}return true}
 /* is that body clear of the thing's real shape? (its open door sticks out on one side: its box would keep him away from all of its front) */
 function cloud(W,A){const k=A.x.toFixed(2)+"|"+A.z.toFixed(2)+"|"+A.I.st+"|"+(A.y||0).toFixed(2);if(A.cld&&A.cld.k===k)return A.cld.P;const P=[];for(const t of PATCH.tris(A))for(let i=0;i<t.length;i+=9){const e=Math.max(Math.hypot(t[i+3]-t[i],t[i+4]-t[i+1],t[i+5]-t[i+2]),Math.hypot(t[i+6]-t[i],t[i+7]-t[i+1],t[i+8]-t[i+2]),Math.hypot(t[i+6]-t[i+3],t[i+7]-t[i+4],t[i+8]-t[i+5])),n=Math.max(1,Math.min(14,Math.ceil(e/.16)));
   for(let a=0;a<=n;a++)for(let b=0;b<=n-a;b++){const u=a/n,v=b/n,w=1-u-v,y=t[i+1]*w+t[i+4]*u+t[i+7]*v;if(y<.12||y>3.6)continue;P.push(t[i]*w+t[i+3]*u+t[i+6]*v,y,t[i+2]*w+t[i+5]*u+t[i+8]*v)}}A.cld={k,P};return P}

@@ -42,5 +42,7 @@ function make(X){const {T,W,F,scene,intro,spec}=X,own=X.own,env=W.env,out=[],rnd
    const g=new T.ShapeGeometry(s),m=new T.MeshBasicMaterial({color:new T.Color(env.sand).multiplyScalar(spec.time==="night"?.28:.5),transparent:true,opacity:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),I=new T.InstancedMesh(g,m,P.length),o=new T.Object3D();own.push(m,g);I.frustumCulled=false;I.renderOrder=1;
    P.forEach((p,i)=>{o.position.set(p[1],.014,p[2]);o.rotation.set(-PI/2,0,PI+p[3],"YXZ");o.rotation.set(-PI/2,p[3]+PI,0,"YXZ");o.scale.setScalar(p[4]*1.15);o.updateMatrix();I.setMatrixAt(i,o.matrix)});I.instanceMatrix.needsUpdate=true;scene.add(I);
    out.push(t=>{let n=0;while(n<P.length&&P[n][0]<=t)n++;I.count=n;I.visible=n>0})}}
- return{at:t=>{for(const f of out)f(t)},n:out.length}}
+ // the street goes on behind them (cine3d-traffic.js)
+ let traf=null;if(typeof CTRAF!=="undefined")try{traf=(X.W.traf=CTRAF.make(X));if(traf)out.push(traf.at)}catch(e){console.warn("traffic: "+(e&&e.stack||e))}
+ return{at:t=>{for(const f of out)f(t)},n:out.length,traf}}
 return{make}})();

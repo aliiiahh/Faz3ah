@@ -92,14 +92,21 @@ const R=(re,v,i,x)=>[re,v,i,x||""],T=[
  R(/قهوه|الشاي|كرك|الدله/,"mix pour heat swap cook drink give fetch call","coffee karak dallah sugar cardamom milk dates honey cup spoon water stove coin charcoal wood "+CALL)
 ].map(([re,v,i,x])=>({re,v:v.split(" "),i:i.replace(/\bCL\b/g,CLOTH).split(" "),x:x?x.split(" "):[]}));
 const n0=s=>LEX.norm(String(s||"")).replace(/[؟?!،,.…—-]+/g," ").replace(/\s+/g," ").trim()+" ";
+/* what a goal is good for: the traffic is directed where cars are stuck, people are kept happy where they wait, help is called where nobody is near */
+const GOALS=[[/الاشاره (?!ضعيف)|باركنق|مواقف|زحمه|دوار|صدم|حادث|السيارات/,"g_traffic"],[/طابور|زحمه|كاشير|صراف|بوفيه/,"g_line"],[/ظلام|كهرب|حريق|دخان|البخور|غاز|احترق|ماطر|مطر/,"g_lead"],
+ [/كهرب|طابور|مصعد|عريس|حفل|ضيوف|ضيف|معازيم|مجلس|قهوه|قطار|عرس|زواج|كيك|سماع|بوفيه|كاشير|تاخر|زحمه|طفل|يبكي|واي فاي|المباراه|جوع|رحله|مسرح/,"g_amuse g_serve g_gather"],[/مدير|مدرس|استاذ|جار|جيران|شرط|مخالف/,"g_serve"],
+ [/حريق|دخان|غاز|دولاب|سلك|كهربك|بالوعه|زيت|السريع|كفر|ثعبان|نحل|احترق|تيار/,"g_warn"],[/مدير|جار|جيران|ضيف|عروس|عريس|صدم|حادث|صراف|شرط|زعل|غضب|معصب|كاشير|بايع|انكب|جلس علي|صحن|تاخر|مدرس|ابوك|امك|مخالف/,"g_peace g_talk"],
+ [/غرز|تاه|تهت|ضاع|صحرا|مصعد|الباص|كفر|بنشر|بطاريه|قارب|البر|فات|رمل|وقود|بنزين|غرق|انقفل|مقفل/,"g_signal"]];
 /* the title says what went wrong; the line under it only where the title says nothing we know */
 function of(sc){if(sc._need)return sc._need;const hit=s=>s.trim()?T.filter(q=>q.re.test(s)):[];let H=hit(n0(sc.t));if(!H.length)H=hit(n0(sc.s));
  const v=new Set(),i=new Set(),x=new Set();H.forEach(h=>{h.v.forEach(k=>v.add(k));h.i.forEach(k=>i.add(k));h.x.forEach(k=>x.add(k))});x.forEach(k=>i.delete(k));
  /* (a story we have never met: what its own right things are for, and to call somebody who knows) */if(!H.length&&typeof AI!=="undefined"&&typeof getItem==="function"){(sc.good||[]).forEach(id=>{const it=getItem(id),a=it&&LEX.afford(it);if(a){v.add(a);(AI.NAT[a]||"").split(" ").forEach(k=>k&&v.add(k))}});["call","repair","help"].forEach(k=>v.add(k))}
+ const st=n0(sc.t)+n0(sc.s);GOALS.forEach(([re,k])=>re.test(st)&&k.split(" ").forEach(g=>v.add(g)));
  return sc._need={v,i,x,n:H.length||1}}
 /* «ما طفيت النار», «بدون ما اتصل»: said, and not done */
 const not=(low,at)=>/(?:^|\s)(?:ما|لا|مو|ماني|بدون|بدون ما|من غير|من غير ما|ولا)\s*$/.test(low.slice(0,at));
 /* words that the grammar of who-does-what keeps to itself (js/02b-who.js), as deeds of his own: «طلبت كيكة ثانية», «استلفت شاحن», «لوحت للسيارات» */
 const EXTRA=[[/(?:^|\s)[وف]?[انت]?طلب(?:ت|نا|ته|تها)?(?=\s|$)/,"call"],[/(?:^|\s)[وف]?(?:[ان]?(?:ستلف|ستعير)|استلف|تسلف|استعر)(?:ت|نا|ته|تها)?(?=\s|$)/,"fetch"],[/(?:^|\s)[وف]?(?:كمل|نزل|طلع|صعد|اخذ|خذ)(?:ت|نا)?\s+(?:مع\s+|على\s+)?ال?درج(?=\s|$)/,"climb"]];
-const more=low=>EXTRA.map(([re,k])=>{const m=re.exec(low);return m?{k,t:"spin",at:m.index}:null}).filter(Boolean);
-return{of,not,more,EXTRA,T}})();
+const goals=low=>LEX.GOAL.of(low).map(k=>({k,t:"spin",at:.5}));
+const more=low=>EXTRA.map(([re,k])=>{const m=re.exec(low);return m?{k,t:"spin",at:m.index}:null}).filter(Boolean).concat(goals(low));
+return{of,not,more,goals,EXTRA,T}})();

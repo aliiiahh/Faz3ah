@@ -23,7 +23,7 @@ const Verdict=(()=>{
   return{k:"n",st:"✗ ما نفع",why:LOGIC.fail(it)||"ما له أي دخل بالموضوع"}}
  /* what the game read from the sentence */
  function read(sc,text,items){const low=AI.norm(text),acts=[];
-  LEX.uniq(text,low).forEach(k=>acts.push(k));   // action ids (LEX.byK): throw, hit, kick, tape, pour…
+  LEX.read(text,low).forEach(k=>acts.push(k));   // action ids (LEX.byK): throw, hit, kick, tape, pour…
   const kw=(sc.kw||[]).filter(k=>k&&low.includes(AI.norm(k))).slice(0,3),named=items.filter(i=>LEX.item(text,i,low)>=0).map(i=>i.n);
   return{acts,kw:kw.filter(k=>!named.includes(k)),named}}
  let raf=0;
