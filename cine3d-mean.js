@@ -91,6 +91,7 @@ function read(cx){const {ws,obs,its,acts,C,cw,cast,hero,focus,brk,words,skip,OBJ
   // («بطارية الكاميرا», «شاشة الجوال»: something of what is named next, as long as it is no word for anything else)
   if(!EN&&!p&&!/^ال/.test(w)&&on&&on.A&&!live(on.A)&&!brk(i+1)&&/^ال/.test(nx)&&!acts.some(a=>a.w===i))return R({A:on.A},2);
   // (the bin, the box: not here, and named all the same)
+  if(typeof READ!=="undefined"&&!acts.some(a=>a.w===i)){const h=READ.noun(b,w,{focus,pool,him});if(h)return R({A:h.A,part:h.part||null,flaw:h.part==="hole"?1:0,air:h.air||0})}
   if(cx.ext&&/^(?:زباله|قمامه|سله|صندوق|درج|trash|bin|box)$/.test(b)){const A=cx.ext(/صندوق|درج|box/.test(b)?"chest":"trash",b);if(A)return R({A})}{const t=HT(b,1)||HT(w,1);if(t)return R({it:t})}return null};
  /* whom or what a pronoun means: the last one named that it fits, and not the tool of the last deed if there is anything else */
  const him=(suf,want,not)=>{const pl=/^(?:هم|هن|هما|them)$/.test(suf),fem=/^(?:ها|her)$/.test(suf)?true:/^(?:ه|him)$/.test(suf)?false:null,fit=h=>(h.r.A||h.r.it)&&h.r!==not&&(!want||(want==="who"?live(h.r.A):want==="what"?!live(h.r.A):true));
@@ -103,6 +104,8 @@ function read(cx){const {ws,obs,its,acts,C,cw,cast,hero,focus,brk,words,skip,OBJ
   const np=(rel,j)=>{let j0=j;while(j<=q.e&&!brk(j)&&/^(?:the|a|an|my|his|her|of|some|جهه|طرف|ناحيه|كل|نفس|هذا|هذي|ذا)$/.test(ws[j].w)&&j<j0+3){used.add(j);j++}if(j>q.e||j>j0&&brk(j))return 0;const n=noun(j);if(!n)return 0;for(let u=j;u<j+n.n;u++)used.add(u);
     if(/^(?:ابو|ام)$/.test(ws[j].w.replace(/^[وفلب]?/,""))&&ws[j+1]&&!at.get(j+1)&&j+1<=q.e){used.add(j+1);n.n=2}P.push({rel,r:n,w:j});return j+n.n-j0};
   while(i<=q.e){const w=ws[i].w,z=AND(w);let hit=0;
+   // (from here on he only says why, or what is to come of it)
+   if(typeof READ!=="undefined"&&READ.TAILW.test(w)&&!(at.has(i)&&at.get(i).it)){for(let u=i;u<=q.e;u++)used.add(u);r.tail=i;break}
    // («عطيت الضيف فلوس يشتري جزمة»: what it is for, and nothing of that is handed over)
    if(!EN&&P.length&&(GIVES.has(k)||k==="bring")&&/^ل?(?:ي(?!د|مين|سار|وم|ا[^كخ])|ت(?=شتر|جيب|روح|لعب|شرب|اكل|لبس|مسح|نظف|نشف|هد|سكت|صحصح|جلس|نام|تغط|دف|طلع))..+/.test(w)&&!noun(i)){for(let u=i;u<=q.e;u++)used.add(u);break}
    // («وأنا لابس نظارة»)
@@ -119,14 +122,19 @@ function read(cx){const {ws,obs,its,acts,C,cw,cast,hero,focus,brk,words,skip,OBJ
    {const l=lastNP();if(l&&l.w+(l.r?l.r.n:1)===i&&/^ال/.test(w)&&/^(?:و?(?:ال|بال|لل))/.test(ws[l.w].w))used.add(i)}i++}
   /* a word nobody knows. What he does it with is the least of it («أسلكها بالسلك»: he unclogs it, with nothing to show for a wire); anything else, and
      this deed is not wholly read */
-  for(let j=V.w+1;j<=q.e;j++)if(!used.has(j)&&ws[j].w.length>2){const w=ws[j].w.replace(/^[وف](?=...)/,"");if(/^بال(?!ون).{2,}/.test(w)&&(sm||P.some(p=>p.rel!=="with"))||EN&&ws[j-1].w==="the"&&ws[j-2]&&/^with$/.test(ws[j-2].w)){r.dim=1;continue}if(!skip(j)||/^(?:ال|بال|لل).{2,}/.test(w)&&!HOWS.test(w))r.hole=j}
+  for(let j=V.w+1;j<=q.e;j++)if(!used.has(j)&&ws[j].w.length>2){const w=ws[j].w.replace(/^[وف](?=...)/,"");if(/^بال(?!ون).{2,}/.test(w)&&(sm||P.some(p=>p.rel!=="with"))||EN&&ws[j-1].w==="the"&&ws[j-2]&&/^with$/.test(ws[j-2].w)){r.dim=1;continue}if(typeof READ!=="undefined"&&(READ.HOWW.test(w)||READ.RES.test(w)||/* (it only says which: «ورد كبير», «الكفر الاحتياطي», «نسخة الشغل») */j>V.w+1&&used.has(j-1)&&!/^(?:بال|لل|ب(?=ال))/.test(w)&&P.some(p=>p.r&&p.w+p.r.n===j))){used.add(j);continue}if(!skip(j)||/^(?:ال|بال|لل).{2,}/.test(w)&&!HOWS.test(w))r.hole=j}
   // (and what stands before the verb: a deed whose verb nobody knows)
   for(let j=w0;j<V.w;j++)if(ws[j].w.length>2&&!skip(j)&&!HOWS.test(ws[j].w)&&(at.has(j)||/^ا(?!ن|ل)..|(?:ت|نا)$/.test(AND(ws[j].w))))r.hole=j;
   if(P.some(p=>p.lost&&p.rel!=="with"))r.hole=r.hole||1;const lostFrom=P.some(p=>p.lost&&p.rel==="from");for(let j=P.length;j--;)if(P[j].lost)P.splice(j,1);
+  // (dust lies on the floor and hangs in the air: whoever coughs at it is not it)
+  P.forEach(p=>{if(p.r&&p.r.A&&live(p.r.A)&&/^(?:غبار|غبره|نشاره|تراب|رمل|dust|sawdust)$/.test(bare(ws[p.w].w)))p.r={place:"floor",n:p.r.n,dust:1}});
+  // («سطل موية»: a bucket with water in it is one thing)
+  for(let j=P.length;j-->1;){const a=P[j-1],b=P[j];if(a.r&&b.r&&a.r.it&&b.r.it&&b.rel===""&&a.w+a.r.n===b.w&&!/^و/.test(ws[b.w].w)&&/^(bucket|cup|pot|bottle|bowl|box|bag|plate|basin)$/.test(keyOf(a.r.it))&&/^(water|milk|sand|ice|oil|coffee|rice|sugar)$/.test(keyOf(b.r.it))){a.r.n+=b.r.n;P.splice(j,1)}}
   const B=P.filter(p=>p.rel===""),by=x=>P.filter(p=>p.rel===x),whoOf=(p,w)=>p?p.r||him(p.suf,w):null,isA=r=>r&&r.A,isI=r=>r&&r.it;
   const tools=by("with").map(p=>whoOf(p)).filter(Boolean),TI=tools.filter(isI),TA=tools.filter(isA);let dst=P.find(p=>/^(on|under|in|beside|front|behind|around|between)$/.test(p.rel)),dr=dst?dst.r||him(dst.suf,dst.rel==="in"||dst.rel==="on"||dst.rel==="under"?"what":null)||him(dst.suf):null;const src=by("from")[0]?whoOf(by("from")[0]):null,to=by("to")[0]?whoOf(by("to")[0],"who"):null;
   const cap=words(V.w,q.e),S=o=>{const x=Object.assign({cap},o);for(const f of["a","b","with"])if(x[f]&&typeof x[f]==="object")x[f]=ref(x[f]);r.steps.push(x);return x},done=()=>{r.ok=r.hole?0:1;r.steps=extra.concat(r.steps);
-    P.forEach(p=>{if(p.r&&(p.r.A||p.r.it))HI.push({r:p.r,tool:p.rel==="with"&&!PUTS.has(k)})});return r},fail=()=>{P.forEach(p=>{if(p.r&&(p.r.A||p.r.it))HI.push({r:p.r,tool:p.rel==="with"})});return Object.assign(r,{ok:0,steps:[]})};
+    P.forEach(p=>{if(p.r&&(p.r.A||p.r.it))HI.push({r:p.r,tool:p.rel==="with"&&!PUTS.has(k)})});return r},fail=()=>{r.steps=[];/* (no pattern of ours: the plain deed all the same, cine3d-read.js) */if(!third&&!q.ev&&typeof READ!=="undefined")try{READ.frame({k,S,TI,TA,P,ob,ob2,dr,dst,src,to,focus,pool,him,needy,sfx,its,fits:(p,k)=>{try{return LEX.afford({n:p.label,id:p.id})===k}catch(e){return false}}})}catch(e){r.steps=[]}
+    P.forEach(p=>{if(p.r&&(p.r.A||p.r.it))HI.push({r:p.r,tool:p.rel==="with"})});r.ok=0;return r};r.k=k;/* (the very word for what it is: «الطاولة» is the table) */r.names=P.map(p=>p.r&&p.r.A?kind(bare(ws[p.w].w)):null).filter(Boolean);r.named=P.map(p=>p.r).filter(x=>x&&(x.A||x.it)&&!x.self);
   const ik=x=>x&&x.it?keyOf(x.it):"",tk=re=>TI.find(t=>re.test(ik(t))),REL=x=>x==="around"?"beside":x;
   let ob=B[0]?whoOf(B[0]):null,ob2=B[1]?whoOf(B[1]):null;const sfx=!EN&&sm&&(!ob||GIVES.has(k)||k==="wear")?sm[1]:null;
   /* ---- handed over ---- */
@@ -150,7 +158,7 @@ function read(cx){const {ws,obs,its,acts,C,cw,cast,hero,focus,brk,words,skip,OBJ
    if(plc==="ceil"){const H=some(/^(chandelier|lamp|fan|ac)$/);if(!H)return fail();b={A:H};rel="on"}
    if(plc==="floor"&&(!b||b.place)){const wet=some(/^puddle$/)||(ST(/^(spill|leaking|flooded|splash)$/)(focus)?focus:some(ST(/^(spill|leaking|flooded)$/)));if(/^(sand|towel|tissue|news|carpet|cotton|sponge)$/.test(ik(x))&&wet&&wet.k==="puddle"){b={A:wet};rel="on"}else{b={A:focus};rel=ST(/^(melted)$/)(focus)?"on":"floor"}}
    if(plc==="wall"&&(!b||b.place))return fail();
-   if(b&&b.self){if(!x.it||!/^(tape|cotton|bandage|tissue|shmagh|towel|ice|foil)$/.test(ik(x)))return fail();S({do:"wrap",with:x,rel:"self"});return done()}
+   if(b&&b.self){if(!x.it||!/^(tape|cotton|bandage|tissue|shmagh|towel|foil)$/.test(ik(x)))return fail();S({do:"wrap",with:x,rel:"self"});return done()}
    // (what goes into the fire is what is said together: «فحم وحطب»)
    /* («نزلت المغناطيس بالحبل ومسكت الجوال»: let down to where it is, and out it comes) */
    if(x.it&&/^(magnet|rope|hook|fishingrod|rod)$/.test(ik(x))&&!(dr&&dr.A)&&some(/^manhole$/)){r.join=x.it;S({do:"put",a:x,b:{A:some(/^manhole$/)},rel:"in"});return done()}
@@ -180,7 +188,7 @@ function read(cx){const {ws,obs,its,acts,C,cw,cast,hero,focus,brk,words,skip,OBJ
    if(k==="run"&&dst&&/^(behind|beside|front)$/.test(dst.rel)&&dr&&dr.A){S({do:"run",a:dr});return done()}
    if(k==="trip"&&dst&&dst.rel==="on"&&dr&&(dr.A||dr.it)){const pud=some(/^(puddle|sea|pool)$/)||focus;S({do:"cross",a:dr.A?dr:{A:pud}});return done()}
    if(k==="run"&&!P.length){S({do:"run"});return done()}return fail()}
-  if(k==="shout"||k==="say"||k==="call"){const m=ob&&live(ob.A)?ob:to&&live(to.A)?to:dr&&dst.rel==="on"&&live(dr.A)?dr:null,x=TI[0]||(ob&&ob.it?ob:null);if(ob&&!m&&!x)return fail();if(k==="call"&&!x&&!m)return fail();if(k==="say"&&!(out0&&out0.mic)&&(!x||!/^(mic|horn|megaphone|speaker|phone|radio)/.test(ik(x))))return fail();S({do:k==="say"?"shout":k,a:m,with:x||(out0&&out0.mic?{it:MIC}:null)});return done()}
+  if(k==="shout"||k==="say"||k==="call"){const m=ob&&(live(ob.A)||k==="shout"&&ob.A&&ob.A.fam==="vehicle")?ob:to&&live(to.A)?to:dr&&dst.rel==="on"&&live(dr.A)?dr:null,x=TI[0]||(ob&&ob.it?ob:null);if(ob&&!m&&!x)return fail();if(k==="call"&&!x&&!m)return fail();if(k==="say"&&!(out0&&out0.mic)&&(!x||!/^(mic|horn|megaphone|speaker|phone|radio)/.test(ik(x))))return fail();S({do:k==="say"?"shout":k,a:m,with:x||(out0&&out0.mic?{it:MIC}:null)});return done()}
   // («مسكت المايك وغنيت»: in his hand, at his mouth)
   if(/^(hold|take|lift)$/.test(k)&&!third&&/^(?:مايك|ميكروفون|مايكروفون|مكرفون|ميكرفون|mic|microphone)$/.test(bare((ws[V.w+1]||{}).w||""))&&C[ck+1]&&/^(sing|shout|say)$/.test((C[ck+1].a[0]||{}).k)){r.mic=words(V.w,q.e);r.hole=0;return done()}
   if(SELF.has(k)&&!live(ob&&ob.A)){if(third)return fail();const x=ob&&ob.it?ob:TI[0]||null;const mc=k==="sing"&&!x&&(out0&&out0.mic||ws.some(z=>/^(?:مايك|ميكروفون|مايكروفون|مكرفون|ميكرفون|mic|microphone)$/.test(bare(z.w))));if(mc){const o=S({do:k,with:{it:MIC}});if(out0&&out0.mic)o.cap=out0.mic+" "+o.cap;r.hole=0;return done()}if(k==="hammer")return fail();S({do:k,with:x});return done()}
@@ -188,7 +196,7 @@ function read(cx){const {ws,obs,its,acts,C,cw,cast,hero,focus,brk,words,skip,OBJ
   /* ---- done to a thing, with his hands or with a tool ---- */
   if(!ob&&sfx)ob=him(sfx,/^(calm|hug|heal|wake|tickle|scare)$/.test(k)?"who":null);
   // («أدهنها بالزيت»: oiled, not painted)
-  let d=k,x=TI[0]||null,a=ob;if(d==="paint"&&tk(/^oil$/)){d="pour";x=tk(/^oil$/)}if(/^[وف]?[ان]?(?:زيت|شحم)(?:ت|نا)?(?:ها|ه)?$/.test(vw)&&!x){const q=its.find(q=>keyOf(q.p)==="oil");d="pour";x=q?{it:q.p}:cat&&cat("زيت")&&{it:cat("زيت")}||null}/* («أغطيها بالكريمة»: spread over it, it is no blanket) */if(/^(cover|paint|wrap)$/.test(d)&&ob&&ob.A&&tk(/^(cream|honey|milk|chocolate|sauce|syrup|yogurt|ketchup)$/)){d="pour";x=tk(/^(cream|honey|milk|chocolate|sauce|syrup|yogurt|ketchup)$/)}
+  let d=k,x=TI[0]||null,a=ob;/* («دهنت السلسلة», and there is oil in his bag) */if(d==="paint"&&!x&&its.some(q=>q.w<0&&keyOf(q.p)==="oil"))x={it:its.find(q=>keyOf(q.p)==="oil").p};if(d==="paint"&&(tk(/^oil$/)||ik(x)==="oil")&&!tk(/^oil$/)){d="pour"}else if(d==="paint"&&tk(/^oil$/)){d="pour";x=tk(/^oil$/)}if(/^[وف]?[ان]?(?:زيت|شحم)(?:ت|نا)?(?:ها|ه)?$/.test(vw)&&!x){const q=its.find(q=>keyOf(q.p)==="oil");d="pour";x=q?{it:q.p}:cat&&cat("زيت")&&{it:cat("زيت")}||null}/* («أغطيها بالكريمة»: spread over it, it is no blanket) */if(/^(cover|paint|wrap)$/.test(d)&&ob&&ob.A&&tk(/^(cream|honey|milk|chocolate|sauce|syrup|yogurt|ketchup)$/)){d="pour";x=tk(/^(cream|honey|milk|chocolate|sauce|syrup|yogurt|ketchup)$/)}
   // («أثبته بالمسامير»: nailed; with tape, taped; with a rope, tied)
   if(/^(hold|repair|insert|connect|sew|plug|cover)$/.test(d)&&TI.length){const h=tk(/^hammer$/);if(d!=="cover"&&d!=="sew"&&d!=="plug"&&(h||tk(/^nails?$|^screw$/))){d="hammer";x=h||(its.find(q=>keyOf(q.p)==="hammer")?{it:its.find(q=>keyOf(q.p)==="hammer").p}:{it:HAMM})}else if(tk(/^(tape|glue)$/)){d="tape";x=tk(/^(tape|glue)$/)}else if(tk(/^rope$/)&&/^(hold|connect|insert)$/.test(d)){d="tie";x=tk(/^rope$/)}}
   if(/^(cut|split|open)$/.test(d)&&tk(/^handdrill$/))d="repair";   // (a hole in it, it is not sawn in two)
@@ -208,6 +216,10 @@ function read(cx){const {ws,obs,its,acts,C,cw,cast,hero,focus,brk,words,skip,OBJ
   if(d==="take"&&src&&live(src.A)&&a){const y=a.A?a:{A:inSet(ws[B[0].w].w)&&inSet(ws[B[0].w].w).A};if(!y.A)return fail();S({do:"remove",a:y,with:x});return done()}
   if(d==="pull"&&src&&a&&a.A&&!live(a.A)){S({do:"remove",a,with:x});return done()}
   // (the thing in his hands is what he does it with: «أشغل الكشاف», «أفتح المظلة», «أرش عطر»)
+  /* («زدت سكر وحركته»: what is stirred is the pot it went into) */
+  if(a&&a.it&&!a.A&&/^(mix|shake)$/.test(d)&&/^(sugar|cardamom|milk|honey|coffee|karak|rice|cream|water|salt|spice)$/.test(ik(a))){const pt=/^(teapot|dallah|pot|pan|cup|finjan|kettle|rice_tray)$/,l=[...HI].reverse().find(h=>h.r.A&&pt.test(h.r.A.k)),A=l?l.r.A:pt.test(focus.k)?focus:some(pt);if(A){a={A};d="mix"}}
+  /* (dust is swept off the floor, not off whoever coughs) */
+  if(ob&&live(ob.A)&&B[0]&&/^(?:غبار|غبره|نشاره|تراب|رمل|dust)$/.test(bare(ws[B[0].w].w))&&/^(sweep|spray|pour|wash|dry|suck|tidy)$/.test(d)){S({do:d,with:x});return done()}
   if(a&&a.it&&!a.A){const key=ik(a);
    if(/^(spray|pour|fill|cook|eat|drink|read|play|film|switch|shake|squeeze|blow|open|shade|check|smell|look|mix|burn)$/.test(d)){if(d==="open"&&/^umb/.test(key))d="shade";let t=dr&&dr.A?dr:to&&to.A?to:null;if(d==="blow"&&/^(pump|horn|balloon|whistle)$/.test(key))t=null;
      if(/^(pour|spray)$/.test(d)&&!t&&TI.length){const c=inSet(LEX.norm(TI[0].it.label||""));t=c?c:null}
@@ -220,7 +232,7 @@ function read(cx){const {ws,obs,its,acts,C,cw,cast,hero,focus,brk,words,skip,OBJ
    if(d==="sing"||/^(hit|hammer)$/.test(d)&&/^(drum|guitar|oud|tambourine|piano|bell|horn|pot|pan|lid|violin|mic|music)/.test(key)){S({do:"sing",with:a});return done()}   // («ضربت العود»: played. A mirror is not)
    if(/^(lift|take|hold|remove|pull|swap)$/.test(d)&&!x){S({do:d==="swap"?"swap":d==="hold"||d==="lift"?"lift":"take",with:a});return d==="lift"||d==="swap"?done():fail()}
    if(/^(cut|sew|wash|dry|repair|cover|wrap|tape|smash)$/.test(d)&&x){const v=CLOTH.test(key)?pool.find(vicOf):null,h=v?{A:v}:B[0]&&ws[B[0].w]?inSet(ws[B[0].w].w):null;if(!h)return fail();a=h}else return fail()}
-  if(a&&a.place){if(a.place==="floor"&&/^(sweep|wash|dry|dig|suck|cover)$/.test(d)){const wt=/^(wash|dry|suck)$/.test(d)&&!some(/^puddle$/)&&(!ST(/^(spill|leaking|flooded|splash)$/)(focus)||/^(sink|washer|fridge|water_cooler|bathtub|toilet|pipe|ac|fountain)$/.test(focus.k))&&cx.ext,w=some(/^puddle$/)||(wt?cx.ext("puddle","ماء"):focus);a={A:w}}else return fail()}
+  if(a&&a.place){if(a.place==="floor"&&/^(sweep|wash|dry|dig|suck|cover)$/.test(d)){const wt=/^(wash|dry|suck)$/.test(d)&&!some(/^puddle$/)&&(!ST(/^(spill|leaking|flooded|splash)$/)(focus)||/^(sink|washer|fridge|water_cooler|bathtub|toilet|pipe|ac|fountain)$/.test(focus.k))&&cx.ext,w=some(/^puddle$/)||(wt&&!a.dust?cx.ext("puddle","ماء"):live(focus)?null:focus);if(!w){S({do:d,with:x});return done()}a={A:w}}else return fail()}
   if(!a&&/^(read|look|check|play)$/.test(d)&&src&&src.it){r.hole=0;S({do:d,a:src});return done()}
   if(/^(expel|chase)$/.test(d)&&!(a&&live(a.A)))return fail();
   if(!a){if(!x&&!TA.length)return fail();a=d==="blow"&&some(ST(/^(smoking|burning|hot|sweat)$/))?{A:some(ST(/^(smoking|burning|hot|sweat)$/))}:null}

@@ -1,0 +1,185 @@
+"use strict";
+/* ===== READ: the complete reader, and the referee =====
+   Every plan is read clause by clause into one small language, «steps» {do, a, b, rel, with, by, say} (cine3d-mean.js writes them, the server's
+   director writes the same ones, cine3d-rig.js acts them). Until 7.7 a clause with one word nobody knew fell back to the oldest reader, which only
+   looks at the verb and at whatever stands nearest: that was four clauses in ten, and nearly every film that made no sense.
+   Here is what closes that gap:
+   - noun():  what people call a part, a flaw, a role («الثقب», «المفصلات», «أمه», «الطابور», «القاطع»), found on the set
+   - tail():  where a clause stops being a deed and only says why («عشان…», «لين…», «قبل لا…»)
+   - frame(): a clause whose shape is no pattern of cine3d-mean.js still becomes the plain deed it speaks of: this verb, on that, with this
+   - score(): the referee. Several readings of one clause (the server's, the old reader's, the frame): the one that uses what he named, does what
+     he said and makes nothing up is the one that is acted
+   - tidy():  the last look at the whole film: no deed twice, nothing done to a thing he never spoke of */
+const READ=(()=>{
+ const live=A=>!!A&&(A.per||A.ani);
+ /* ---- names ---- [what is said, what it is here (kinds in the order they are tried, or a test), extra] */
+ const st=re=>A=>re.test(String(A.st0||""));
+ const BADST=/^(broken|exploded|torn|flat|fallen|dirty|spill|leaking|melted|jammed|off|empty|smoking|burning|hot|frozen|open|stuck|flooded|shaking)$/;
+ const FOCUS=c=>live(c.focus)?c.pool.find(A=>!live(A)&&BADST.test(A.st0))||null:c.focus;
+ const kinds=s=>{const L=s.split(" ");return c=>{for(const k of L){const A=c.focus.k===k?c.focus:c.pool.find(A=>A.k===k);if(A)return A}return null}};
+ const folk=s=>{const L=s?s.split(" "):[];return c=>{for(const k of L){const A=c.pool.find(A=>A.k===k);if(A)return A}return null}};
+ const crowd=c=>c.pool.find(A=>A.per&&A.k==="guest")||c.pool.find(A=>A.per&&A!==c.focus)||c.pool.find(A=>A.per)||null;
+ const CAR="sedan suv pickup bus taxi police_car truck",N=(re,f,x)=>[new RegExp("^(?:"+re+")$"),f,x||{}];
+ const NAMES=[
+  // a flaw: it is where the trouble is
+  N("ثقب|ثقوب|شق|شقوق|فتق|فتحه|فتحات|خرق|تسريب|تسرب|تهريب|تنقيط|صدع|خراب|عطل|عطب|ضرر|خلل|عيب|انسداد|سده|كسر|حرق|حروق|محروق|محروقه|مكسور|مكسوره|خربان|خربانه|عالق|العالق|جهاز|جهازي|hole|crack|leak|tear|damage",FOCUS,{part:"hole"}),
+  N("لحام|براغي|صواميل|برغي|screws?|bolts?",FOCUS),
+  N("مفصلات|مفصله|مفاصل|مقبض|مقبضه|اكره|اوكره|عتبه|قفل|hinges?|handle|lock",kinds("door elevator fridge window atm")),
+  N("كبوت|مكينه|ماتور|محرك|دركسون|مقود|فرامل|بريك|بريكات|دعاسه|شكمان|رديتر|صدام|hood|engine|brakes?",kinds(CAR+" bike motorbike")),
+  N("كفر|كفرات|عجله|عجلات|تاير|تواير|اطار|اطارات|استبنه|سبير|احتياطي|wheel|tire|spare",kinds("tire "+CAR+" bike")),
+  N("سلسله|جنزير|ترس|دواسه|بدال|بدالات|مقودها|chain|pedals?",kinds("chain bike motorbike")),
+  N("قاطع|قواطع|فيوز|فيوزات|طبلون|عداد|كهرب|كهربا|كهرباء|تيار|breaker|fuse|power",kinds("fuse_box cable chandelier lamp drill ac")),
+  N("فيش|سلك|اسلاك|كيبل|كيابل|توصيله|وصله|plug|cord|wire",kinds("cable fuse_box")),
+  N("نت|انترنت|واي|راوتر|برنامج|ملف|ايميل|شاشه|داتا|عرض|screen|file|email|wifi",kinds("screen laptop monitor phone atm")),
+  N("ماسوره|مواسير|انبوب|انابيب|بايب|محبس|صنبور|حنفيه|بزبوز|سيفون|pipe|tap|valve",kinds("pipe sink washer toilet ac")),
+  N("بالوعه|بلاعه|مجاري|تصريف|مصرف|drain",kinds("manhole sink puddle")),
+  N("ثريا|نجفه|لمبات|لمبه|انوار|اضاءه|اضواء|نور|ليت|ليتات|light|lights",kinds("chandelier lamp bulb traffic_light lamp_post")),
+  N("صواريخ|صاروخ|طراطيع|مفرقعات|العاب|شماريخ|fireworks",kinds("fireworks")),
+  N("بطاطس|بطاطا|بطاط|قلي|مقلي|fries",kinds("pan pot food")),
+  N("عشا|عشاء|غدا|غداء|فطور|اكل|اكله|اكلات|طعام|طبخه|طبخ|طبخي|كبسه|رز|لحم|مرق|شوربه|عزيمه|سفره|food|dinner|meal",kinds("food pot rice_tray pan fridge cake plate round_table")),
+  N("خشبه|خشب|خشبات|لوح|الواح|wood|board",kinds("plank")),
+  N("حطب|جمر|جمره|فحم|شبه|شبهه|ضو|لهب|نار|fire|coals?",kinds("fire_pit grill stove firewood")),
+  N("فرش|فراش|مفرش|موكيت|زوليه|سجاد|سجاده|بساط|حصير|rug|mat",kinds("carpet blanket tent sofa")),
+  N("طاوله|طاولات|مكتب|مكتبي|سفره|table|desk",kinds("table round_table desk")),
+  N("كرسي|كراسي|مقعد|مقاعد|جلسه|كنب|كنبه|seat|chairs?",kinds("chair sofa")),
+  N("درج|سلم|سلالم|stairs?|ladder",kinds("escalator ladder")),
+  N("مكبس|ملزمه|كباس|press|vise",kinds("vise")),N("ريشه|منشار|شفره|blade",kinds("saw drill knife")),
+  N("ورق|اوراق|ورقه|ملفات|مستندات|تقرير|papers?|report",kinds("papers printer")),
+  N("فاتوره|فواتير|حساب|bill",kinds("papers cashier")),
+  N("قهوه|بن|دله|دلال|dallah",kinds("dallah finjan cup coffee")),N("شاي|كرك|براد|ابريق|tea",kinds("teapot dallah cup")),
+  N("فنجان|فنجال|فناجيل|فناجين|فناجيلهم|فناجينهم|اكواب|كاسات|كوب|كاس|بيالات|بياله|cups?",kinds("finjan cup")),
+  N("مويه|ماء|موي|بلل|رطوبه|water",kinds("puddle sink pipe ac"),{wet:1}),
+  N("بقعه|بقع|لطخه|صبغه|بويه|وصخ|وصاخه|وساخه|كومه|stain|spill",c=>c.pool.find(A=>A.per&&A.o&&A.o.stain)||(st(/^(spill|leaking|splash|dirty)$/)(c.focus)?c.focus:c.pool.find(st(/^(spill|leaking|splash|dirty)$/)))||FOCUS(c)),
+  N("غبار|غبره|تراب|نشاره|دخان|دخنه|ريحه|ريحته|ريحتها|dust|smoke|smell",c=>{const A=c.pool.find(st(/^(smoking|burning|dirty)$/));return A||(c.focus.per?null:c.focus)},{air:1}),
+  N("صوت|ضجه|ازعاج|رنه|نغمه|صفير|طنين|noise|sound",kinds("speaker mic phone clock dj_booth"),{air:1}),
+  N("جزمه|جزم|حذاء|جوتي|نعال|نعله|نعلي|كعب|shoes?",kinds("shoe")),
+  N("اشاره|traffic",kinds("traffic_light")),N("محطه|موقف|station|stop",kinds("bus_stop")),
+  N("ثوب|ثوبه|فستان|فستانها|بشت|قميصه|ملابسه|هدومه|dress|thobe",c=>c.pool.find(A=>A.per&&A.o&&(A.o.stain||A.o.link))||c.pool.find(A=>/^(bride|groom)$/.test(A.k))),
+  // somebody
+  N("ام|امه|امها|امي|والدته|والده|حرمه|مره|mother|mom",folk("woman grandma"),{who:1}),N("اب|ابوه|ابوها|ابوي|والد|والده|father|dad",folk("man elder"),{who:1}),
+  N("جده|جدته|عجوز|عجيز",folk("grandma woman elder"),{who:1}),N("جد|شايب|عم|عمي|خال|خالي|عود|uncle",folk("elder man"),{who:1}),
+  N("عروس|عروسه|عروستنا|bride",folk("bride woman"),{who:1}),N("عريس|معرس|groom",folk("groom man"),{who:1}),
+  N("ولد|طفل|بزر|ورع|صبي|ولدها|kid|boy|child",folk("boy girl"),{who:1}),N("اطفال|بزران|عيال|ورعان|اولاد|kids|children",folk("boy girl"),{who:1}),
+  N("مدير|مديري|رئيس|boss|manager",folk("boss elder"),{who:1}),N("مفتش|inspector",folk("boss worker"),{who:1}),
+  N("محاسب|محاسبه|كاشير|cashier",c=>c.pool.find(A=>A.k==="cashier")||c.pool.find(A=>A.k==="boss"),{who:1}),
+  N("موظف|موظفه|بايع|بياع|employee|seller",folk("worker man boss"),{who:1}),N("حارس|سكيورتي|سكرتي|امن|رجل الامن|guard|security",folk("security police"),{who:1}),
+  N("عامل|عمال|worker",folk("worker"),{who:1}),N("طباخ|شيف|chef|cook",folk("chef"),{who:1}),
+  N("خويي|خوي|صديقي|صديق|صاحبي|رفيقي|زميلي|زميل|friend",folk("guest man"),{who:1}),
+  N("مصور|مصوره|photographer",c=>c.pool.find(A=>A.per&&/^(film|phone)$/.test(A.st0))||null,{who:1}),
+  N("زبون|عميل|ضيف|customer|client|guest",folk("guest man elder"),{who:1}),
+  N("ضيوف|معازيم|زباين|زبائن|زبايني|عملا|طابور|صف|سرا|جمهور|ناس|حضور|جماعه|شباب|ربع|كل|جميع|كلهم|متفرجين|بنات|حريم|حاضرين|موجودين|واقفين|جيران|عالم|everyone|guests|people|queue|crowd|customers",crowd,{who:1})
+ ];
+ const BODYP=/^(راس|روس|صدر|خصر|كتف|اكتاف|يد|ايد|ايدين|ايدي|رجل|رجول|رجلين|ظهر|وجه|وجيه|خشم|خشوم|عين|عيون|فم|اذن|اذان|رقبه|جبهه|كرش|بطن|شعر|اصبع|حلق|قدام)$/;
+ /* the word, the set: {A, part} or null. c: {focus, pool, him} */
+ function noun(b,w,c){if(!b||b.length<2)return null;const m=/^(.{2,}?)(هم|ها|ه|ي)$/.exec(w.replace(/^[وف](?=..)/,"").replace(/^[بل](?=...)/,""));
+  if(m&&BODYP.test(m[1])&&m[2]!=="ي"){const h=c.him&&c.him(m[2],"who");if(h&&h.A)return{A:h.A,body:m[1]}}
+  for(const [re,f,x] of NAMES)if(re.test(b)){const A=f(c);return A?Object.assign({A},x):null}return null}
+ // (is it one of those names at all?)
+ const word=w=>{const b=LEX.norm(w).replace(/^[وف](?=...)/,"").replace(/^(?:بال|لل|ال)(?=..)/,""),c=b.replace(/(?:هم|ها|ه)$/,"");return NAMES.some(q=>q[0].test(b)||c.length>2&&q[0].test(c))||BODYP.test(c)};
+ /* ---- why he does it, and what is to come of it: no deed ---- */
+ const TAILW=/^و?(?:عشان|علشان|لاجل|لجل|لين|حتي|لحد|لحتي|قبل|لان|لانه|لانها|لانهم|كي|لكي|كان|كانه|كانها|كانهم|كاني|وهي|وهو|وهم|هي|هو|بدون|بدل|بدال|عن|until|till|so|because|before|like|while)$/;
+ const RES=/^(?:ي(?!د$|دي|مين|سار|وم|من|خ$)|تت|نت|ت(?=طير|طيح|فتح|نشف|طلع|خرب|حرك|وقف|سكت|هدا|برد|صلح|رجع))[\u0621-\u064a]{2,}$/;   // «يحجز لي», «يطلعوننا», «نتظلل»: what others do then, or what it is good for
+ const HOWW=/^(?:زياده|مكان(?:ه|ها|هم|ي)?|بشويش|شوي|شويه|بس|وبس|لحالي|لحاله|مره|كلها|كله|كلهم|جاهز|جاهزه|محترم|برا|بره|جوا|هنا|هناك|شمال|يمين|يسار|جنوب|بسرعه|بهدوء|صح|تمام|زين|مضبوط|كمان|بعد|برضو|مثلهم|زيهم|مثله|حافي|سوا|دقيقه|دقيقتين|ساعه|شكرا|مجانا|ببلاش|again|now|here|there|too|only)$/;
+ /* ---- the plain deed ---- */
+ const FOLKV=/^(give|calm|hug|heal|wake|tickle|scare|say|shout|order|distract|expel|chase|pay|help|sorry|convince|entertain|lure|praise|threaten|scold|handshake|kiss|highfive|wrestle|boxing|whisper|beg|bargain|hypno|lecture|speech|imitate|propose|treat|show)$/,
+  SELFV=/^(run|jump|dance|climb|rise|hide|sit|sleep|laugh|cry|cheer|clap|pray|breathe|wait|whistle|sing|panic|fall|stand|faint|wear|eat|drink|read|play|swim|crawl|fly|trip|ride|fetch|build|write|call|look|seek|film|think|wave|strum|rap|yoga|workout|smell|stop|enter)$/;
+ /* c: {k, P (the phrases), ob, ob2, tools, dr, dst, src, to, focus, pool, him, needy, sfx, its, fitsVerb, S} -> steps written with S */
+ function frame(c){const {k,S,TI,TA,focus,pool,its}=c,items=c.P.map(p=>p.r).filter(r=>r&&r.it),things=c.P.map(p=>p.r).filter(r=>r&&r.A&&!r.self);
+  const bag=its.filter(x=>x.w<0&&!x.p.ext),mineB=bag.find(x=>c.fits(x.p,k))||null;
+  let x=TI[0]||items[0]||null,a=c.ob&&c.ob.A&&!c.ob.self?c.ob:things.find(r=>!TA.includes(r))||null;
+  if(!a&&c.sfx){const h=c.him(c.sfx,FOLKV.test(k)?"who":"what")||c.him(c.sfx);if(h&&h.A)a=h;else if(h&&h.it&&!x)x=h}
+  if(!x&&mineB)x={it:mineB.p};
+  if(FOLKV.test(k)){if(!a||!live(a.A)){const n=c.needy(null,null);a=n?{A:live(focus)?focus:n}:null}if(!a)return false;S({do:k,a,with:x});return true}
+  if(SELFV.test(k)){if(/^(trip|ride|fetch|build|write|call|look|seek|enter|stop)$/.test(k))return false;S({do:k,a:x&&!/^(sit|climb|hide|sleep)$/.test(k)?null:a&&!live(a.A)?a:null,with:x});return true}
+  // (done to a thing, and he does not say to which: to the one that is in trouble)
+  if(!a){const f=!live(focus)?focus:pool.find(A=>!live(A)&&BADST.test(A.st0))||null;if(!f)return false;a={A:f}}
+  if(/^(put|hang|throw|insert|bury|drop|roll)$/.test(k)){if(!x)return false;S({do:k,a:x,b:a,rel:c.dst?c.dst.rel==="around"?"beside":c.dst.rel:k==="throw"?"":k==="insert"||k==="bury"?"in":k==="hang"?"on":live(a.A)?"beside":"on"});return true}
+  if(k==="use")return false;
+  S({do:k,a,with:x,part:a.part&&a.part!=="hole"?a.part:null});return true}
+ /* ---- the referee ---- */
+ const FAMS=["put insert hang bring stack throw drop bury stick","remove pull take lift open pluck fish vanish","hit kick smash hammer break","wash dry sweep clean tidy rub polish wipe suck","tape glue sew repair connect fit plug insert","cover shade wrap hide close plug","switch unplug connect open close press extinguish","give pay show treat feed sell","say shout order call whisper sorry lecture speech praise threaten scold convince beg","blow inflate cool spray","heat cook burn mix blast switch melt","run trip go leave ride climb rise cross enter","distract entertain lure sing dance play laugh imitate wave calm strum","tie drag tow pull hang wrap","stretch grow size put cover","pour fill spray put drink","cut split peel grind saw","look check read seek film smell"].map(s=>new Set(s.split(" ")));
+ const same=(k,q)=>k===q||FAMS.some(F=>F.has(k)&&F.has(q));
+ /* L: the ops of one reading of the clause; c: {k, named: [{A|it}], bag: [what of his bag is named nowhere in the plan]} */
+ function score(L,c){if(!L||!L.length)return-9;let s=0;const used=x=>L.some(o=>x.it?o.it===x.it||o.it2===x.it||o.obj===x.it||o.with===x.it:[o.a,o.b,o.tgt,o.tgt2].includes(x.A)||o.by&&o.by.i===x.A.i||o.to&&(o.to===x.A||o.to.i===x.A.i));
+  const good=L.filter(o=>same(c.k,o.k)||same(c.k,o.rig||"")).length;s+=good?3:-1;s-=Math.max(0,L.filter(o=>o.k!=="come").length-1)*1.5;
+  for(const n of c.named)s+=used(n)?2:-2;if(!SELFV.test(c.k)&&L.some(o=>o.tgt||o.a||o.by||o.to))s+=1;
+  const N=x=>c.named.some(n=>n.A===x||n.it===x);
+  for(const o of L){if(/^im/.test(o.k))s-=2;const T=o.tgt&&o.tgt!=="hero"?o.tgt:null;if(T&&T.ext&&!N(T)&&!T.cast)s-=2;if(T&&c.named.some(n=>n.A)&&!N(T)&&!N(o.a)&&!N(o.b))s-=1.5;if(o.it&&o.it.ext&&!o.it.quiet&&!N(o.it))s-=1;if(o.it&&!o.it.ext&&!N(o.it)&&!c.bag.includes(o.it))s-=1.5}
+  return s}
+ /* ---- turns of phrase ----
+    What is said in two words and means one deed («سويت نفسي عندي مكالمة», «كملوا الدبكة», «صرنا أصحاب», «جبت لوح جديد بداله») is put as that deed. The words
+    under the picture stay his own (ownWords in cine3d-film.js). [what he says, how it is told; $c is the «و» before it] */
+ const J="(^|[\\s،,.])([وف]?)",ID=(re,to)=>[new RegExp(J+re+"(?=$|[\\s،,.!؟])","g"),to],
+  MSD={"تقطيع":"قطع","التقطيع":"قطع","قص":"قص","طبخ":"طبخ","الطبخ":"طبخ","طبخه":"طبخ","مشي":"مشي","المشي":"مشي","مشوار":"مشي","تنظيف":"نظف","التنظيف":"نظف","غسيل":"غسل","كنس":"كنس","تصوير":"صور","التصوير":"صور","لعب":"لعب","اللعب":"لعب","رقص":"رقص","الرقص":"رقص","رقصه":"رقص","الرقصه":"رقص","الدبكه":"رقص","دبكه":"رقص","العرضه":"رقص","غنا":"غني","الاغنيه":"غني","كتابه":"كتب","الكتابه":"كتب","قراءه":"قري","سواقه":"سق","القياده":"سق","طريقي":"مشي","الطريق":"مشي","طريقنا":"مشي","عرضي":"تكلم","العرض":"تكلم","الاجتماع":"تكلم","كلامي":"تكلم","سوالف":"سولف","السوالف":"سولف","القصه":"تكلم","اكلي":"اكل","الاكل":"اكل","نومي":"نم","نوم":"نم","صلاتي":"صلي","شغلي":"اشتغل","الشغل":"اشتغل"},
+  IDIOMS=[
+   ID("(?:كمل|واصل|رجعت كمل|تابع)(ت|نا) ("+Object.keys(MSD).join("|")+")",(m,a,c,p,n)=>a+c+MSD[n]+(/ي$/.test(MSD[n])||MSD[n].length>2?"":"")+p),
+   ID("(?:كمل|واصل|تابع)وا? ("+Object.keys(MSD).join("|")+")",(m,a,c,n)=>a+c+({"رقص":"خليت الضيوف يرقصون","غني":"خليت الضيوف يغنون","اكل":"خليت الضيوف ياكلون","مشي":"خليت الضيوف يمشون"}[MSD[n]]||"خليت الضيوف يصفقون")),
+   ID("(?:صرنا|صار|صاروا|صرت) (?:انا وياه |وياه |معه )?(?:اصحاب|اصدقاء|ربع|اخويا|اخوان|احباب|صديقه|صاحبه|اخوه)",(m,a,c)=>a+c+"حضنته"),
+   ID("(?:سوي|عمل|مثل|تظاهر)(?:ت|نا) (?:نفسي |روحي |اني |نفسنا )+(?:عندي |عندنا |جاني |جاتني |اكلم|بكلم|ارد علي )(?:مكالمه|اتصال|تلفون|جوال)?(?: مهمه?| ضروريه?| شغل)?",(m,a,c)=>a+c+"اتصلت بالجوال"),
+   ID("(?:سوي|عمل|مثل|تظاهر)(?:ت|نا) (?:نفسي |روحي |اني |نفسنا )+(?:نايم|نايمه|نمت|راقد)",(m,a,c)=>a+c+"نمت"),
+   ID("(?:سوي|عمل|مثل|تظاهر)(?:ت|نا) (?:نفسي |روحي |اني |نفسنا )+(?:مغمي علي|اغمي علي|مغمي|ميت|طحت|طايح|دايخ)",(m,a,c)=>a+c+"طحت على الارض"),
+   ID("(?:سوي|عمل|مثل|تظاهر)(?:ت|نا) (?:نفسي |روحي |اني |نفسنا )+(?:ما ادري|ما شفت شي|ما شفت|ما صار شي|عادي|مو انا|بريء|مدري)",(m,a,c)=>a+c+"صفرت"),
+   ID("(?:سوي|عمل|مثل|تظاهر)(?:ت|نا) (?:نفسي |روحي |اني |نفسنا )+(?:تمثال|صنم|جماد)",(m,a,c)=>a+c+"وقفت ثابت"),
+   ID("(?:سوي|عمل)(ت|نا) (?:له |لها |لهم )?(?:ال)?(?:ضجه|ازعاج|صراخ|هوشه|فوضي)",(m,a,c,p)=>a+c+"صرخ"+p),
+   ID("(?:سوي|عمل)(ت|نا) (?:له |لها |لهم )?(?:مساج|تدليك)",(m,a,c,p)=>a+c+"دلك"+p),
+   ID("(?:سوي|عمل)(ت|نا) (?:ال)?(?:جسر|كوبري|سد|حاجز|سور|كوخ|خيمه|عشه|ملجا)",(m,a,c,p)=>m.replace(/(?:سوي|عمل)(?=ت|نا)/,"بني")),
+   ID("(?:سوي|عمل)(ت|نا) (?:لهم |له |لها |للضيوف |للكل )?(قهوه|شاي|كرك|عشا|غدا|حلا|كيك|كيكه|سندويتش|عصير|اكل|كبسه|بيض|شوربه)",(m,a,c,p,n)=>a+c+"طبخ"+p+" "+n),
+   ID("(?:سوي|عمل)(ت|نا) (?:بث|سناب|ستوري|تيك توك|مقطع|فيديو|سيلفي|صوره)",(m,a,c,p)=>a+c+"صور"+p),
+   ID("(?:سوي|عمل)(ت|نا) (?:ريستارت|رستارت|اعاده تشغيل)",(m,a,c,p)=>a+c+"طفي"+p+" الجهاز وشغل"+p+"ه"),
+   ID("(?:سوي|عمل)(ت|نا) (?:ال)?(?:فتحه|خرم|ثقب|فتحات|خروم) (?:ب|في )",(m,a,c,p)=>a+c+(/في $/.test(m)?"ثقب"+p+" ":"دق"+(p==="ت"?"يت":"ينا")+" ب")),
+   ID("(?:سوي|عمل)(ت|نا) (?:ال)?(?:فتحه|خرم|ثقب|فتحات|خروم) (بال|ب)(\\S+)",(m,a,c,p,b,n)=>a+c+"دق"+(p==="ت"?"يت":"ينا")+" "+b+n),
+   ID("(?:اخذ|خذي|لقط)(ت|نا) (?:له |لها |لهم |معه |معهم )?(?:ال)?(?:صوره|صور|سيلفي|لقطه)",(m,a,c,p)=>a+c+"صور"+p),
+   ID("(?:عطي|اعطي)(ت|نا)(ه|ها|هم)? ?(?:كف|كفخه|صفعه|طراق)",(m,a,c,p,s)=>a+c+"كفخ"+p+(s||"")),
+   ID("(?:عطي|اعطي)(ت|نا)(ه|ها|هم)? ?(?:بوسه|حضن|ضمه)",(m,a,c,p,s)=>a+c+"حضن"+p+(s||"")),
+   ID("(?:جب|جبت|حطي|حط|خذي|ركب|وضع)(ت|نا)? ([^\\s،,.]+(?: (?:جديد|جديده|ثاني|ثانيه|غيره|نظيف|نظيفه|سليم|احتياطي))?) (?:بدال|بدل|عوض)(ه|ها|هم)",(m,a,c,p,x,s)=>/^ال/.test(x)?m:a+c+"بدلت"+s+" ب"+x),
+   ID("(?:رجع)(ت|نا) (ال)?(قاطع|فيوز|كهرب|كهربا|كهرباء|تيار|طبلون|نور)",(m,a,c,p,l,n)=>a+c+"شغل"+p+" ال"+n),
+   ID("(?:رجع|رد)(?:ي)?(ت|نا) (ال)(خروف|غنم|كلب|قطه|ناقه|جمل|نعجه|طلي|خرفان)",(m,a,c,p,l,n)=>a+c+"سحب"+p+" ال"+n),
+   ID("(?:مشي|تبع|لحق)(ت|نا) (?:علي |ورا |مع )?(ال)(بوصله|خريطه|نجوم|نجمه)",(m,a,c,p,l,n)=>a+c+"طالع"+p+" ال"+n+" ومشي"+p),
+   ID("(?:استعن|استفد|استعمل|استخدم)(ت|نا) (?:من |ب)(ال)?(\\S+)",(m,a,c,p,l,n)=>a+c+"استخدم"+p+" "+(l||"")+n),
+   ID("طلب(ت|نا) (?:من )?(?:ال)?(?:مطعم|بوفيه|مطبخ)",(m,a,c,p)=>a+c+"اتصل"+p+" على المطعم"),
+   ID("(?:دخل|وقف|ركن)(ت|نا) (?:مكانها|مكانه|في الموقف|بالموقف|السياره في الموقف)",(m,a,c,p,...z)=>a+c+"ركب"+p+" السياره"),
+   ID("خلص(?:ت|نا)$",(m,a,c)=>c?"":m),
+   ID("مدي(ت|نا) (لوح|خشبه|حبل|سجاده|زوليه|كرتون|كيس|بطانيه|شرشف|شماغ|فوطه|سلم|بساط)((?: [^\\s]+)?) (علي|فوق|بين|تحت|من فوق)",(m,a,c,p,x,y,r)=>a+c+"حطي"+p+" "+x+y+" "+r),
+   ID("(جذب|اغري|استدرج|لفت)(ت|نا) (ال(?:ولد|طفل|بزر|قطه|كلب|ثعلب|خروف|ناقه|بنت))",(m,a,c,v,p,n)=>a+c+"استدرج"+p+" "+n),
+   ID("(?:لقي|شف|اكتشف|عرف)(ت|نا) (?:ال)?(?:غلط|خطا|سبب|مشكله|عيب|حل|خلل)",(m,a,c)=>a+c+"فرحت"),
+   ID("اشتغل(ت|نا) (بال|ب)(\\S+)",(m,a,c,p,b,n)=>a+c+"دق"+(p==="ت"?"يت":"ينا")+" "+b+n),
+   ID("كب(?:يت|ينا)(ها|ه) (?:برا|بره|بعيد|في الشارع|في الحوش|في البلاعه)",(m,a,c,s)=>c?a.trim():m)
+  ];
+ // («وستر الفتق», «وراح الألم»: what came of it, after a deed of his own. The ending of the film shows that)
+ const CAME=/^و(?:ستر|غطي|خف|زان|ضبط|زبط|نجح|صلح|انحل|اشتغل|زال|انسد|وقف|برد|نشف|التصق|ثبت)$/;
+ function idiom(text,W){const low=LEX.base(text).replace(/\s+/g," ");let o=low;for(const[re,to]of IDIOMS)o=o.replace(re,to);o=o.replace(/\s+/g," ").trim();if(low.trim()===o)o=low;
+  // («ناديت السواق»: the one at the wheel of what is driving off, not the man at the stop)
+  if(W&&W.focus&&W.focus.fam==="vehicle"&&W.focus.st0==="moving"&&/^(bus|truck|taxi)$/.test(W.focus.k))o=o.replace(/(^| )([وف]?)(?:ال|لل)سواق(?= |$)/g,"$1$2الباص");
+  const w=o.split(" ");for(let i=1;i<w.length;i++)if(CAME.test(w[i])&&/(?:ت|نا)(?:ه|ها|هم)?$/.test(w[0])&&(i+2>=w.length||!/^[وف].*(?:ت|نا)(?:ه|ها|هم)?$/.test(w.slice(i+1).join(" ")))&&w.length-i<=3){o=w.slice(0,i).join(" ");break}
+  return o===low?text:o}
+ /* ---- the last look ---- */
+ /* c: {text, props}: ops → ops. One deed once; no deed for a thing in his bag that he never spoke of, when what he did speak of is there to be seen */
+ function tidy(L,c){const low=LEX.norm(String(c.text||"")),mine=o=>!o.by||o.by==="hero",said=p=>!!p&&(p.ext?true:LEX.item(low,{n:p.label})>=0),me=L.filter(mine),real=me.filter(o=>o.k!=="come"&&!o.un&&!(o.wit&&o.it&&!said(o.it)));
+  let R=L.filter(o=>!(mine(o)&&real.length&&!real.includes(o)&&o.it&&!said(o.it)&&(o.un||o.wit)&&!(o.it2&&said(o.it2))&&o.k!=="come"));
+  const TN=o=>o.tgt||o.a||null,ITS=o=>[o.it,o.it2].filter(Boolean);
+  for(let i=0;i<R.length;i++)for(let j=R.length;j-->i+1;){const p=R[i],o=R[j];if(!mine(p)||!mine(o))continue;const a=ITS(p),b=ITS(o),sub=(x,y)=>x.every(q=>y.includes(q));
+   const st=TN(p)===TN(o)||!TN(o)||!TN(p);if(!st)continue;
+   // the very same deed again; or a nail driven home twice, a car pulled twice
+   if(o.k===p.k&&(o.rig||"")===(p.rig||"")&&o.k!=="use"&&(a.length&&sub(b,a)&&sub(a,b)||!b.length&&TN(p)&&TN(p)===TN(o))&&!/^(hit|kick|say|shout|throw)$/.test(o.k)){R.splice(j,1);continue}
+   if(b.length&&sub(b,a)&&j===i+1&&/^(use|repair|hammer|hit)$/.test(p.k)&&/^(repair|hammer|hit|hold|connect)$/.test(o.k)&&(p.link==="drive"||p.k==="repair"&&o.k==="hammer")){if(p.link==="drive"){if(o.rig){p.tgt=p.tgt||o.tgt}R.splice(j,1)}else R.splice(i,1),i--;break}
+   if(!b.length&&a.length&&o.k===p.k&&TN(p)&&TN(p)===TN(o)&&/^(remove|pull|take|lift|sweep|dry|wash|cut|open|repair|cover)$/.test(o.k)){R.splice(j,1);continue}
+   // (what the two of them do together is done: not each of them once more)
+   if(p.link&&j===i+1&&(p.link==="fan"&&/^(blow|put)$/.test(o.k)||p.link==="tip"&&o.k==="put"&&b.length&&sub(b,a)&&!(o.tgt&&(o.tgt.per||o.tgt.ani))||p.link==="fill"&&/^(throw|put)$/.test(o.k)&&b.length&&sub(b,a))&&!o.rig){R.splice(j,1);j=R.length;continue}
+   if(o.k===p.k&&/^(drag|tow)$/.test(o.rig||"")&&/^(drag|tow)$/.test(p.rig||"")){R.splice(j,1);continue}}
+  const key=p=>String(p&&(p.icon||p.id)||"").replace(/^(?:x:|c_)+/,"");
+  for(const o of R){if(!mine(o)||o.rig&&o.rig!=="mount")continue;const k=o.it?key(o.it):"";
+   // (nobody rings with a sandwich, and what he never spoke of is no part of getting in or up)
+   if(o.k==="call"&&o.it&&!/^(phone|nokia|phonelight|horn|laptop|mic|radio|alarm)$/.test(k)){const n=R[R.indexOf(o)+1];if(n&&mine(n)&&!n.it&&/^(say|show|give)$/.test(n.k))n.it=o.it;o.it=null}
+   if(/^(ride|climb|trip|run|sit)$/.test(o.k)&&o.it&&!o.it.ext&&!said(o.it)&&!/^(ladder|chair|rope|box|stool|carpet)$/.test(k))o.it=null;
+   // (one talks to somebody)
+   if(/^(say|sorry|whisper|order)$/.test(o.k)&&o.tgt&&o.tgt!=="hero"&&!o.tgt.per&&!o.tgt.ani&&o.tgt.fam!=="vehicle")o.tgt=c.W&&c.W.A.find(A=>A.per&&!A.ext&&A!==(c.W.hero&&c.W.hero.A))||null}
+  return R.length?R:L}
+ /* ---- words that look like a deed and are none ----  «رشيت عطر يخفي الريحة», «نظارة سباحة», «قلت هذا طبخي» */
+ const GER=/^(?:ال)?(?:سباحه|رياضه|طبخ|غوص|حلاقه|قياده|لحام|نوم|تصوير|رسم|كتابه|غسيل|تنظيف|تقطيع|قص|ركض|مشي|لعب|شوي|قلي|زراعه|صيد|حفر)$/;
+ function nodeed(acts,ws,mine){const own=a=>mine.some(m=>m.w===a.w);
+  for(let i=acts.length;i--;){const a=acts[i],w=ws[a.w].w,pv=a.w?ws[a.w-1].w:"",p=acts.filter(b=>b.w<a.w).pop();if(!p||/^[a-z]/.test(w)||own(a))continue;
+   if(/^ي/.test(w)&&a.w-p.w>1&&!acts.some(b=>b.w===a.w-1)&&!/^[وف]?(?:خلي|قل|طلب|امر|نادي)/.test(ws[p.w].w)){acts.splice(i,1);continue}
+   if(GER.test(w)&&!acts.some(b=>b.w===a.w-1)&&!/^(?:قمت|بديت|بدات|رحت|عن|طريق)$/.test(pv)&&pv.length>2){acts.splice(i,1);continue}
+   // (what he says is no deed, up to the next «و…ت»)
+   if(/^[وف]?[ان]?قل(?:ت|نا)$/.test(ws[p.w].w)&&a.w-p.w<=6&&!/^[وف]..+(?:ت|نا)(?:ه|ها|هم)?$/.test(w)&&!/^(?:قم|تعال|روح|اجلس|اسكت|ابعد)/.test(w)&&/(?:ي|ه)$/.test(w)){acts.splice(i,1)}}}
+ return{nodeed,word,idiom,tidy,IDIOMS,noun,TAILW,RES,HOWW,BODYP,frame,score,same,FOLKV,SELFV,NAMES,BADST}})();
