@@ -37,7 +37,7 @@ const isVerb=w=>{if(/^[وف]?(?:ال|بال|لل)/.test(w))return false;try{retu
 /* do the two stand together in what he wrote: "on" (one on, with, by the other), "and" (this and that), "ref" (then something is done to it with the other), null */
 function said(ws,p,q,names){if(!p||!q)return null;const [a,b]=p[0]<=q[0]?[p,q]:[q,p],mid=ws.slice(a[1]+1,b[0]),w=ws[b[0]]||"",vs=mid.filter((x,i)=>isVerb(x)&&!REL.test(x));
  if(mid.length>5)return null;const other=mid.filter(x=>!REL.test(x)&&!isVerb(x)&&x.length>2&&!/^(?:بعض|جديد|جديده|ثاني|ثانيه|كبير|كبيره|قوي|راس|بطرف|براس|الطرف|طرف|اخر|نهايه|عشان|حتي|ضوء|نور|الضوء|النور|شويه|كم|the|end|tip|of|my|a)$/.test(x));
- if(!vs.length){if(!mid.length&&AND.test(w))return"and";if(other.length||mid.length&&/^[وف]?ب/.test(ws[a[0]])&&BY.test(ws[a[0]]))return null;if(!mid.length&&BY.test(w)||mid.some(x=>REL.test(x))||BY.test(w)&&mid.length<2)return/^(?:and|و)$/.test(mid[0]||"")?"and":"on";if(!other.length&&mid.length<2)return"on";return null}
+ if(!vs.length){if(!mid.length&&AND.test(w))return"and";if(mid.length===1&&/^(?:علي|فوق|on)$/.test(mid[0]))return"on";/* «طقيت بالملعقة على الغطا» */if(other.length||mid.length&&/^[وف]?ب/.test(ws[a[0]])&&BY.test(ws[a[0]]))return null;if(!mid.length&&BY.test(w)||mid.some(x=>REL.test(x))||BY.test(w)&&mid.length<2)return/^(?:and|و)$/.test(mid[0]||"")?"and":"on";if(!other.length&&mid.length<2)return"on";return null}
  // (the first was only the tool of another deed: «بالكشاف وسحبته بالعصا»)
  if(BY.test(ws[a[0]])&&/^[وف]?ب/.test(ws[a[0]])||/^(?:with|using)$/.test(ws[a[0]-1]||""))return null;if(!REL.test(mid[mid.length-1])&&!BY.test(w))return null;
  return vs.length===1&&(HIMV.test(vs[0])||/^(?:قدام|علي|في|فوق)(?:ه|ها)$/.test(ws[b[1]+1]||""))&&!other.length?"ref":null}
@@ -51,9 +51,11 @@ function unsure(text,props){const ws=nrm(text).split(" ").filter(Boolean),I=(pro
 function pair(ops,c){const {W,f,win,sc}=c,P=(c.props||[]).filter(p=>p&&!p.quiet);if(!P.length)return ops;let L=ops.slice();const text=String(c.plan&&c.plan.text||""),ws=nrm(text).split(" ").filter(Boolean);
  const I=P.map(p=>({p,k:keyOf(p),at:spot(ws,p)})).filter(x=>x.k&&!/^(colleague|camel)$/.test(x.k));const used=new Set(),me=o=>!o.by||o.by==="hero",of=(x,o)=>o.it===x.p||o.it2===x.p||!!o.it&&o.it.id===x.p.id;
  if(L.some(o=>/^(duo|stow)$/.test(o.rig||"")))return L;
+ // (hung, tied or knocked on nothing that he names: it is the one on the other that he means, «علقت المغناطيس بالحبل»)
+ const loose=o=>me(o)&&!o.rig&&/^(hang|tie|hit|snap|stick|mix|melee)$/.test(o.k)&&!(o.k!=="snap"&&o.tgt&&(o.tgt.per||o.tgt.ani||o.tgt===f||spotOf(ws,o.tgt,W)));
  for(let i=0;i<I.length;i++)for(let j=i+1;j<I.length;j++){const x=I[i],y=I[j];if(used.has(x)||used.has(y))continue;
   // (somebody else has it, or it is worked with already)
-  if(L.some(o=>!me(o)&&(of(x,o)||of(y,o)))||L.some(o=>o.rig!=="crowd"&&(o.it===x.p&&o.it2===y.p||o.it===y.p&&o.it2===x.p)))continue;
+  if(L.some(o=>!me(o)&&(of(x,o)||of(y,o)))||L.some(o=>o.rig!=="crowd"&&(o.it===x.p&&o.it2===y.p||o.it===y.p&&o.it2===x.p)&&!loose(o)))continue;
   const h=said(ws,x.at,y.at),both=x.at&&y.at;let l=null;const lo0=both?Math.min(x.at[0],y.at[0]):0,hi0=both?Math.max(x.at[1],y.at[1]):ws.length,hn=hints(ws.slice(Math.max(0,lo0-2),hi0+1)),pre=ws.slice(Math.max(0,lo0-2),lo0);
   // (put on, handed over: each is a thing of its own)
   if(both&&pre.concat(ws.slice(Math.min(x.at[1],y.at[1])+1,Math.max(x.at[0],y.at[0]))).some(w=>/^(?:و|ف)?(?:ا|ن|ي)?(?:لبس|عطي|اعطي|wear|wore|give|gave)/.test(w)))continue;
@@ -71,7 +73,7 @@ function pair(ops,c){const {W,f,win,sc}=c,P=(c.props||[]).filter(p=>p&&!p.quiet)
   const lo=both?Math.min(x.at[0],y.at[0]):x.at?x.at[0]:y.at?y.at[0]:-1,hi=both?Math.max(x.at[1],y.at[1]):x.at?x.at[1]:y.at?y.at[1]:-1;
   // (what is done to the thing that is broken, with both of them, stays; the clause that only brings the two together is this deed)
   const mine=L.filter(o=>me(o)&&(of(x,o)||of(y,o)));if(mine.some(o=>o.rig&&!/^(raise|act|works|effect|into|lure|fish|conduct|crowd|found|rehang|bring|pluck)$/.test(o.rig)))continue;
-  const inC=o=>{if(l.n==="wrap"&&o.k==="wrap")return true;const q=nrm(o.cap||"").split(" "),a=spot(q,x.p),b=spot(q,y.p);return a&&b},own=o=>!!o.un||l.n==="reflect"&&/^(switch|light)$/.test(o.k)||l.n==="drive"&&/^(put|insert|hold)$/.test(o.k)||!/^(lure|fish|conduct|crowd|found|rehang|bring|pluck)$/.test(o.rig||"")&&(o.k==="lift"&&o.rig==="raise"&&l.n==="reflect")||!/^(lure|fish|conduct|crowd|found|rehang|bring|pluck)$/.test(o.rig||"")&&(!o.cap||OWN.test(o.k)&&(!o.tgt||o.tgt===f||o.tgt.ext||l.n==="reflect")&&(h==="ref"||inC(o)||!both)&&!(o.tgt&&o.tgt===f&&spotOf(ws,f,W)));
+  const inC=o=>{if(l.n==="wrap"&&o.k==="wrap")return true;const q=nrm(o.cap||"").split(" "),a=spot(q,x.p),b=spot(q,y.p);return a&&b},own=o=>!!o.un||loose(o)&&/^(tip|bang|wrap|stick|both|drive|cut)$/.test(l.n)||l.n==="reflect"&&/^(switch|light)$/.test(o.k)||l.n==="drive"&&/^(put|insert|hold)$/.test(o.k)||!/^(lure|fish|conduct|crowd|found|rehang|bring|pluck)$/.test(o.rig||"")&&(o.k==="lift"&&o.rig==="raise"&&l.n==="reflect")||!/^(lure|fish|conduct|crowd|found|rehang|bring|pluck)$/.test(o.rig||"")&&(!o.cap||OWN.test(o.k)&&(!o.tgt||o.tgt===f||o.tgt.ext||l.n==="reflect")&&(h==="ref"||inC(o)||!both)&&!(o.tgt&&o.tgt===f&&spotOf(ws,f,W)));
   const gone=mine.filter(own),keep=mine.filter(o=>!gone.includes(o)),first=mine[0]?L.indexOf(mine[0]):L.length;
   const D={k:"use",rig:"duo",link:l.n,it:A.p,it2:B.p,a:null,b:null,tgt:f,rel:null,nat:0,un:0,cap:lo<0?"":wordsOf(text,ws,lo,hi)||(mine[0]&&mine[0].cap)||"",w:mine[0]&&mine[0].w||0};
   L=L.filter(o=>!gone.includes(o));L.splice(Math.min(first,L.length),0,D);
