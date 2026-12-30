@@ -4,7 +4,7 @@
    A new look is a new line in LOOK. auto(date) says what the night of a date is. */
 const NIGHT=(()=>{
  const rnd=s=>()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};
- const canvas=(w,h,f,after)=>{const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");if(!x)return null;f((q,a,b,d,e)=>{x.fillStyle=q;x.fillRect(a|0,b|0,Math.max(1,d|0),Math.max(1,e|0))},x);after&&after(x,w,h);return c};
+ const canvas=(w,h,f,after)=>{const c=typeof document==="undefined"?new OffscreenCanvas(w,h):document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");if(!x)return null;f((q,a,b,d,e)=>{x.fillStyle=q;x.fillRect(a|0,b|0,Math.max(1,d|0),Math.max(1,e|0))},x);after&&after(x,w,h);return c};
  const TILE=480,H=96,hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
  /* ---- the looks: sky (top, middle, low), cliffs, walls (lit edge, wall, shade, dark), ground, near ground, window light ---- */
  const LOOK={

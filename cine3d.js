@@ -77,34 +77,70 @@ const V3={T:null,p:null,look:null,R:null,gl:null,P:null,
    if(ok){if(typeof MD3!=="undefined")MD3.init(this.T);this.ready=true}return ok})},
  renderer(){const T=this.T;if(this.R)return this.R;try{const cv=document.createElement("canvas"),r=new T.WebGLRenderer({canvas:cv,antialias:false,alpha:false,powerPreference:"high-performance",preserveDrawingBuffer:false});r.localClippingEnabled=true;
   r.setPixelRatio(1);r.setSize(320,180,false);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.NoToneMapping;
-  r.setClearColor(0x07070b,1);this.gl=cv;this.R=r;this.pixInit();return r}catch(e){return null}},
+  r.setClearColor(0x07070b,1);r.debug.checkShaderErrors=!!this.dbg;/* (asking makes the page wait for every shader) */this.gl=cv;cv.className="glv";cv.setAttribute("aria-hidden","true");this.R=r;this.pixInit();return r}catch(e){return null}},
  pixInit(){const T=this.T,r=this.R,half=!!(r.capabilities.isWebGL2&&r.extensions.has("EXT_color_buffer_float"));
   const lut=new T.DataTexture(palLut(),1024,32,T.RGBAFormat,T.UnsignedByteType);lut.minFilter=lut.magFilter=T.NearestFilter;lut.generateMipmaps=false;lut.needsUpdate=true;
   const mat=new T.ShaderMaterial({vertexShader:PIXVS,fragmentShader:PIXFS,depthTest:false,depthWrite:false,uniforms:{tC:{value:null},tD:{value:null},uRes:{value:new T.Vector2(320,180)},uN:{value:.1},uF:{value:220},uMos:{value:1},uDith:{value:.024},uExp:{value:.8},uFlash:{value:0},uVig:{value:0},uSat:{value:1.22},uInk:{value:1},uEdge:{value:.045},uAO:{value:1},uP:{value:500},uTint:{value:new T.Vector4(0,0,0,0)},uLut:{value:lut}}});
   const scn=new T.Scene(),q=new T.Mesh(new T.PlaneGeometry(2,2),mat);q.frustumCulled=false;scn.add(q);
   this.P={mat,u:mat.uniforms,scn,cam:new T.OrthographicCamera(-1,1,1,-1,0,1),rt:null,w:0,h:0,type:half?T.HalfFloatType:T.UnsignedByteType}},
  /* size of the low-res frame for a target canvas: integer scale k, ≈600 px wide (fewer when the machine cannot keep up: ql) */
- ql:0,ao:1,QW:[600,460,340],
+ ql:0,ao:1,QW:[600,600,460,340,340],even:false,
  fit(cw){const Q=this.look&&this.look.px||this.QW[this.ql],k=Math.max(1,Math.round(cw/Q)),w=Math.max(160,Math.floor(cw/k)),h=Math.round(w*9/16);return{k,w,h}},
  /* how many pixels the screen canvas gets for a place pw real pixels wide: exactly those, if an even number of them makes one of
     our pixels of the right size; else twice our picture, which the browser fits to the place */
  back(pw){const k=Math.max(1,Math.round(pw/600)),w=Math.floor(pw/k);return w>=500&&w<=760?w*k:1200},
- /* a machine that cannot keep up gets a coarser picture (once per step down, and it stays so) */
- pace(){const n=performance.now(),d=n-(this.ft||n);this.ft=n;if(d<=0||d>400||document.hidden)return;this.fa=(this.fa==null?d:this.fa*.96+d*.04);this.fn=(this.fn||0)+1;if(this.fn>70&&this.fa>36&&this.ql<2){this.ql++;this.fn=0;this.fa=null}},
+ /* a machine that cannot keep up: first the shadows are drawn every other picture, then the picture gets coarser, and at the very last it runs at an even
+    thirty a second (even beats fast: twenty here and fifty there is what looks like a stutter). Once per step down, and it stays so */
+ pace(){const n=performance.now(),d=n-(this.ft||n);this.ft=n;if(d<=0||d>250||document.hidden)return;this.fa=(this.fa==null?d:this.fa*.95+d*.05);this.fn=(this.fn||0)+1;if(this.fn>50&&this.fa>(this.even?41:21.5)&&this.ql<4){this.ql++;if(this.ql===4)this.even=true;this.fn=0;this.fa=null}},
  resize(w,h){const T=this.T,P=this.P;if(P.w===w&&P.h===h)return;if(P.rt){P.rt.depthTexture&&P.rt.depthTexture.dispose();P.rt.dispose()}
   const rt=new T.WebGLRenderTarget(w,h,{type:P.type,minFilter:T.NearestFilter,magFilter:T.NearestFilter,generateMipmaps:false,depthBuffer:true});rt.depthTexture=new T.DepthTexture(w,h);rt.depthTexture.type=T.UnsignedIntType;
   P.rt=rt;P.w=w;P.h=h;P.u.uRes.value.set(w,h);P.u.tC.value=rt.texture;P.u.tD.value=rt.depthTexture;this.R.setSize(w,h,false)},
  /* render the scene through the pixel pass into the GL canvas, then nearest-blow it up onto the 2D canvas c */
  frame(scene,cam,c,o){this.pace();const R=this.R,P=this.P,cv=c.canvas,f=this.fit(cv.width);this.resize(f.w,f.h);
-  P.u.uN.value=cam.near;P.u.uF.value=cam.far;P.u.uMos.value=o.mos||1;P.u.uFlash.value=o.flash||0;P.u.uP.value=f.h/2/Math.tan(cam.fov*Math.PI/360);P.u.uAO.value=this.ql>1?0:this.ao;P.u.uExp.value=o.exp||.8;P.u.uTint.value.copy(o.tint||P.u.uTint.value.set(0,0,0,0));
+  P.u.uN.value=cam.near;P.u.uF.value=cam.far;P.u.uMos.value=o.mos||1;P.u.uFlash.value=o.flash||0;P.u.uP.value=f.h/2/Math.tan(cam.fov*Math.PI/360);P.u.uAO.value=this.ql>2?0:this.ao;this.pad(scene);if(this.ql){R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=!!((this.fc=(this.fc|0)+1)&1)||this.lsc!==scene}this.lsc=scene;P.u.uExp.value=o.exp||.8;P.u.uTint.value.copy(o.tint||P.u.uTint.value.set(0,0,0,0));
   {const k=this.look,u=P.u,d=k||{sat:1.22,ink:1,dith:.024,ao:1};if(k||this.lk0){u.uSat.value=d.sat;u.uInk.value=d.ink;u.uDith.value=d.dith;if(k){u.uExp.value*=k.exp/.8;u.uAO.value*=k.ao}this.lk0=k}}
   R.setRenderTarget(P.rt);R.render(scene,cam);R.setRenderTarget(null);R.render(P.scn,P.cam);
+  if(cv===this.live&&this.under(cv,f)){c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.restore();return}
   const dw=Math.round(f.w*f.k),dh=Math.round(f.h*f.k),ox=Math.floor((cv.width-dw)/2),oy=Math.floor((cv.height-dh)/2);
   c.save();c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;if(ox>0||oy>0){c.fillStyle="#06062d";c.fillRect(0,0,cv.width,cv.height)}c.drawImage(this.gl,0,0,f.w,f.h,ox,oy,dw,dh);c.restore()},
+ /* the film on the screen is the GL canvas itself, lying under the canvas the words are written on: nothing is copied from the one to the other (copying made the
+    page wait for the graphics chip at every picture). under(): puts it there, exactly as big as its picture. mount/unmount: which canvas is on the screen */
+ live:null,under(cv,f){const g=this.gl,p=cv.parentNode;if(!p||!p.classList.contains("cvw")||!cv.clientWidth)return false;if(g.parentNode!==p){p.insertBefore(g,cv);cv.classList.add("live")}
+  const w=Math.round(f.w*f.k/cv.width*cv.clientWidth*100)/100,h=Math.round(f.h*f.k/cv.height*cv.clientHeight*100)/100;if(this.gw!==w||this.gh!==h){this.gw=w;this.gh=h;g.style.width=w+"px";g.style.height=h+"px"}return true},
+ mount(cv){if(this.live!==cv)this.unmount();this.live=cv},
+ // (the last picture stays where it was, on the canvas itself, so that a screen that is being left still shows its film)
+ unmount(){const cv=this.live,g=this.gl;this.live=null;this.gw=this.gh=0;if(!cv||!g||!g.parentNode)return;try{const P=this.P,R=this.R,c=cv.getContext("2d"),f=this.fit(cv.width);if(P.rt&&P.w===f.w){R.setRenderTarget(null);R.render(P.scn,P.cam);const dw=f.w*f.k,dh=f.h*f.k;c.save();c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.globalCompositeOperation="destination-over";c.drawImage(g,0,0,f.w,f.h,Math.floor((cv.width-dw)/2),Math.floor((cv.height-dh)/2),dw,dh);c.restore()}}catch(e){}g.remove();cv.classList.remove("live")},
+ /* a shader is written for so many lamps. A scene with one lamp more had all of its shaders made anew, in the middle of the film. So every scene has the same
+    number of them: the missing ones are there, and dark */
+ pad(scene){let p=0,d=0;const L=scene.userData.pad||(scene.userData.pad=[]);scene.traverseVisible(o=>{if(o.isLight&&!o.userData.pad){if(o.isPointLight)p++;else if(o.isDirectionalLight)d++}});const T=this.T,np=p<4?4-p:(12-p)%4,nd=Math.max(0,4-d);let a=0,b=0;
+  for(const o of L){const on=o.isPointLight?a++<np:b++<nd;if(o.visible!==on)o.visible=on}
+  for(;a<np;a++){const o=new T.PointLight(0,0,1,1);o.userData.pad=1;L.push(o);scene.add(o)}for(;b<nd;b++){const o=new T.DirectionalLight(0,0);o.userData.pad=1;L.push(o);scene.add(o)}},
+ /* a shader once made is kept: three.js throws it away with the last thing that used it, and the next film would make it all over again */
+ hold(){for(const p of this.R.info.programs)if(!p.fz){p.fz=1;p.usedTimes++}},
+ /* ---- a film is made without anybody noticing: in slices, between which the page draws and answers ----
+    shoot(): the film for now (bigger slices: the pixels of the transition hide the screen, and they are drawn elsewhere). prep(): the set of the film to come, while
+    the players write. warm(): the first film of all is rehearsed on the menu, so that the shaders and the models are there and the machine has read the code. */
+ breath(o){return new Promise(r=>{let d=0;const g=()=>{if(!d){d=1;r()}};if(o.fast){if(!document.hidden)requestAnimationFrame(()=>setTimeout(g,0));setTimeout(g,40)}else if(window.requestIdleCallback)requestIdleCallback(g,{timeout:140});else setTimeout(g,24)})},
+ async slice(gen,o){let t=performance.now();for(;;){if(o.off){gen.return();return null}const r=gen.next();if(r.done)return r.value;if(performance.now()-t>=(o.fast?24:7)){await this.breath(o);t=performance.now()}}},
+ /* everything it needs on the graphics chip is there before it starts */
+ *upG(scene,cam){const R=this.R,P=this.P,T=this.T;this.pad(scene);if(!P.rt)this.resize(600,338);const seen=new Set(),tx=[];scene.traverse(o=>{const m=o.material;if(m)for(const q of Array.isArray(m)?m:[m])if(!seen.has(q)){seen.add(q);for(const k of["map","alphaMap","gradientMap","emissiveMap"])if(q[k]&&q[k].image&&!tx.includes(q[k]))tx.push(q[k])}});
+  R.setRenderTarget(P.rt);R.compile(scene,cam);R.setRenderTarget(null);this.hold();yield;for(const t of tx){R.initTexture(t);yield}},
+ async up(scene,cam,o){/* (the graphics chip also draws the pixels of the transition: it is not given this work before they have covered the screen) */for(let i=0;i<40&&typeof SKY!=="undefined"&&SKY.wiping===1&&!o.off;i++)await this.breath(o);await this.slice(this.upG(scene,cam),o);if(o.off)return;const g=this.R.getContext(),x=g.getExtension("KHR_parallel_shader_compile"),t=performance.now();
+  if(x)while(!o.off&&performance.now()-t<4000&&this.R.info.programs.some(p=>p.program&&!p.ok&&!(p.ok=g.getProgramParameter(p.program,x.COMPLETION_STATUS_KHR))))await this.breath(o);
+  if(o.off)return;/* (and one picture of it with everything in it, which nobody sees) */const H=[];scene.traverse(q=>{if(!q.visible&&!q.userData.pad){H.push(q);q.visible=true}});try{const R=this.R;R.setRenderTarget(this.P.rt);R.shadowMap.needsUpdate=true;R.render(scene,cam);R.setRenderTarget(null);this.hold()}catch(e){}H.forEach(q=>q.visible=false)},
+ key:(sc,z,intro)=>(intro?"i":"f")+"|"+(sc&&sc.t)+"|"+JSON.stringify(z),pre:null,job:null,
+ prep(sc,z,intro){if(!this.ready||!this.renderer())return;const T=this.T;MD3.init(T);const spec=specFor(sc,z),k=this.key(sc,spec,intro);if(this.pre&&this.pre.k===k)return this.pre.job;this.drop();const o={},p=this.pre={k,o};
+  return p.job=this.slice(setOf3(T,sc,spec,!!intro),o).then(async s=>{if(s)await this.up(s.scene,s.cam,o);return s}).catch(e=>{console.warn("prep:",e&&e.message);return null})},
+ drop(){const p=this.pre;this.pre=null;if(p){p.o.off=1;p.job.then(s=>{if(s)try{s.W.dispose();s.fx.dispose()}catch(e){}})}if(this.rh)this.rh.off=1},
+ async shoot(plan,sc,opt,dead){opt=opt||{};const T=this.T,R=this.renderer();if(!R||typeof MD3==="undefined"||typeof CW==="undefined")return null;MD3.init(T);const o={fast:1,get off(){return!!(dead&&dead())}},spec=specFor(sc,opt.spec),k=this.key(sc,spec,!!opt.intro);let set=null;if(this.rh)this.rh.off=1;
+  if(this.pre&&this.pre.k===k){const p=this.pre;this.pre=null;p.o.fast=1;set=await p.job}else this.drop();if(o.off){if(set)try{set.W.dispose();set.fx.dispose()}catch(e){}return null}
+  const P=plan||{},L=[plan];if(P.steps)L.push(Object.assign({},P,{steps:null,things:null,ai:0}));if(P.text)L.push(Object.assign({},P,{steps:null,things:null,ai:0,text:""}));
+  for(const p of L)try{const v=await this.slice(cine(T,p,sc,Object.assign({},opt,{set})),o);if(!v)return null;await this.up(v.scene,v.cam,o);if(o.off){v.dispose();return null}return v}catch(e){set=null;console.warn("cine3d:",e&&e.stack||e)}return null},
+ async warm(sc,plan){if(this.rh||!this.renderer())return;const o=this.rh={},T=this.T;MD3.init(T);try{const v=await this.slice(cine(T,plan,sc,{}),o);if(v){await this.up(v.scene,v.cam,o);v.dispose()}}catch(e){console.warn("warm:",e&&e.message)}},
  make(S,plan,sc,opt){const T=this.T,R=this.renderer();if(!R||typeof MD3==="undefined"||typeof CW==="undefined")return null;MD3.init(T);
   // (a film that trips over a step is filmed once more from his own words alone, and at the very worst without them: there is always a film)
   const P=plan||{},L=[plan];if(P.steps)L.push(Object.assign({},P,{steps:null,things:null,ai:0}));if(P.text)L.push(Object.assign({},P,{steps:null,things:null,ai:0,text:""}));
-  for(const p of L)try{return cine(T,p,sc,opt||{})}catch(e){console.warn("cine3d:",e&&e.stack||e)}return null},
+  for(const p of L)try{return RUN(cine(T,p,sc,opt||{}))}catch(e){console.warn("cine3d:",e&&e.stack||e)}return null},
  stub(){return{t:0}}};
 let curV3=null;
 /* ===== the player: builds the world, compiles the film, then plays it as a pure function of time ===== */
@@ -112,10 +148,15 @@ const SPL={};
 function sprList(id){if(SPL[id])return SPL[id];const px=buildSprite(SPEC[id]||SPEC.bulb),L=[],N=px.length,DP=Math.max(2,Math.round(5*N/24));px.forEach((row,y)=>row.forEach((c,x)=>{if(!c)return;for(let z=0;z<DP;z++)L.push([(x-(N-1)/2)/N,((N-1)/2-y)/N,(z-(DP-1)/2)/N,1/N,1/N,1/N,z===DP-1?c:hexMix(c,-.14*(DP-1-z))])}));return SPL[id]=L}
 /* the picked item's own pixel picture (the one on its bag card): its catalogue icon when it has one */
 const icOf=p=>{const ic=String(p.icon||"");/* (a hat, a sword: no picture of it in the bag, but a model for his hand) */if(/^c_/.test(ic)&&!SPEC[ic]&&typeof ITEM3D!=="undefined"&&ITEM3D.has(ic))return ic;let q=/^c_/.test(ic)?ic.slice(2):null;try{if(!q&&window.IC&&IC.idFor)q=IC.idFor(String(p.label||""),ic,p.id)}catch(e){}return q&&SPEC["c_"+q]?"c_"+q:(SPEC[ic]?ic:null)};
-function cine(T,plan,sc,opt){
- const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,16/9,.1,220),fx=MD3.FXSys(scene),own=[];
- const spec=opt.spec||(typeof SSPEC!=="undefined"?SSPEC.forScenario(sc):null)||{place:"desert",time:"day",weather:"clear",objects:[{k:"crate",st:"broken",x:0,z:0}],focus:0};
- const intro=!!opt.intro,W=CW.build(scene,intro?spec:SSPEC.after(spec),sc,fx,{});
+/* a film is made in slices (generators): at every «yield» the page may draw, answer a tap, or drop the job altogether. RUN does it all at once */
+const RUN=g=>{let r;while(!(r=g.next()).done);return r.value};
+/* the set: the place and everything in it, measured and stood where it belongs. It does not depend on what anybody writes, so it is built ahead (V3.prep) */
+const specFor=(sc,z)=>z||(typeof SSPEC!=="undefined"?SSPEC.forScenario(sc):null)||{place:"desert",time:"day",weather:"clear",objects:[{k:"crate",st:"broken",x:0,z:0}],focus:0};
+function* setOf3(T,sc,spec,intro){const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,16/9,.1,220),fx=MD3.FXSys(scene);const W=yield* CW.buildG(scene,intro?spec:SSPEC.after(spec),sc,fx,{});return{scene,cam,fx,W}}
+function* cine(T,plan,sc,opt){
+ const spec=specFor(sc,opt.spec),intro=!!opt.intro,{scene,cam,fx,W}=opt.set||(yield* setOf3(T,sc,spec,intro)),own=[];
+ // (after every breath: back in this film's own world, whatever else was read or built meanwhile)
+ const back=()=>{CF.on(W,F||null)};
  /* ---- items: their pixel pictures as little voxel blocks ---- */
  const BOXG=new T.BoxGeometry(1,1,1),VMAT=MD3.std({color:0xffffff});own.push(BOXG,VMAT);
  const voxel=(id,size)=>{const L=sprList(id),im=new T.InstancedMesh(BOXG,VMAT,L.length),M=new T.Matrix4(),C=new T.Color(),q=new T.Quaternion();
@@ -176,12 +217,13 @@ function cine(T,plan,sc,opt){
   if(per)add(CW.poseBox(I,"stand"));else{(ani?["idle","run","angry"]:["idle"]).forEach(s=>add(CW.stateBox(I,s)));I.set("idle")}
   const fat=b=>{if(!b)return;if(b.x1-b.x0<.3){const c=(b.x0+b.x1)/2;b.x0=c-.15;b.x1=c+.15}if(b.z1-b.z0<.3){const c=(b.z0+b.z1)/2;b.z0=c-.15;b.z1=c+.15}};fp=Object.assign({},fp);fat(fp);sl.forEach(fat);
   I.g.visible=false;scene.add(I.g);const A={i:800+HLP.size,I,k,help:key,n,fam,per,ani,x:0,z:0,y:0,yaw:0,w:1,riders:[],sup:null,st0:per?"stand":"idle",o:{k},sl,fp,s0:I.g.scale.x};W.all.push(A);return A}
- let F;
+ let F;yield;CF.on(W,null);
  if(intro)F=CF.intro(W,sc,opt);
  else{// the fix starts where the disaster left everyone (the intro is compiled, never played, to know where that is)
   try{const pre=CF.intro(W,sc,{});(pre.moves||[]).forEach(m=>{m.A.x=m.x;m.A.z=m.z;m.A.yaw=m.yaw;m.A.I.g.position.set(m.x,m.A.y,m.z)})}catch(e){}
   const I=MD3.inst({k:"man",st:"stand",x:0,z:0,seed:1,hero:opt.col||0x2f7fd6},W.ctx);I.ph=0;scene.add(I.g);W.hero={A:{I,k:"man",per:true,ani:false,fam:"person",y:0,riders:[],x:-11,z:W.ST.lane,yaw:0,st0:"stand",o:{k:"man"}}};try{W.room(I,/(?:^|\s)[وفب]?[أانيت]?(?:دف|دفي|دفش|دز|قطر|سحب|دفع|push|shove|tow)/.test(String(plan&&plan.text||"").replace(/[أإآ]/g,"ا")))}catch(e){console.warn("room: "+e.message)}
-  F=CF.fix(W,plan||{},sc,Object.assign({},opt,{gear,help,thing,dims}))}
+  yield;CF.on(W,null);F=yield* CF.fixG(W,plan||{},sc,Object.assign({},opt,{gear,help,thing,dims}))}
+ yield;back();
  if(F.side&&W.env.side)W.env.side.visible=false;   // (a car comes in where the dune beside the set is)
  const DUR=F.dur;if(!intro&&DUR>50)rescale(F,50/DUR);else if(!intro&&DUR<10)rescale(F,10/DUR);
  F.L.end(F.bubs.concat(F.pops,F.comm||[]).map(q=>q.txt));
@@ -357,7 +399,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
    // (it opens a little wider than it ends)
    if(D(sh.a.e,sh.a.l)<dl*1.6)sh.a=mk(sh.a,ra);sh.b=mk(sh.b,1)})}
  // (once it is known how he stands to his work: that is what must be seen)
- let PL=null;const mkPL=()=>{const CK=CF.mkCheck(F,W),RW=new Array(GN),SM=new Array(GN),GR=new Uint8Array(144),SG=new Uint8Array(144),TOPY=intro?.93:.8,BOTY=-TOPY;
+ let PL=null;const mkPL=function*(){const CK=CF.mkCheck(F,W),RW=new Array(GN),SM=new Array(GN),GR=new Uint8Array(144),SG=new Uint8Array(144),TOPY=intro?.93:.8,BOTY=-TOPY;
   const raw=i=>RW[i]||(RW[i]=camRaw(i*GD));
   // everybody at sample i: the boxes of their body in the pose they have then, and the point that must be seen (a head, a middle)
   const sample=i=>{if(SM[i])return SM[i];const t=i*GD,acts=[];
@@ -478,7 +520,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
     if(pick&&pick.n&&!pick.fr){const p0=pick;for(const m of[1.12,1.25,1.4,1.6])for(const dp of[0,8])go(Object.assign({},p0,{k:(p0.k||1)*m,dp:(p0.dp||0)+dp}))}}
    if(sh.cu&&(pick.n||away(pick)>1.25))pick.drop=1;
    return pick};
-  for(const [sh,idx] of groups){const pick=plan(sh,idx);if(!pick)continue;
+  for(const [sh,idx] of groups){yield;back();const pick=plan(sh,idx);if(!pick)continue;
    // a cutaway to a face that cannot be shown from the front is no cutaway at all: the shot before it simply goes on
    if(pick.drop){const j=F.shots.indexOf(sh),pv=F.shots[j-1],pi=groups.get(pv);if(pi){F.shots.splice(j,1);pv.t1=sh.t1;pi.push(...idx);for(const i of pi)RW[i]=null;GFX.delete(pv);const p2=plan(pv,pi);if(p2)GFX.set(pv,p2);continue}}
    if(pick.k||pick.fr)GFX.set(sh,pick)}
@@ -789,6 +831,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
    evalAt(t);return L.filter((s,i)=>!(real&&brush(P[i])))},
   dispose(){if(disposed)return;disposed=true;if(REACH)REACH.dispose();try{W.dispose()}catch(e){}ITM.forEach(x=>{scene.remove(x.g);if(x.br)scene.remove(x.br)});patches.forEach(q=>{if(q.g&&q.g.parent)q.g.parent.remove(q.g)});if(W.hero){scene.remove(W.hero.A.I.g);if(W.hero.A.I.R.dispose)W.hero.A.I.R.dispose()}GL.forEach(g=>scene.remove(g));fx.dispose();own.forEach(o=>o&&o.dispose&&o.dispose());
    scene.traverse(o=>{if(o.isMesh&&o.geometry&&!o.geometry.userData.keep)o.geometry.dispose()})}};
+ yield;back();
  if(typeof PATCH!=="undefined")ITM.forEach(x=>{if(!x.it.keys.some(k=>k.m==="shade"))return;try{const c=x.it.p.c;x.br=PATCH.brolly(c&&BK3.gy?BK3.mixC(c,0xd3262b,.45):0xd3262b,own);x.br.visible=false;scene.add(x.br)}catch(e){console.warn("patch: "+e.message)}});
  // (what is stuck on it, wound round it or laid over it fits the shape it had then: when it is mended, or falls, it is laid on the new shape)
  patches.slice().forEach(q=>{const p=q.p,c=p.A&&!p.A.per&&F.cueOf(p.A);if(!c||p.keep||!/^(tape|wrap|cover|sew)$/.test(p.kind))return;const t0=p.t+(p.md||0)+.05,v0=(CF.stepAt(c.S,t0)||{}).v,k=c.S.find(k=>k.t>t0&&k.v!==v0);
@@ -801,18 +844,18 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
  ITM.forEach(x=>{if(x.M)x.it.keys.forEach(k=>{if(k.m!=="at"||!k.T||!(k.rs||k.pr)||k.T.per||k.t>1e8)return;try{actAt(k.t+(k.d||.24));if(k.T.I.model){k.T.I.model.updateWorldMatrix(true,false);k.mi=k.T.I.model.matrixWorld.clone().invert()}if(k.rs&&k.p)k.ry=topUnder(k.T,x,k,new T.Vector3(k.p[0],k.p[1],k.p[2]))}catch(e){console.warn("top: "+e.message)}})});
  // (where a rope is tied: that very point of the thing, as it stands when the knot is made)
  (F.ropes||[]).forEach(r=>[r.a,r.b].forEach(e=>{if(e.on==="head"){e.par=e.A.I.R.head;e.lo=new T.Vector3(e.lo[0],e.lo[1],e.lo[2]);return}if(!e.A||!e.w)return;try{actAt(e.tk+.02);const I=e.A.I,par=e.A.per?I.R.spine:I.model;par.updateWorldMatrix(true,false);e.lo=par.worldToLocal(new T.Vector3(e.w[0],e.w[1],e.w[2]));e.par=par}catch(q){console.warn("rope: "+q.message)}}));
- if((!intro||F.works.length)&&typeof CRH!=="undefined")try{const r=CRH.make({T,W,F,items:ITM,base:q=>{actAt(q);scene.updateMatrixWorld()},hero:()=>hcA});r.prep();REACH=r;F.cues.forEach(CF.turnsOk)}catch(e){console.warn("reach: "+(e&&e.stack||e))}
+ if((!intro||F.works.length)&&typeof CRH!=="undefined")try{const r=CRH.make({T,W,F,items:ITM,base:q=>{actAt(q);scene.updateMatrixWorld()},hero:()=>hcA});yield* r.prepG();back();REACH=r;F.cues.forEach(CF.turnsOk)}catch(e){console.warn("reach: "+(e&&e.stack||e))}
  try{reframe()}catch(e){console.warn("reach: "+(e&&e.stack||e))}
  if(REACH&&hcue){const mid=w=>(w.t0+w.t1)/2;try{REACH.room(w=>{const r=camRaw(mid(w));return r&&r.E})}catch(e){console.warn("reach: "+(e&&e.stack||e))}
   const bow=()=>{try{CF.bow(F,W)}catch(e){console.warn("bow: "+(e&&e.stack||e))}};bow();
-  PL=mkPL();
+  PL=yield* mkPL();back();
   // (from where the lens has ended up somebody is in the way after all: he steps aside too, and the shots are planned anew)
-  try{if(REACH.room(w=>{const r=camRaw(mid(w));return r&&xf(r.E,r.L,GFX.get(r.s))})){bow();GFX.clear();PL=mkPL()}}catch(e){console.warn("reach: "+(e&&e.stack||e))}
+  try{if(REACH.room(w=>{const r=camRaw(mid(w));return r&&xf(r.E,r.L,GFX.get(r.s))})){bow();GFX.clear();yield;back();PL=yield* mkPL();back()}}catch(e){console.warn("reach: "+(e&&e.stack||e))}
   F.cues.forEach(CF.turnsOk)}
- else PL=mkPL();
+ else{PL=yield* mkPL();back()}
  if(typeof CEYE!=="undefined")try{EYES=CEYE.make({T,W,F,intro,reach:REACH})}catch(e){console.warn("eyes: "+(e&&e.stack||e))}
  if(typeof CLIFE!=="undefined")try{LIFE=CLIFE.make({T,W,F,scene,intro,spec,own,win:!intro&&!!F.win})}catch(e){console.warn("life: "+(e&&e.stack||e))}
- PPL.meas=1;/* (only where heads and hands are: no cloth, no faces) */try{planLabels()}catch(e){console.warn("labels: "+e.message)}finally{PPL.meas=0}
+ yield;back();PPL.meas=1;/* (only where heads and hands are: no cloth, no faces) */try{planLabels()}catch(e){console.warn("labels: "+e.message)}finally{PPL.meas=0}
  evalAt(0);return api}
 /* stretch or squeeze a compiled film in time (it must last 10–50 s) */
 function rescale(F,k){const s=x=>x>1e8?x:x*k;(F.eye||[]).forEach(e=>{e.t0=s(e.t0);e.t1=s(e.t1)});F.cues.forEach(c=>{c.P.forEach(p=>p.t=s(p.t));c.Y.forEach(y=>{y.t=s(y.t);y.d*=Math.min(1,k)});c.Q.forEach(q=>q.t=s(q.t));c.S.forEach(q=>{q.t=s(q.t)});if(c.on)c.on=c.on.map(s);if(c.eng)c.eng=c.eng.map(s);if(c.engs)c.engs=c.engs.map(q=>[s(q[0]),s(q[1]),q[2]]);if(c.offT!=null)c.offT=s(c.offT);if(c.shr)c.shr=c.shr.map(s);if(c.hid)c.hid=c.hid.map(h=>h.map(s));if(c.grow)c.grow=c.grow.map(s);if(c.roll!=null)c.roll=s(c.roll);if(c.held){c.held.t1=s(c.held.t1);c.held.t2=s(c.held.t2)}if(c.hush)c.hush=c.hush.map(s);if(c.supT)c.supT=s(c.supT);if(c.grab){c.grab.t0=s(c.grab.t0);c.grab.t1=s(c.grab.t1)}if(c.tf)c.tf.forEach(q=>{q.t=s(q.t);q.d*=k});for(const q of[c.skin,c.cut,c.wk])if(q){q.t=s(q.t);if(q.d)q.d*=k}if(c.ride)c.ride.forEach(r=>{for(const k of['t0','t1','t2','t3'])r[k]=s(r[k])});if(c.X)c.X.forEach(x=>{x.t0=s(x.t0);x.t1=s(x.t1)})});(F.ropes||[]).forEach(r=>{r.t0=s(r.t0);r.t1=s(r.t1);if(r.tw!=null)r.tw=s(r.tw);if(r.snap!=null)r.snap=s(r.snap);if(r.sl)r.sl=r.sl.map(q=>[s(q[0]),q[1]]);[r.a,r.b].forEach(e=>{if(e.tk!=null&&!e.done)e.tk=s(e.tk)})});

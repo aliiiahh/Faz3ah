@@ -18,7 +18,7 @@ self.addEventListener("fetch", e => {
     if (u.pathname !== new URL(HOME).pathname && !u.pathname.endsWith("/index.html")) return;
     e.respondWith((async () => {
       const old = caches.match(HOME, { cacheName: C }), net = fetch(q).then(r => keep(HOME, r));
-      const slow = new Promise(r => setTimeout(r, 6000)).then(() => old).then(r => r || net);   // a connection that hangs is no connection
+      const slow = new Promise(r => setTimeout(r, 2500)).then(() => old).then(r => r || net);   // a connection that hangs is no connection
       try { return await Promise.race([net, slow]); } catch (x) { return (await old) || Response.error(); }
     })()); return;
   }

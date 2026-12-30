@@ -15,7 +15,7 @@ const TWK=Object.keys(TWS),TW_SOLO=["x2","gold","short","chaos","blind"];
 const JKS={h:{ic:"🔎",t:"لمحة",d:"يكشف لك غرض صح من الشنطة"},s:{ic:"🔄",t:"شنطة جديدة",d:"يبدّل كل الأغراض اللي بالشنطة"},x:{ic:"✖️2",t:"دبل",d:"يضاعف نقاطك هالجولة"}};
 /* one breakdown line = [code, points]. The codes are what the scoreboard draws as chips */
 const BK={S:["✅","نجاة"],A:["🩹","ترقيعة"],C:["💥","خربت"],F:["🪃","ارتدّت"],H:["💀","صعبة"],G:["🌟","ذهبي"],Q:["⚡","الأسرع"],V:["😂","تصويت"],K:["🔥","على نار"],
- J:["✖️2","جوكر"],X:["🔥","جولة دبل"],R:["🏹","روبن هود"],B:["🎯","سرقة"],b:["🎯","انسرق"]};
+ J:["✖️2","جوكر"],X:["🔥","جولة دبل"],R:["🏹","روبن هود"],B:["🎯","سرقة"],b:["🎯","انسرق"],E:["🚨","فزعة أخيرة"],P:["🔮","توقّع"]};
 const OCC={saved:"S",absurd_win:"A",chaotic_fail:"C",backfire:"F"};
 const Rules={
  HP:3,DAILY:5,
@@ -62,17 +62,20 @@ const Rules={
   /* bounty: beat the leader's round and take a point off them */
   if(tw==="bounty"){const L=Object.keys(t).filter(id=>prior(id)===hi&&hi>0).sort()[0];
    if(L){const lv=res[L]?sum(res[L].B):0;let pool=prior(L)+lv;ids.forEach(id=>{if(id===L||pool<=0)return;if(sum(res[id].B)>lv){res[id].B.push(["B",1]);S(id).x++;pool--;(res[L]=res[L]||{B:[],win:false}).B.push(["b",-1])}})}}
+  /* the last rescue, and those who saw it coming */
+  const more=(id,l)=>{(res[id]=res[id]||{B:[],win:false}).B.push(l)};if(g.rq&&g.rq.w&&by(g.rq.p)){more(g.rq.p,["E",g.solo?1:2]);S(g.rq.p).e=(S(g.rq.p).e||0)+1}
+  if(!g.solo){const oc={};for(const id in res)oc[id]=res[id].oc;BET.score(g,ps,oc).forEach(id=>more(id,["P",1]))}
   for(const id in res){rp[id]=sum(res[id].B);rb[id]=res[id].B;t[id]=Math.max(0,(t[id]||0)+rp[id])}
   const out={t,rp,rb,st,gs};
   /* solo: a failure costs a heart; the run ends at zero. The daily challenge ends after its rounds */
   if(g.solo){const me=o[0],r=me&&res[me];if(g.daily){if(this.rn(g)>=this.DAILY)out.over=1;out.dg=(g.dg||"")+(r?r.B[0][0]:"C")}
-   else{let hp=g.hp==null?this.HP:g.hp;if(r&&!r.win&&!(typeof Dev!=="undefined"&&Dev.hearts()))hp--;out.hp=Math.max(0,hp);if(out.hp<=0)out.over=1}}
+   else{let hp=g.hp==null?this.HP:g.hp;if(r&&!r.win&&!(g.rq&&g.rq.w)&&!(typeof Dev!=="undefined"&&Dev.hearts()))hp--;out.hp=Math.max(0,hp);if(out.hp<=0)out.over=1}}
   return out},
  /* ---- end-of-game awards (from the game stats) ---- */
  awards(g,ps){const gs=g.gs||{},t=g.t||{},nm=id=>{const p=ps.find(x=>x.peer===id);return p?p.presence:null},A=[];
   const top=(k,min)=>{let best=null,bv=min;for(const id in gs){const v=gs[id][k]||0;if(!nm(id))continue;if(v>bv||v===bv&&best&&v>=min&&(t[id]||0)>(t[best]||0)){bv=v;best=id}}return best?[best,bv]:null};
   const W=Object.keys(t).filter(id=>nm(id)).sort((a,b)=>t[b]-t[a])[0];const en=I18N.en();if(W)A.push(["👑","بطل الحفلة",W,t[W]+(en?" pts":" نقطة")]);
-  [["v","😂","ملك الضحك",1,"صوت","votes"],["s","🧠","العقل المدبّر",1,"نجاة","saves"],["a","🩹","ملك الترقيع",1,"ترقيعة","patch jobs"],["f","💥","ملك الخراب",1,"كارثة","disasters"],["q","⚡","البرق",1,"مرة أسرع واحد","× fastest"],["k","🔥","السلسلة النارية",2,"نجاحات ورا بعض","wins in a row"],["x","🎯","القنّاص",1,"سرقة","steals"],["g","🌟","لمسة الذهب",1,"غرض ذهبي","golden items"],["r","🎭","نجم الجمهور",3,"تفاعل","reactions"]]
+  [["v","😂","ملك الضحك",1,"صوت","votes"],["s","🧠","العقل المدبّر",1,"نجاة","saves"],["a","🩹","ملك الترقيع",1,"ترقيعة","patch jobs"],["f","💥","ملك الخراب",1,"كارثة","disasters"],["q","⚡","البرق",1,"مرة أسرع واحد","× fastest"],["k","🔥","السلسلة النارية",2,"نجاحات ورا بعض","wins in a row"],["x","🎯","القنّاص",1,"سرقة","steals"],["g","🌟","لمسة الذهب",1,"غرض ذهبي","golden items"],["e","🚨","فزّاع الحفلة",1,"فزعة أخيرة","last-second saves"],["r","🎭","نجم الجمهور",3,"تفاعل","reactions"]]
    .forEach(([k,ic,ti,min,u,ue])=>{const b=top(k,min);if(b)A.push([ic,ti,b[0],b[1]+(en?(ue[0]==="×"?"":" ")+ue:" "+u)])});
   return A.slice(0,8)},
  /* ---- daily challenge: the same five disasters for everybody on the same day ---- */

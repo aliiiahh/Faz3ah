@@ -152,19 +152,22 @@ function pressOn(A,cp,nx,nz,hw){const l0=Math.hypot(nx,nz)||1;let x=nx/l0,z=nz/l
   const full=(2*k+1)*(2*k+1);if(n<full*.4)continue;const c=Math.hypot(i-c0,j-c0)*g*.8+(d-s/n)*1.6+(1-n/full)*.8+(d0>-1e8?Math.abs(d-d0)*.5:0);if(c<bc){bc=c;best={i,j,d}}}
  if(!best||best.d>1.6)return null;const a=(best.i-c0)*g,d=best.d+.07;return{p:[cp[0]+z*a+x*d,cp[1]+(best.j-c0)*g,cp[2]-x*a+z*d],n:[x,0,z]}}
 /* ============ BUILD ============ */
-function build(scene,spec,sc,fx,opt){T=MD3.T;opt=opt||{};
+/* (in slices: every «yield» is a place where the page may take a breath, see RUN in cine3d.js; build() is all of it at once) */
+const build=(...a)=>{const g=buildG(...a);let r;while(!(r=g.next()).done);return r.value};
+function* buildG(scene,spec,sc,fx,opt){T=MD3.T;opt=opt||{};
  const SCT=String(sc&&sc.t||"")+" "+String(sc&&sc.s||""),
   LQ=/الماء|ماء|مويه|موية|المطر|ماطر|غرق|المغسلة|الأنبوب|يقطر|السيل/.test(SCT)?0x6fc3ff:/الحليب|حليب/.test(SCT)?0xf4f4ee:/الشاي|شاي|كرك/.test(SCT)?0x9a3c12:/القهوة|قهوة|الدلة/.test(SCT)?0x6b3e1a:/عصير/.test(SCT)?0xff9a2a:/الزيت|زيت/.test(SCT)?0xe8b830:null;
  const dark=(spec.objects||[]).some((o,i)=>i===(spec.focus|0)&&o.st==="off"&&/chandelier|lamp|lamp_post|fuse_box/.test(o.k));
  const env=MD3.env(scene,spec.place||"desert",spec.time||"day",spec.weather||"clear",fx,false,new Set((spec.objects||[]).map(o=>o.k)),spec.side);
+ yield;
  const ctx={fx,sand:env.sand,dust:env.dust||env.sand,soft:spec.place==="desert"||spec.place==="beach",liq:LQ,place:spec.place};
  const W={env,ctx,A:[],all:[],spec,dark,ST,RES,scene,focus:null,hero:null};
  const fam=k=>SSPEC.FAMOF[k]||"misc";
  // every model's look and rhythm (skin, wool, shreds, its animation phase) seeded by the scene itself: the same on every build and device
  let h0=2166136261;for(const ch of SCT+"|"+(spec.objects||[]).filter(o=>o.v!=="thief").map(o=>o.k).join(",")){h0^=ch.charCodeAt(0);h0=Math.imul(h0,16777619)>>>0}
- (spec.objects||[]).forEach((o,i)=>{let I;/* (whoever drives stands up out of the open roof) */const dr=fam(o.k)==="vehicle"&&(spec.objects||[]).find(q=>q.v==="seat"&&q.on!=null&&+q.on===i&&q.at);try{I=MD3.inst(Object.assign({},o,dr?{sun:dr.at[0]}:{},{fx:o.fx,seed:(h0+i*7919)%1000003+1}),ctx)}catch(e){return}
+ for(const [i,o] of (spec.objects||[]).entries()){yield;let I;/* (whoever drives stands up out of the open roof) */const dr=fam(o.k)==="vehicle"&&(spec.objects||[]).find(q=>q.v==="seat"&&q.on!=null&&+q.on===i&&q.at);try{I=MD3.inst(Object.assign({},o,dr?{sun:dr.at[0]}:{},{fx:o.fx,seed:(h0+i*7919)%1000003+1}),ctx)}catch(e){continue}
   const F=fam(o.k),A={i,o,I,k:o.k,fam:F,per:F==="person",ani:F==="animal",x:ST.ox+(+o.x||0)*ST.kx,z:ST.oz+(+o.z||0)*ST.kz,y:0,yaw:0,w:F==="vehicle"?9:F==="person"?1:F==="animal"?1.3:1.6,riders:[],sup:null,st0:o.st,core:i===(spec.focus|0)};if(o.up!=null)A.up=A.y=+o.up;else if(I.R&&I.R.up)A.up=A.y=I.R.up*I.g.scale.y;if(A.up){I.up=A.up;I.g.position.y=A.y}
-  I.g.scale.setScalar(Math.max(.35,Math.min(2.4,+o.s||1)));scene.add(I.g);W.A.push(A);W.all.push(A)});
+  I.g.scale.setScalar(Math.max(.35,Math.min(2.4,+o.s||1)));scene.add(I.g);W.A.push(A);W.all.push(A)}
  if(!W.A.length){const I=MD3.inst({k:"crate",st:"idle",seed:7},ctx);scene.add(I.g);const A={i:0,o:{k:"crate",st:"idle"},I,k:"crate",fam:"misc",per:false,ani:false,x:ST.ox,z:0,y:0,yaw:0,w:1.6,riders:[],sup:null,st0:"idle",core:true};W.A.push(A);W.all.push(A)}
  const byI=i=>W.A.find(A=>A.i===i);W.focus=byI(spec.focus|0)||W.A[0];W.focus.core=true;
  // the disaster's core (what any version of the scene must show) is never dropped
@@ -191,7 +194,7 @@ function build(scene,spec,sc,fx,opt){T=MD3.T;opt=opt||{};
  W.A.forEach(A=>{if(!A.per||!A.sup)return;const S=A.sup,g=S.I.g;g.position.set(S.x,0,S.z);g.rotation.y=S.yaw;const x=A.x,z=A.z;A.x=S.x+A.dx;A.z=S.z+A.dz;A.I.R.seat=seatOf(A,rideY(W,A));A.x=x;A.z=z});
  const runs=A=>String(spec.beats||"").split(";").some(b=>{const m=b.replace(/^\s*&\s*/,"").trim().match(/^(\S+)\s+(run|chase)\b\s*(\S*)/);return m&&[m[1],m[2]==="chase"?m[3]:""].some(k=>k&&(k==="focus"?A===W.focus:k===A.k||k===A.fam))});
  /* measure every footprint over all the states/poses this round can show */
- W.A.forEach(A=>{const I=A.I,st=A.st0;let fp=null;
+ for(const A of W.A.slice()){yield;const I=A.I,st=A.st0;let fp=null;
   let sl=null;
   // a person keeps room for what they hold (standing, their state, sitting); every other pose in a film is checked at its moment
   if(A.per){const L=new Set(A.at?["stand",st]:A.sup?["sit",st==="sleep"?"sleep":"sit"]:["stand",st,RES.calm[st]||"stand"]),nm=p=>p==="sit"&&!A.sup?"sitf":p;
@@ -206,7 +209,8 @@ function build(scene,spec,sc,fx,opt){T=MD3.T;opt=opt||{};
    if(A.ani&&!A.sup&&runs(A)){const rd=s=>{const r=Math.max(-s.x0,s.x1,.3);return Object.assign({},s,{z0:Math.min(s.z0,-r),z1:Math.max(s.z1,r)})};sl=sl.map(s=>s&&rd(s));fp=rd(fp)}I.set(st)}
   // (the piece of wall it hangs on stands on the floor under it: nobody walks through that)
   if(I.R&&I.R.block){const q=I.R.block,k=I.g.scale.x;sl=sl.slice();A.wall={x0:q[0]*k,x1:q[1]*k,z0:q[2]*k,z1:q[3]*k,y0:-A.y,y1:.3};sl[0]=sl[0]?uni(sl[0],A.wall):A.wall}
-  A.fp=fp;A.sl=sl});
+  A.fp=fp;A.sl=sl}
+ yield;
  // (things on a table stand where the scene says, side by side, not all in its middle)
  W.A.forEach(A=>{if(!A.sup||A.per||A.at||SEAT.test(A.sup.k)||A.sup.per||A.wx==null)return;const f=A.sup.fp,g=A.fp,k=/^round_table$|^tray$/.test(A.sup.k)?.7:.94,lx=Math.max(0,(f.x1-f.x0)/2*k-(g.x1-g.x0)/2),lz=Math.max(0,(f.z1-f.z0)/2*k-(g.z1-g.z0)/2);A.dx=Math.max(-lx,Math.min(lx,A.wx));A.dz=Math.max(-lz,Math.min(lz,A.wz))});
  // a person can never be smaller than a person-sized cylinder; nobody is thinner than a hand
@@ -219,7 +223,7 @@ function build(scene,spec,sc,fx,opt){T=MD3.T;opt=opt||{};
    solve(W);if(!best||W.lost.length<best.n)best={n:W.lost.length,q,A:W.A,lost:W.lost,at:all.map(A=>[A.x,A.z,A.yaw,A.riders,A.out])};if(!best.n)break}
   if(W.lie!==best.q||W.A!==best.A){W.lie=best.q;W.A=best.A;W.lost=best.lost;all.forEach((A,i)=>{[A.x,A.z,A.yaw,A.riders,A.out]=best.at[i];A.I.g.visible=!A.out})}}
  TH.forEach(A=>{A.ghost=1;A.x=16;A.z=7;W.A.push(A)});
- W.hang=[];try{W.hang=hangOf(W)}catch(e){}
+ yield;W.hang=[];try{W.hang=hangOf(W)}catch(e){}
  try{W.front=frontOf(W)}catch(e){console.warn("front: "+e.message)}
  // (whoever would stand with an arm in the wall's pipes or counters takes a small step out)
  if(W.front)W.A.forEach(A=>{if(!A.per||A.sup||A.slot||A.up||!W.front.hit(slabs(A)))return;for(let d=.1;d<1.01;d+=.1){const q=slabs(A,0,A.x,A.z+d);if(W.front.hit(q)||W.A.some(B=>{if(B===A||FLAT.test(B.k)||B.sup===A)return false;const m=sepA(null,B,0,0,q);return m&&m.o>.01}))continue;A.z+=d;break}});
@@ -335,7 +339,7 @@ function free(W,x,z,r,ign){r=r==null?ST.r:r;return freeOf(obst(W,ign),x,z,r)}
 function freeOf(B,x,z,r){if(x<-11.2||x>11.2||z<(B.fr?B.fr.z(x):B.zb==null?ST.z0-.3:B.zb)||z>4.6)return false;for(const s of B){const d=rOf(s,r),dx=x-s.x,dz=z-s.z,m=s.hx+s.hz+d;if(dx*dx+dz*dz<m*m&&cdist(s,x,z)<d)return false}return true}
 function segClear(W,x0,z0,x1,z1,r,ign,B){B=B||obst(W,ign);const n=Math.max(2,Math.ceil(Math.hypot(x1-x0,z1-z0)/.12));for(let k=0;k<=n;k++){const u=k/n;if(!freeOf(B,x0+(x1-x0)*u,z0+(z1-z0)*u,r))return false}return true}
 /* can he get from a to b at all? (every cell of the grid he can reach from a, found once) */
-function reach(W,a,b,ign){const key=(ign||[]).map(A=>A.i).sort().join(",")+"|"+(W.gen||0),[si,sj]=cell(a.x,a.z),[gi,gj]=cell(b.x,b.z),s=sj*GNX+si,e=gj*GNX+gi;W.gc=W.gc&&W.gc.size<500?W.gc:new Map();let g=W.gc.get(key);if(!g){g=grid(W,ign);W.gc.set(key,g)}
+function reach(W,a,b,ign,rr){const key=(ign||[]).map(A=>A.i).sort().join(",")+"|"+(W.gen||0)+(rr?"|"+rr:""),[si,sj]=cell(a.x,a.z),[gi,gj]=cell(b.x,b.z),s=sj*GNX+si,e=gj*GNX+gi;W.gc=W.gc&&W.gc.size<500?W.gc:new Map();let g=W.gc.get(key);if(!g){g=grid(W,ign,rr);W.gc.set(key,g)}
  const k2="r"+key+"|"+s;let V=W.gc.get(k2);if(!V){V=new Uint8Array(GNX*GNZ);const Q=[s];V[s]=1;const fr=n=>n===s||!g[n];
   while(Q.length){const n=Q.pop(),ci=n%GNX,cj=n/GNX|0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const ni=ci+di,nj=cj+dj;if(ni<0||nj<0||ni>=GNX||nj>=GNZ)continue;const m=nj*GNX+ni;if(V[m]||!fr(m)||di&&dj&&(!fr(cj*GNX+ni)||!fr(nj*GNX+ci)))continue;V[m]=1;Q.push(m)}}
   W.gc.set(k2,V)}
@@ -345,13 +349,15 @@ function reach(W,a,b,ign){const key=(ign||[]).map(A=>A.i).sort().join(",")+"|"+(
 // (people turn round and move their arms after a way past them is chosen: he keeps a hand's breadth more from everything when that is no long way round)
 const plen=(a,L)=>{let n=0,o=a;for(const q of L){n+=Math.hypot(q.x-o.x,q.z-o.z);o=q}return n};
 function path(W,a,b,ign,rr){if(rr)return path0(W,a,b,ign,rr);const w=path0(W,a,b,ign,ST.r+.14);if(w&&plen(a,w)<Math.hypot(b.x-a.x,b.z-a.z)*1.3+1)return w;const n=path0(W,a,b,ign);return w&&(!n||plen(a,w)<plen(a,n)+1.5)?w:n}
-function path0(W,a,b,ign,rr){const key=(ign||[]).map(A=>A.i).sort().join(",")+"|"+(W.gen||0)+(rr?"|"+rr:"");W.gc=W.gc&&W.gc.size<500?W.gc:new Map();let g0=W.gc.get(key);if(!g0){g0=grid(W,ign,rr);W.gc.set(key,g0)}const g=g0.slice(),[si,sj]=cell(a.x,a.z),[gi,gj]=cell(b.x,b.z),N=GNX*GNZ,s=sj*GNX+si,e=gj*GNX+gi;g[s]=0;g[e]=0;
- const G=new Float32Array(N).fill(1e9),P=new Int32Array(N).fill(-1),C=new Uint8Array(N),H=[];G[s]=0;
+/* (the boards of the search are kept and wiped, not made anew; and nobody looks for a way to where there is none) */
+let PG=null;
+function path0(W,a,b,ign,rr){if(!reach(W,a,b,ign,rr))return null;const key=(ign||[]).map(A=>A.i).sort().join(",")+"|"+(W.gen||0)+(rr?"|"+rr:"");W.gc=W.gc&&W.gc.size<500?W.gc:new Map();let g0=W.gc.get(key);if(!g0){g0=grid(W,ign,rr);W.gc.set(key,g0)}const g=g0.slice(),[si,sj]=cell(a.x,a.z),[gi,gj]=cell(b.x,b.z),N=GNX*GNZ,s=sj*GNX+si,e=gj*GNX+gi;g[s]=0;g[e]=0;
+ if(!PG||PG.N!==N)PG={N,G:new Float32Array(N),P:new Int32Array(N),C:new Uint8Array(N),F:new Float64Array(N*9),I:new Int32Array(N*9)};const {G,P,C,F:HF,I:HI}=PG;let hn=0;G.fill(1e9);P.fill(-1);C.fill(0);G[s]=0;
  const h=n=>{const dx=Math.abs(n%GNX-gi),dz=Math.abs((n/GNX|0)-gj);return Math.max(dx,dz)+.414*Math.min(dx,dz)};
- const push=(n,f)=>{H.push([f,n]);let i=H.length-1;while(i){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p}};
- const pop=()=>{const top=H[0],last=H.pop();if(H.length){H[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<H.length&&H[l][0]<H[m][0])m=l;if(r<H.length&&H[r][0]<H[m][0])m=r;if(m===i)break;[H[m],H[i]]=[H[i],H[m]];i=m}}return top};
+ const push=(n,f)=>{let i=hn++;while(i){const p=(i-1)>>1;if(HF[p]<=f)break;HF[i]=HF[p];HI[i]=HI[p];i=p}HF[i]=f;HI[i]=n};
+ const pop=()=>{const top=HI[0],f=HF[--hn],n=HI[hn];let i=0;for(;;){const l=2*i+1,r=l+1;let m=-1,v=f;if(l<hn&&HF[l]<v){m=l;v=HF[l]}if(r<hn&&HF[r]<v)m=r;if(m<0)break;HF[i]=HF[m];HI[i]=HI[m];i=m}HF[i]=f;HI[i]=n;return top};
  push(s,h(s));let found=false;
- while(H.length){const [,n]=pop();if(C[n])continue;C[n]=1;if(n===e){found=true;break}const ci=n%GNX,cj=n/GNX|0;
+ while(hn){const n=pop();if(C[n])continue;C[n]=1;if(n===e){found=true;break}const ci=n%GNX,cj=n/GNX|0;
   for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const ni=ci+di,nj=cj+dj;if(ni<0||nj<0||ni>=GNX||nj>=GNZ)continue;const m=nj*GNX+ni;if(g[m]||C[m])continue;if(di&&dj&&(g[cj*GNX+ni]||g[nj*GNX+ci]))continue;
    const c=G[n]+(di&&dj?1.414:1);if(c<G[m]){G[m]=c;P[m]=n;push(m,c+h(m))}}}
  if(!found)return null;const pts=[];for(let n=e;n>=0;n=P[n])pts.push({x:GX0+(n%GNX+.5)*GC,z:GZ0+((n/GNX|0)+.5)*GC});pts.reverse();pts[0]={x:a.x,z:a.z};pts[pts.length-1]={x:b.x,z:b.z};
@@ -442,4 +448,4 @@ function surfP(A,x,y,z){const I=A.I,p=A.st0==="sit"&&!A.sup?"sitf":A.st0,g=I.g,L
 function surf(A,x,y,z){if(A.per)return surfP(A,x,y,z);if(!RC.r){RC.r=new T.Raycaster();RC.o=new T.Vector3();RC.d=new T.Vector3(0,-1,0)}A.I.g.updateMatrixWorld(true);const dx=A.x-x,dz=A.z-z,L=Math.hypot(dx,dz)||1,d=new T.Vector3(dx/L,0,dz/L);
  RC.o.set(x,y,z);RC.r.set(RC.o,d);RC.r.far=L+3;const h=RC.r.intersectObject(A.I.model,true).find(q=>q.object.isMesh&&vis(q.object,A.I.g)&&!q.object.userData.nb);RC.r.far=Infinity;
  return h?{d:h.distance,p:[h.point.x,h.point.y,h.point.z]}:null}
-return{build,pudOf,ST,RES,UPR,POSES,SEAT,CLIMB,SWAY,FLAT,STROKE,BANDS,boxOf,slabsOf,poseBox,stateBox,sep,sepA,cdist,ext,obbR,approach,uni,uniS,reset:()=>{PB=new Map()}}})();
+return{build,buildG,pudOf,ST,RES,UPR,POSES,SEAT,CLIMB,SWAY,FLAT,STROKE,BANDS,boxOf,slabsOf,poseBox,stateBox,sep,sepA,cdist,ext,obbR,approach,uni,uniS,reset:()=>{PB=new Map()}}})();

@@ -28,17 +28,19 @@ try{if(localStorage.getItem("fz_lang")==="en")document.write('<script defer src=
 <script defer src="scenespec.js?v=7.5.0"></script>
 <script defer src="cine3d.js?v=7.5.0"></script>
 <script defer src="vendor/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR"></script>
-</head><body>
+</head><body class="nvoff home">
 <noscript><p style="position:fixed;inset:0;z-index:99;margin:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#07070b;color:#ffe14d;font:700 20px/1.7 Tahoma,sans-serif;text-align:center">فزعة تحتاج جافاسكربت عشان تشتغل. شغّله من إعدادات المتصفح وحدّث الصفحة.<br>faz3ah needs JavaScript. Turn it on in your browser and reload.</p></noscript>
 
+<script>/* the menu is there before the game's own scripts are: a tap that comes too early is kept, and answered as soon as they are here */
+(function(){var h=document.documentElement;addEventListener("click",function f(e){if(h.classList.contains("rdy")){removeEventListener("click",f,true);return}var b=e.target.closest&&e.target.closest("button");e.stopPropagation();e.preventDefault();if(b&&b.id){if(window.EARLY)window.EARLY.classList.remove("early");window.EARLY=b;b.classList.add("early")}},true)})()</script>
 <div id="boot" role="status" aria-live="polite"><div class="bl"><i></i><i></i><i></i></div><p>لحظة… نجهّز الكارثة</p></div>
-<nav id="nav" aria-label="التنقل"><button id="ntg" type="button" aria-expanded="true" aria-controls="tabs" aria-label="إخفاء القائمة العلوية">▲</button><div id="npanel"><div id="ninner">
+<nav id="nav" class="off" aria-label="التنقل"><button id="ntg" type="button" aria-expanded="false" aria-controls="tabs" aria-label="إظهار القائمة العلوية">☰</button><div id="npanel"><div id="ninner">
  <div id="tabs" role="tablist"><button id="nhome" type="button" title="القائمة الرئيسية" aria-label="القائمة الرئيسية"><i aria-hidden="true">⌂</i><span>القائمة الرئيسية</span></button><button type="button" role="tab" data-tab="play" class="on">العب</button><button type="button" role="tab" data-tab="ach">🏆 إنجازاتي</button><button type="button" role="tab" data-tab="set">الإعدادات</button><button type="button" role="tab" data-tab="dbg" id="tdbg" style="display:none">تشخيص</button><button type="button" role="tab" data-tab="dev" id="tdev" hidden>المطوّر</button></div><span class="cn on" id="cn" role="status" aria-live="polite" title="حالة الاتصال"><i></i><b id="cnt2">متصل</b></span><span class="ver" id="ver"></span></div></div></nav>
 <details id="pdock" hidden><summary id="pdsum"></summary><div class="pdl" id="pdl"></div></details>
 
 <main>
 <section class="scr on" id="s1">
- <h1 data-notr><span class="lar">فزعة</span><span class="len" dir="ltr">faz3ah</span></h1><p class="sub">كارثة عشوائية، شنطة، وخطة بسطر واحد. العبوا مع الشباب والربع بالجوال.</p>
+ <h1 data-notr><span class="lar">فزعة</span><span class="len" dir="ltr">faz3ah</span></h1><p class="sub tag">صارت مصيبة؟ اكتب فزعتك، وشوفها فيلم!</p><p class="egs" id="egs"><span><b>القطة فوق كيكة العرس</b><q>ألهيتها بعلبة تونة</q></span></p>
  <button class="btn big" id="host"> افتح حفلة</button>
  <button class="btn big" id="join" style="display:none"> ادخل الحفلة</button>
  <button class="btn g" id="jback" type="button">ارجع للبداية</button>
@@ -51,7 +53,7 @@ try{if(localStorage.getItem("fz_lang")==="en")document.write('<script defer src=
 </section>
 
 <section class="scr" id="s2">
- <div class="sh2" id="sh2" role="heading" aria-level="2"><span class="live"><i></i>تحصل الحين</span><b id="shp"></b><em id="shr"></em></div><canvas id="c1" width="1600" height="900"></canvas><div class="twc" id="twc" hidden></div>
+ <div class="sh2" id="sh2" role="heading" aria-level="2"><span class="live"><i></i>تحصل الحين</span><b id="shp"></b><em id="shr"></em></div><div class="cvw"><canvas id="c1" width="1600" height="900"></canvas></div><div class="twc" id="twc" hidden></div>
  <div class="row gate"><button class="btn g" id="rep2">↻ عيد المشهد</button><button class="btn big ho nxt" id="skip" disabled>شوف الكارثة…</button><span class="gu hw">ننتظر المضيف يضغط «التالي»<i></i></span></div>
 </section>
 
@@ -68,10 +70,11 @@ try{if(localStorage.getItem("fz_lang")==="en")document.write('<script defer src=
 </section>
 
 <section class="scr" id="s4">
- <div class="rhd" id="rhd"></div><div class="cvw"><canvas id="c2" width="1600" height="900"></canvas><div class="rxl" id="rxl" aria-hidden="true"></div></div><div class="rxb" id="rxb" role="group" aria-label="تفاعل" hidden></div>
+ <div class="rhd" id="rhd"></div><div class="cvw"><canvas id="c2" width="1600" height="900"></canvas><div class="rxl" id="rxl" aria-hidden="true"></div></div><div class="rxb" id="rxb" role="group" aria-label="تفاعل" hidden></div><div class="bet" id="bet" role="group" aria-label="توقّع" hidden></div>
  <div class="row gate"><button class="btn g" id="rep">↻ عيد المشهد</button><button class="btn big ho nxt" id="hnx4" disabled>استنّى النتيجة…</button><span class="gu hw">ننتظر المضيف يضغط «التالي»<i></i></span></div>
  <div class="vdc" id="vdc" aria-live="polite" hidden></div>
 </section>
+<section class="scr" id="s9"><h2 class="rzt"><i aria-hidden="true">🚨</i> الفزعة الأخيرة!</h2><p class="rzp" id="rzp"></p><p class="sub" id="rzs"></p><div class="rzl"><i id="rzb"></i></div><div class="rzo" id="rzo"></div><p class="tip" id="rzw" aria-live="polite"></p></section>
 <section class="scr" id="s5"><div class="pcw a5"><h2>الحفلة </h2><p class="sub" id="pm">امسح الكود بجوالك وادخل</p><span class="netp" id="netp" hidden></span><canvas id="qr"></canvas>
  <div class="gcode" id="gc" dir="ltr" aria-label="كود الحفلة"></div>
  <div class="row"><button class="btn" id="gshare" type="button">مشاركة</button></div>
@@ -145,7 +148,7 @@ try{if(localStorage.getItem("fz_lang")==="en")document.write('<script defer src=
 <div id="toast" role="status" aria-live="polite"></div><div id="achT" class="achT" role="status" aria-live="polite"></div>
 <div id="err" style="position:fixed;inset:auto 8px 8px 8px;background:#e8404f;color:#fff;border:3px solid #000;border-radius:10px;padding:8px;display:none;z-index:9;font-weight:800"></div>
 <script defer src="js/01-data.js?v=7.5.0"></script><script defer src="js/02a-lex.js?v=7.5.0"></script>
-<script defer src="js/02b-who.js?v=7.5.0"></script><script defer src="js/02c-sense.js?v=7.5.0"></script><script defer src="js/02e-wish.js?v=7.5.0"></script><script defer src="js/02d-logic.js?v=7.5.0"></script><script defer src="js/02-ai-schema.js?v=7.5.0"></script><script defer src="js/03-scene.js?v=7.5.0"></script><script defer src="js/04-engine.js?v=7.5.0"></script><script defer src="js/05-case-ai.js?v=7.5.0"></script><script defer src="js/05b-look.js?v=7.5.0"></script><script defer src="js/05c-net.js?v=7.5.0"></script><script defer src="js/05d-rules.js?v=7.5.0"></script><script defer src="js/06-ui-party.js?v=7.5.0"></script><script defer src="js/06b-studio.js?v=7.5.0"></script>
+<script defer src="js/02b-who.js?v=7.5.0"></script><script defer src="js/02c-sense.js?v=7.5.0"></script><script defer src="js/02e-wish.js?v=7.5.0"></script><script defer src="js/02d-logic.js?v=7.5.0"></script><script defer src="js/02-ai-schema.js?v=7.5.0"></script><script defer src="js/03-scene.js?v=7.5.0"></script><script defer src="js/04-engine.js?v=7.5.0"></script><script defer src="js/05-case-ai.js?v=7.5.0"></script><script defer src="js/05b-look.js?v=7.5.0"></script><script defer src="js/05c-net.js?v=7.5.0"></script><script defer src="js/05d-rules.js?v=7.5.0"></script><script defer src="js/05e-rescue.js?v=7.5.0"></script><script defer src="js/06-ui-party.js?v=7.5.0"></script><script defer src="js/06b-studio.js?v=7.5.0"></script>
 <script defer src="js/06c-meta.js?v=7.5.0"></script>
 <script defer src="js/06d-verdict.js?v=7.5.0"></script>
-<script defer src="js/06e-paper.js?v=7.5.0"></script><script defer src="js/07-diag.js?v=7.5.0"></script><script defer src="js/08-dev.js?v=7.5.0"></script><script defer src="js/08b-say.js?v=7.5.0"></script><script defer src="js/08c-night.js?v=7.5.0"></script><script defer src="js/09-sky.js?v=7.5.0"></script><script defer src="js/09b-newyear.js?v=7.5.0"></script></body></html>
+<script defer src="js/06e-paper.js?v=7.5.0"></script><script defer src="js/07-diag.js?v=7.5.0"></script><script defer src="js/08-dev.js?v=7.5.0"></script><script defer src="js/08b-say.js?v=7.5.0"></script><script defer src="js/08c-night.js?v=7.5.0"></script><script defer src="js/08e-skypaint.js?v=7.5.0"></script><script defer src="js/w-curtain.js?v=7.5.0"></script><script defer src="js/09-sky.js?v=7.5.0"></script><script defer src="js/09b-newyear.js?v=7.5.0"></script></body></html>

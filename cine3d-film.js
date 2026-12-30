@@ -1071,7 +1071,8 @@ function placeFlight(W,HI,T,f,from,P,B,vr){const SL=W.actSl(HI,P),HOP=W.actSl(HI
   const r={x:c.x,z:c.z,a,over,Y:over?Y:1.8,dy};if(tried(vr,c.x,c.z,over?1:0))continue;if(over&&vr.length<3)return r;if(over)r.over=null,r.Y=1.8;
   if(!alt){const sg=Math.sign(T.x-c.x)||1;for(const w of[.55*sg,-.55*sg,.3*sg,-.3*sg])if([.25,.5,.75,1].every(k=>up(c.x+w*k,c.z,a,1.8+.15*k))){r.sway=w;break}alt=r}}
  return alt}
-function fix(W,plan,sc,opt){opt=opt||{};plan=plan||{};WW=W;const F=(FF=Film(W,"fix",opt.fid,hsh((sc&&sc.t||"")+(plan.text||"")+(plan.outcome||"")))),R=W.RES,f=W.focus,ST=W.ST,hero=W.hero,H=hero.A;
+const fix=(...a)=>{const g=fixG(...a);let r;while(!(r=g.next()).done);return r.value};
+function* fixG(W,plan,sc,opt){opt=opt||{};plan=plan||{};WW=W;const F=(FF=Film(W,"fix",opt.fid,hsh((sc&&sc.t||"")+(plan.text||"")+(plan.outcome||"")))),R=W.RES,f=W.focus,ST=W.ST,hero=W.hero,H=hero.A;
  const oc=["saved","absurd_win","chaotic_fail","backfire"].includes(plan.outcome)?plan.outcome:"chaotic_fail",win=oc==="saved"||oc==="absurd_win",h0=hsh((plan.text||"")+"|"+(sc&&sc.t||""));
  const props=(plan.props||[]).filter(p=>p&&p.id&&!/^k\d+$/.test(p.id)).slice(0,6);   /* (k0, k1…: words of his sentence the old flat stage drew as things. «رميت العظمة للكلب»: the dog is not in his hand) */
  // (what he is after, when he says that instead of what his hands do: cine3d-goals.js)
@@ -1556,7 +1557,7 @@ function fix(W,plan,sc,opt){opt=opt||{};plan=plan||{};WW=W;const F=(FF=Film(W,"f
  const RX=HX&&typeof CRG!=="undefined"?CRG.make(HX.E.X,HX.E):null;
  // (a camp fire that was out, and he has lit it or fed it: it burns from then on)
  const pit=op=>{const A=op&&op.tgt;if(A&&A.k==="fire_pit"&&cur(A)==="off"&&!op.by&&/^(switch|burn|heat|put|throw|insert|blow|fill)$/.test(op.k)&&!(op.it&&/ماء|موي[هة]|ثلج|water|ice/i.test(op.it.label||""))){const at=Math.max(.1,t-1);state(F.cueOf(A),at,"on",.6);A.sat="on";F.snd(at,"whoosh")}};
- ops.forEach((op,oi)=>{pit(ops[oi-1]);if(op.skip){F.tries.push({k:op.k,sp:1,ok:true,joined:1});return}
+ const opAt=(op,oi)=>{pit(ops[oi-1]);if(op.skip){F.tries.push({k:op.k,sp:1,ok:true,joined:1});return}
   // (he has put it right, and now he uses it: it is right by then. «أثبت رجل الكرسي وأجلس عليه»)
   if(win&&op.tgt&&!op.tgt.per&&!op.tgt.ani&&!op.tgt.mend&&!/^(hammer|repair|sew|tape|connect|wrap|tie|hold)$/.test(op.k)&&ops.slice(0,oi).some(o=>!o.by&&o.tgt===op.tgt&&/^(hammer|repair|sew|tape|connect|wrap|hold|lift|cover|pour|paint|swap)$/.test(o.k))){const T=op.tgt;T.mend=1;if(!T.riders.length&&/^(stuck|fallen|broken|torn|cracked|collapsed|bent|smashed|crushed|flat|ripped)$/.test(cur(T))){const b=CW.stateBox(T.I,"idle"),B=W.box(T);if(b&&b.sl){state(F.cueOf(T),t+.05,"idle",.6);T.sl=b.sl;T.fp=b.all;T.I.set("idle");W.gen=W.gmax=(W.gmax||W.gen||0)+1;F.snd(t+.1,"magic");F.addFx("sparkle",t+.1,t+1.3,{a:"world",p:[B.x,Math.max(.6,B.y1*.6),B.z]},{s:.9})}}}
   if(F.swp===f&&!op.by&&!op.rig&&op.it&&(!op.tgt||op.tgt===f)&&/^(put|swap|repair|fetch|use)$/.test(op.k)){op.k="put";op.tgt=f;op.rel="floor"}
@@ -1566,7 +1567,9 @@ function fix(W,plan,sc,opt){opt=opt||{};plan=plan||{};WW=W;const F=(FF=Film(W,"f
   if(MX&&!op.by&&SOLO.test(op.k)){const s0=snap();let r=false;try{r=!!MX.step(op,oi)}catch(e){console.warn("moves: "+(e&&e.stack||e))}if(r){F.tries.push({k:op.k,sp:1,ok:true});return}back(s0);for(let i=oi+1;i<nOp;i++)if(ops[i].skip===oi+1)ops[i].skip=0}
   if(op.k==="come"||op.by){const s0=snap();let r=false;try{r=!!HX&&HX.step(op,oi)}catch(e){console.warn("help: "+(e&&e.stack||e))}if(!r)back(s0);F.tries.push({k:op.k,by:1,ok:!!r});return}
   const s0=snap(),no=[];let bn=1e9,bl=[],bt=0,bw=0,v=0,ok=false;for(;v<8&&(!v||left-->0);v++){if(v)back(s0);const t0=t,L=no.slice();step(op,oi,L);if(!more&&v)break;const n=touch(t0,t),s=(n?10+n:0)+view;if(s<bn){bn=s;bl=L;bt=n;bw=view}if(s<.24){ok=true;break}if(!more)break;no.push(where)}
-  if(!ok){back(s0);step(op,oi,bl)}F.tries.push({k:op.k,v,n:bt,q:+bw.toFixed(2),lost})});
+  if(!ok){back(s0);step(op,oi,bl)}F.tries.push({k:op.k,v,n:bt,q:+bw.toFixed(2),lost})};
+ // (one deed at a time, and a breath after each; whatever was filmed or read meanwhile, it goes on in its own world)
+ for(let i=0;i<ops.length;i++){yield;WW=W;FF=F;opAt(ops[i],i)}yield;WW=W;FF=F;
  pit(ops[ops.length-1]);F.late.forEach(fn=>fn(t));
  /* 4) the climax: slow motion on the moment it is decided */
  const off0=A=>{const c=F.cueOf(A);return!!c&&!!c.off&&c.offT<tc-.7}   // (off0: he got off it earlier, to do something)
@@ -1744,6 +1747,6 @@ function traffic(F,W){const T1=Math.min(F.dur>1e8?F.acted+3:F.dur,70),L=F.cues.f
 /* before the film: is there anything in his plan that it would not know how to show? {miss: the words, n: how many steps it reads, cast} */
 function unread(sc,text,props,spec){const sp=SSPEC.after(spec&&spec.objects?spec:SSPEC.forScenario(sc)),fam=k=>SSPEC.FAMOF[k],W={A:sp.objects.map((o,i)=>({i,k:o.k,fam:fam(o.k),per:fam(o.k)==="person",ani:fam(o.k)==="animal",st0:o.st,riders:[],o})),spec:sp,hero:null,env:{indoor:!/^(street|desert|park|beach|farm|parking)$/.test(sp.place)}};W.focus=W.A[sp.focus|0]||W.A[0];
  const n0=W.A.length;let g=null;/* (a goal: the film knows how it is done, and needs nobody's steps) */if(typeof CGOAL!=="undefined")try{g=CGOAL.read({text},W,props,{sc,win:1,rp:(t,P)=>readPlan({text:t},W,P)})}catch(e){}W.A.length=n0;const R=g||readPlan({text,props},W,props);return{miss:g?[]:R.miss||[],goal:g?g.map(o=>o.goal||""):undefined,sure:g||R.sure?1:0,n:R.filter(o=>!o.un).length,cast:[...new Set(sp.objects.map(o=>o.k+(o.st&&/^[a-z]+$/.test(o.st)&&!/^(idle|stand)$/.test(o.st)?":"+o.st:"")))]}}
-return{ownWords,hereOf,bow,TALL,unread,TF0,tfAt,tfSl,wheelOf,state,intro,fix,readPlan,legalize,mkCheck,FALL,VB,FX2,OUT,cue,posAt,yawAt,turnsOk,ramp,leap,stepAt,walks,gait,trot,aim,fitD,blocked,goodShot,nature,hsh,
+return{ownWords,hereOf,bow,TALL,unread,TF0,tfAt,tfSl,wheelOf,state,intro,fix,fixG,on(W,F){WW=W;FF=F},readPlan,legalize,mkCheck,FALL,VB,FX2,OUT,cue,posAt,yawAt,turnsOk,ramp,leap,stepAt,walks,gait,trot,aim,fitD,blocked,goodShot,nature,hsh,
  // (what cine3d-help.js builds with)
  K:{face,gaze,pose,state,walk,hop,holdP,lastP,turnWay,actShot,faceShot,pts3,grpPts,grpC,faceY,castPts,angL,ease,cl,lerp,FW,bodySl}}})();

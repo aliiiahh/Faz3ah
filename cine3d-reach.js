@@ -172,10 +172,11 @@ function make(X){const {T,W,F,items,base}=X,V=()=>new T.Vector3(),UP=new T.Vecto
    const r=Math.min(w,d);spot(s*.46,.34,.64,H.p);C.q.setFromAxisAngle(UP,a);C.lay="mid";C.m.copy(H.p).addScaledVector(F0,r+.02);C.p.copy(C.m);C.m.y+=0;H.n=H.vn.set(-sn,0,-cs);return C}
   C.p.copy(H.p);const g0=M.grip;C.m.set((b.x0+b.x1)/2-g0[0],(b.y0+b.y1)/2-g0[1],(b.z0+b.z1)/2-g0[2]).applyQuaternion(C.q).add(C.p);return C}
  /* ---- before the film plays: where every piece of work really is ---- */
- function prep(){const done=[];works.push(...extra());for(const w of works){let ok=false;try{ok=w.kind&&aimAt(w)}catch(e){console.warn("reach: "+(e&&e.stack||e))}
+ const prep=()=>{const g=prepG();let r;while(!(r=g.next()).done);return r.value};
+ function* prepG(){const done=[];works.push(...extra());for(const w of works){yield;let ok=false;try{ok=w.kind&&aimAt(w)}catch(e){console.warn("reach: "+(e&&e.stack||e))}
    if(ok){done.push(w);const L=byC.get(w.c)||[];L.push(w);byC.set(w.c,L)}else w.c.Q.forEach(q=>{if(q.v==="work"&&q.t>w.t0-.1&&q.t<w.t1)q.v=w.p||"stand"})}
   DONE=done;
-  for(const c of cars())c.A.I.R.rx=(P,t,R)=>body(c,P,t);on=true;for(const w of done)try{clearOf(w);leanOn(w)}catch(e){console.warn("reach: "+(e&&e.stack||e))}return done}
+  for(const c of cars())c.A.I.R.rx=(P,t,R)=>body(c,P,t);on=true;for(const w of done){yield;try{clearOf(w);leanOn(w)}catch(e){console.warn("reach: "+(e&&e.stack||e))}}return done}
  // (his free arm would go into it: then that hand leans on it, on one and the same spot for as long as he works)
  function leanOn(w){if(w.lh||!w.T||w.T.per||w.T.ani||!/^(rub|cut|stir|wind|sew)$/.test(w.kind))return;const c=w.c,a=c.A.I.R.aL,B=W.box(w.T);if(!a||!a.sh)return;let hit=null;
   for(const u of[.5,.3,.7]){base(w.t0+(w.t1-w.t0)*u);c.A.I.g.updateMatrixWorld(true);a.sh.getWorldPosition(LN0);a.wr.getWorldPosition(LN1);if(W.cdist(B,LN1.x,LN1.z)>.3||LN1.y>B.y1+.25||LN1.y<B.y0-.2)continue;LN1.sub(LN0);const l=LN1.length()||1,h=cast(rootsOf(w.T),LN0,LN1.multiplyScalar(1/l),l+.05);if(!h)continue;const d=h.p.distanceTo(LN0);if(d>.8&&d<1.3){hit=h;break}}
@@ -495,7 +496,7 @@ const about=(v,piv,q)=>v.sub(piv).applyQuaternion(q).add(piv);
  const nudge=(c,t)=>{const m=c.A.I.R._mv;if(!on||!m||m.R.lengthSq()+m.L.lengthSq()<1e-5)return;const H=holding(c,t);for(const s of["R","L"]){const h=H[s]&&H[s].te==null&&HO.get(H[s].x);if(h&&h.p&&!h.hide)h.p.add(m[s])}};
  // where his hands are at work at t (the camera asks)
  const touch=(c,t)=>{const n=c&&now(c,t);if(!n||n.k<.6)return null;const {w}=n;if(!w.at)return null;if(w.at.o)return w.cw||(w.cw=(()=>{const p=w.TG[w.TG.length>>1][0].p;return[p.x,p.y,p.z]})());return[w.at.p.x,w.at.p.y,w.at.p.z]};
- return{prep,room,frame,held,keep,nudge,works,list,now,touch,heave,dispose(){names.forEach(n=>{delete PPL.POSE[n]})},get on(){return on},set on(v){on=v}}}
+ return{prep,prepG,room,frame,held,keep,nudge,works,list,now,touch,heave,dispose(){names.forEach(n=>{delete PPL.POSE[n]})},get on(){return on},set on(v){on=v}}}
 /* the kind of work a verb is, done in this pose (null: he does it with his whole self: a hug, a kick, a bite) */
 const kindOf=(k,p)=>{const mv=typeof IMP!=="undefined"?IMP.pose(p):null;if(mv)return mv.hands?"free":null;const b=String(p||"").replace(/_k$/,"");if(/^(tickle|smell|think|bite|hug|kick|sorry|windup|throw|shoot|stand|cheer|climb|spray|pump|write|seek|hugk)$/.test(b)&&!/^(wash|dry|sew|calm|heal)$/.test(k))return null;return KIND[k]||BYPOSE[b]||null};
 return{make,kindOf,KIND,TIP}})();

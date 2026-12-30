@@ -2,16 +2,18 @@
 /* ===== UI + PARTY (room presence; host is authoritative) ===== */
 const N={used:new Set(),cats:[],room:null,host:false,code:"",key:"",tm:0,deck:[],gl:null,adv:0,plan:null};
 function show(n){Eng.stop();if(n!==4&&curV3){curV3.dispose();curV3=null;stageTok++}clearTimeout(N.tm);const was=document.querySelector(".scr.on:not(.tab)"),nx=$("#s"+n);unleave(nx);let end=null;if(was&&was!==nx&&!document.body.classList.contains("intab"))end=leave(was);
- document.querySelectorAll(".scr:not(.tab)").forEach(s=>s.classList.toggle("on",s.id==="s"+n));window.scrollTo(0,0);const up=stag(nx);navSync();sky(n,was,end,up)}
+ document.querySelectorAll(".scr:not(.tab)").forEach(s=>s.classList.toggle("on",s.id==="s"+n));window.scrollTo(0,0);const up=stag(nx);if(!sky(n,was,end,up))navSync()}
 /* the night behind the screens follows the game (js/09-sky.js), and the pixel curtain falls whenever the whole screen changes inside the game (never between the menu's own tabs) */
-function sky(n,was,end,up){if(typeof SKY==="undefined")return;document.body.dataset.scr=n;SKY.mood(n===2?"hot":"calm");if(was&&was.id!=="s"+n&&!document.body.classList.contains("intab")){
- // (the old screen stands still until it is covered; the new one comes up as it is uncovered)
- let on=0;const hold=()=>{if(on===1){on=2;if(end)end.go();if(up)up.forEach(a=>{try{a.play()}catch(e){}})}};if(SKY.wipe(n===1?-1:1,hold)===true&&!on){on=1;if(end)end.stop();if(up)up.forEach(a=>{try{a.pause()}catch(e){}})}}}
+function sky(n,was,end,up){if(typeof SKY==="undefined")return false;document.body.dataset.scr=n;SKY.mood(n===2?"hot":"calm");if(was&&was.id!=="s"+n&&!document.body.classList.contains("intab")){
+ // (the old screen stays exactly as it was, and the pixels swell over it; the new one is there but not seen before not a gap is left)
+ const nx=$("#s"+n);let on=1;const mid=()=>{if(!on)return;on=0;nx.classList.remove("soon");navSync();if(end)end.go();if(up)up.forEach(a=>{try{a.play()}catch(e){}})};nx.classList.add("soon");if(SKY.wipe(n===1?-1:1,mid)===true){if(on){if(end)end.stop();if(up)up.forEach(a=>{try{a.pause()}catch(e){}})}return true}on=0;nx.classList.remove("soon")}return false}
+/* a film being made: the pixels wait for it (js/09-sky.js), and if that takes a moment they say who is coming */
+const cover=(p,txt)=>typeof SKY!=="undefined"?SKY.hold(p,txt):p;
 /* «القائمة الرئيسية» shows inside a game or party; the «العب» tab hides while the main menu itself is on screen */
 function navSync(){const sc=document.querySelector(".scr.on:not(.tab)"),home=!sc||sc.id==="s1",cur=typeof T==="undefined"?"play":T.cur,b=document.body;
  b.classList.toggle("ingame",!home||!!(typeof N!=="undefined"&&N.room&&N.code));b.classList.toggle("home",home&&cur==="play")}
 /* the screen being left does not vanish: it stays where it was for a moment, fading and sinking away under the new one (a real cross-fade) */
-function leave(sec){if(RM.matches||!sec||!sec.animate||sec.classList.contains("out"))return;const r=sec.getBoundingClientRect();if(!r.width||!r.height)return;
+function leave(sec){if(RM.matches||!sec||!sec.animate||sec.classList.contains("out")||sec.classList.contains("soon"))return;const r=sec.getBoundingClientRect();if(!r.width||!r.height)return;
  sec.classList.add("out");Object.assign(sec.style,{top:r.top+"px",left:r.left+"px",width:r.width+"px",height:r.height+"px"});sec.setAttribute("aria-hidden","true");
  // the fade must not outlive its job: a forwards-filled animation left on the element would keep the screen invisible the next time it is shown
  let ok=0;const done=()=>{if(ok++)return;sec._lv=null;try{a&&a.cancel()}catch(e){}sec.classList.remove("out");["top","left","width","height"].forEach(k=>sec.style.removeProperty(k));sec.removeAttribute("aria-hidden")};let a=null;sec._lv=done;
@@ -40,17 +42,17 @@ function qr(el,text){try{const q=qrcode(0,"M");q.addData(text);q.make();const n=
 const PLN={majlis:"مجلس",street:"شارع",parking:"موقف سيارات",office:"مكتب",party:"حفلة",mall:"مول",workshop:"ورشة",desert:"كشتة",kitchen:"مطبخ",home:"بيت العايلة"};
 function whereOf(sc,z){try{z=z||curZ()||SSPEC.forScenario(sc)}catch(e){}return z&&PLN[z.place]||PLC[envOf(sc)]||""}
 /* which film this is: the same one shown again has the same words, another one gets new ones (js/00b-lines.js) */
-const filmId=q=>{const g=N.gl||N.lastG;return g&&g.gid?q+"|"+g.gid+"|"+(g.r|0)+(q==="i"?"":"."+(g.k|0)):null};
+const filmId=q=>{const g=N.gl||N.lastG;return g&&g.gid?q+"|"+g.gid+"|"+(g.r|0)+(q==="i"?"":"."+(g.k|0)+(g.rz?"z":"")):null};
 function curZ(){const g=N.lastG;return g&&g.zr===g.r&&g.z?SSPEC.unpack(g.z):null}
 function intro(){show(2);const sc=D.sc[G.sc],tok=++stageTok;{const PI={"شارع":"🛣️","مكتب":"💼","مجلس":"🛋️","حفلة":"🎉","مول":"🛍️","ورشة":"🔧","كشتة":"⛺","مطبخ":"🍳","موقف سيارات":"🅿️","بيت العايلة":"🏠"},pl=whereOf(sc)||"",g0=N.gl||N.lastG||{},r=g0.r?Rules.rn(g0):0;$("#shp").textContent=(PI[pl]||"📍")+" "+pl;$("#shr").textContent=!r?"":g0.daily?"تحدي اليوم · "+r+"/"+Rules.DAILY:"الجولة "+r;twCard($("#twc"),1);$("#sh2").classList.remove("go");void $("#sh2").offsetWidth;$("#sh2").classList.add("go")}if(N.irdy!==(N.gl&&N.gl.r))gateOff("#skip");if(curV3){curV3.dispose();curV3=null}
- V3.load().then(ok=>{if(tok!==stageTok)return;const S=V3.stub(),z=curZ(),v=ok?V3.make(S,{summary:"",props:[],timeline:[]},sc,{intro:1,spec:z,fid:filmId("i")}):null;let t=0;
+ const S=V3.stub(),z=curZ();cover(V3.load().then(ok=>ok&&tok===stageTok?V3.shoot({summary:"",props:[],timeline:[]},sc,{intro:1,spec:z,fid:filmId("i")},()=>tok!==stageTok):null).catch(()=>null).then(v=>{if(tok!==stageTok){if(v)v.dispose();return}let t=0;
   if(!v){const sk={f:0};Eng.start($("#c1"),dt=>{t+=dt;if(t>2.6)gateOn("#skip")},c=>introDraw(c,t,sc,sk));return}
   curV3=v;const sk={f:0},cv=$("#c1");
-  Eng.start(cv,dt=>{if(v.tick)v.tick(dt);else t+=dt;t=v.time?v.time():t;S.t=t;S.mood=v.hit&&v.hit()!=null&&t>v.hit()?"panic":"idle";if(v.acted&&v.acted())gateOn("#skip")},c=>{v.draw(c);introOverlay(c,t,sc,sk,v)})})}
+  Eng.start(cv,dt=>{if(v.tick)v.tick(dt);else t+=dt;t=v.time?v.time():t;S.t=t;S.mood=v.hit&&v.hit()!=null&&t>v.hit()?"panic":"idle";if(v.acted&&v.acted())gateOn("#skip")},c=>{v.draw(c);introOverlay(c,t,sc,sk,v)})}),"وش صاير؟")}
 /* the game never moves on by itself after the disaster or a fix: the host presses «التالي» once it has been SEEN (guests see who they wait for) */
 const GATE={"#skip":["شوف الكارثة…","التالي ←"],"#hnx4":["استنّى النتيجة…","التالي ←"]};
 function gateOff(q){const b=$(q);if(!b)return;b.disabled=true;b.classList.remove("rdy");b.textContent=GATE[q][0]}
-function gateOn(q){const b=$(q);if(!b||!b.disabled)return;if(q==="#hnx4")rhdReveal();b.disabled=false;b.textContent=GATE[q][1];b.classList.add("rdy");if(N.host&&!N.tv){try{Snd.pop()}catch(e){}}}
+function gateOn(q){const b=$(q);if(!b||!b.disabled)return;if(q==="#hnx4")rhdReveal();b.disabled=false;b.textContent=q==="#hnx4"&&RSC.can(N.gl||N.lastG)?"🚨 الفزعة الأخيرة ←":GATE[q][1];b.classList.add("rdy");if(N.host&&!N.tv){try{Snd.pop()}catch(e){}}}
 function introOverlay(c,t,sc,sk,v){
  const h=v&&v.hit?v.hit():1.1,m=lay(c,sc.t,700,2,32,18),ph=Math.max(56,m.Ls.length*m.z*1.3+24);
  // the title drops in, then (the instant it happens) the disaster's category stamps under it
@@ -59,7 +61,9 @@ function introOverlay(c,t,sc,sk,v){
   const w=Math.min(300,lay(c,sc.c,260,1,22,13).w+44);panel(c,0,0,w,40,"#d3162b","#000");txt(c,sc.c,0,1,22,"#fff","#000",260,1);c.restore()}}
 function toCase(){N.sub=0;{const b=$("#pread");if(b){b.hidden=true;b.textContent=""}}N.jx=0;{const b=$("#srcb");b.className="srcb local";b.textContent="مشهد محلي"}Snd.pop();G.cont=D.sc[G.sc].k;G.rev=[];Case.fresh();$("#plan").value="";
  const tw=Rules.tw();$("#plan").placeholder=tw==="short"?"خطتك بثلاث كلمات بس…":"خطتك بسطر واحد… حتى لو مو في الحقيبة";twCard($("#twb"));jokers();gate();
- $("#insp").textContent=tw==="blind"?TWS.blind.d:(MD[D.sc[G.sc].mode]||MD.two).hint;show(3);startTimer();hud3()}
+ $("#insp").textContent=tw==="blind"?TWS.blind.d:(MD[D.sc[G.sc].mode]||MD.two).hint;show(3);startTimer();hud3();ahead(900)}
+/* the set of the coming film is built while nobody waits for it: when he starts to think, and again while the film before it is being watched */
+function ahead(ms){const tok=stageTok,q=G.sc;setTimeout(()=>{if(tok===stageTok&&q===G.sc&&!document.hidden)V3.load().then(ok=>{if(ok&&tok===stageTok&&q===G.sc)V3.prep(D.sc[q],curZ())}).catch(()=>{})},ms)}
 /* the round's twist: a card that slams in on the disaster screen (big) and stays as a banner over the bag (small) */
 function twCard(box,big){if(!box)return;const k=Rules.tw();box.hidden=!k;box.classList.remove("go");if(!k)return;const w=TWS[k];box.dataset.k=k;
  box.innerHTML='<i class="twi" aria-hidden="true">'+w.ic+'</i><span class="twt"><small>'+(big?"مفاجأة الجولة!":"مفاجأة الجولة")+'</small><b>'+w.t+'</b><em>'+w.d+'</em></span>';
@@ -81,18 +85,20 @@ function startTimer(){clearInterval(N.tk);N.late=0;const sc=D.sc[G.sc];if(sc.mod
  const tick=()=>{if(!$("#s3").classList.contains("on")||N.sub){clearInterval(N.tk);return}b.textContent="⏱ باقي "+left+" ثانية";b.classList.toggle("hot",left<=8);if(left<=8&&left>0){Snd.pop();if(typeof SKY!=="undefined")SKY.mood("hot")}
   if(((typeof Dev!=="undefined")&&Dev.freeze()?left:left--)<=0){clearInterval(N.tk);N.late=1;if(!G.sel.length){const a=G.lay[0];if(a)Case.pick(a.it)}if(!planOk())$("#plan").value="ما لحقت أفكّر!";try{Meta.ev("late")}catch(e){}submitPlan(false)}};N.tk=setInterval(tick,1000);tick()}
 let stageTok=0;
-function stage(){const tok=++stageTok,sc=D.sc[G.sc],S=Stage(N.plan,sc);if(curV3){curV3.dispose();curV3=null}
+function stage(){const tok=++stageTok,sc=D.sc[G.sc],S=Stage(N.plan,sc);Eng.stop();if(curV3){curV3.dispose();curV3=null}
  const rdy=()=>{if(S.res&&S.res.a>1.1)gateOn("#hnx4")};
- const run=v=>{if(tok!==stageTok)return;const cv=$("#c2");cv.onclick=null;
-  if(v){curV3=v;cv.onclick=()=>{if(curV3===v&&!v.done())v.skip()};
-   Eng.start(cv,dt=>{v.tick(dt);if(v.done())gateOn("#hnx4")},c=>v.draw(c));
+ const run=v=>{if(tok!==stageTok){if(v)v.dispose();return}const cv=$("#c2");cv.onclick=null;
+  if(v){curV3=v;v.of=N.plan;cv.onclick=()=>{if(curV3===v&&!v.done())v.skip()};
+   Eng.start(cv,dt=>{v.tick(dt);if(v.done()){gateOn("#hnx4");if(!v.nx){v.nx=1;const g=N.gl||N.lastG;if(g&&g.o&&(g.k|0)+1<g.o.length)ahead(1500)}}},c=>v.draw(c));
    // safety net (only unlocks the button, never moves on): this film's own length, and a bit
    const g=N.gl,r=g&&g.r,k=g&&g.k;clearTimeout(N.tm);N.tm=setTimeout(()=>{const q=N.gl;if(q&&q.ph==="play"&&q.r===r&&(q.k||0)===(k||0))gateOn("#hnx4")},(v.dur()+6)*1000)}
   else Eng.start(cv,dt=>{S.update(dt);rdy()},c=>S.draw(c))};
  // real 3D. If WebGL is unavailable the 2D pixel stage is used so the round is never lost. The film plays in the round's own scene.
  // The hero wears the player's own colour and carries their name.
  const pr=N.vdp&&N.vdp.presence||{},who=pr.n||"",fc=AVC[Number.isInteger(pr.fc)?pr.fc:Prof.d.c],col=fc&&fc!=="#ffffff"?parseInt(fc.slice(1),16):0;
- Promise.resolve().then(()=>V3.load()).then(ok=>ok?V3.make(S,N.plan,sc,{spec:curZ(),skip:1,who,col,fid:filmId("f")}):null).catch(e=>{console.warn("3D stage failed:",e&&e.message);return null}).then(run)}
+ cover(V3.load().then(ok=>ok&&tok===stageTok?V3.shoot(N.plan,sc,{spec:curZ(),skip:1,who,col,fid:filmId("f")},()=>tok!==stageTok):null).catch(e=>{console.warn("3D stage failed:",e&&e.message);return null}).then(run),who?I18N.raw(who)+" يفزع!":"فزعة!")}
+/* the same film once more: it is still here, so it is only wound back */
+function again(){if(curV3&&curV3.of===N.plan&&curV3.kind==="fix")curV3.seek(0);else stage()}
 
 const QB=()=>(/^https?:/.test(location.origin)?location.origin+location.pathname.replace(/index\.html$/,""):location.href.split("#")[0])+"#";
 async function openRoom(role,code,snap){return peerRoom(code,role==="host",Object.assign({now:1},snap?{resume:1,key:snap.k}:{}))}
@@ -138,7 +144,8 @@ async function enter(role,code,snap,left){
 // no double-taps while a transition/replay is running. A private lock, never `disabled`: the gates («التالي») own that flag,
 // and releasing it here used to unlock the next player's gate early (still reading «استنّى النتيجة…» and never turning into «التالي»)
 const tap=(el,ms,fn)=>()=>{if(el.disabled||el._lk)return;el._lk=1;setTimeout(()=>{el._lk=0},ms);fn()};
-async function startRound(){if(N.busy)return;N.busy=1;const bs=[$("#start"),$("#hnx")];bs.forEach(b=>b&&(b.disabled=true));
+/* (the pixels start with the tap; what the round needs is fetched while they cover the screen) */
+async function startRound(){if(N.busy)return;N.busy=1;let ok=null;if(typeof SKY!=="undefined"&&!document.body.classList.contains("intab")&&SKY.wipe(1)===true)SKY.hold(new Promise(r=>ok=r),"وش صاير؟");const bs=[$("#start"),$("#hnx")];bs.forEach(b=>b&&(b.disabled=true));
  try{const g=N.gl,r=(g.r||0)+1;let sk=null,ai=null,pre=null;
   // 1) local scenario bank (5,000 deterministic Saudi scenarios, never repeats inside the session or on this device); the AI only directs the acting
   const nw=!!g.over||!g.solo&&Object.values(g.t||{}).some(v=>v>=WIN),dly=g.daily&&!(nw&&g.over)?g.daily:"";
@@ -154,14 +161,15 @@ async function startRound(){if(N.busy)return;N.busy=1;const bs=[$("#start"),$("#
   // (or cached), else the bank's. Every player gets it in the very message that starts the round, and the fix films replay in it.
   // (a late AI answer is not wasted: it is cached for the next time this scenario comes up)
   let z="";{const bank=()=>SSPEC.pack(SSPEC.forScenario(sc0));try{const sp=await Promise.race([Z3.get(sc0).catch(()=>null),new Promise(res=>setTimeout(()=>res(null),1400))]);z=sp?SSPEC.pack(sp):bank()}catch(e){try{z=bank()}catch(e2){z=""}}}
-  setG(Object.assign({ph:"intro",sk,ai,pre,r,k:0,o:[],z,zr:z?r:0,tw,gi:tw==="gold"?Rules.pickGold(sc0):""},fresh))}finally{N.busy=0;[$("#start"),$("#hnx")].forEach(b=>b&&(b.disabled=false))}}
+  setG(Object.assign({ph:"intro",sk,ai,pre,r,k:0,o:[],z,zr:z?r:0,tw,gi:tw==="gold"?Rules.pickGold(sc0):"",ri:null,rq:null,rz:0},fresh))}finally{N.busy=0;if(ok)setTimeout(ok,60);[$("#start"),$("#hnx")].forEach(b=>b&&(b.disabled=false))}}
 function goPlay(){const g=N.gl;if(!g||g.ph!=="plan")return;const A=N.arr&&N.arr.r===g.r?N.arr.o:[],ix=id=>{const i=A.indexOf(id);return i<0?1e3:i},o=subs(g,peers()).map(p=>p.peer).sort((a,b)=>ix(a)-ix(b));if(!o.length){err("ما وصلت أي خطة بعد");return}setG({ph:"play",o,k:0})}
 let WIN=24;const PLACES_ALL=["مجلس","شارع","مكتب","حفلة","مول","ورشة","كشتة","مطبخ"];
 /* scoring lives in Rules.score (05d-rules.js): outcome, hard/golden/fastest bonuses, votes, streaks, jokers, twists; every line is kept so the scoreboard can show it */
 function finish(){const g=N.gl;if(!g||g.ph==="score")return;const ps=peers(),R=Rules.score(g,ps);
  if(N.rxa&&N.rxa.r===g.r)for(const id in N.rxa.c){if(R.gs[id])R.gs[id].r=(R.gs[id].r||0)+N.rxa.c[id]}
  setG(Object.assign({ph:"score"},R))}
-function advance(){clearTimeout(N.tm);const g=N.gl;if(g.k+1<g.o.length)setG({k:g.k+1});else if(g.o.length>1)setG({ph:"vote"});else finish()}
+function advance(){clearTimeout(N.tm);if(RSC.can(N.gl)&&RSC.open(N.gl))return;next()}
+function next(){const g=N.gl;if(g.k+1<g.o.length)setG({ph:"play",rz:0,k:g.k+1});else if(g.o.length>1)setG({ph:"vote"});else finish()}
 
 function sync(){try{sync0()}catch(e){fault("sync",e)}try{netPill()}catch(e){}}
 /* connection pill (lobby + group tab): direct or through the relay, and the round-trip time */
@@ -172,19 +180,23 @@ function netPill(){const st=N.room&&N.code&&N.room.stats?N.room.stats():null;let
  for(const id of["#netp","#netp2"]){const e=$(id);if(!e)continue;if(e.hidden!==!t)e.hidden=!t;if(e.dataset.v!==t){e.dataset.v=t;e.textContent=t}if(e.dataset.k!==k)e.dataset.k=k}}
 function sync0(){if(!N.room)return;const ps=peers(),h=ps.find(p=>p.presence.host),g=h&&h.presence.g;N.lastG=g||null;try{Ann.peek(ps)}catch(e){}if(T.cur==="group")renderGroup();else if(T.cur==="dbg")renderDbg();
  if(!g){$("#pm").textContent="ننتظر المضيف…";if(!document.querySelector("#s5.on"))show(5);return}
- if(g.win)WIN=g.win;const key=g.ph+"|"+g.r+"|"+(g.k||0);if(key!==N.key){N.key=key;N.adv=0;clearTimeout(N.tm);phase(g,ps)}
+ if(g.win)WIN=g.win;const key=gKey(g);if(key!==N.key){N.key=key;N.adv=0;clearTimeout(N.tm);phase(g,ps)}
  live(g,ps)}
+const gKey=g=>g.ph+"|"+g.r+"|"+(g.k||0)+(g.rz?"z":"");
 function phase(g,ps){
  if(g.ph==="lobby"){$("#pm").textContent=N.tv?"امسحوا الكود بجوالاتكم وادخلوا":N.host?"امسح الكود بجوالك وادخل":"أنت داخل! ننتظر المضيف يبدأ… وتقدر تعزم غيرك بنفس الكود";show(5);hset();{const u=QB()+N.code;$("#lk").textContent=u;$("#gc").textContent=N.code;const q=$("#qr");q.style.display="";if(q.dataset.u!==u){q.dataset.u=u;qr(q,u)}}}
- else if(g.ph==="intro"){N.room.presence({s:null,v:null});G.sc=matSc(g);N.irdy=-1;intro()}
+ else if(g.ph==="intro"){N.room.presence({s:null,v:null,q:null,b:null});G.sc=matSc(g);N.irdy=-1;intro()}
  else if(g.ph==="plan"){G.sc=matSc(g);const m=me();if(N.tv)show(6);else if(m&&m.presence.s&&m.presence.s.r===g.r)show(6);else{$("#run").disabled=false;toCase()}}
  else if(g.ph==="play")play(g,ps);
+ else if(g.ph==="resc"){G.sc=matSc(g);RSC.show(g,ps)}
  else if(g.ph==="vote"){N.vsig="";show(7)}
  else if(g.ph==="score"){show(8)}}
-function play(g,ps){G.sc=matSc(g);N.local=0;$("#hnx4").style.display="";const p=ps.find(x=>x.peer===g.o[g.k]);
+function play(g,ps){G.sc=matSc(g);N.local=0;$("#hnx4").style.display="";const p=g.rz&&g.rq?RSC.who(g,ps):ps.find(x=>x.peer===g.o[g.k]);
  if(!p||!p.presence.s){if(N.host)advance();return}
- const s=p.presence.s;N.plan=planFor(g,p);
- show(4);gateOff("#hnx4");rhd(g,p);N.vdp=p;try{Verdict.hide()}catch(e){}rxBar(g);stage();
+ const s=p.presence.s;N.plan=g.rz?RSC.plan(g):planFor(g,p);
+ const go=()=>{show(4);gateOff("#hnx4");rhd(g,p);N.vdp=p;try{Verdict.hide()}catch(e){}rxBar(g);BET.show(g,p);stage()};
+ // (from one player's film to the next the screen is the same one, but the pixels fall all the same)
+ gateOff("#hnx4");if(!($("#s4").classList.contains("on")&&!document.body.classList.contains("intab")&&typeof SKY!=="undefined"&&SKY.wipe(1,()=>{if(N.key===gKey(g))go()})===true))go();
  // safety net only for the button (never advances): if the result somehow never shows, «التالي» still unlocks
  {const r=g.r,k=g.k;N.tm=setTimeout(()=>{const q=N.gl;if(q&&q.ph==="play"&&q.r===r&&(q.k||0)===(k||0))gateOn("#hnx4")},(N.plan.timeline.reduce((a,x)=>a+x.dur,0)+6)*1000)}}
 /* ===== the result screen: whose plan this is (avatar, name, the plan, the items), then how it ended ===== */
@@ -193,12 +205,12 @@ function rhd(g,p){const h=$("#rhd");if(!h)return;const s=p.presence.s,mine=!!p.i
  const n=(g.o||[]).length,k=(g.k||0)+1,tw=Rules.tw();
  h.innerHTML='<span class="av"></span><span class="rhm"><span class="rht"><b class="rnm"></b>'+(n>1?'<small class="rk">'+k+"/"+n+'</small>':'')+(s.j==="x2"?'<small class="rjx">✖️2</small>':'')+(tw?'<small class="rtw">'+TWS[tw].ic+'</small>':'')+'</span><q class="rpl"></q><span class="rit"></span></span><span class="rout" aria-live="polite"></span>';
  const av=h.querySelector(".av");av.innerHTML=avHtml(p.presence);setFc(av,p.presence.fc);const nm=h.querySelector(".rnm");nm.textContent=mine?"فزعتك":p.presence.n;if(!mine){nameCol(nm,p.presence.nc,p.presence.ns);devTag(nm,p.presence)}
- h.querySelector(".rpl").replaceWith(said("q","rpl",s.t,"بدون كلام… بس أغراض"));const ri=h.querySelector(".rit");its.forEach(it=>{const x=el("span","ric"+(tw==="gold"&&it.id===g.gi?" gold":""));x.innerHTML=itemImg(it);x.title=it.n;ri.appendChild(x)});
+ h.querySelector(".rpl").replaceWith(said("q","rpl",s.t,g.rz?"🚨 الفزعة الأخيرة!":"بدون كلام… بس أغراض"));const ri=h.querySelector(".rit");its.forEach(it=>{const x=el("span","ric"+(tw==="gold"&&it.id===g.gi?" gold":""));x.innerHTML=itemImg(it);x.title=it.n;ri.appendChild(x)});
  h.classList.remove("in");void h.offsetWidth;h.classList.add("in")}
-function rhdReveal(){const h=$("#rhd"),pl=N.plan,g=N.gl||N.lastG;if(!h||!pl||!g||h.dataset.o)return;const o=pl.outcome,L=OCL[o]||OCL.chaotic_fail,tw=g.tw||"",base=(tw==="chaos"?{backfire:2,chaotic_fail:1,absurd_win:1}:{saved:2,absurd_win:1})[o]||0;
- h.dataset.o=o;const r=h.querySelector(".rout");r.className="rout "+L[2];r.innerHTML='<i aria-hidden="true">'+L[0]+'</i><b>'+L[1]+'</b>'+(base?'<em dir="ltr">+'+base+'</em>':'');
- const win=tw==="chaos"?base>0:(o==="saved"||o==="absurd_win");if(typeof SKY!=="undefined")SKY.mood(win?"win":"lose");if(g.solo&&!g.daily&&!win){const hb=el("span","hbrk","💔");hb.title="راح قلب";r.appendChild(hb)}
- try{Verdict.show(g,N.vdp,pl)}catch(e){console.warn("verdict:",e&&e.message)}
+function rhdReveal(){const h=$("#rhd"),pl=N.plan,g=N.gl||N.lastG;if(!h||!pl||!g||h.dataset.o)return;const o=pl.outcome,L=OCL[o]||OCL.chaotic_fail,tw=g.tw||"";let base=(tw==="chaos"?{backfire:2,chaotic_fail:1,absurd_win:1}:{saved:2,absurd_win:1})[o]||0;
+ if(g.rz&&base)base=g.solo?1:2;h.dataset.o=o;const r=h.querySelector(".rout");r.className="rout "+L[2];r.innerHTML='<i aria-hidden="true">'+L[0]+'</i><b>'+L[1]+'</b>'+(base?'<em dir="ltr">+'+base+'</em>':'');
+ const win=tw==="chaos"?base>0:(o==="saved"||o==="absurd_win");if(typeof SKY!=="undefined")SKY.mood(win?"win":"lose");BET.reveal(g,RSC.good(o));if(g.solo&&!g.daily&&!win&&!RSC.can(g)){const hb=el("span","hbrk","💔");hb.title="راح قلب";r.appendChild(hb)}
+ if(!g.rz)try{Verdict.show(g,N.vdp,pl)}catch(e){console.warn("verdict:",e&&e.message)}
  try{Paper.shoot(g,N.vdp,pl,curV3)}catch(e){console.warn("paper:",e&&e.message)}}
 /* live reactions while a plan plays: everybody's taps float up on every screen (presence x:{r,k,e,c}) */
 const RX=["😂","🔥","😱","👏","🤦"];
@@ -213,7 +225,7 @@ function rxLive(g,ps){N.rxs=N.rxs||{};ps.forEach(p=>{if(p.isMe)return;const x=p.
 /* the waiting screen: every player, thinking (✍️) or done (✅, in the order the plans arrived), and a tip about the rules */
 const TIPS=["💡 الجوكر «✖️2 دبل» يضاعف نقاطك مرة وحدة بالحفلة. اختار جولتك صح!","💡 أسرع فزعة ناجحة تاخذ ⚡ نقطة زيادة.","💡 ثلاث نجاحات ورا بعض = 🔥 سلسلة ونقطة زيادة كل جولة.",
  "💡 «🔎 لمحة» يكشف لك غرض صح، و«🔄 شنطة جديدة» يبدّل الشنطة كلها.","💡 الجولات الصعبة 💀 تعطي نقطة زيادة إذا انحلّت.","💡 كل صوت تاخذه في التصويت = نقطة.","💡 جرّب «تحدي اليوم» 🗓: خمس كوارث، نفسها للكل، وشارك نتيجتك.",
- "💡 في «جولة الخراب» 💥 الخراب هو اللي يكسب!","💡 الغرض الذهبي 🌟 يعطي +٢… إذا ما كان فخ.","💡 افتح تبويب 🏆 الإنجازات وشوف وش باقي عليك."];
+ "💡 في «جولة الخراب» 💥 الخراب هو اللي يكسب!","💡 الغرض الذهبي 🌟 يعطي +٢… إذا ما كان فخ.","💡 افتح تبويب 🏆 الإنجازات وشوف وش باقي عليك.","💡 خربت مع أحد؟ 🚨 أسرع واحد يمسك الغرض الصح يفزع له وياخذ نقطتين.","💡 توقّع فزعات ربعك: إذا صابت توقعاتك أكثر مما خابت، لك نقطة 🔮."];
 function waitLive(g,ps){const box=$("#wav");if(!box)return;const sb=subs(g,ps),A=N.arr&&N.arr.r===g.r?N.arr.o:[],done=new Set(sb.map(p=>p.peer));if(N.sub){const m=ps.find(p=>p.isMe);if(m)done.add(m.peer)}
  const L=ps.slice().sort((a,b)=>(b.presence.host?1:0)-(a.presence.host?1:0)),sg=L.map(p=>pk(p)+(done.has(p.peer)?"+"+A.indexOf(p.peer):"")).join(",");
  if(sg!==box.dataset.k){box.dataset.k=sg;fill(box,L,(d,p)=>{const ok=done.has(p.peer),i=A.indexOf(p.peer);d.className="wv"+(ok?" ok":"")+(p.isMe?" me":"");const av=el("span","av");av.innerHTML=avHtml(p.presence);setFc(av,p.presence.fc);
@@ -289,7 +301,8 @@ const pn=n=>n===1?"لاعب واحد":n===2?"لاعبان":n<=10?n+" لاعبي�
  else if(g.ph==="plan"){const sb=subs(g,ps),mine=sb.some(p=>p.isMe),n=sb.length+(N.sub&&!mine?1:0);{const w=$("#wt"),t=(N.sub&&!mine?"خطتك وصلت، نجهّز المشهد… ":"")+"وصلت "+n+" من "+ps.length+" خطة";if(w.dataset.v!==t){w.dataset.v=t;w.textContent=t}}
   if(N.host){const A=N.arr&&N.arr.r===g.r?N.arr:(N.arr={r:g.r,o:[]});sb.forEach(p=>{if(!A.o.includes(p.peer))A.o.push(p.peer)})}waitLive(g,ps);
   if(N.host&&ps.length&&sb.length===ps.length&&!N.adv){N.adv=1;goPlay()}}
- else if(g.ph==="play")rxLive(g,ps);
+ else if(g.ph==="play"){rxLive(g,ps);if(!g.rz)BET.live(g,ps)}
+ else if(g.ph==="resc")RSC.live(g,ps);
  else if(g.ph==="vote"){const m=me(),v=m&&m.presence.v&&m.presence.v.r===g.r,vs=ps.filter(p=>g.o.includes(p.peer));
   const nv=vs.filter(p=>p.presence.v&&p.presence.v.r===g.r).length;
   $("#vt").textContent=(v||N.vp&&N.vp.r===g.r?"وصل صوتك! ننتظر الباقين…":N.tv?"مين أضحك فزعة؟":"مين أضحك فزعة؟ (مو نفسك)")+" ["+nv+"/"+vs.length+"]";
@@ -438,7 +451,9 @@ fitMO=new MutationObserver(fitSoon);fitMO.observe(document.body,{childList:true,
 
 /* always-on 3D: background diorama behind every menu screen + 3D item icons once WebGL/Three is ready */
 /* warm the 3D engine only once the menu is idle (needed by the intro/stage, not by any menu) */
-(window.requestIdleCallback||(f=>setTimeout(f,2500)))(()=>V3.load().then(offline),{timeout:6000});
+(window.requestIdleCallback||(f=>setTimeout(f,2500)))(()=>V3.load().then(ok=>{offline();if(ok)setTimeout(rehearse,700)}),{timeout:6000});
+/* the first film of the evening is rehearsed out of sight, in small slices, as long as he is still on the menu */
+function rehearse(){if(document.hidden||!document.body.classList.contains("home")||(navigator.webdriver&&!/[?&]warm/.test(location.search)))return;try{const sc=D.sc.find(s=>/السيارة ما تشتغل|سيار/.test(s.t))||D.sc[0];V3.warm(sc,AI.validate(AI.gen(sc,D.it.slice(0,1),"استخدمته وصلحت المشكلة")))}catch(e){console.warn("rehearse:",e&&e.message)}}
 /* sw.js keeps a copy of the game on the phone, so it opens with no internet (and "add to home screen" installs it). It gets the list of
    what this first visit has already loaded. Only on the real site (https), or with ?sw=1 to test it */
 function offline(){try{if(!navigator.serviceWorker||window.parent!==window||!(location.protocol==="https:"||/[?&]sw=1/.test(location.search)))return;
@@ -457,7 +472,12 @@ addEventListener("wheel",e=>{if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)
 const setTx=(e,t)=>{if(e&&e.textContent!==t)e.textContent=t},setCl=(e,c)=>{if(e&&e.className!==c)e.className=c};
 function cnSet(){const el=$("#cn"),t=$("#cnt2");if(!el)return;let k="on",m="متصل";if(!navigator.onLine){k="off";m="بلا إنترنت"}else if(N.room&&N.code&&LINK.t){k="wait";m="نعيد الاتصال"}setCl(el,"cn "+k);if(t.dataset.v!==m){t.dataset.v=m;t.textContent=m}}
 addEventListener("online",cnSet);addEventListener("offline",cnSet);setInterval(cnSet,2000);cnSet();
-(function(){const hide=()=>{const b=$("#boot");if(b){b.classList.add("off");setTimeout(()=>b.remove(),450);stag(document.querySelector(".scr.on"))}};const go=()=>{const done=()=>{try{TLC.clear()}catch(e){}requestAnimationFrame(()=>requestAnimationFrame(hide))};try{Promise.race([document.fonts.load("700 20px PX"),new Promise(r=>setTimeout(r,1800))]).then(done,done)}catch(e){done()}};if(document.readyState==="complete")go();else addEventListener("load",go);setTimeout(hide,3000)})();
+/* the menu is seen from the first moment (index.html); what only the scripts know comes in now. In English a cover stays on until the words are translated */
+(function(){const go=()=>{const h=document.documentElement,b=$("#boot"),t=window.EARLY;h.classList.add("rdy");if(b)requestAnimationFrame(()=>requestAnimationFrame(()=>{b.classList.add("off");setTimeout(()=>b.remove(),300)}));if(t){t.classList.remove("early");window.EARLY=null;setTimeout(()=>t.click(),0)}try{document.fonts.load("700 20px PX").then(()=>TLC.clear())}catch(e){}egs()};
+ if(document.readyState==="loading"||document.readyState==="interactive")addEventListener("DOMContentLoaded",go);else go()})();
+/* under the name: what a round is like, a trouble and what somebody did about it, one after another */
+function egs(){const box=$("#egs"),L=[["المكيف مات بعز القايلة","حطيت ثلج قدام المروحة"],["السيارة غرزت في الرمل","ناديت جمل يسحبها"],["انكبت القهوة على المعزب","لبّسته بشت العريس"],["المصعد علق فينا","لعبنا بلوت لين انفتح"],["الكفر بنشر بنص الطريق","ركّبت بداله صينية المفطح"],["القطة فوق كيكة العرس","ألهيتها بعلبة تونة"]];let i=0;if(!box||RM.matches)return;
+ setInterval(()=>{if(document.hidden||!document.body.classList.contains("home"))return;const o=box.firstElementChild,[a,b]=L[i++%L.length],n=el("span"),k={duration:260,easing:"ease-out"};n.append(el("b","",a),el("q","",b));const f=o.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-8px)"}],Object.assign({fill:"forwards"},k));f.onfinish=()=>{o.replaceWith(n);n.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],k);n.lastChild.animate([{opacity:0},{opacity:0,offset:.55},{opacity:1}],{duration:1100})}},4200)}
 addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;const tg=e.target,typing=tg&&(tg.tagName==="INPUT"||tg.tagName==="TEXTAREA");
  if(document.querySelector("dialog[open]"))return;   // an open box takes the keys (Escape closes it by itself)
  if(e.key==="Escape"){const d=$("#pdock");if(d.open){d.open=false;return}if(typing){tg.blur();return}if(T.cur!=="play")tabTo("play");return}
@@ -586,5 +606,5 @@ $("#plan").addEventListener("input",()=>{gate(false);planRead()});
 $("#plan").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();if(e.isComposing)return;submitPlan(false)}});
 $("#hgo").onclick=goPlay;
 $("#start").onclick=()=>startRound();$("#hnx").onclick=()=>startRound();
-$("#hnx4").onclick=tap($("#hnx4"),900,()=>{if(!N.host||!N.gl||N.gl.ph!=="play")return;Snd.pop();advance()});$("#hfin").onclick=tap($("#hfin"),900,finish);$("#rep").onclick=tap($("#rep"),700,stage);
+$("#hnx4").onclick=tap($("#hnx4"),900,()=>{if(!N.host||!N.gl||N.gl.ph!=="play")return;Snd.pop();advance()});$("#hfin").onclick=tap($("#hfin"),900,finish);$("#rep").onclick=tap($("#rep"),700,again);
 navSync();
