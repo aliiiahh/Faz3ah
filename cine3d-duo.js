@@ -60,6 +60,7 @@ function pair(ops,c){const {W,f,win,sc}=c,P=(c.props||[]).filter(p=>p&&!p.quiet)
   // (put on, handed over: each is a thing of its own)
   if(both&&pre.concat(ws.slice(Math.min(x.at[1],y.at[1])+1,Math.max(x.at[0],y.at[0]))).some(w=>/^(?:و|ف)?(?:ا|ن|ي)?(?:لبس|عطي|اعطي|wear|wore|give|gave)/.test(w)))continue;
   if(h){l=hn.length&&link(x.k,y.k,hn)||link(x.k,y.k);if(h==="and"&&l&&!PLAIN.includes(l.n)&&!hn.includes(l.n))l=null;if(!l&&h==="on")l={n:"both",A:x.k,B:y.k}}else if(!both)l=link(x.k,y.k,PLAIN)||hn.length&&link(x.k,y.k,hn.filter(z=>/^(wet|fill|charge|fan)$/.test(z)))||null;// (not sure: what the director at the server made of the two)
+  /* (a rope nobody spoke of is not tied to the stone) */if(l&&l.n==="tip"&&!both&&(x.at||y.at))l=null;
   if(!l||l.n==="both"){const q=(c.plan&&c.plan.steps||[]).find(s=>s&&s.do==="combine"&&ACT[s.how]&&[s.a,s.b].every(Boolean)&&(is(s.a,x.p)&&is(s.b,y.p)||is(s.a,y.p)&&is(s.b,x.p)));if(q&&(l||both||q.how!=="both"))l=is(q.a,x.p)?{n:q.how,A:x.k,B:y.k}:{n:q.how,A:y.k,B:x.k}}
   if(!l)continue;
   // (nothing special between them, and there is a real deed he does with both: that is what is shown, with both in his hands)

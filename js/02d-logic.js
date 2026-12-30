@@ -167,17 +167,23 @@ const fail=it=>{const q=of(it);return q?q.b:""};
 /* («حطيت مخدة على راسه وبعدها أضحك عليهم»: what he does when it is over is a joke, and takes nothing away from what he did) */
 const AFTER=/^(.{6,}?)[\s،,.]+((?:و?بعدها|و?بعدين|و?ثم|و?في الاخير|و?اخر شي|و?خلصنا|و[اني]?(?:ت?ضحك|ت?رقص|صفق|ا?حتفل|شرب|ت?قهو|نام|ت?فرج|صور|غني|سلم))\S*(?:\s.*)?)$/,PARTY=/^(?:dance|drink|sit|sleep|eat|sing|photo|clap|laugh|look|wave|say|show|pose|trip|walk|run|leave)$/;
 function judge(sc,items,text,o){if(typeof TIDY!=="undefined"&&!(o&&o.raw)){text=TIDY.tidy(text,sc,items);if(o&&(o.low||o.hits))o=Object.assign({},o,{low:null,hits:null})}const r=judge0(sc,items,text,o);if(/saved|absurd/.test(r.oc)||!text)return r;const m=AFTER.exec(AI.norm(text));if(!m||!LEX.acts(m[1]).length||!LEX.acts(m[2]).every(a=>PARTY.test(a.k)))return r;const q=judge0(sc,items,m[1],Object.assign({},o,{low:null,hits:null}));return/saved|absurd/.test(q.oc)?q:r}
+/* who helps whom */
+const AIDS={pump:"balloon tire ball",charger:"phone nokia laptop camera mic flashlight radio",hammer:"nail peg",lighter:"candle bakhoor charcoal wood fireworks",spoon:"sugar honey milk cardamom coffee"};
 function judge0(sc,items,text,o){o=o||{};
  /* «اخلي السجادة ترجع نظيفة بالمناديل»: he says what he wants, and what it is good for here is known (js/02e-wish.js) */
  const Wi=typeof WISH!=="undefined"?WISH.plain(sc,items,text):{n:0,its:[]};
  const low=o.low||AI.norm(text),hits=(o.hits||LEX.acts(text,low)).concat(typeof SENSE!=="undefined"?SENSE.goals(low):[]),md=sc.mode||"two",blank=!String(text||"").trim();
  const N=typeof SENSE!=="undefined"?SENSE.of(sc):{v:new Set(),x:new Set(),n:0},said=i=>LEX.item(text,i,low)>=0;
- const good=items.filter(i=>fits(sc,i.id)),oth=items.filter(i=>!good.includes(i)),nm=items.filter(said),hand=nm.length?nm:items;
+ // (the pump blows the balloon up, the hammer drives the nail: whoever helps the right thing do its work is right as well)
+ const good=items.filter(i=>fits(sc,i.id));if(!blank)for(const i of items)if(!good.includes(i)&&said(good[0]||i)&&good.some(g=>(AIDS[key(i)]||"").split(" ").includes(key(g))&&said(g)))good.push(i);
+ const oth=items.filter(i=>!good.includes(i)),nm=items.filter(said),hand=nm.length?nm:items;
  /* (the things he does the right work with, whether he says the work or only what should come of it) */
  const KS=hits.filter(h=>h.k&&!SENSE.not(low,h.at)).map(h=>h.k),mine=typeof WISH==="undefined"?[]:items.filter(i=>(!N.x.has(key(i))||key(i)!=="water"&&/^عطيت/.test(WISH.sent(sc,key(i),"")||""))&&(Wi.its.includes(i)||(said(i)||items.length===1)&&KS.length&&WISH.same(sc,i,KS)));
  /* («لبست قفاز ورجعت السلسلة»: the glove is only on his hand, and his hands do what is needed) */
  const HANDS=/^(?:repair|pull|push|open|remove|insert|connect|put|lift|dig|hold|take|fetch|close|tie|sweep|tidy|build)$/,worn=i=>KS.includes("wear")&&has(i,"wear")&&!N.x.has(key(i))&&said(i)&&KS.some(k=>HANDS.test(k)&&N.v.has(k));
- const harm=i=>!good.includes(i)&&!mine.includes(i)&&!worn(i)&&((sc.bad||[]).includes(i.id)||N.x.has(key(i))),worse=hand.filter(harm),bad=oth.filter(harm);
+ /* («فصلت الكهرب وطلعت الخبز بالسكين»: with the power off, metal and water are only tools) */
+ const cold=KS.includes("unplug")&&KS.length>1&&N.v.has("unplug");
+ const harm=i=>!(cold&&(has(i,"metal")||has(i,"wet"))&&said(i))&&!good.includes(i)&&!mine.includes(i)&&!worn(i)&&((sc.bad||[]).includes(i.id)||N.x.has(key(i))),worse=hand.filter(harm),bad=oth.filter(harm);
  const us=mine.some(i=>good.includes(i))&&!worse.length?2:AI.used(sc,items,text,low,hits),need=md==="two"||md==="hard"?2:1;
  const KK=[...new Set(hits.filter(h=>!SENSE.not(low,h.at)).map(h=>h.k))].sort((a,b)=>(N.v.has(b)?1:0)-(N.v.has(a)?1:0));
  const R=(oc,rs,use,it)=>{it=it||hand[0]||items[0]||null;return{oc,rs,use,it,k:KK[0]||(it?LEX.afford(it):""),gag:it?gag(it):"slip"}};
@@ -193,6 +199,7 @@ function judge0(sc,items,text,o){o=o||{};
  // a deed this disaster needs, with a thing nobody would have thought of: can it?
  const K=KK.filter(k=>N.v.has(k)),im=!worse.length&&mine.find(i=>!good.includes(i))||!worse.length&&hand.find(worn)||!worse.length&&!KK.some(k=>AI.IDLE.has(k)&&!N.v.has(k))&&hand.filter(i=>!good.includes(i)).find(i=>K.some(k=>can(i,k)));
  if(im)return cap(md==="luck"?"saved":"absurd_win","improv",2,im);
+ if(cold&&hand.some(i=>said(i)&&N.x.has(key(i))&&has(i,"metal")))return cap(md==="luck"?"saved":"absurd_win","improv",2,hand.find(i=>N.x.has(key(i))));
  if(us===1&&good.length)return cap("absurd_win","clumsy",1,good.find(said)||good[0]);
  if(good.length&&!hits.length){// (he chose well and wrote nothing: the thing does its own work, and nobody claps. He wrote something else altogether: nothing is done)
   if(blank&&!oth.length)return cap("absurd_win","self",2,good[0]);return R(bad.length?"backfire":"chaotic_fail",blank?"blank":"say",0,bad[0]||oth[0]||good[0])}

@@ -23,6 +23,7 @@ const READ=(()=>{
  const NAMES=[
   // a flaw: it is where the trouble is
   N("ثقب|ثقوب|شق|شقوق|فتق|فتحه|فتحات|خرق|تسريب|تسرب|تهريب|تنقيط|صدع|خراب|عطل|عطب|ضرر|خلل|عيب|انسداد|سده|كسر|حرق|حروق|محروق|محروقه|مكسور|مكسوره|خربان|خربانه|عالق|العالق|جهاز|جهازي|hole|crack|leak|tear|damage",FOCUS,{part:"hole"}),
+  N("زلق|زلقه|زحليقه|slippery",kinds("puddle paint_can milk juice")),
   N("لحام|براغي|صواميل|برغي|screws?|bolts?",FOCUS),
   N("مفصلات|مفصله|مفاصل|مقبض|مقبضه|اكره|اوكره|عتبه|قفل|hinges?|handle|lock",kinds("door elevator fridge window atm")),
   N("كبوت|مكينه|ماتور|محرك|دركسون|مقود|فرامل|بريك|بريكات|دعاسه|شكمان|رديتر|صدام|hood|engine|brakes?",kinds(CAR+" bike motorbike")),
@@ -72,10 +73,10 @@ const READ=(()=>{
  const BODYP=/^(راس|روس|صدر|خصر|كتف|اكتاف|يد|ايد|ايدين|ايدي|رجل|رجول|رجلين|ظهر|وجه|وجيه|خشم|خشوم|عين|عيون|فم|اذن|اذان|رقبه|جبهه|كرش|بطن|شعر|اصبع|حلق|قدام)$/;
  /* the word, the set: {A, part} or null. c: {focus, pool, him} */
  function noun(b,w,c){if(!b||b.length<2)return null;const m=/^(.{2,}?)(هم|ها|ه|ي)$/.exec(w.replace(/^[وف](?=..)/,"").replace(/^[بل](?=...)/,""));
-  if(m&&BODYP.test(m[1])&&m[2]!=="ي"){const h=c.him&&c.him(m[2],"who");if(h&&h.A)return{A:h.A,body:m[1]}}
-  for(const [re,f,x] of NAMES)if(re.test(b)){const A=f(c);return A?Object.assign({A},x):null}return null}
+  if(m&&BODYP.test(m[1])&&m[2]!=="ي"){const h=c.him&&c.him(m[2],"who")||{A:c.pool.find(A=>A.per&&!A.ext&&(m[2]!=="ها"||/woman|bride|girl|mum|mom|lady|aunt|grandma/.test(A.k+" "+(A.look||""))))};if(h&&h.A)return{A:h.A,body:m[1]}}
+  const own=w.replace(/^(?:بال|ال)(?=..)/,"").replace(/(?:هم|ها)$/,"");for(const [re,f,x] of NAMES)if(re.test(b)||re.test(own)){const A=f(c);return A?Object.assign({A},x):null}return null}
  // (is it one of those names at all?)
- const word=w=>{const b=LEX.norm(w).replace(/^[وف](?=...)/,"").replace(/^(?:بال|لل|ال)(?=..)/,""),c=b.replace(/(?:هم|ها|ه)$/,"");return NAMES.some(q=>q[0].test(b)||c.length>2&&q[0].test(c))||BODYP.test(c)};
+ const word=w=>{const b=LEX.norm(w).replace(/^[وف](?=...)/,"").replace(/^(?:بال|لل|ال)(?=..)/,""),c=b.replace(/(?:هم|ها|ه)$/,"");const e=LEX.norm(w).replace(/(?:هم|ها|ه)$/,"");return NAMES.some(q=>q[0].test(b)||q[0].test(e)||c.length>2&&q[0].test(c))||BODYP.test(c)};
  /* ---- why he does it, and what is to come of it: no deed ---- */
  const TAILW=/^و?(?:عشان|علشان|لاجل|لجل|لين|حتي|لحد|لحتي|قبل|لان|لانه|لانها|لانهم|كي|لكي|كان|كانه|كانها|كانهم|كاني|وهي|وهو|وهم|هي|هو|بدون|بدل|بدال|عن|until|till|so|because|before|like|while)$/;
  const RES=/^(?:ي(?!د$|دي|مين|سار|وم|من|خ$)|تت|نت|ت(?=طير|طيح|فتح|نشف|طلع|خرب|حرك|وقف|سكت|هدا|برد|صلح|رجع))[\u0621-\u064a]{2,}$/;   // «يحجز لي», «يطلعوننا», «نتظلل»: what others do then, or what it is good for
@@ -138,8 +139,14 @@ const READ=(()=>{
    ID("(?:استعن|استفد|استعمل|استخدم)(ت|نا) (?:من |ب)(ال)?(\\S+)",(m,a,c,p,l,n)=>a+c+"استخدم"+p+" "+(l||"")+n),
    ID("طلب(ت|نا) (?:من )?(?:ال)?(?:مطعم|بوفيه|مطبخ)",(m,a,c,p)=>a+c+"اتصل"+p+" على المطعم"),
    ID("(?:دخل|وقف|ركن)(ت|نا) (?:مكانها|مكانه|في الموقف|بالموقف|السياره في الموقف)",(m,a,c,p,...z)=>a+c+"ركب"+p+" السياره"),
+   ID("(?:نشر|نزل|شير)(ت|نا) (ال)?(صوره|صور|فيديو|مقطع|خبر|اعلان|مشكله)",(m,a,c,p,al,n)=>a+c+"ارسل"+p+" "+(al||"")+n),
+   ID("ركب(ت|نا) (?:ال)?(?:كفر|اطار|سبير|استبنه)(?: (?:ال)?(?:جديد|ثاني|احتياطي|سليم))",(m,a,c,p)=>a+c+"بدل"+p+" الكفر"),
+   ID("تغطي(ت|نا) (ب\\S+)",(m,a,c,p,x)=>a+c+"غطي"+p+" راسي "+x),
+   ID("(?:ت)?(?:قاسم|شارك)(ت|نا)(?:هم| معهم| معه| معاهم) ",(m,a,c,p)=>a+c+(p==="ت"?"عطيتهم":"عطيناهم")+" "),
+   ID("رجع(ت|نا)(ه|ها)$",(m,a,c,p,s)=>c?a+c+(p==="ت"?"حطيت":"حطينا")+s+" علي الطاوله":m),
+   [/ (?:لين|حتي|لحد) ن\S{2,}(?: \S+)?$/,""],
    ID("خلص(?:ت|نا)$",(m,a,c)=>c?"":m),
-   ID("مدي(ت|نا) (لوح|خشبه|حبل|سجاده|زوليه|كرتون|كيس|بطانيه|شرشف|شماغ|فوطه|سلم|بساط)((?: [^\\s]+)?) (علي|فوق|بين|تحت|من فوق)",(m,a,c,p,x,y,r)=>a+c+"حطي"+p+" "+x+y+" "+r),
+   ID("مدي(ت|نا) ((?:ال)?(?:لوح|خشبه|حبل|سجاده|زوليه|كرتون|كيس|بطانيه|شرشف|شماغ|فوطه|سلم|بساط))((?: [^\\s]+)?) (علي|فوق|بين|تحت|من فوق)",(m,a,c,p,x,y,r)=>a+c+"حطي"+p+" "+x+y+" "+r),
    ID("(جذب|اغري|استدرج|لفت)(ت|نا) (ال(?:ولد|طفل|بزر|قطه|كلب|ثعلب|خروف|ناقه|بنت))",(m,a,c,v,p,n)=>a+c+"استدرج"+p+" "+n),
    ID("(?:لقي|شف|اكتشف|عرف)(ت|نا) (?:ال)?(?:غلط|خطا|سبب|مشكله|عيب|حل|خلل)",(m,a,c)=>a+c+"فرحت"),
    ID("اشتغل(ت|نا) (بال|ب)(\\S+)",(m,a,c,p,b,n)=>a+c+"دق"+(p==="ت"?"يت":"ينا")+" "+b+n),
@@ -164,13 +171,19 @@ const READ=(()=>{
    if(b.length&&sub(b,a)&&j===i+1&&/^(use|repair|hammer|hit)$/.test(p.k)&&/^(repair|hammer|hit|hold|connect)$/.test(o.k)&&(p.link==="drive"||p.k==="repair"&&o.k==="hammer")){if(p.link==="drive"){if(o.rig){p.tgt=p.tgt||o.tgt}R.splice(j,1)}else R.splice(i,1),i--;break}
    if(!b.length&&a.length&&o.k===p.k&&TN(p)&&TN(p)===TN(o)&&/^(remove|pull|take|lift|sweep|dry|wash|cut|open|repair|cover)$/.test(o.k)){R.splice(j,1);continue}
    // (what the two of them do together is done: not each of them once more)
-   if(p.link&&j===i+1&&(p.link==="fan"&&/^(blow|put)$/.test(o.k)||p.link==="tip"&&o.k==="put"&&b.length&&sub(b,a)&&!(o.tgt&&(o.tgt.per||o.tgt.ani))||p.link==="fill"&&/^(throw|put)$/.test(o.k)&&b.length&&sub(b,a))&&!o.rig){R.splice(j,1);j=R.length;continue}
+   if(p.link&&j===i+1&&(p.link==="fan"&&/^(blow|put)$/.test(o.k)||p.link==="tip"&&o.k==="put"&&b.length&&sub(b,a)&&!(o.tgt&&(o.tgt.per||o.tgt.ani||o.rel==="in"))||p.link==="fill"&&/^(throw|put)$/.test(o.k)&&b.length&&sub(b,a))&&!o.rig){R.splice(j,1);j=R.length;continue}
    if(o.k===p.k&&/^(drag|tow)$/.test(o.rig||"")&&/^(drag|tow)$/.test(p.rig||"")){R.splice(j,1);continue}}
   const key=p=>String(p&&(p.icon||p.id)||"").replace(/^(?:x:|c_)+/,"");
   for(const o of R){if(!mine(o)||o.rig&&o.rig!=="mount")continue;const k=o.it?key(o.it):"";
    // (nobody rings with a sandwich, and what he never spoke of is no part of getting in or up)
    if(o.k==="call"&&o.it&&!/^(phone|nokia|phonelight|horn|laptop|mic|radio|alarm)$/.test(k)){const n=R[R.indexOf(o)+1];if(n&&mine(n)&&!n.it&&/^(say|show|give)$/.test(n.k))n.it=o.it;o.it=null}
    if(/^(ride|climb|trip|run|sit)$/.test(o.k)&&o.it&&!o.it.ext&&!said(o.it)&&!/^(ladder|chair|rope|box|stool|carpet)$/.test(k))o.it=null;
+ // (sugar goes into the pot, not beside it)
+   if(/^(put|use|spread|throw)$/.test(o.k)&&!o.rig&&/^(sugar|cardamom|milk|honey|salt|spice|coffee|karak|rice|egg|onion|butter|cream|lemon)$/.test(k)&&TN(o)&&/^(teapot|dallah|pot|pan|cup|finjan|kettle|rice_tray)$/.test(TN(o).k)&&!/(?:^| )(?:جنب|جمب|تحت|حول|قدام|عند|beside|near|under)(?: |$)/.test(low)&&!/^(broken|fallen)$/.test(TN(o).st0||"")){o.tgt=TN(o);o.a=o.b=null;o.k="pour";o.rel="in"}
+   // (what he swept into the bag is thrown away, not onto the fridge)
+   {const p=R[R.indexOf(o)-1];if(o.k==="throw"&&p&&mine(p)&&/^(sweep|tidy|clean|collect)$/.test(p.k)&&p.it===o.it&&o.it&&TN(o)&&!TN(o).per&&!TN(o).ani){o.tgt=o.a=null;o.rel=null}}
+   // (what he said, in his own words)
+   if(o.k==="say"&&!o.say&&!(R[R.indexOf(o)+1]||{}).by){const m=/(?:^|\s)و?قل(?:ت|نا)\s+(?:(?:له|لها|لهم|لهن|لل?\S{3,})\s+)?(.+?)(?=\s+و\S+(?:ت|نا)(?:\s|$)|$)/.exec(String(c.text||""));if(m&&m[1].length>1&&m[1].length<40)o.say=m[1].trim()+"!"}
    // (one talks to somebody)
    if(/^(say|sorry|whisper|order)$/.test(o.k)&&o.tgt&&o.tgt!=="hero"&&!o.tgt.per&&!o.tgt.ani&&o.tgt.fam!=="vehicle")o.tgt=c.W&&c.W.A.find(A=>A.per&&!A.ext&&A!==(c.W.hero&&c.W.hero.A))||null}
   return R.length?R:L}
