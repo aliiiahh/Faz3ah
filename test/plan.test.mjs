@@ -28,22 +28,22 @@ const CASES = [
   [TIRE, "اللوح تحت الكفر", "put لوح خشب @under tire"],
   [TIRE, "بحط لوح الخشب تحت الكفر ونمشي", "put لوح خشب @under tire"],
   [TIRE, "حط اللوح ورا الكفر", "put لوح خشب @behind tire"],
-  [TIRE, "حط الطوبة قدام السيارة", "put طوبة @front sedan"],
+  [TIRE, "حط الطوبة قدام السيارة", "put بلكة @front sedan"],
   [TIRE, "حط الكرسي فوق السيارة", "put كرسي @on sedan"],
   [TIRE, "حط الشنطة بين السيارة والكفر", "put شنطة @between sedan+tire"],
   [TIRE, "رميت اللوح تحت السيارة", "throw لوح خشب @under sedan"],
   [TIRE, "put the plank under the tire", "put لوح خشب @under tire"],
   [SAND, "حطيت لوح تحت الكفرات", "put لوح خشب @under:wheel pickup"],
   [SAND, "احط اللوح تحت العجلات واطلع السيارة", "put لوح خشب @under:wheel pickup"],
-  [SLEEP, "حط المخدة تحت راس النايم", "put وسادة @under:head man"],
-  [FRIDGE, "حط الطوبة تحت الثلاجة", "put طوبة @under fridge"],
+  [SLEEP, "حط المخدة تحت راس النايم", "put مخدة @under:head man"],
+  [FRIDGE, "حط الطوبة تحت الثلاجة", "put بلكة @under fridge"],
   [FRIDGE, "حط الثلج داخل الثلاجة", "put كيس ثلج @in fridge"],
-  [FRIDGE, "حطيت المروحة قدام الثلاجة", "put مروحة يد @front fridge"],
-  [AC, "حط الدلو تحت المكيف", "put دلو @under ac"],
+  [FRIDGE, "حطيت المروحة قدام الثلاجة", "put مهفّة @front fridge"],
+  [AC, "حط الدلو تحت المكيف", "put سطل @under ac"],
   [HOLE, "نزلت الحبل داخل البالوعة", "put حبل @in manhole"],
   [HOLE, "حطيت المغناطيس في البالوعة", "put مغناطيس @in manhole"],
   // no place said: none is made up
-  [TIRE, "ضربت بالمطرقة على الكفر", "hit مطرقة"],
+  [TIRE, "ضربت بالمطرقة على الكفر", "hit شاكوش"],
   [TIRE, "غطيت السيارة بالشماغ", "cover شماغ"],
 ];
 test("the place he says is the place he gets (items he did not pick are found by their name)", () => {
@@ -77,9 +77,9 @@ const CAR = "السيارة غرزت", CAKE = "الكيكة طاحت", SAYS = [
   // things act, change and go where he says
   [CAR, "خليت السيارة ترقص", "dance pickup"], [CAR, "السيارة تطير", "fly pickup"], [CAR, "اقلب السيارة", "flip pickup"], [CAR, "انسخ السيارة", "copy pickup"], [CAR, "جمّد السيارة", "freeze pickup"], [CAR, "حول السيارة إلى ديناصور", "become pickup → dino"],
   // 6.2.1: up on the roof with it, wrapped, licked, caught, run away, and what came of it
-  [FRIDGE, "طلعت الثلاجة فوق السطح", "put fridge ⇄ house* @on"], [CAR, "علقت السيارة في النخلة", "put pickup ⇄ palm* @hang"], [CAR, "ركبت النخلة", "climb palm*"], [CAR, "لفيت السيارة بالبلاستيك", "cover pickup"], [CAKE, "لحست الكيكة من الأرض", "eat cake @mouth"],
+  [FRIDGE, "طلعت الثلاجة فوق السطح", "put fridge ⇄ house* @on"], [CAR, "علقت السيارة في النخلة", "put pickup ⇄ palm* @hang"], [CAR, "ركبت النخلة", "climb palm*"], [CAR, "لفيت السيارة بالبلاستيك", "wrap pickup"], [CAKE, "لحست الكيكة من الأرض", "eat cake @mouth"],
   [HOLE, "رميت سنارة وصدت الجوال", "take phone"], [FRIDGE, "خليت الثلاجة تركض في البيت", "run fridge"], [CAR, "نفخت عليها وطارت السيارة", "blow | fly pickup"], [CAKE, "عملت من نفسي كيكة", "become → cake"], [AC, "فكيت المكيف", "remove ac"],
-  [FRIDGE, "ارميها في المسبح", "throw fridge ⇄ pool*"], [FRIDGE, "ارميها على القرد", "throw fridge ⇄ monkey*"], [FRIDGE, "صغّر الثلاجة وحطها في جيبي", "shrink fridge | put fridge"],
+  [FRIDGE, "ارميها في المسبح", "throw fridge ⇄ pool*"], [FRIDGE, "ارميها على القرد", "throw fridge ⇄ monkey*"], [FRIDGE, "صغّر الثلاجة وحطها في جيبي", "shrink fridge | hide fridge"],
   // 6.2.2: a thing the set has not is that very thing, not what the trouble is about; and words that only look like others
   [CAR, "كبرت المظلة", "grow umbrella*"], [AC, "قسمت البيتزا نصين", "split pizza*"], [CAKE, "لونت المظلة احمر", "paint umbrella*"], [HOLE, "صغرت المفتاح", "shrink c_key*"], [AC, "كسرت التلفزيون", "smash tv*"],
   [HOLE, "ارسلت قطة تجيب الجوال", "call | come | [cat]take"], [HOLE, "نزلت حبل فيه مغناطيس وطلعت الجوال", "put manhole @in | remove phone"], [CAR, "لبست بدلة فضاء وشلت السيارة", "wear | lift pickup"], [FRIDGE, "حطيت الثلاجة فوق جبل ثلج", "put fridge ⇄ mountain* @on"], [CAR, "صبيت صابون تحت الكفرات ودفيتها", "pour | push"], [CAKE, "ضربت الكيكة برجلي", "kick cake"],

@@ -11,7 +11,7 @@
                                 and the player always sees his own words */
 const WISH=(()=>{
 const nrm=s=>LEX.norm(String(s||"")).replace(/[،؛.!؟?,;:«»"“”()]/g," ").replace(/\s+/g," ").trim();
-const NAME={"علبة مناديل":"المناديل","ورق جرايد":"الجرايد","مروحة يد":"المروحة","فنجان قهوة":"القهوة","لزق قوي":"اللزق","كشاف قوي":"الكشاف","كشاف الجوال":"كشاف الجوال","عدسة مكبّرة":"العدسة","قارورة ماء":"الماء","شاي كرك":"الكرك",
+const NAME={"مهفّة":"المهفة","فنجال قهوة":"القهوة","قارورة موية":"الموية","مفتاح سبانة":"السبانة","مفتاح مواسير":"المفتاح","مكبّر صوت":"المكبر","بوردة كمبيوتر":"البوردة","شفّاط مجاري":"الشفاط","راية بيضا":"الراية","يد سوني":"يد السوني","قفاز مطبخ":"القفاز","غطا قدر":"الغطا","خويّك":"خويي","شرّاب":"الشراب","صبّارة":"الصبارة","علبة مناديل":"المناديل","ورق جرايد":"الجرايد","مروحة يد":"المروحة","فنجان قهوة":"القهوة","لزق قوي":"اللزق","كشاف قوي":"الكشاف","كشاف الجوال":"كشاف الجوال","عدسة مكبّرة":"العدسة","قارورة ماء":"الماء","شاي كرك":"الكرك",
  "كبّة خيط":"الخيط","لوح خشب":"اللوح","مفتاح ربط":"المفتاح","قفاز ملاكمة":"القفاز","كيس ثلج":"كيس الثلج","قناع مهرّج":"القناع","عسل سدر":"العسل","مفتاح أنابيب":"المفتاح","لوحة إلكترونية":"اللوحة","سي دي":"السي دي","عصا سحرية":"العصا السحرية","يد ألعاب":"يد الألعاب","جوانتي مطبخ":"الجوانتي"};
 const nameOf=l=>{l=String(l||"").trim();return NAME[l]||(/^ال|^[a-z]/i.test(l)?l:"ال"+l)};
 
@@ -312,7 +312,7 @@ function clauses(text){const T=String(text||"").replace(/[،؛;,.!؟?\n]+/g," ،
 
 /* ---------- a wish, or work? ---------- */
 /* what he said of a thing he picked: «بالمكبر» is the horn to one, a loudspeaker to another */
-const CALLED=[[/بوق/,"مكبر الصوت|مكبر|الميكروفون|مايك|speaker ?phone|megaphone|loud ?speaker|bull ?horn|speaker|horn"],[/راية/,"العلم|علم|الرايه|العلم الابيض|white flag|flag"],[/طبل/,"طبله|الطبله|الطبل|drum"],[/عظم/,"العظمه|bone"]];
+const CALLED=[[/بوق|مكبر/,"مكبر الصوت|مكبر|الميكروفون|مايك|speaker ?phone|megaphone|loud ?speaker|bull ?horn|speaker|horn"],[/راية/,"العلم|علم|الرايه|العلم الابيض|white flag|flag"],[/طبل/,"طبله|الطبله|الطبل|drum"],[/عظم/,"العظمه|bone"]];
 const nameIn=it=>String(it&&(it.n||it.label)||"").trim();
 const named=(s,it)=>{const l=nameIn(it),q=nrm(l);if(!q)return false;try{if(LEX.item(s,{n:l},s)>=0)return true}catch(e){}return CALLED.some(([r,w])=>r.test(q)&&LEX.GOAL.has(s,w))};
 const keyOf=it=>{if(!it)return"";try{if(it.sp!==undefined||it.cat!==undefined)return ikey(it)}catch(e){}try{const k=typeof CT!=="undefined"&&CT.icOf(it);if(k)return k}catch(e){}try{return window.IC&&IC.idFor(nameIn(it),it.sp||it.icon,it.id)||it.id||""}catch(e){return it.id||""}};

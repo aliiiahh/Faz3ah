@@ -159,7 +159,7 @@ const WHO=(()=>{
    if(THEN.test(w)){T.push({t:"stop",w:i,then:1});loose=false;continue}if(NEG.test(w)){T.push({t:"neg",w:i});continue}if(LET.test(w)&&!lex.has(i)){T.push({t:"let",w:i});loose=true;continue}
    if(FROM.test(w)){T.push({t:"from",w:i});continue}if(ON.test(w)){T.push({t:"on",w:i});continue}if(AND.test(w)){T.push({t:"and",w:i});continue}
    const wa=/^[وف]/.test(w);if(HERO.test(w)){T.push({t:"n",hero:1,w:i,wa});continue}if(WE.test(w)){T.push({t:"n",we:1,w:i,wa});continue}if(ALL.test(w)){T.push({t:"n",all:"all",w:i,wa});continue}if(PRO.test(w)){T.push({t:"pro",w:i});continue}
-   const it=item.get(i);if(it!=null&&!/^(زميل|ناقه|ناقة)$/.test(it)){if(!(T.length&&T[T.length-1].t==="item"&&T[T.length-1].nm===it))T.push({t:"item",nm:it,w:i});continue}
+   const it=item.get(i);if(it!=null&&!/^(زميل|خويّك|خويك|ناقه|ناقة)$/.test(it)){if(!(T.length&&T[T.length-1].t==="item"&&T[T.length-1].nm===it))T.push({t:"item",nm:it,w:i});continue}
    // («على ظهر الفيل»: his back, nobody appeared · «نزلت فار يجيبه»: he sent it down · «بطريق عملاق»: a huge one)
    if(w==="ظهر"&&i&&ON.test(ws[i-1].w))continue;const lt=T[T.length-1];if(/^(?:عملاق|عملاقه)$/.test(w)&&lt&&lt.t==="n"&&lt.c&&lt.c!=="giant"&&lt.w+(lt.n||1)===i||w==="عملاقه"&&i&&!/^(?:ال)?(?:امراه|حرمه|بنت|عجوز)$/.test(ws[i-1].w)||w==="عملاق"&&i&&!T.some(x=>x.w===i-1)&&!lex.has(i-1)&&!/^(?:مارد|رجل|شخص|واحد|و|ثم)$/.test(ws[i-1].w)){R.own.add(i);continue}
    // («قلت له هذا مطر رزق»: that is what he says, no rain is coming)
@@ -266,7 +266,7 @@ const WHO=(()=>{
    {const v=T.slice(0,q.j).filter(x=>x.t==="v").pop(),p=T[q.j-1],w1=(ws[q.w-1]||{}).w||"";if(v&&/^(bring|fetch|take|wear|ride|use|eat|drink|put|drive|open|swap)$/.test(v.k)&&!/^[وف]?(?:ب|ال|لل|مساعد|فزع|نجد|عون|رجال|عيال|شباب|واحد)/.test(w1)&&(p&&p.t==="from"&&p.w===q.w-1||q.al&&v.w<q.w-1&&w1.length>2&&!ON.test(w1)&&!lex.has(q.w-1)&&!T.some(x=>x.w===q.w-1&&x.t!=="item"&&!(x.t==="n"&&x.k&&!KIN[x.k]&&!/^(person|animal)$/.test(fam(x.k)))))){own(q);return}}
    const r=ref(q);if(r&&r.c!=null){comeAt(q,q.w,q.w,q.w+(q.n||1)-1,false);own(q)}});
   // a picked item that is somebody (زميل، ناقة): he comes himself
-  (o.items||[]).forEach(nm=>{const k={"زميل":"man","ناقه":"camel"}[N(nm)];if(!k||[...came.values()].some(x=>x.c===k)||item.size&&[...item.values()].includes(nm)&&R.ev.some(x=>x.by&&x.by.c===k))return;const at=[...item].find(([i,x])=>x===nm);const w=at?at[0]:ws.length;const v={k:"come",c:k,w,a:at?w:-1,e:at?w:-1,it:nm};came.set(k,v);R.ev.push(v)});
+  (o.items||[]).forEach(nm=>{const k={"زميل":"man","خويك":"man","ناقه":"camel"}[N(nm)];if(!k||[...came.values()].some(x=>x.c===k)||item.size&&[...item.values()].includes(nm)&&R.ev.some(x=>x.by&&x.by.c===k))return;const at=[...item].find(([i,x])=>x===nm);const w=at?at[0]:ws.length;const v={k:"come",c:k,w,a:at?w:-1,e:at?w:-1,it:nm};came.set(k,v);R.ev.push(v)});
   /* whoever came and was given nothing to do does what he is for */
   const busy=(key,v)=>R.ev.some(x=>!/^(come|go)$/.test(x.k)&&(x.by==="we"||[].concat(x.by).some(b=>b&&b[key]===v)));
   came.forEach((x,c)=>{if(!busy("c",c)){const I=info(c);if(I)R.ev.push({k:I.a,by:{c},to:null,w:x.w+.4,a:-1,e:-1,auto:1})}});

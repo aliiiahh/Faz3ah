@@ -32,7 +32,7 @@ test("with a second item that has nothing to do with it: still works, except whe
   assert.deepEqual(lost.slice(0, 10), []);
 });
 test("the round of the report: incense, a hand fan, «نفض بمروحة اليد الهواء»", () => {
-  const sc = Object.assign({}, BANK.find(s => s.t === "ريحة البخور خنقت المجلس"), { mode: "luck" }), fan = getItem(sc.good[0]); assert.match(fan.n, /مروحة/);
+  const sc = Object.assign({}, BANK.find(s => s.t === "ريحة البخور خنقت المجلس"), { mode: "luck" }), fan = getItem(sc.good[0]); assert.match(fan.n, /مهفّة/);
   for (const t of ["نفض بمروحة اليد الهواء", "هويت بالمروحة", "هفيت الدخان بالمروحة", "حركت المروحة يمين ويسار", "طردت الدخان بالمروحة"]) for (const nonce of "abcdefgh") { N.nonce = nonce; const r = AI.gen(sc, [fan], t); assert.match(r.outcome, WIN, t); assert.ok(!/رميت|طارت/.test(r.summary_ar), "he threw nothing: " + r.summary_ar); }
 });
 test("a right thing that is not used wins nothing by itself, and the reason is told", () => {

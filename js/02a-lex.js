@@ -73,21 +73,45 @@ const LEX=(()=>{
  const exact=(A,B,min)=>{for(const a of A)if(a.length>=min&&B.has(a))return true;return false};
  const tokCache=new Map();
  function toks(low){let T=tokCache.get(low);if(T)return T;T=words(low).map(({w,at})=>({w,at,f:forms(w)}));if(tokCache.size>80)tokCache.clear();tokCache.set(low,T);return T}
+ /* What people here call each thing of the bag, by the key of its picture (icons.js), next to the synonyms above: «مخده», «تكايه», «سطل», «شمسيه», «بوري».
+    After the bar: words that mean something else just as often («ساعه» = an hour, «عده» = several, «سير» = go). Those count only for a thing he has with him,
+    and only when he says he handles it: «جبت ساعه», «بالعده». */
+ const BAG={news:"صحيفه صحف|",fan:"هفافه مهفه مهافه|",cup:"بياله بيالات قلاص قلاصات كبايه اكواب كيسان كاسات|مق",coffee:"فناجيل فناجين فنجال كهوه كوفي|",bucket:"سطول تنكه تنكات|بكت",shmagh:"شماق اشمغه شمغ غتر|",
+  tape:"لزاق لصق لزقات شرطون|",pillow:"مخاد مخدات وسايد تكايه تكايات تكيه مركي مراكي كوشن كوشيه خداديه خداديات|مسند مساند",stick:"عصي مشعاب خيزرانه خيزران عجرا باكوره عكاز عكازه|عود",broom:"مقشه مقشات|",
+  sock:"دلاغ دلاغات دلاغه جوارب شرابين|",towel:"تاول فوط بشاكير|",perfume:"دهن_عود كلونيا بارفان برفيوم برفان معطر|عود",bakhoor:"مدخنه مداخن|",torch:"تورش مصباح_يدوي مصباح|بيل لايت",
+  lantern:"سراج اتريك قنديل قناديل|",spoon:"خاشوقه خواشيق ملاس قفشه مغرفه كفشه|",bat:"بيسبول|بات",ball:"طابه|",phone:"|جهازي جهاز",alarm:"الارم|ساعه ساعتي",dallah:"ترمس ترامس زمزميه ابريق|براد",
+  book:"كتيب|",ruler:"|متر",lens:"مكبره ناظور دربيل|",balloon:"بوالين نفيخه|",water:"قوارير غرشه مويه|ميه",dates:"خلاص_القصيم|رطب سكري خلاص",drum:"طبلات طيران|دف طار زير",remote:"كنترول ريموت_كنترول|",
+  nokia:"ابو_كشاف|",fish:"حوته هامور اسماك سمج|",yarn:"خيطان|بكره",mirror:"مناظر|منظره",rope:"سلبه حبايل|سير رشا",ladder:"سيبه|",plank:"ابلكاش خشبه|",jack:"جك كريك|",
+  glove:"قلوف قلفز|بوكس",horn:"بوري بواري زامور مكرفون ميكروفون مكبر_صوت مكبر سماعه صفاره|",bone:"عظام عظمات|",pump:"كمبروسر كمبريسر طرمبه نفاخ_كفرات|نفاخ",bag:"علاقيه علاقي خيشه علاقيات|",
+  shoe:"شبشب شباشب زنوبه زنوبات زنانيب صندل زبيريه زبيري نعله نعول نعلي جزم كنادر كوتشي مداس جوتي|",ice:"ثلوج|",shirt:"قميص تيشيرت بلوزه فنيله تي_شيرت دشداشه قمصان|ثياب ثيابي",mask:"وجه_مهرج اقنعه براقع|",
+  charger:"سلك_الشحن سلك_شحن باور_بانك بور_بانك كيبل_شحن كيبل_الشحن كيبل|",coin:"قرش قروش دراهم مصاري زلط بيزات|كاش عمله",plate:"طبق اطباق تبسي صينيه صواني|",flower:"ورود بوكيه باقه_ورد|فل",
+  teddy:"دميه دباديب عروسه_لعبه دب_محشي دميه_دب|دب لعبه لعبته",sand:"رمال بطحا بطحاء|نفود",chair:"مقعد ماصه|",box:"صندوق صناديق كراتين|بوكس",hammer:"شواكيش جاكوج مدقه مطراق|",pliers:"كماشه كماشات بنسه زراديه زرديه|قلاب كلابه",peg:"|سكه",
+  nail:"براغي برغي مسمارين|",facemask:"ماسك_طبي كمام|ماسك",briefcase:"شناط شنط شنطه|بيق عده",oil:"|دهن سمن",stone:"حجر احجار حصاه حصي حجاره صخره صخر طوفه حصوه حصاوي|",charcoal:"|جمر",wood:"غضي حطبات|سمر",
+  sandwich:"شاورما شاورم برقر برجر همبرقر همبرجر سندويشات|",lid:"غطي غطايه|",bread:"رغيف قرصان توست خبزات صامولي|عيش",stove:"بوتقاز بوتوجاز شوله طباخه_غاز غاز_صغير طباخه|",oven:"مايكرويف تنور|",
+  cleaner:"صابون صابونه ديتول تايد مسلك_مجاري مطهر فلاش_منظف|",knife:"خوصه مشرط ساطور|موس",cream:"قشطه قيمر|",paper:"|صفحه",folder:"فايل دوسيه|",files:"فايلات معاملات دوسيهات|",cotton:"قطنتين|",
+  pipe:"ماسوره مواسير مفتاح_السباك|",colleague:"زميل زميلك زميلي|خويي خوي خويك صديقي صاحبي",camel:"ذلول بعارين نوق|جمال",mobo:"لوحه_ام اللوحه_الام مذربورد مازربورد لوحه_الكترونيه داير_كهرباييه دايره_كهربائيه بورد|",cd:"اسطوانه دي_في_دي|قرص",gum:"علوك|",
+  plunger:"مسلكه سلاكه سليك شفاط_مجاري|",flag:"اعلام|",pad:"يد_قيمنق يد_قيمنج يد_سوني_قيمنق|",egg:"بيضتين بيضات|",cactus:"صبير|",rice:"مندي برياني مضغوط بخاري تمن|",bulb:"نيون ليدات|",glasses:"قزازات|",brick:"بلوك طابوق|"};
+ // (_ joins the words of one name: «دهن_عود»)
+ const bagOf=s=>base(s).split(" ").filter(Boolean).map(w=>w.split("_"));
+ const kiC=new Map(),keyIn=name=>{if(!kiC.has(name))kiC.set(name,keyOf0(name));return kiC.get(name)},keyOf0=name=>{if(typeof IC==="undefined"||!IC.cat)return null;const n=base(name);for(const k in IC.cat)if(base(IC.cat[k][0])===n)return k;try{return IC.idFor(name)}catch(e){return null}};
+ const HANDLE=/^(?:[وف]?[اينت]?(?:حط|جب|جيب|ستخدم|ستعمل|خذ|اخذ|عط|عطي|مسك|رم|رمي|طلع|شغل|لبس|ضرب|قدم|هدي|شر|شري|شتري|شتر|فتح|ركب|علق|ربط|فرش|ولع|رن|صب|سكب|لف|غطي|قص|اكل|وزع|دخل|نفخ|دور|لقي|معي|عندي|عط|حضر|جهز|سوي|رش|دهن|ضبط|وقت)(?:ت|نا|يت|ينا|ي|وا|ه|ها|هم|يته|يتها|يتهم|ته|تها|تهم|تلك|يله|تله|تلهم|له|لهم)*|ب|مع|معي|واخذت|استخدم)$/;
  const keyCache=new Map();
  // the word runs that name an item: the whole name, each distinctive word alone, and every synonym of either
  function keys(name){if(keyCache.has(name))return keyCache.get(name);
   const n=base(name),ws=words(n).map(x=>x.w).filter(w=>!/^\d+$/.test(w)&&!FILL.has(w)),pats=[],seen=new Set();
   const weak=w=>w.length<3||[...forms(w)].some(x=>STOP.has(x));
-  const add=(m,force)=>{const k=m.join(" ");if(!m.length||seen.has(k))return;if(m.length===1&&!force&&weak(m[0]))return;seen.add(k);const P=m.map(forms);P.min=m.length>1||m[0].length<3?2:3;pats.push(P)};
+  let bagN=false;const add=(m,force)=>{const k=m.join(" ");if(!m.length||seen.has(k))return;if(m.length===1&&!force&&weak(m[0]))return;seen.add(k);const P=bagN?m.map(w=>new Set([fold(w)])):m.map(forms);P.min=m.length>1||m[0].length<3?2:3;pats.push(P)};
   if(ws.length>1)add(ws);
   const heads=ws.filter(w=>!weak(w));heads.forEach(w=>add([w]));if(ws.length===1)add(ws,true);
   const seq=m=>{for(let i=0;i+m.length<=ws.length;i++)if(m.every((t,j)=>exact(forms(t),forms(ws[i+j]),2)))return true;return false};
   SYN.forEach(g=>{const G=g.map(s=>words(s).map(x=>x.w));
    if(G.some(m=>m.length>1?seq(m):heads.some(h=>exact(forms(h),forms(m[0]),3))||ws.length===1&&exact(forms(ws[0]),forms(m[0]),2)))G.forEach(m=>add(m))});
+  const bk=BAG[keyIn(name)];if(bk){const [A,B]=bk.split("|"),m0=pats.length;bagN=true;bagOf(A).forEach(m=>add(m,true));const n0=pats.length;bagOf(B).forEach(m=>add(m,true));for(let i=n0;i<pats.length;i++)pats[i].weak=1;for(let i=m0;i<pats.length;i++)pats[i].x=1}
   const K={pats,words:new Set(heads)};keyCache.set(name,K);return K}
  // where (if anywhere) the plan names this item: -1 when it does not. The earliest place, so items line up in the order said.
- function itemAt(text,name,low){low=low||norm(text);const T=toks(low).filter((t,i,Q)=>!(/^[وف]?(?:ب|ل|بال|لل|ال)?كرات$/.test(t.w)&&/كرتون|كراتين/.test(name))&&/* («كرات»: balls, no cartons) */!PLACEW.test(t.w)&&!(SUIT.test(t.w)&&(/^[وف]?(?:[اني]?لبس|[اني]?خيط|[اني]?كوي)/.test((Q[i-1]||{}).w||"")||/^(?:ال)?(?:فضا|فضاء|رايد|غوص|سباحه|رسميه|عرس|حريق|سوبر|سبايدر|باتمان|عسكريه|مهرج)/.test((Q[i+1]||{}).w||"")))),K=keys(name);let best=-1;
-  for(const P of K.pats)for(let i=0;i<T.length;i++){if(best>=0&&T[i].at>=best)break;if(!meet(T[i].f,P[0],P.min))continue;
+ function itemAt(text,name,low,loose){low=low||norm(text);const T=toks(low).filter((t,i,Q)=>!(/^[وف]?(?:ب|ل|بال|لل|ال)?كرات$/.test(t.w)&&/كرتون|كراتين/.test(name))&&/* («كرات»: balls, no cartons) */!PLACEW.test(t.w)&&!(SUIT.test(t.w)&&(/^[وف]?(?:[اني]?لبس|[اني]?خيط|[اني]?كوي)/.test((Q[i-1]||{}).w||"")||/^(?:ال)?(?:فضا|فضاء|رايد|غوص|سباحه|رسميه|عرس|حريق|سوبر|سبايدر|باتمان|عسكريه|مهرج)/.test((Q[i+1]||{}).w||"")))),K=keys(name);let best=-1;
+  for(const P of K.pats)for(let i=0;i<T.length;i++){if(best>=0&&T[i].at>=best)break;if(!(P.x?exact(T[i].f,P[0],P.min):meet(T[i].f,P[0],P.min)))continue;
+   if(P.weak&&(!loose||!(exact(T[i].f,P[0],2)&&(/^[وف]?ب/.test(T[i].w)&&!/^بالميه$/.test(T[i].w)&&P[0].has(T[i].w.replace(/^[وف]?ب(?:ال)?/,"").replace(/(?:ي|ه|ها|هم)$/,q=>P[0].has(T[i].w.replace(/^[وف]?ب(?:ال)?/,""))?q:""))||i&&(HANDLE.test(T[i-1].w)||i>1&&/^(?:له|لها|لهم|عليه|عليها|فيه|معي|انا)$/.test(T[i-1].w)&&HANDLE.test(T[i-2].w))))))continue;
    let j=i,ok=true;
    for(let q=1;q<P.length&&ok;q++){if(j+1<T.length&&meet(T[j+1].f,P[q],2)){j++;continue}
     if(j+2<T.length&&GAP.has(T[j+1].w)&&meet(T[j+2].f,P[q],2)){j+=2;continue}ok=false}
@@ -132,7 +156,7 @@ const LEX=(()=>{
   A("hide","jump","🙈","تتخبّى","تخبي تخبا","اختبي اختبيت تخبيت تخبيت اتخبى خبيت خبينا اخبي نخبي دسيت دسينا","hide","وين راح؟"),
   A("scare","jump","😱","تخوّف","خوف خرع","خوف خوفت خرع خرعت","scare spook frighten","بخ!|فززززع!"),
   A("spray","spray","💦","ترش","رش بخ","رش رشيت ارش رشها بخ بخيت ابخ رشه بخر+ عطر+","spray squirt mist sprinkle hose","فششش!|رشّة!"),
-  A("pour","spray","🫗","تصب","صب كب سكب دلق","صب صبيت اصب صبها كب كبيت اكب كبها اسكب سكبت دلق ادلق دلقت نثر+ فضيت فضينا افضي نفضي فرغ+","pour dump spill","شلّخ!|بلق بلق!"),
+  A("pour","spray","🫗","تصب","صب كب سكب دلق","صب صبيت اصب صبها كب كبيت اكب كبها زيتت زيتنا ازيت نزيت زيتها زيته شحمت شحمنا اشحم نشحم اسكب سكبت دلق ادلق دلقت نثر+ فضيت فضينا افضي نفضي فرغ+","pour dump spill","شلّخ!|بلق بلق!"),
   A("extinguish","spray","🧯","تطفي","طفي","طف اطف اطفي طفيت طفها اطفاء","extinguish douse","انطفت!|ششش!"),
   A("dry","spray","🧽","تنشّف","نشف مسح","نشف نشفت نشفها امسح مسحت مسحها","dry wipe mop dab","نشّفناها!"),
   A("wash","spray","🫧","تغسل","غسل نظف","اغسل غسلت غسلها نظف نظفت نظفها تنظيف شطف+ عقم+ طهر+ لمع+","wash clean rinse scrub","بلبلة!|نظيف!"),
@@ -423,7 +447,7 @@ const LEX=(()=>{
   ADJ=[["grow",/^(?:كبير|كبيره|اكبر|عملاق|عملاقه|ضخم|ضخمه|اضخم)$/],["shrink",/^(?:صغير|صغيره|اصغر|صغيرون|صغيرونه|صغنون|صغنونه|قزم|قزمه)$/],["vanish",/^(?:مخفي|مخفيه|شفاف|شفافه|خفي|خفيه)$/],["flip",/^مقلوبه?$/],["freeze",/^(?:مجمده?|متجمده?|جليد)$/],["squash",/^(?:مسطحه?|مفعوصه?)$/],
    ["paint",/^(?:احمر|حمرا|حمراء|ازرق|زرقا|زرقاء|اخضر|خضرا|خضراء|اصفر|صفرا|صفراء|ابيض|بيضا|بيضاء|اسود|سودا|سوداء|وردي|ورديه|بنفسجي|بنفسجيه|برتقالي|برتقاليه|ذهبي|ذهبيه|فضي|فضيه|رمادي|رماديه|بني|بنيه|سماوي|سماويه|زهري|زهريه|فوشي)$/]],
   // what a noun names, if it is a thing the films can show (scenespec.js, odds3d.js, the items); not whoever comes to help
-  THING=w=>{let k=null;try{if(typeof SSPEC!=="undefined")k=SSPEC.kindOf(w);if(!k&&typeof ODD!=="undefined"){const o=ODD.find(w);k=o&&o.k}if(!k&&typeof IC!=="undefined"&&IC.cat&&w.length>2)for(const q in IC.cat)if(norm(IC.cat[q][0])===w||w.length>3&&alias(IC.cat[q][0],w))return"c_"+q}catch(e){}return k};
+  thC=new Map(),THING=w=>{const all=typeof SSPEC!=="undefined"&&typeof ODD!=="undefined"&&typeof IC!=="undefined";if(all&&thC.has(w))return thC.get(w);const k=thing0(w);if(all){if(thC.size>4000)thC.clear();thC.set(w,k)}return k},thing0=w=>{let k=null;try{if(typeof SSPEC!=="undefined")k=SSPEC.kindOf(w);if(!k&&typeof ODD!=="undefined"){const o=ODD.find(w);k=o&&o.k}if(!k&&typeof IC!=="undefined"&&IC.cat&&w.length>2)for(const q in IC.cat)if(base(IC.cat[q][0])===w||w.length>3&&alias(IC.cat[q][0],w))return"c_"+q}catch(e){}return k};
   /* ---- the rest of Arabic ----
      The table above speaks Saudi. The same deeds in formal Arabic, Egyptian, Levantine and Iraqi: k: present stems | past with I (ت) and whole
      words | the name of the deed (its masdar). A masdar is often a noun of its own («قلب», «وضع», «عصر»), so it only counts where a deed is
@@ -488,6 +512,63 @@ const LEX=(()=>{
    ["خلي","اجعل نجعل دع ادع"],["خليت","جعلت جعلنا"],["خليها","اجعلها نجعلها دعها"],["خليه","اجعله نجعله دعه"],["خليتها","جعلتها جعلناها"],["خليته","جعلته جعلناه"],["نفسي","ذاتي بنفسي"],["بعدين","بعدذلك"]].forEach(([k,l])=>l.split(" ").forEach(w=>SAME.set(w,k)));
   const VIA=/^(?:بواسطه|باستخدام|باستعمال|مستخدما|مستعملا|مستعينا|بمساعده|بالاستعانه|بفضل)$/,DOING=/^[سهح]?(?:اقوم|نقوم|قمت|قمنا)$/,HEDOES=/^(?:يقوم|تقوم|قام|قامت|يقومون|قاموا)$/,GET=/^[سهحب]?(?:[ان]?ستعين|استعنت|استعنا|[ان]جيب|جبت|جبنا|[ان]?حضر|احضرت|[ان]?ستدعي|استدعيت|[ان]?جلب|جلبت|[ان]?طلب|طلبت|[ان]?ستخدم|استخدمت|[ان]?ستعمل|استعملت)$/;
   const somebody=w=>{if(typeof WHO==="undefined")return false;try{const q=WHO.noun([{w,at:0}],0,true);return!!(q&&(q.c||q.k&&WHO.KIN&&WHO.KIN[q.k]))}catch(e){return false}};
+  /* ---- which of its meanings ----
+     «دورت بالكشاف» looks for something, «دورت العجلة» turns it; «دقيت على خويي» rings him up, «دقيت المسمار» hammers. One word, several deeds, and the words
+     round it tell which. Here such a word gives way to the one that means only that, in the same person and with the same pronoun: everything that reads the
+     sentence after this (the film, the judge, the card) reads one and the same deed.
+     [past stem | present stem, what it means here (the same two), when: L = the words after it up to the end of its clause] */
+  const vf=(p,q)=>new RegExp("^([وف]?)(?:(?:"+p+")(ت|نا)|([ان]?)(?:"+q+"))(ها|هم|هن|ه)?$"),bw=w=>String(w||"").replace(/^[وف](?=ال)/,"").replace(/^(?:بال|لل|كال|ال)(?=..)/,""),
+   hs=(L,re,n)=>L.slice(0,n||6).some(w=>re.test(bw(w))||/^ب./.test(w)&&re.test(w.slice(1))),
+   SOFT=/^(?:شماغ|غتره|غترتي|شماغي|فوطه|فوط|منشفه|كيس|اكياس|بلاستيك|نايلون|قصدير|شاش|قماش|بطانيه|ورق|لحاف|سجاده|مناديل|كلينكس|جاكيت|فروه|جرايد|شراشف|شرشف|ثوب|قطن|كرتون)$/,
+   ROPE=/^(?:حبل|حبال|سلك|سلسله|خيط|حزام)$/,GLUE=/^(?:شريط|لزق|تيب|شطرطون|لاصق|سيلوتيب)$/,TURNS=/^(?:عجل|كفر|دركسون|مقود|كرس|مروح|مسمار|برغي|براغي|طاول|قرص|مفتاح|صنبور|حنفي|محبس|صامول|بكر|كره|كور|اسطوان|غطا|مقبض|يد|سيار|باب|كيك|شاش|تلفزيون|لمب|بلف|مكين|محرك|كام)/,
+   PART=/^(?:ظهر|كتف|بطن|وجه|ايد|رجل|رجول|ركبه|فم|خشم|راس)$/,WIPED=/^[وف]?(?:[ان]?(?:مسح|نشف|نظف|غسل|لمع)|(?:مسح|نشف|نظف|غسل|لمع)(?:ت|نا))$/,
+   FASTEN=/^(?:برغي|براغي|صاموله|صواميل|ماسوره|مواسير|سلسله|جنزير|مسمار|مسامير|محبس|حنفيه)$/,TOOLW=/^(?:سبانه|سبانا|مفتاح|زراديه|كماشه|مفك)$/,HIGHW=/^(?:سلم|السلم|سلالم|درج)$/,FLAGW=/^(?:رايه|علم|بيرق|راية)$/,
+   IN=/^(?:في|داخل|وسط|جوا|جوه)$/,REL=/^(?:في|داخل|تحت|ورا|خلف|فوق|علي|بين|جنب|عند|قدام)$/,VEHW=/^(?:سياره|كفر|كفرات|تاير|باص|موتر|سيكل|دراجه|شاحنه|دباب|جيب|قطار|تاكسي)$/;
+  const HOMO=[
+   [vf("دعك|فرك|ليف|لي?ف","دعك|فرك|ليف"),["مسح","مسح"],L=>!hs(L,/^(?:يدي|يديني|ايدي|عيوني|عيني|راسي)$/,1)],
+   [vf("حكي","حك"),["وقف","وقف"],L=>hs(L,/^(?:رجل|رجلي|رجولي|نعالي|جزمتي|كعبي)$/,2)&&hs(L,/^(?:ارض|شارع|اسفلت|طريق)$/)],
+   [vf("حكي","حك"),["مسح","مسح"],L=>hs(L,/^(?:بقعه|صدا|صبغه|دهان|وسخ|جدار|ارض|قدر)$/,2)],
+   [vf("حشي|حشا","حشي|حش|احش"),["عطي","عطي"],L=>PART.test(bw(L[0]))&&somebody(L[1])||/^(?:فمه|فمها|حلقه)$/.test(L[0]),(T,i)=>{if(PART.test(bw(T[i+1].w)))T[i+1].w="بس"}],
+   [vf("حشي|حشا","حشي|حش|احش"),["دخل","دخل"],L=>L.some(w=>IN.test(w)||/^ب/.test(w))],
+   [vf("حشي|حشا","حشي|حش|احش"),["عبي","عبي"],L=>L.length>0],
+   [vf("دسي","دس"),["حطي","حط"],L=>L.some(w=>/^(?:تحت|ورا|خلف|داخل|في|بين|جوا)$/.test(w))],
+   [vf("شدي","شد"),["صلح","صلح"],L=>hs(L,FASTEN,2)||hs(L,TOOLW)],
+   [vf("طلع","طلع"),["صعد","صعد"],L=>HIGHW.test(bw(L[0]))||/^(?:فوق|علي)$/.test(L[0])&&HIGHW.test(bw(L[1]))||HIGHW.test(String(L[0]||"").replace(/^ب/,""))],
+   [vf("طلع|رفع|شهر|هزي","طلع|رفع|هز"),["لوح","لوح"],L=>FLAGW.test(bw(L[0]))],
+   [vf("نزل|حط","نزل"),["صور","صور"],L=>hs(L,/^(?:سناب|سنابي|تيك|تويتر|انستا|انستقرام|ستوري|يوتيوب|قروب|واتس|منصه|اكس|فيس|حسابي)$/)],
+   [vf("دقي","دق"),["اتصل","تصل"],L=>/^(?:علي|عليه|عليها|عليهم|ل|له|لهم)$/.test(L[0])&&(/^علي./.test(L[0])||hs(L.slice(1),/^(?:جوالي|جوال|رقم|رقمه|رقمي|نمره|تلفون|نمرته|شركه|بنك|سطحه|امن|طوارئ|دفاع|مرور|اسعاف|مطعم|صيانه|مدير)$/,2))],
+   [vf("دقي|ضرب|ضربي","دق|ضرب"),["طبل","طبل"],L=>/^(?:بوري|هرن|بواري|زمور)$/.test(bw(L[0]))||/^(?:ب?بوري|ب?هرن)$/.test(L[0]),null,"زمر"],
+   [vf("دور","دور"),["بحث","بحث"],L=>!L.length?false:!TURNS.test(bw(L[0]))||/^ب/.test(L[0])&&hs(L,/^(?:كشاف|عدسه|مكبره|فلاش|سراج|شمعه|جوال|نظاره|دربيل|ليت)$/,2)],
+   [vf("لفي","لف"),["غلف","غلف"],L=>hs(L,SOFT,5)],
+   [vf("لفي","لف"),["ربط","ربط"],L=>hs(L,ROPE,5)&&!/^(?:حبل|حبال)$/.test(bw(L[0]))],
+   [vf("لفي","لف"),["لزق","لزق"],L=>hs(L,GLUE,5)],
+   [vf("رجع","رجع"),["ركب","ركب"],L=>/^(?:سلسله|جنزير|عجله|كفر|ستاره|باب|سلك|لمبه|برغي|شاشه|لوحه|رف|مقبض|كام)$/.test(bw(L[0]))&&/^ال/.test(L[0])],
+   [vf("رجع","رجع"),["دخل","دخل"],L=>/^(?:حشوه|قطن|اسفنج)$/.test(bw(L[0]))],
+   [vf("رجع","رجع"),["حطي","حط"],L=>/^ال/.test(L[0])&&L.slice(1,4).some(w=>/^(?:مكان|محل)(?:ها|ه|هم)$/.test(w))],
+   [vf("طلع","طلع"),["مشي","مشي"],L=>/^بدون/.test(L[0])],
+   [vf("غطس|غمس|نقع","غطس|غمس|نقع"),["حطي","حط"],(L,w)=>L.length>1&&!/^(?:في|ب|تحت|مع)$/.test(L[0])||/(?:ها|ه|هم)$/.test(w)&&L.length>0],
+   [vf("لبس","لبس"),["عطي","عطي"],(L,w)=>/(?:ه|ها|هم)$/.test(w)&&!!L[0]&&!/^و/.test(L[0])||somebody(L[0])&&L.length>1&&!/^و/.test(L[1])],
+   [vf("لقط|صد|صيد","لقط|صيد|صطاد"),["ربط","ربط"],L=>hs(L.slice(1),ROPE)&&VEHW.test(bw(L[0]))],
+   [vf("سلك","سلك"),["شفط","شفط"],L=>hs(L,/^(?:شفاط|شفاطه|سيفون|مصاصه)$/)],
+   [vf("سلك","سلك"),["فتح","فتح"],L=>hs(L,/^(?:مجاري|مجري|بالوعه|بلاعه|مغسله|ماسوره|مواسير|تصريف|مصرف|حوض)$/,2)],
+   [vf("ركب","ركب"),["جلس","جلس"],L=>/^(?:كرتون|صندوق|لوح|سطل|طشت|بانيو|باب)$/.test(bw(L[0]))&&L.some(w=>/^(?:كانه|كانها|زي|مثل|كقارب|قارب|بلم|سفينه)$/.test(w))],
+   [vf("طلب","طلب"),["طلب","طلب"],L=>/^(?:سياره|موتر|مشوار|توصيله|ليموزين)$/.test(L[0])&&!/^(?:ال|سحب|ونش|شرطه|اسعاف|مرور|اطفاء)/.test(L[1]||""),(T,i)=>{T[i+1].w="تاكسي"}],
+   [vf("شقي","شق"),["قصي","قص"],L=>L.length>0&&!hs(L,/^طريق/,1)],
+   [vf("وزع","وزع"),["حطي","حط"],L=>L.some((w,k)=>/^(?:علي|في|فوق|حول)$/.test(w)&&/^(?:طاوله|طاولات|ارض|زوايا|اركان|مكان|غرفه|مجلس|شارع|طريق|سفره|رف|رفوف|درج)$/.test(bw(L[k+1])))],
+   [vf("شت|شتت|شو[تط]|شات","شوت|شتت|شت"),["شوت","شوت"],L=>/^(?:كوره|كره)$/.test(bw(L[0]))],
+   [vf("قوم","قوم"),["وقف","وقف"],(L,w)=>/(?:ه|ها|هم)$/.test(w)||somebody(L[0])],
+   [vf("هوي|هفي","هوي|هف"),["هوي","هوي"],()=>false]
+  ];
+  const ASKW=/^(?:وين|كيف|ليش|ليه|وش|ايش|متي|كم|شلون)$/;
+  function sense1(T,s){const N=T.length,clause=i=>{const L=[];for(let j=i+1;j<N&&L.length<7;j++){if(/[،,.;:!؟?\n]/.test(s.slice(T[j-1].at+T[j-1].n,T[j].at)))break;const w=T[j].w;if(/^(?:ثم|بعدين|بعدها|لين|عشان|علشان|حتي)$/.test(w)||/^[وف].{3,}/.test(w)&&(FORM.has(w.slice(1))||/^[وف](?:ت|ا|ن)?..+(?:ت|نا)(?:ها|ه|هم)?$/.test(w)&&!THING(w)&&!THING(w.slice(1))))break;L.push(w)}return L};
+   for(let i=0;i<N;i++){const w=T[i].w;if(w.length<3||i&&w==="البسه")continue;
+    // «شفت وين علق»: he saw where, he hangs nothing
+    if(ASKW.test(w)&&T[i+1]&&FORM.has(T[i+1].w)&&!/^[وف]/.test(T[i+1].w)){T[i+1].w="بس";continue}
+    // «مسحت ظهر الضيف»: his back; nobody appears
+    if(/^(?:ظهر|كتف|بطن)$/.test(w)&&i&&T[i+1]&&somebody(T[i+1].w)&&(FORM.has(T[i-1].w)||REL.test(T[i-1].w))){T[i].w=WIPED.test(T[i-1].w)?"ثوب":"بس";continue}
+    // «حطيته بجيبي»: in his pocket. No jeep drives up
+    if(/^(?:ب|في)?(?:جيبي|جيوبي|مخباتي|مخباي)$/.test(w)){let k=i-1;if(/^(?:في|داخل)$/.test((T[k]||{}).w||"")){T[k].w="بس";k--}const m=T[k]&&vf("حطي|دخل|دسي|خبي|شل|رجع","حط|دخل|دس|خبي|رجع").exec(T[k].w);if(m)T[k].w=m[1]+(m[2]?"خبي"+m[2]:(m[3]||"ا")+"خبي")+(m[4]||"");T[i].w="بس";continue}
+    let L=null;for(const r of HOMO){const m=r[0].exec(w);if(!m||!m[2]&&!m[3]&&(i&&!/^(?:ثم|بعدين|بعدها|لازم|راح)$/.test(T[i-1].w)&&!m[1]))continue;L=L||clause(i);if(!r[2](L,w))continue;const t=r[4]?[r[4],r[4]]:r[1];if(r[3])r[3](T,i);T[i].w=m[1]+(m[2]?t[0]+m[2]:(m[3]?m[3]+t[1]:(FORM.has(t[1])?t[1]:"ا"+t[1])))+(m[4]||"");break}}}
   function plain(s){const T=[...s.matchAll(/[\u0621-\u064a]+/g)].map(m=>({w:m[0],at:m.index,n:m[0].length})),N=T.length;if(N<2)return s;const g=i=>T[i]?T[i].w:"",by=i=>{if(T[i]&&!/^ب/.test(T[i].w))T[i].w="ب"+T[i].w.replace(/^لل/,"ال")},he=x=>{const m=/^(?:لل?|ب|ان)?(..+)$/.exec(x);if(!m)return null;for(const y of[m[1],x])if(FORM.has("ي"+y))return"ي"+y;return null};
    for(let i=0;i<N;i++){const w0=T[i].w,j=/^[وف]..../.test(w0)?w0[0]:"",w=j?w0.slice(1):w0;let r=null;
     if(w.length>3&&/[^اوي]ا$/.test(w)&&!/^(?:بابا|ماما|عصا|دنيا|هنا|هذا|كذا)$/.test(w)&&(THING(w.slice(0,-1))||somebody(w.slice(0,-1)))&&!FORM.has(w)&&(!THING(w)||THING(w)===THING(w.slice(0,-1))))r=w.slice(0,-1);   // «لوحاً»، «جملاً»
@@ -508,7 +589,7 @@ const LEX=(()=>{
      else if(/ستع[ين]/.test(w)&&/^ب/.test(q)&&!u2(w))r="استخدم"}
     else if(SAME.has(w)&&!(/^(?:عم|حا|قد|رح)$/.test(w)&&!/^(?:ب(?!ال)|ا(?!ل)|ن).../.test(g(i+1)))&&!(w==="عم"&&i&&!/^(?:انا|احنا|نحن)$/.test(g(i-1)))&&!(w==="بدي"&&/^(?:ال)?جي/.test(g(i+1)))&&!(/^(?:نحو|صوب|تجاه)$/.test(w)&&!i)&&!(w==="النار"))r=SAME.get(w);
     if(r!=null)T[i].w=j+r}
-   let o="",p=0;for(const t of T){o+=s.slice(p,t.at)+t.w;p=t.at+t.n}return o+s.slice(p)}
+   sense1(T,s);let o="",p=0;for(const t of T){o+=s.slice(p,t.at)+t.w;p=t.at+t.n}return o+s.slice(p)}
   const u2=w=>/ستعمل/.test(w);ready=true;
  // the actions a plan says, in the order it says them (one entry per action word)
  /* is the i-th word written with a ة at its end? */
@@ -567,19 +648,19 @@ const LEX=(()=>{
   if(/[a-z]/.test(low))for(const [re,k] of PAIRS){const m=low.match(re);if(!m)continue;const at=m.index,e=at+m[0].length;for(let i=out.length;i--;)if(out[i].at>=at&&out[i].at<e)out.splice(i,1);out.push({k,t:byK[k].t,a:byK[k],at})}
   return out.sort((x,y)=>x.at-y.at)}
  // where the plan names a picked item: its Arabic name, or (playing in English) the English name the player sees
- function item(text,it,low){low=low||norm(text);const n=it&&(it.n||it.label);if(!n)return-1;let at=itemAt(text,n,low);
+ function item(text,it,low){low=low||norm(text);const n=it&&(it.n||it.label);if(!n)return-1;let at=itemAt(text,n,low,!it.x);
   // «مسكت اليد ولعبت»: when he picked the gamepad, a bare «اليد» is the gamepad («يدي» is still his hand)
   if(at<0&&/^يد (العاب|بلايستيشن|سوني)/.test(norm(n))){const q=words(low).find(q=>/^[وف]?(?:ب?ال|لل)يد$/.test(q.w));if(q)at=q.at}
   if(at<0&&typeof I18N!=="undefined"&&I18N.en()){const e=String(I18N.tr(n)||"");if(e&&e!==n)at=itemAt(text,e,low)}return at}
  /* what a player means when they name an item and no verb: its natural use. A phone calls, a sandwich is eaten, a controller is
     played, a rope ties, water is poured. Nothing is ever thrown unless the plan says so. First list that names the item wins. */
- const AFF=[["switch","كشاف فانوس لمبه شمعه منبه ريموت"],["call","جوال نوكيا تلفون موبايل هاتف زميل"],["play","بلايستيشن جويستك العاب سيدي كوره كره"],
-  ["eat","سندويتش خبز تمر كبسه رز بيضه بصله عسل علكه"],["drink","كرك شاي قهوه حليب"],["extinguish","طفايه"],["pour","ماء قاروره دلو زيت رمل دله كوب فنجان"],
-  ["tie","حبل خيط كبه سلك"],["tape","لزق شريط لاصق"],["cover","مظله بطانيه غطاء غطا كرتون كيس جرايد قماش شماغ ورقه"],["hit","ملاكمه"],["check","عدسه مسطره"],["connect","شاحن كيبل"],["look","مرايه مراه"],["blow","مروحه منفاخ بالونه بالون"],
-  ["hammer","مطرقه شاكوش مسمار وتد"],["repair","مفتاح ربط مفك كماشه انابيب مذربورد لوحه"],["sweep","مكنسه ممسحه"],["suck","مصاصه سباكه شفاط"],
-  ["dry","منشفه فوطه مناديل قطن اسفنج فرشاه"],["cool","ثلج"],["pull","مغناطيس"],["lift","جاك رافعه"],["climb","سلم كرسي"],["wear","حذاء جورب شراب قفاز جوانتي قناع كمامه نظاره قميص"],
-  ["sing","طبله بوق"],["spin","سحريه"],["hit","مضرب عصا"],["read","كتاب ملف ملفات بوصله"],["spray","عطر مبخره منظف"],["give","دبدوب دميه جمل ناقه ريال سمكه عظمه زهره"],
-  ["mix","ملعقه سكر هيل كريمه"],["cut","سكين"],["cook","مقلاه موقد فرن"],["open","مفتاح"],["shake","رايه"],["put","لوح طوبه حجر حطب فحم صبار صحن وساده مخده شنطه"]]
+ const AFF=[["switch","كشاف فانوس لمبه شمعه منبه ريموت"],["call","جوال نوكيا تلفون موبايل هاتف زميل خويك"],["play","بلايستيشن جويستك سوني العاب سيدي كوره كره"],
+  ["eat","سندويتش ساندويتش خبز تمر كبسه رز بيضه بصله عسل علكه"],["drink","كرك شاي قهوه حليب"],["extinguish","طفايه"],["pour","ماء مويه قاروره دلو سطل زيت رمل دله كوب كاس فنجان فنجال"],
+  ["tie","حبل خيط كبه سلك"],["tape","لزق شريط لاصق"],["cover","مظله شمسيه بطانيه غطاء غطا كرتون كيس جرايد قماش شماغ ورقه"],["hit","ملاكمه"],["check","عدسه مسطره"],["connect","شاحن كيبل"],["look","مرايه مراه"],["blow","مروحه مهفه منفاخ بالونه بالون"],
+  ["hammer","مطرقه شاكوش مسمار وتد"],["repair","مفتاح ربط سبانه مفك كماشه زراديه انابيب مواسير مذربورد بورده لوحه"],["sweep","مكنسه ممسحه"],["suck","مصاصه سباكه شفاط"],
+  ["dry","منشفه فوطه مناديل قطن اسفنج فرشاه فرشه"],["cool","ثلج"],["pull","مغناطيس"],["lift","جاك رافعه"],["climb","سلم كرسي"],["wear","حذاء جزمه جورب شراب قفاز جوانتي قناع كمامه نظاره قميص"],
+  ["sing","طبله بوق مكبر"],["spin","سحريه"],["hit","مضرب عصا"],["read","كتاب ملف ملفات بوصله"],["spray","عطر مبخره منظف"],["give","دبدوب دميه جمل ناقه ريال سمكه عظمه زهره ورده"],
+  ["mix","ملعقه سكر هيل كريمه"],["cut","سكين"],["cook","مقلاه موقد دافور فرن"],["open","مفتاح"],["shake","رايه"],["put","لوح طوبه بلكه حجر حصاه حطب فحم صبار صباره صحن وساده مخده شنطه"]]
   .map(([k,w])=>[k,w.split(" ").map(x=>fold(norm(x)))]);
  function afford(it){const n=typeof it==="string"?it:it&&(it.n||it.label)||"",low=norm(n),T=toks(low);if(/(^| )سي ?دي( |$)|\bcd\b/.test(low))return"play";
   for(const [k,ws] of AFF)if(T.some(t=>ws.some(w=>t.f.has(w))))return k;return"use"}
@@ -612,8 +693,9 @@ const LEX=(()=>{
  return{V,PEOPLE,CARS,CTRL,re,has,HELP,traffic,L,by:Object.fromEntries(L.map(g=>[g[0],g])),of:low=>{const s=flat(low);if(!s.trim())return[];const G=L.filter(g=>g[3](s)).map(g=>g[0]);return G[0]==="g_traffic"?G.filter(k=>!/line|warn/.test(k)):G}}})();
  // what the card and the live «اللعبة فاهمة» box show: his goals first, then the deeds that are not just another word for them
  const read=(text,low)=>{low=low||norm(text);const g=GOAL.of(low).slice(0,2),eat=new Set(g.flatMap(k=>GOAL.by[k][4].split(" ")));return g.concat(uniq(text,low).filter(k=>!eat.has(k)))};
- const chip=(k,its)=>GOAL.by[k]?GOAL.by[k][1]+" "+GOAL.by[k][2]:k==="blow"&&(its||[]).some(i=>/مروح/.test(i&&i.n||""))?byK.blow.e+" تهوّي":byK[k]?byK[k].e+" "+byK[k].l:"";   // (with a fan in the hand it is fanning)
+ const chip=(k,its)=>GOAL.by[k]?GOAL.by[k][1]+" "+GOAL.by[k][2]:k==="blow"&&(its||[]).some(i=>/مروح|مهف/.test(i&&i.n||""))?byK.blow.e+" تهوّي":byK[k]?byK[k].e+" "+byK[k].l:"";   // (with a fan in the hand it is fanning)
  // another everyday name for an item («موية» = قارورة ماء); not the ones that mean something else just as often
  const NOAL=new Set(["درج","علم","عيش","ليت","فلاش","اضاءه","سوني","كاس","حجر","خشب","خشبه","شفاط","سيفون","فرش","فرشه","ورق","اوراق","ملف","كتب","عظم","ايس","جمل","بعير","صوف","ماسك","لوح","تيب","box","tape","fan","key","bat","jack","plate","rice","tea","bag","light"].map(norm));
- const alias=(name,w)=>{const P=new Set([w,...peel(w)].filter(x=>!NOAL.has(x))),H=keys(name).words;return SYN.some(g=>g.some(s=>H.has(s))&&g.some(s=>P.has(s)))};
+ const alC=new Map(),alSet=name=>{let S=alC.get(name);if(S)return S;S=new Set();const H=keys(name).words,k=keyIn(name);SYN.forEach(g=>{if(g.some(s=>H.has(s)))g.forEach(s=>S.add(s))});if(BAG[k])bagOf(BAG[k].split("|")[0]).forEach(m=>m.length===1&&S.add(m[0]));alC.set(name,S);return S};
+ const alias=(name,w)=>{const S=alSet(name);if(S.has(w)&&!NOAL.has(w))return true;for(const x of peel(w))if(!NOAL.has(x)&&S.has(x))return true;return false};
  return{GOAL,read,stop:w=>STOPV.has(w),norm,base,words,peel,lev,forms,itemAt,item,alias,keys,acts,uniq,chip,afford,ACTS,byK}})();

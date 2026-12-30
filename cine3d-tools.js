@@ -48,7 +48,7 @@ const oneShoe=(win,i)=>({id:"x:shoe"+(win?1:2),label:win?"الفردة الثا�
    anything else he names */
 function gifts(ops){ops=ops.slice();for(const p of ops.slice()){if(p.by&&p.by!=="hero"||p.rig||!/^(give|feed)$/.test(p.k)||p.it)continue;const to=p.tgt&&(p.tgt.per||p.tgt.ani)?p.tgt.k:nameIn(p.cap),n=ops[ops.indexOf(p)+1];if(!to)continue;
   if(n&&n.rig==="appear"&&n.a&&n.a.ext&&n.a!==p.tgt&&n.a.k!==to&&n.w-p.w<6&&!/^(?:و|ثم|بعدين)/.test(nrm(n.cap))){ops=ops.filter(o=>o!==n&&!(o.rig==="act"&&o.a===n.a&&!o.b));p.cap=[p.cap,n.cap].filter(Boolean).join(" ")}
-  let b=null;if(typeof IC!=="undefined"&&IC.cat)for(const k in IC.cat){const nm=IC.cat[k][0];if(k!==to&&LEX.item(String(p.cap||""),{n:nm},LEX.norm(String(p.cap||"")))>=0&&(!b||nm.length>b.n.length))b={k,n:nm}}
+  let b=null;if(typeof IC!=="undefined"&&IC.cat)for(const k in IC.cat){const nm=IC.cat[k][0];if(k!==to&&LEX.item(String(p.cap||""),{n:nm,x:1},LEX.norm(String(p.cap||"")))>=0&&(!b||nm.length>b.n.length))b={k,n:nm}}
   if(b)p.it={id:"x:"+b.k,label:b.n,icon:"c_"+b.k,ext:1}}return ops}
 function lost(ops,c){const W=c.W;ops=gifts(ops);
  // («رجعت الكنبة مكانها»: the couch goes back, not he)
