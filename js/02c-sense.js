@@ -7,6 +7,7 @@
 const SENSE=(()=>{
 const FOOD="dates honey karak coffee dallah bread sandwich sugar cream rice egg milk",LIGHT="torch lantern phonelight candle phone nokia bulb",CLOTH="tissue news towel cotton shmagh sock shirt paper",CALL="phone nokia colleague";
 const R=(re,v,i,x)=>[re,v,i,x||""],T=[
+ R(/على (?:ثوب|فستان|بشت)|علي (?:ثوب|فستان|بشت)/,"connect cover hold","flower shmagh"),
  R(/انكب|انسكب|اندلق|عصير|كوب.* سقط|سقط.* كوب|الصبغه/,"dry wash sweep cover remove tidy suck rub stop climb sit fetch throw close","CL broom cleaner sand bucket bag box pillow brush rice bread water plate colleague cup lid sand"),
  R(/قميص|الثوب|فستان|البدله/,"wear swap cover hide wash dry tape sew wrap","CL cleaner water folder files briefcase book tape umb flag glasses flower yarn peg gum"),
  R(/كيبورد|لابتوب|الجهاز.*ماء/,"dry blow shake unplug remove swap flip cover take fetch write suck","CL fan rice pump brush pillow sand kglove phone charger","water ice milk coffee karak honey bucket dallah cream"),

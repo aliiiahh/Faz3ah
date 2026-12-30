@@ -199,6 +199,10 @@ const READ=(()=>{
    {const p=R[R.indexOf(o)-1];if(o.k==="throw"&&p&&mine(p)&&/^(sweep|tidy|clean|collect)$/.test(p.k)&&p.it===o.it&&o.it&&TN(o)&&!TN(o).per&&!TN(o).ani){o.tgt=o.a=null;o.rel=null}}
    if(/^(tape|tie|cover)$/.test(o.k)&&/^(towel|shmagh|cotton|tissue|cloth)$/.test(k)&&TN(o)&&TN(o).per&&/(?:^| )[وب]?(?:يدي|ايدي|يديني|كفي|رجلي|اصبعي|صبعي)(?: |$)/.test(low))o.k="heal";
    if(o.k==="distract"&&TN(o)&&TN(o).k==="hole")o.k="dig";
+   // (sand is spread over the spill, it is no lump on top of the can)
+   if(/^(pour|spray|throw|put|spread|cover)$/.test(o.k)&&/^(sand|salt|flour|sugar)$/.test(k)&&TN(o)&&/^(spill|leaking|fallen|slippery|wet)$/.test(TN(o).st0||"")&&!TN(o).per&&!TN(o).ani&&(!o.rel||o.rel==="on")&&!o.rig){o.tgt=TN(o);o.a=o.b=null;o.k="pour";o.rel=null}
+   // (it drips on the table: what goes under it goes on the table)
+   if(/^(put|use)$/.test(o.k)&&o.it&&o.rel==="under"&&c.W&&TN(o)&&/^(ac|pipe)$/.test(TN(o).k)&&TN(o).st0==="leaking"&&!o.rig){const t=c.W.A.find(A=>/^(table|desk|round_table)$/.test(A.k)&&!A.ext);if(t&&!c.W.A.some(A=>A.per&&/^(sit|sleep)$/.test(A.st0))){o.tgt=t;o.a=o.b=null;o.rel="on"}}
    // (what he said, in his own words)
    if(/^(say|shout)$/.test(o.k)&&!(R[R.indexOf(o)+1]||{}).by){
     const T=" "+String(c.text||"").replace(/[إأآ]/g,"ا")+" ",DEV=/\sب(?:ال)?(?:مكبر|ميكروفون|مايك|بوق|سماعه|سماعة|جوال)(?: الصوت)?(?=\s)/g,m=/\sو?قل(?:ت|نا)(?:له|لها|لهم)?\s+(?:(?:له|لها|لهم|لهن|لا?ا?بو\s+\S+|لام\s+\S+|(?!لازم|لما|لو\s|ليش|ليه)لل?\S{3,})\s+)?(.+?)(?=\s+و\S+(?:ت|نا)(?:ه|ها|هم)?\s|\s+(?:عشان|علشان)\s|\s*$)/.exec(T.replace(DEV,""));

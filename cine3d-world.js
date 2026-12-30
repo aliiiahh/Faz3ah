@@ -428,13 +428,13 @@ function approach(W,T,sp,psl,gap,ign,air){const dx=T.x-sp.x,dz=T.z-sp.z,L=Math.h
    and nothing else touching the posed hero up there; in front first */
 function ray(A,ox,oy,oz,dx,dy,dz,far){if(!RC.r){RC.r=new T.Raycaster();RC.o=new T.Vector3();RC.d=new T.Vector3(0,-1,0)}RC.o.set(ox,oy,oz);const d=new T.Vector3(dx,dy,dz).normalize();RC.r.set(RC.o,d);RC.r.far=far;
  const h=RC.r.intersectObject(A.I.model,true).find(q=>q.object.isMesh&&vis(q.object,A.I.g)&&!q.object.userData.nb);RC.r.far=Infinity;return h||null}
-function standOn(W,T,psl,a,ign,sitting){T.I.g.updateMatrixWorld(true);const B=body(T);let best=null;
+function standOn(W,T,psl,a,ign,sitting){T.I.g.updateMatrixWorld(true);const B=body(T),soft=sitting&&T.k==="sofa"&&T.st0==="torn";/* (the stuffing coming out of it gives way under him) */let best=null;
  for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const lx=i/4*Math.max(0,B.hx-.25),lz=j/4*Math.max(0,B.hz-.25),x=B.x+lx*B.c+lz*B.s,z=B.z-lx*B.s+lz*B.c;
   const ys=[[0,0],[.28,0],[-.28,0],[0,.28],[0,-.28]].map(([u,v])=>{const h=ray(T,x+u,30,z+v,0,-1,0,40);return h?h.point.y:-1});if(ys.some(y=>y<.2))continue;
-  const top=Math.max(...ys);if(top-Math.min(...ys)>.12||top>2.6)continue;
+  const top=soft?ys.slice().sort((a,b)=>a-b)[1]:Math.max(...ys);if(Math.max(...ys)-Math.min(...ys)>(soft?.45:.12)||top>2.6)continue;
   // nothing of the thing itself within his whole width up there (a cart's basket, a crate's rim, a sofa's back: he would stand inside it)
   // (on a chair he leans on its back, and its arms are beside him)
-  let blocked=false;for(const hh of sitting?[.2,.5,1.1]:[.2,.5,1.1,2.1]){for(let k=0;k<12&&!blocked;k++){const an=k/12*Math.PI*2,fc=Math.cos(an-(a||0)),far=sitting&&SEAT.test(T.k)?(fc>.6?.92:fc<-.6?.3:.42):.92;if(ray(T,x,top+hh,z,Math.sin(an),0,Math.cos(an),far))blocked=true}if(blocked)break}if(blocked)continue;
+  let blocked=false;for(const hh of soft?[.6,1.1]:sitting?[.2,.5,1.1]:[.2,.5,1.1,2.1]){for(let k=0;k<12&&!blocked;k++){const an=k/12*Math.PI*2,fc=Math.cos(an-(a||0)),far=sitting&&SEAT.test(T.k)?(fc>.6?.92:fc<-.6?.3:.42):.92;if(ray(T,x,top+hh,z,Math.sin(an),0,Math.cos(an),far))blocked=true}if(blocked)break}if(blocked)continue;
   if(!posedFree(W,x,z,a,psl,[T].concat(ign||[]),Math.max(0,top-(sitting?.38:0))))continue;   // (sitting, his hips are on it, not his feet)
   const sc=Math.hypot(lx,lz)*.3-(B.s*lx*0+(-lx*B.s+lz*B.c)*0)-(z-B.z)*.6;if(!best||sc<best.sc)best={x,z,y:top,sc}}
  return best}

@@ -1400,7 +1400,7 @@ function* fixG(W,plan,sc,opt){opt=opt||{};plan=plan||{};/* (what he meant, whate
    hc.P.push({t:t1+.2,x:fl.x,z:fl.z,y:0,eo:1});pose(hc,t1+.05,"stand");F.addFx("puff1",t1+.1,t1+1.5,{a:"world",p:[fl.x,.15,fl.z]},{s:.6,col:0xe8e0d0});te=t1+.25;
    if(op.it2&&IT[op.it2.id]&&fl.p==="steer")ik(op.it2.id,te,{m:"hand",c:hc,h:"L"})}
   else if(V.m==="on"&&T&&onSpot){// up on it: a hop onto a flat free place on its real top, then the pose up there
-   const o=onSpot,yy=Math.max(0,o.y-(op.k==="sit"?.38:0)),onSeat=op.k==="sit"&&W.SEAT.test(T.k),CK=mkCheck(F,W),bk={P:hc.P.slice(),Q:hc.Q.slice(),Y:hc.Y.slice()};let okH=false;if(onSeat)(hc.engs=hc.engs||[]).push([ta-.05,ta+u+3,[T]]);
+   const o=onSpot,yy=Math.max(0,o.y-(op.k==="sit"?.38:0)),onSeat=op.k==="sit"&&W.SEAT.test(T.k),CK=mkCheck(F,W),bk={P:hc.P.slice(),Q:hc.Q.slice(),Y:hc.Y.slice()};let okH=false;if(onSeat)(hc.engs=hc.engs||[]).push([ta-.05,ta+u+3,[T].concat(T.k==="sofa"&&T.st0==="torn"?T.riders:[])]);
    for(const h of onSeat?[.2,.55+o.y*.35,.85+o.y*.45,1.3+o.y*.5]:[.55+o.y*.35,.85+o.y*.45,1.3+o.y*.5]){hc.P=bk.P.slice();hc.Q=bk.Q.slice();hc.Y=bk.Y.slice();
     if(op.k==="sit"){face(hc,ta,o.a||0,.3);pose(hc,ta,"hop");te=hop(hc,ta,.6+h*.12,o.x,o.z,yy,h);pose(hc,te,o.p,1)}
     else{pose(hc,ta,"hop");te=hop(hc,ta,.6+h*.12,o.x,o.z,yy,h);pose(hc,te,"stand");face(hc,te+.05,0,.34);te+=.36;pose(hc,te,o.p,1)}
