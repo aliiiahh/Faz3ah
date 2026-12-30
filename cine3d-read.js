@@ -104,7 +104,7 @@ const READ=(()=>{
  /* L: the ops of one reading of the clause; c: {k, named: [{A|it}], bag: [what of his bag is named nowhere in the plan]} */
  function score(L,c){if(!L||!L.length)return-9;let s=0;const used=x=>L.some(o=>x.it?o.it===x.it||o.it2===x.it||o.obj===x.it||o.with===x.it:[o.a,o.b,o.tgt,o.tgt2].includes(x.A)||o.by&&o.by.i===x.A.i||o.to&&(o.to===x.A||o.to.i===x.A.i));
   const good=L.filter(o=>same(c.k,o.k)||same(c.k,o.rig||"")).length;s+=good?3:-1;s-=Math.max(0,L.filter(o=>o.k!=="come").length-1)*1.5;
-  for(const n of c.named)s+=used(n)?2:-2;/* (bought: he pays, and has it) */if(/^(pay|fetch|sell)$/.test(c.k)&&L.length>1&&L[0].k==="pay"&&L[0].it)s+=4;if(!SELFV.test(c.k)&&L.some(o=>o.tgt||o.a||o.by||o.to))s+=1;
+  for(const n of c.named)s+=used(n)?2:-2;/* (up the ladder, and there it is in his hands) */if(L.some(o=>o.k==="climb"&&o.then&&o.it))s+=2;/* (bought: he pays, and has it) */if(/^(pay|fetch|sell)$/.test(c.k)&&L.length>1&&L[0].k==="pay"&&L[0].it)s+=4;if(!SELFV.test(c.k)&&L.some(o=>o.tgt||o.a||o.by||o.to))s+=1;
   const N=x=>c.named.some(n=>n.A===x||n.it===x);
   for(const o of L){if(/^im/.test(o.k))s-=2;const T=o.tgt&&o.tgt!=="hero"?o.tgt:null;if(T&&T.ext&&!N(T)&&!T.cast)s-=2;if(T&&c.named.some(n=>n.A)&&!N(T)&&!N(o.a)&&!N(o.b))s-=1.5;if(o.it&&o.it.ext&&!o.it.quiet&&!N(o.it))s-=1;if(o.it&&!o.it.ext&&!N(o.it)&&!c.bag.includes(o.it))s-=1.5}
   return s}
@@ -199,6 +199,8 @@ const READ=(()=>{
    {const p=R[R.indexOf(o)-1];if(o.k==="throw"&&p&&mine(p)&&/^(sweep|tidy|clean|collect)$/.test(p.k)&&p.it===o.it&&o.it&&TN(o)&&!TN(o).per&&!TN(o).ani){o.tgt=o.a=null;o.rel=null}}
    if(/^(tape|tie|cover)$/.test(o.k)&&/^(towel|shmagh|cotton|tissue|cloth)$/.test(k)&&TN(o)&&TN(o).per&&/(?:^| )[وب]?(?:يدي|ايدي|يديني|كفي|رجلي|اصبعي|صبعي)(?: |$)/.test(low))o.k="heal";
    if(o.k==="distract"&&TN(o)&&TN(o).k==="hole")o.k="dig";
+   // (up the ladder to it: one deed, done up there)
+   {const n=R[R.indexOf(o)+1];if(o.k==="climb"&&!o.then&&k==="ladder"&&n&&mine(n)&&(!n.it||n.it===o.it)&&!n.rig&&n.tgt&&n.tgt!=="hero"&&!n.tgt.per&&/^(hold|take|remove|pull|switch|repair|open|hang|cut|unplug)$/.test(n.k)){o.then=n.k;o.aim=o.tgt=n.tgt;o.cap=[o.cap,n.cap].filter(Boolean).join(" ");R.splice(R.indexOf(n),1)}}
    // (sand is spread over the spill, it is no lump on top of the can)
    if(/^(pour|spray|throw|put|spread|cover)$/.test(o.k)&&/^(sand|salt|flour|sugar)$/.test(k)&&TN(o)&&/^(spill|leaking|fallen|slippery|wet)$/.test(TN(o).st0||"")&&!TN(o).per&&!TN(o).ani&&(!o.rel||o.rel==="on")&&!o.rig){o.tgt=TN(o);o.a=o.b=null;o.k="pour";o.rel=null}
    // (it drips on the table: what goes under it goes on the table)

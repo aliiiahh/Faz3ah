@@ -17,3 +17,4 @@ test("sand is poured over a spill", () => { const o = see(64, "sand", "رميت 
 test("a helper that does the job counts; metal is safe once the power is off", () => { const j = (n, k, t) => LOGIC.judge(BANK[n], k.split(" ").map(q => getItem("c" + q)), t).oc, win = /saved|absurd/;
   assert.match(j(38, "balloon pump", "نفخت بالونة جديدة وعطيتها العروس"), win); assert.match(j(95, "knife", "فصلت الكهرب وطلعت الخبز بالسكين"), win); assert.doesNotMatch(j(95, "knife", "طلعت الخبز بالسكين"), win);
   const c = BANK.findIndex(s => s.t.startsWith("القهوة انكبت على ثوب")); assert.match(j(c, "flower", "شبكت وردة على مكان البقعة"), win); });
+test("up the ladder and it is in his hands: one deed, done up there", () => { const O = see(60, "ladder", "طلعت السلم ومسكت البالون"); assert.deepEqual([...O].map(o => [o.k, o.then, K(o.aim), K(o.it)]), [["climb", "hold", "balloon", "ladder"]]); });
