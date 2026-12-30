@@ -44,5 +44,7 @@ function make(X){const {T,W,F,scene,intro,spec}=X,own=X.own,env=W.env,out=[],rnd
    out.push(t=>{let n=0;while(n<P.length&&P[n][0]<=t)n++;I.count=n;I.visible=n>0})}}
  // the street goes on behind them (cine3d-traffic.js)
  let traf=null;if(typeof CTRAF!=="undefined")try{traf=(X.W.traf=CTRAF.make(X));if(traf)out.push(traf.at)}catch(e){console.warn("traffic: "+(e&&e.stack||e))}
- return{at:t=>{for(const f of out)f(t)},n:out.length,traf}}
+ // and the people of the place (cine3d-crowd.js)
+ let crowd=null;if(typeof CCROWD!=="undefined")try{crowd=(X.W.crowd=CCROWD.make(X));if(crowd)out.push(crowd.at)}catch(e){console.warn("crowd: "+(e&&e.stack||e))}
+ return{at:t=>{for(const f of out)f(t)},n:out.length,traf,crowd}}
 return{make}})();

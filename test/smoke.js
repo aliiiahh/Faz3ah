@@ -15,9 +15,11 @@ const srv = http.createServer((q, s) => { const f = q.url.split("?")[0] === "/" 
   await pg.waitForSelector("#s4.on", { timeout: 15000 });
   // the fix plays out, then waits for the host's «التالي» (never moves on by itself)
   const gate = { locked: await pg.isDisabled("#hnx4") }; await pg.waitForSelector("#hnx4:not([disabled])", { timeout: 40000 }); await new Promise(r => setTimeout(r, 1500));
-  gate.stays = await pg.isVisible("#s4.on"); await pg.click("#hnx4"); await pg.waitForSelector("#s8.on", { timeout: 8000 }); gate.next = true;
+  gate.stays = await pg.isVisible("#s4.on"); await pg.click("#hnx4"); await pg.waitForSelector("#s8.on,#s9.on", { timeout: 8000 });
+  // it went wrong: the last rescue comes, he takes something, and its film plays out like the first
+  gate.rescue = await pg.isVisible("#s9.on"); if (gate.rescue) { gate.four = await pg.locator("#rzo .rzi").count() === 4; await pg.locator("#rzo .rzi").first().click(); await pg.waitForSelector("#s4.on", { timeout: 8000 }); await pg.waitForSelector("#hnx4:not([disabled])", { timeout: 40000 }); await new Promise(r => setTimeout(r, 1000)); await pg.click("#hnx4"); await pg.waitForSelector("#s8.on", { timeout: 8000 }); } gate.next = true;
   const hasKeyApis = await pg.evaluate(() => ["fz_key", "fz_ep"].map(k => localStorage.getItem(k)));
   console.log(JSON.stringify({ gate, errs, api, hasKeyApis, claude: await pg.evaluate(() => typeof window.claude) }, null, 1));
   await b.close(); srv.close();
-  if (!gate.locked || !gate.stays || !gate.next || errs.length || api.some(a => a.m !== "POST" || a.auth)) process.exit(1);
+  if (!gate.locked || !gate.stays || !gate.next || gate.rescue && !gate.four || errs.length || api.some(a => a.m !== "POST" || a.auth)) process.exit(1);
 })().catch(e => { console.error(e); process.exit(1); });

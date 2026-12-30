@@ -23,7 +23,7 @@ const Verdict=(()=>{
   if(bad){const b=(w&&w.b)||(it.b&&it.b!=="حسب الموقف"?it.b:"");return{k:"b",st:"💥 زادها",why:b?"بس "+b:LOGIC.fail(it)||"يزيد الطين بلّة"}}
   return{k:"n",st:"✗ ما نفع",why:LOGIC.fail(it)||"ما له أي دخل بالموضوع"}}
  /* what the game read from the sentence */
- function read(sc,text,items){const low=AI.norm(text),acts=[],W=typeof WISH!=="undefined"?WISH.plain(sc,items,text):{n:0},pt=W.n?W.text:text;   // (a wish is read as the deed that grants it: js/02e-wish.js)
+ function read(sc,text,items){if(typeof TIDY!=="undefined")text=TIDY.tidy(text,sc,items);const low=AI.norm(text),acts=[],W=typeof WISH!=="undefined"?WISH.plain(sc,items,text):{n:0},pt=W.n?W.text:text;   // (a wish is read as the deed that grants it: js/02e-wish.js)
   LEX.read(pt,W.n?AI.norm(pt):low).forEach(k=>acts.push(k));   // action ids (LEX.byK): throw, hit, kick, tape, pour…
   const kw=(sc.kw||[]).filter(k=>k&&low.includes(AI.norm(k))).slice(0,3),named=items.filter(i=>LEX.item(text,i,low)>=0).map(i=>i.n);
   return{acts,kw:kw.filter(k=>!named.includes(k)),named}}

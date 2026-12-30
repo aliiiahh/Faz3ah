@@ -1,13 +1,13 @@
 // Run: node --test test/fixes.test.mjs
 // A thousand fixes go through the whole road a player's words take: the reader, the judge, and the director of the film. And every name people here have for every thing.
 import test from "node:test"; import assert from "node:assert";
-import { IMP, WIT, CT, CRG, CF, LEX, SSPEC, LOGIC, BANK, getItem, CGOAL } from "./engine.mjs";
+import { TIDY, IMP, WIT, CT, CRG, CF, LEX, SSPEC, LOGIC, BANK, getItem, CGOAL } from "./engine.mjs";
 import FIXES from "./fixtures-fixes.mjs"; import NAMES from "./fixtures-names.mjs";
 
 const L = []; { let n = 0; for (const l of FIXES.split("\n")) { if (l[0] === "#") { n = parseInt(l.slice(2)); assert.ok(l.endsWith(BANK[n].t), "the problems moved: " + l + " / " + BANK[n].t); } else if (l) { const [k, t] = l.split("|"); L.push({ n, I: k.split(" ").map(x => getItem("c" + x)), t: t.replace(/^\+/, ""), good: t[0] === "+" }); } } }
 const world = sc => { const spec = SSPEC.forScenario({ t: sc.t, s: sc.s }), W = { A: spec.objects.map((o, i) => ({ i, k: o.k, fam: SSPEC.FAMOF[o.k], per: SSPEC.FAMOF[o.k] === "person", ani: SSPEC.FAMOF[o.k] === "animal", st0: o.st })), spec, hero: null }; W.focus = W.A[spec.focus | 0]; return W; };
 // the same steps as CF.fix takes before anything is staged
-const direct = (sc, its, text, win) => { const props = its.map(i => ({ id: i.id, label: i.n, icon: i.sp || i.id })), W = world(sc), f = W.focus, plan = { text, props, outcome: win ? "saved" : "chaotic_fail" }, rp = (t, P) => CF.readPlan({ text: t, outcome: plan.outcome, props: P }, W, P), n0 = W.A.length;
+const direct = (sc, its, text, win) => { text = TIDY.tidy(text, sc, its); const props = its.map(i => ({ id: i.id, label: i.n, icon: i.sp || i.id })), W = world(sc), f = W.focus, plan = { text, props, outcome: win ? "saved" : "chaotic_fail" }, rp = (t, P) => CF.readPlan({ text: t, outcome: plan.outcome, props: P }, W, P), n0 = W.A.length;
   let ops = CGOAL.read(plan, W, props, { sc, win, rp }); const goal = !!ops; if (!ops) { W.A.length = n0; ops = CF.readPlan(plan, W, props); } const said = ops.said; ops = IMP.refine(goal ? ops : IMP.fill(ops, text, W, props)); ops.said = said;
   const M = WIT.mind(ops, { W, f, win, sc, plan, props, read: rp }); if (M && M.length) { ops = M; ops.said = said; } CRG.ropes(ops); return CT.meet(CT.lost(ops, { W, f, win }), { W, f, win }); };
 const WIN = /saved|absurd/, wins = q => WIN.test(LOGIC.judge(BANK[q.n], q.I, q.t).oc), say = q => q.n + " " + q.t;
@@ -46,3 +46,12 @@ test("what he does is done with the right thing, to the right one", () => {
     const S = direct(sc, I, t, true).map(o => o.k + (o.rig ? ":" + o.rig : "") + (o.tgt && o.tgt.k ? "@" + o.tgt.k : "")); if (!S.some(s => s === want || s.startsWith(want) && /[@:]/.test(s[want.length] || "")) || not && S.some(s => s.split(/[@:]/)[0] === not)) bad.push(l + " → " + S); }
   assert.deepEqual(bad, []);
 });
+
+// the same thousand the way thumbs type them: what they do in the film must stay what it was
+const deed = (q, t) => direct(BANK[q.n], q.I, t, true).map(o => o.k + (o.tgt && o.tgt.k ? "@" + o.tgt.k : "")), rnd = (() => { let s = 7; return () => (s = s * 16807 % 2147483647) / 2147483647; })();
+const slip = (min, f) => t => { const W = t.split(" "), c = W.map((w, i) => i).filter(i => W[i].length >= min); if (!c.length) return t; const i = c[Math.floor(rnd() * c.length)], k = 2 + Math.floor(rnd() * (W[i].length - 4)); W[i] = f(W[i], k); return W.join(" "); };
+const TYPED = [["filler in front and behind", 0, t => "طيب يا شباب أول شي " + t + " إن شاء الله تضبط"], ["an oath and a laugh", 0, t => "والله أنا بصراحة " + t + " وخلاص 😂😂"], ["عالـ", 0, t => t.replace(/ على ال/g, " عال")], ["ة ى أ", 0, t => t.replace(/ة/g, "ه").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي")], ["ض for ظ", .1, t => t.replace(/ض/g, "ظ")],
+  ["two letters the wrong way round", .12, slip(6, (w, k) => w.slice(0, k) + w[k + 1] + w[k] + w.slice(k + 2))], ["a letter twice", .13, slip(5, (w, k) => w.slice(0, k) + w[k] + w.slice(k))], ["a letter missing", .33, slip(6, (w, k) => w.slice(0, k) + w.slice(k + 1))]];
+for (const [name, most, f] of TYPED) test("typed: " + name, () => { let n = 0; const bad = []; L.forEach((q, i) => { if (most && i % 3) return; const t = f(q.t); if (t === q.t) return; n++; const have = deed(q, t); if (deed(q, q.t).some(k => !have.includes(k))) bad.push(t); }); assert.ok(bad.length <= n * most, bad.length + " of " + n + "\n" + bad.slice(0, 12).join("\n")); });
+test("what is written right stays as it is", () => { const c = L.filter(q => TIDY.tidy(q.t, BANK[q.n], q.I) !== q.t && !/ وبس$|حصاة|نا(?= |$|ها)/.test(q.t)); assert.deepEqual(c.map(say), []); });
+test("a joke at the end takes nothing away", () => assert.ok(L.filter(q => wins(q) && !wins({ n: q.n, I: q.I, t: q.t + " وبعدها رحت أشرب قهوة وأضحك عليهم" })).length <= 3));

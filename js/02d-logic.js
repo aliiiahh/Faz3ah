@@ -164,7 +164,10 @@ const has=(it,p)=>{const q=of(it);return!!q&&q.p.has(p)};
 const can=(it,k)=>{const q=of(it),c=CAN[k];return!!q&&(!!c&&c.some(p=>q.p.has(p))||q.p.has("call")&&q.p.has("alive"))};   // (a friend can do whatever it takes)
 const gag=it=>{const q=of(it);if(!q)return"slip";for(const[p,g]of GAG)if(q.p.has(p))return g;return"slip"};
 const fail=it=>{const q=of(it);return q?q.b:""};
-function judge(sc,items,text,o){o=o||{};
+/* («حطيت مخدة على راسه وبعدها أضحك عليهم»: what he does when it is over is a joke, and takes nothing away from what he did) */
+const AFTER=/^(.{6,}?)[\s،,.]+((?:و?بعدها|و?بعدين|و?ثم|و?في الاخير|و?اخر شي|و?خلصنا|و[اني]?(?:ت?ضحك|ت?رقص|صفق|ا?حتفل|شرب|ت?قهو|نام|ت?فرج|صور|غني|سلم))\S*(?:\s.*)?)$/,PARTY=/^(?:dance|drink|sit|sleep|eat|sing|photo|clap|laugh|look|wave|say|show|pose|trip|walk|run|leave)$/;
+function judge(sc,items,text,o){if(typeof TIDY!=="undefined"&&!(o&&o.raw)){text=TIDY.tidy(text,sc,items);if(o&&(o.low||o.hits))o=Object.assign({},o,{low:null,hits:null})}const r=judge0(sc,items,text,o);if(/saved|absurd/.test(r.oc)||!text)return r;const m=AFTER.exec(AI.norm(text));if(!m||!LEX.acts(m[1]).length||!LEX.acts(m[2]).every(a=>PARTY.test(a.k)))return r;const q=judge0(sc,items,m[1],Object.assign({},o,{low:null,hits:null}));return/saved|absurd/.test(q.oc)?q:r}
+function judge0(sc,items,text,o){o=o||{};
  /* «اخلي السجادة ترجع نظيفة بالمناديل»: he says what he wants, and what it is good for here is known (js/02e-wish.js) */
  const Wi=typeof WISH!=="undefined"?WISH.plain(sc,items,text):{n:0,its:[]};
  const low=o.low||AI.norm(text),hits=(o.hits||LEX.acts(text,low)).concat(typeof SENSE!=="undefined"?SENSE.goals(low):[]),md=sc.mode||"two",blank=!String(text||"").trim();

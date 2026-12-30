@@ -4,7 +4,7 @@
      E.roads=[{p:[[x,z],…] the way, v: metres a second, gap: metres from car to car, k:"sedan suv …", seed,
                alt:[[x,z],…] another way some of them take (it begins with the same stretch),
                stop: how far along the way its stop line is, red: 1 (they wait there until the story lets them go) | 0 (they have green until then)}]
-     E.walks=[{p, v, gap, y, seed}]   people on a pavement
+   (the people are in cine3d-crowd.js)
    All of them are small models of a few hundred triangles drawn in one go for each kind, and like the film itself where each one is depends on
    nothing but the time: whoever jumps to a moment finds the same street. When the story lets the queue go (F.go: the light has turned, the
    hero waves them through), those who had green brake at their line and the others drive off one after the other. */
@@ -31,7 +31,23 @@ const KIND={
   T(B){two(s=>{B.bx(8.2,1.1,.03,GLASS,[-.3,2.45,s*1.36],null,"s");for(let i=0;i<7;i++)B.bx(.12,1.12,.05,0xe8ebf2,[-3.9+i*1.2,2.45,s*1.36]);B.bx(9.2,.18,.03,0xffffff,[0,1.45,s*1.37]);B.sp(.17,0x2a1a14,[-2.8+s*.4,2.3,s*1.36],[1,1,.3]);B.sp(.17,0x8a5a3a,[.9,2.3,s*1.36],[1,1,.3])});B.bx(.04,1.5,2.3,GLASS,[4.86,2.4,0],null,"s");B.bx(.05,.36,1.7,0xffd070,[4.87,3.36,0],null,"e");front(B,4.86,1.0,2.7);back(B,-4.88,1.1,2.7);B.bx(8.8,.3,2.3,INK,[0,.5,0]);B.rb(2.2,.24,1.5,.06,0xd8dde6,[-1.6,3.68,0])}},
  truck:{l:8.0,r:.62,wx:[-2.7,-1.3,2.7],w:1.2,col:[0x2f6fd8,0xd3262b,0xf07a1e],
   P(B){B.pr([[1.5,.6],[1.5,3.0],[1.7,3.16],[3.2,3.16],[3.9,2.0],[4.0,.6]],2.5,.08,0xffffff,null,null,"")},
-  T(B){B.rb(5.2,2.7,2.6,.05,0xf4f6fb,[-1.3,2.45,0]);two(s=>{B.bx(5.0,.4,.03,0xd3262b,[-1.3,1.5,s*1.31]);B.bx(3.0,.7,.03,0x2f9a5a,[-1.3,2.6,s*1.31]);B.bx(.9,.8,.03,GLASS,[2.7,2.35,s*1.26],null,"s")});B.pr([[3.2,2.05],[3.2,3.0],[3.32,3.0],[3.84,2.05]],2.52,.02,GLASS,null,null,"s");front(B,4.0,1.1,2.5);back(B,-3.95,1.1,2.5);B.bx(7.4,.34,2.0,INK,[0,.72,0])}}};
+  T(B){B.rb(5.2,2.7,2.6,.05,0xf4f6fb,[-1.3,2.45,0]);two(s=>{B.bx(5.0,.4,.03,0xd3262b,[-1.3,1.5,s*1.31]);B.bx(3.0,.7,.03,0x2f9a5a,[-1.3,2.6,s*1.31]);B.bx(.9,.8,.03,GLASS,[2.7,2.35,s*1.26],null,"s")});B.pr([[3.2,2.05],[3.2,3.0],[3.32,3.0],[3.84,2.05]],2.52,.02,GLASS,null,null,"s");front(B,4.0,1.1,2.5);back(B,-3.95,1.1,2.5);B.bx(7.4,.34,2.0,INK,[0,.72,0])}},
+ // the boy who brings the food: his box and his shirt are the colour of the shop
+ moto:{l:2.5,r:.4,wx:[-.78,.8],w:.03,col:[0xf5c518,0xd3262b,0x2fb06a,0xf07a1e],
+  P(B){B.rb(.74,.66,.74,.06,0xffffff,[-.78,1.36,0]);B.rb(.36,.66,.52,.12,0xffffff,[-.06,1.5,0],[0,0,-.16]);two(s=>B.cp(.085,.42,0xffffff,[.2,1.56,s*.3],[0,0,-1.15]));B.rb(.62,.2,.3,.08,0xffffff,[.32,.92,0],[0,0,.3])},
+  T(B){B.rb(1.0,.16,.3,.06,INK,[-.28,1.02,0]);B.rb(.5,.4,.3,.05,DARK,[.06,.6,0]);B.cy(.045,.045,.95,CHROME,[.72,.78,0],[0,0,.32],"s",8);B.cy(.035,.035,.72,INK,[.5,1.26,0],[PI/2,0,0],"",8);B.rb(.14,.2,.22,.04,LAMP,[.72,1.08,0],null,"e");B.rb(.76,.1,.76,.03,INK,[-.78,1.72,0]);B.bx(.42,.2,.76,0xffffff,[-.78,1.38,0]);two(s=>{B.cp(.1,.42,0x2f3a5a,[.12,1.06,s*.2],[0,0,-1.25]);B.cp(.085,.36,0x2f3a5a,[.3,.74,s*.21],[0,0,.2]);B.rb(.26,.12,.13,.04,INK,[.38,.5,s*.21]);B.sp(.075,0x8a5a3a,[.44,1.4,s*.3])});B.sp(.25,0xf4f5f7,[.02,2.08,0],null,null,"s");B.rb(.1,.17,.34,.04,INK,[.21,2.06,0],null,"s");B.rb(.08,.12,.2,.03,0xff3a30,[-1.18,1.0,0],null,"e")}},
+ // «وايت»: the tanker that brings water to the house
+ wayt:{l:7.6,r:.62,wx:[-2.6,-1.25,2.5],w:1.18,col:[0x2f9a5a,0xf4f5f7,0xf7c32c,0x2f6fd8],
+  P(B){B.pr([[1.35,.6],[1.35,2.9],[1.55,3.06],[2.9,3.06],[3.6,1.95],[3.7,.6]],2.4,.08,0xffffff,null,null,"");B.bx(4.7,.2,2.3,0xffffff,[-1.35,1.12,0])},
+  T(B){B.cy(1.12,1.12,4.5,0xe9f3fb,[-1.35,2.3,0],[0,0,PI/2],"s",24);[-3.4,-2.1,-.7,.7].forEach(x=>B.cy(1.15,1.15,.13,0x2f7fd0,[x,2.3,0],[0,0,PI/2],"",24));two(s=>{B.sp(.34,0x2f7fd0,[-1.4,2.2,s*1.0],[1,1,.4]);B.cn(.3,.56,0x2f7fd0,[-1.4,2.66,s*.98],null,"",16);B.bx(.8,.75,.03,GLASS,[2.4,2.3,s*1.21],null,"s");B.cy(.09,.09,3.6,0x59607a,[-1.4,1.28,s*1.14],[0,0,PI/2],"",8)});B.cy(.34,.38,.2,CHROME,[-1.35,3.5,0],null,"s",16);B.to(.42,.09,0x2f6a3a,[-3.86,1.7,.4],[0,PI/2,0],0);B.pr([[2.92,2.0],[2.92,2.92],[3.02,2.92],[3.54,2.0]],2.42,.02,GLASS,null,null,"s");front(B,3.7,1.05,2.4);back(B,-3.75,1.1,2.4);B.bx(7.0,.34,1.9,INK,[0,.72,0])}},
+ // the yellow bus of the school, faces in every window
+ school:{l:8.6,r:.58,wx:[-2.6,2.7],w:1.2,col:[0xf7b51c],
+  P(B){B.pr([[-4.1,.5],[-4.16,3.1],[-3.9,3.36],[2.9,3.36],[3.2,3.0],[3.3,1.8],[4.2,1.62],[4.28,.5]],2.6,.1,0xffffff,null,null,"")},
+  T(B){two(s=>{B.bx(6.6,.95,.03,GLASS,[-.7,2.38,s*1.31],null,"s");for(let i=0;i<7;i++)B.bx(.13,.97,.05,0xf7b51c,[-3.9+i*1.08,2.38,s*1.31]);[1.62,1.12].forEach(y=>B.bx(7.2,.09,.03,INK,[-.4,y,s*1.315]));for(let i=0;i<5;i++){B.sp(.2,[0xc98a5a,0x8a5a3a,0xe0a878][(i+(s>0?1:0))%3],[-3.3+i*1.08,2.2,s*1.3],[1,1,.35]);B.sp(.21,[0xf4f5f7,0x1c1830][i%2],[-3.33+i*1.08,2.3,s*1.29],[1,.72,.35])}});B.bx(.04,1.1,2.2,GLASS,[3.24,2.46,0],[0,0,.08],"s");two(s=>B.rb(.14,.18,.3,.05,0xff3a30,[2.9,3.44,s*.8],null,"e"));front(B,4.28,1.05,2.6);back(B,-4.18,1.1,2.6);B.bx(7.6,.3,2.2,INK,[0,.5,0])}},
+ // the ice-cream van, with its music nobody can stand
+ ice:{l:5.4,r:.52,wx:[-1.6,1.7],w:1.0,col:[0xffd9e8,0xfff2d8],
+  P(B){KIND.van.P(B)},
+  T(B){B.pr([[1.02,1.72],[1.02,2.72],[1.16,2.72],[2.06,1.74]],2.32,.02,GLASS,null,null,"s");two(s=>{B.bx(1.9,.86,.03,0x3a2a4a,[-1.05,2.1,s*1.165]);B.rb(2.1,.1,.4,.03,0xffffff,[-1.05,1.62,s*1.3]);for(let i=0;i<6;i++)B.bx(.35,.05,.62,i%2?0xffffff:0xff5a9a,[-1.92+i*.35,2.72,s*1.42],[s*.35,0,0]);[0xff8ab8,0xfff0c8,0x8a5230].forEach((c,i)=>{B.cn(.13,.34,0xd9a05a,[-1.65+i*.55,1.88,s*1.18],[PI,0,0],"",10);B.sp(.16,c,[-1.65+i*.55,2.12,s*1.18])});B.bx(4.9,.2,.02,0xff5a9a,[-.1,1.1,s*1.17])});B.cn(.42,1.0,0xd9a05a,[-.9,3.4,0],[PI,0,0],"",16);B.sp(.5,0xff8ab8,[-.9,4.05,0]);B.sp(.38,0xfff0c8,[-.9,4.5,0]);B.sp(.13,0xd3262b,[-.9,4.92,0],null,null,"s");front(B,2.66,1.1,2.3);back(B,-2.68,1.3,2.3);B.bx(4.7,.3,1.9,INK,[0,.46,0])}}};
 function front(B,x,y,w){two(s=>B.rb(.12,.2,.46,.05,LAMP,[x,y,s*w*.33],null,"e"));B.bx(.06,.24,w*.38,INK,[x+.01,y-.03,0]);B.rb(.24,.2,w*.96,.06,DARK,[x-.04,y-.42,0]);B.bx(.03,.17,.6,0xffffff,[x+.09,y-.4,0])}
 function back(B,x,y,w){two(s=>B.rb(.1,.24,.34,.04,0xff3a30,[x,y,s*w*.36],null,"e"));B.rb(.24,.2,w*.96,.06,DARK,[x+.06,y-.52,0]);B.bx(.03,.17,.6,0xf5c518,[x-.05,y-.3,0])}
 const COL=[0xf4f5f7,0xd9dde3,0xf4f5f7,0x5a6478,0x2f3a5a,0xa82a2a,0xc9b08a,0x3f6f9a,0xf4f5f7,0x4a4d58];
@@ -52,12 +68,11 @@ function flow(R,W,lens,go,rnd){const v=R.v,len=W.len,n=Math.max(1,Math.ceil((len
    // (the others get green now: whoever is before the line and can still stop stops, one behind the other)
    const at=j=>{const s=free(j,tS);return s>len?s-loop:s},B=v*v/(2*3.4),s0=at(i),d=t-tS;if(s0+B+lens(i)/2>R.stop){const s=s0+v*d;return s>len?null:s}
    let k=R.stop-lens(i)/2;for(let j=0;j<n;j++){const q=at(j);if(j!==i&&q>s0&&q+B+lens(j)/2<=R.stop)k-=lens(j)+1.3}const D=k-s0,b=Math.max(.5,Math.min(B,D)),a=v*v/(2*b),t1=(D-b)/v,t2=v/a;if(D<=0)return s0<0&&s0+D<0?null:s0;const s=d<t1?s0+v*d:d<t1+t2?s0+D-b+v*(d-t1)-a*(d-t1)*(d-t1)/2:s0+D;return s<0?null:s}}}
-/* ---------- people on the pavement: robes that sway, shoes that step ---------- */
-const FOLK=[B=>robe(B,0xf6f7fb,0),B=>robe(B,0x2f2a4a,1),B=>robe(B,0xf0ead8,2),B=>robe(B,0x59607a,3)];
-function robe(B,c,k){const sk=[0xc98a5a,0xd9a070,0xa8703f,0xe0b088][k];B.la([[0,.1],[.3,.1],[.26,.75],[.21,1.2],[.13,1.44],[0,1.46]],c,null,"",10);B.sp(.17,sk,[0,1.62,0]);two(s=>B.cp(.06,.5,c,[s*.27,1.02,0],[0,0,s*.2]));if(k===0||k===2){B.la([[.32,-.36],[.27,-.1],[.2,.1],[.1,.2],[0,.21]],k?0xffffff:0xd3524f,[0,1.62,-.04],"d",10);B.to(.17,.03,INK,[0,1.75,-.02],[PI/2,0,0],0)}else if(k===1)B.la([[.31,-.4],[.25,-.1],[.2,.1],[.1,.21],[0,.22]],c,[0,1.62,-.04],"d",10);else B.sp(.18,0x2a1a14,[0,1.7,-.02],[1,.7,1])}
-
+/* one of them standing still, baked into somebody else's piece (the man who sells melons from his pickup): c its colour, k how big, p where */
+function baked(B,k,c,s,p){const K=KIND[k],A=B.add;B.add=function(g,q,o,r,z,v,h){o=o||[0,0,0];const w=q===0xffffff&&B._p?c:q;return A.call(B,g,typeof w==="function"?(x,y,e)=>w((x-p[0])/s,(y-p[1])/s,(e-p[2])/s):w,[o[0]*s+p[0],o[1]*s+p[1],o[2]*s+p[2]],r,z==null?s:typeof z==="number"?z*s:[z[0]*s,z[1]*s,z[2]*s],v,h)};
+ try{B._p=1;K.P(B);B._p=0;K.T(B);for(const x of K.wx)two(d=>{B.cy(K.r,K.r,.4,TYRE,[x,K.r,d*K.w],[PI/2,0,0],"",16);B.cy(K.r*.62,K.r*.62,.42,CHROME,[x,K.r,d*K.w],[PI/2,0,0],"",12)})}finally{delete B.add;delete B._p}}
 /* ---------- on the set ---------- */
-function make(X){const {T,W,F,scene,spec}=X,own=X.own,env=W.env,E=env,RD=(E.roads||[]),WK=(E.walks||[]);if(!RD.length&&!WK.length)return null;const rnd=MD3.rnd,O=new T.Object3D(),out=[],Q={x:0,z:0,a:0},goAt=R=>R&&R.mine&&F.goMine!=null?F.goMine:F.go!=null?F.go:Infinity;
+function make(X){const {T,W,F,scene,spec}=X,own=X.own,env=W.env,E=env,RD=(E.roads||[]);if(!RD.length)return null;const rnd=MD3.rnd,O=new T.Object3D(),out=[],Q={x:0,z:0,a:0},goAt=R=>R&&R.mine&&F.goMine!=null?F.goMine:F.go!=null?F.go:Infinity;
  const inst=(name,f,n,tint)=>{return BK3.part(new T.Group(),"traf_"+name,f).children.map(m=>{const I=new T.InstancedMesh(m.geometry,m.material,n);I.castShadow=false;I.receiveShadow=false;I.frustumCulled=false;I.raycast=()=>{};I.userData.nb=1;I.userData.traffic=1;I.name="traffic";scene.add(I);own.push({dispose:()=>I.dispose()});I.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3).fill(1),3);return I})};
  // who drives where
  const cars=[];RD.forEach((R,ri)=>{const ks=String(R.k||"sedan suv taxi pickup sedan van").split(" "),kd=i=>KIND[ks[Math.floor(rnd(R.seed*13+i*5+ri)*ks.length)]]?ks[Math.floor(rnd(R.seed*13+i*5+ri)*ks.length)]:"sedan",A=way(R.p,R.r),B=R.alt?way(R.alt,R.r):null,len=i=>KIND[kd(i)].l,FL=()=>R._f&&R._g===goAt(R)?R._f:(R._g=goAt(R),R._f=flow(R,A,len,goAt(R),rnd)),n=FL(0).n;R._f=null;
@@ -76,15 +91,8 @@ function make(X){const {T,W,F,scene,spec}=X,own=X.own,env=W.env,E=env,RD=(E.road
      O.rotation.set(-PI/2,0,Q.a);O.rotation.order="XYZ";O.position.set(Q.x,.05,Q.z);O.scale.set(K.l*.56,1.45,1);O.updateMatrix();SH.setMatrixAt(ns++,O.matrix);O.scale.setScalar(1);n++}
     for(const I of S.P.concat(S.Tm)){I.count=n;I.visible=n>0;I.instanceMatrix.needsUpdate=true;if(I.instanceColor)I.instanceColor.needsUpdate=true}for(const I of S.Wh){I.count=w;I.visible=w>0;I.instanceMatrix.needsUpdate=true}}
    SH.count=ns;SH.visible=ns>0;SH.instanceMatrix.needsUpdate=true});
- // people
- const men=[];WK.forEach((R,ri)=>{const A=way(R.p,1.2),n=Math.max(1,Math.ceil(A.len/R.gap));for(let i=0;i<n;i++)men.push({R,A,i,n,k:Math.floor(rnd(R.seed*5+i*3)*4),h:.98+rnd(R.seed+i*9)*.16+(R.s||0),d:(rnd(R.seed*3+i)-.5)*.9})});
- if(men.length){const G=[0,1,2,3].map(k=>{const L=men.filter(m=>m.k===k);return L.length?{L,I:inst("folk"+k,FOLK[k],L.length)}:null}).filter(Boolean),FT=inst("shoe",B=>B.rb(.15,.12,.34,.04,0x4a3424,[0,.06,.03]),men.length*2);
-  out.push(t=>{let ft=0;for(const S of G){let n=0;for(const m of S.L){const loop=m.n*m.R.gap,v=m.R.v*(1),s=((m.i*m.R.gap+(rnd(m.R.seed+m.i*13)-.5)*m.R.gap*.4+v*t)%loop+loop)%loop;if(s>m.A.len)continue;m.A.at(s,Q);const a=Q.a+PI/2,st=s*4.1+m.i,x=Q.x+Math.cos(a)*m.d*.6,z=Q.z-Math.sin(a)*m.d*.6,y=m.R.y||0;
-     O.scale.setScalar(m.h);O.position.set(x,y+Math.abs(Math.sin(st))*.045,z);O.rotation.set(.05,a,Math.sin(st)*.045,"YXZ");O.updateMatrix();for(const I of S.I)I.setMatrixAt(n,O.matrix);n++;
-     for(const d of[1,-1]){const u=Math.sin(st)*d;O.position.set(x+Math.cos(a)*.11*d+Math.sin(a)*u*.24,y+Math.max(0,Math.cos(st)*d)*.09,z-Math.sin(a)*.11*d+Math.cos(a)*u*.24);O.rotation.set(-u*.25,a,0,"YXZ");O.updateMatrix();for(const I of FT)I.setMatrixAt(ft,O.matrix);ft++}}
-    for(const I of S.I){I.count=n;I.visible=n>0;I.instanceMatrix.needsUpdate=true}}for(const I of FT){I.count=ft;I.visible=ft>0;I.instanceMatrix.needsUpdate=true}O.rotation.order="XYZ"})}
- return{at:t=>{for(const f of out)f(t)},cars,n:cars.length+men.length,
+ return{at:t=>{for(const f of out)f(t)},cars,n:cars.length,
   // where they all are at t (for the tests): [x, z, half length, half width, kind]
   where(t){const L=[];for(const c of cars){const f=c.f(),s=f.s(c.i,t);if(s==null||s>c.A.len)continue;c.A.at(cl(s,0,c.A.len),Q);L.push({x:Q.x,z:Q.z,a:Q.a,l:KIND[c.k].l/2,w:1.25,k:c.k,road:c.R,i:c.i,s})}return L}}}
-return{make,way,flow,KIND}})();
+return{make,way,flow,KIND,baked}})();
 if(typeof module!=="undefined")module.exports=CTRAF;

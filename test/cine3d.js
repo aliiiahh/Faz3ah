@@ -1,4 +1,4 @@
-// Run: node test/cine3d.js [part…]   (parts: intro fix verbs1 verbs2 places helpers literal steps1 steps2 steps3 looks sides1 sides2 sides3 sense deeds story motion clip1 clip2 sets traffic; all of them, side by side, when none is named)
+// Run: node test/cine3d.js [part…]   (parts: intro fix verbs1 verbs2 places helpers literal steps1 steps2 steps3 looks sides1 sides2 sides3 sense deeds story motion clip1 clip2 sets traffic crowd1 crowd2; all of them, side by side, when none is named)
 // The 3D films, watched by a machine. Every disaster of the bank is played as an intro, every one gets a fix film, and every action a plan can
 // name is acted at least once. A film fails when: anything goes through anything, somebody walks or floats through the scenery, an item flies
 // although the plan never said throw, an action or an item of the plan is not shown, the film is shorter than 10 s or longer than 50 s,
@@ -7,7 +7,7 @@ const { chromium } = require("playwright"); const http = require("http"), fs = r
 const root = path.join(__dirname, "..");
 const TYPE = { ".js": "text/javascript", ".css": "text/css", ".html": "text/html" };
 const srv = http.createServer((q, s) => { const f = q.url.split("?")[0] === "/" ? "index.html" : q.url.slice(1).split("?")[0]; try { const b = fs.readFileSync(path.join(root, f)); s.setHeader("content-type", TYPE[path.extname(f)] || "application/octet-stream"); s.end(b); } catch (e) { s.statusCode = 404; s.end(); } });
-const PARTS = ["intro", "fix", "verbs1", "verbs2", "places", "helpers", "literal", "steps1", "steps2", "steps3", "looks", "sides1", "sides2", "sides3", "sense", "deeds", "story", "motion", "clip1", "clip2", "sets", "traffic"], want = process.argv.slice(2).filter(a => PARTS.includes(a)), RUN = want.length ? want : PARTS;
+const PARTS = ["intro", "fix", "verbs1", "verbs2", "places", "helpers", "literal", "steps1", "steps2", "steps3", "looks", "sides1", "sides2", "sides3", "sense", "deeds", "story", "motion", "clip1", "clip2", "sets", "traffic", "crowd1", "crowd2"], want = process.argv.slice(2).filter(a => PARTS.includes(a)), RUN = want.length ? want : PARTS;
 
 /* runs in the page */
 async function watch(part) {
@@ -320,6 +320,18 @@ async function watch(part) {
     const RED = titles.find(t => t.startsWith("الإشارة علقت")), P = [getItem("flag"), getItem("horn")].map(i => ({ id: i.id, label: i.n, icon: i.sp })), SAY = "control the traffic using the flag and the speakerphone";
     for (const [text, outcome, go] of [[SAY, "saved", 1], ["أتحكم بالمرور بالعلم والبوق", "saved", 1], [SAY, "chaotic_fail", 0]]) { const r = drive(RED, { outcome, props: P, text, summary: "" }); if (!r) { bad.push(text + ": no traffic"); continue; } if (!r.ops.includes("conduct")) bad.push(text + ": he does not direct the traffic (" + r.ops + ")"); if (r.moved !== !!go) bad.push(text + " " + outcome + ": the queue " + (go ? "never goes" : "goes all the same")); P.forEach(q => { if (!r.items.includes(q.id)) bad.push(text + ": without his " + q.label); }); }
     for (const [text, it] of [["صلحت الإشارة", 1], ["ضربت الإشارة", 0], ["اتصلت على المرور", 1], ["شربت شاي مع السواقين", 0]]) drive(RED, { outcome: it ? "saved" : "chaotic_fail", props: [], text, summary: "" });
+  }
+  // who is about behind them: every place outside has people in it, they are never where the story is, and the film says so at every moment
+  if (part === "crowd1" || part === "crowd2") {
+    const SAY = [["اتصلت على الدفاع المدني", "phone"], ["ربطتها بالحبل وسحبتها", "rope"], ["ركضت وجبت مويه", "water"]], NEED = { street: 8, parking: 8, mall: 8, desert: 5 };
+    titles.forEach((t, i) => {
+      if (i % 2 !== (part === "crowd1" ? 0 : 1)) return; const sp = SSPEC.forScenario({ t, s: "" }), q = SAY[(i >> 1) % 3], it = getItem(q[1]);
+      for (const plan of i % 4 < 2 && NEED[sp.place] ? [null, { outcome: "saved", props: [{ id: it.id, label: it.n, icon: it.sp }], text: q[0], summary: "" }] : [null]) {
+        const v = film(t, plan, plan ? {} : { intro: 1 }), name = "«" + t + "» " + (plan ? "«" + plan.text + "»" : "(intro)"), need = sp.side === "market" ? 3 : /^(lane|bank)$/.test(sp.side || "") ? 4 : NEED[sp.place]; if (!v) continue; const C = v.W.crowd, F = v.film, says = new Set(); let most = 0;
+        for (let u = 0; C && u < Math.min(F.dur || 14, 45); u += .5) { const L = C.where(u); most = Math.max(most, L.length);
+          for (const p of L) { if (!isFinite(p.x + p.y + p.z)) says.add("somebody is nowhere at " + u); if (p.y > 1.2) continue; for (const c of F.cues) { const A = c.A; if (A.sup && !c.off || c.gone && u > c.gone || !A.per && !A.ani && A.fam !== "vehicle") continue; const P = CF.posAt(c, u), V = A.fam === "vehicle", y = V ? CF.yawAt(c, u) : 0; if (P.y > 2) continue; for (const o of V ? [-1.5, 0, 1.5] : [0]) if (Math.hypot(P.x + o * Math.cos(y) - p.x, P.z - o * Math.sin(y) - p.z) < (V ? .9 : .45)) says.add("a passer-by stands in " + A.k + " at " + u.toFixed(1)); } } }
+        if (need && most < need) bad.push(name + ": only " + most + " people about in " + sp.place + "/" + (sp.side || "")); if (says.size) bad.push(name + ": " + [...says].slice(0, 3).join("; ")); v.dispose();
+      } });
   }
   if (part === "sets") {
     V3.renderer(); MD3.init(T); const LET = /(bush|grass|tree|palm|rock|plant|x_sand|x_bed).* x .*(bush|grass|tree|palm|rock|plant|x_sand|bench|play)|lines x|room x x_|x_mill|tent x x_sand|#sedan x car/, all = [...new Set(Object.keys(MD3.RICH).map(q => q.split("/")[0]))].map(q => [q, null]).concat(Object.keys(MD3.RICH).filter(q => q.includes("/")).map(q => q.split("/")));

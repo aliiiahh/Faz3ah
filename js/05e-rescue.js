@@ -7,7 +7,7 @@
 const RSC={S:10,tm:0,iv:0,
  good:o=>o==="saved"||o==="absurd_win",
  /* is there one after this film? (host and guests come to the same answer) */
- can(g){if(!g||g.ph!=="play"||g.rz||g.rq||g.daily||g.tw==="chaos"||window.FZ_NOTW||typeof AI==="undefined")return false;const ps=peers(),p=ps.find(x=>x.peer===(g.o||[])[g.k||0]);if(!p||!p.presence.s||!g.solo&&ps.length<2)return false;
+ can(g){if(!g||g.ph!=="play"||g.rz||g.rq||g.daily||g.tw==="chaos"||window.FZ_NOTW||typeof AI==="undefined"||!N.room)return false;const ps=peers(),p=ps.find(x=>x.peer===(g.o||[])[g.k||0]);if(!p||!p.presence.s||!g.solo&&ps.length<2)return false;
   try{return!this.good(planFor(g,p).outcome)}catch(e){return false}},
  /* one thing that would do it, one that makes it worse, and two that have nothing to do with it */
  things(sc,had){const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},ok=id=>getItem(id)&&!had.includes(id),good=mix((sc.good||[]).filter(ok))[0]||mix(D.it.filter(x=>ok(x.id)&&fits(sc,x.id)))[0]?.id;if(!good)return null;

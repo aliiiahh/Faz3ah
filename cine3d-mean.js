@@ -107,7 +107,7 @@ function read(cx){const {ws,obs,its,acts,C,cw,cast,hero,focus,brk,words,skip,OBJ
    if(!EN&&P.length&&(GIVES.has(k)||k==="bring")&&/^ل?(?:ي(?!د|مين|سار|وم|ا[^كخ])|ت(?=شتر|جيب|روح|لعب|شرب|اكل|لبس|مسح|نظف|نشف|هد|سكت|صحصح|جلس|نام|تغط|دف|طلع))..+/.test(w)&&!noun(i)){for(let u=i;u<=q.e;u++)used.add(u);break}
    // («وأنا لابس نظارة»)
    if(IAM.test(w)&&ws[i+1]&&WEARING.test(ws[i+1].w)&&noun(i+2)&&noun(i+2).it){const n=noun(i+2);[i,i+1,i+2].forEach(u=>used.add(u));extra.push({do:"wear",a:ref(n),cap:words(i,i+2)});i+=2+n.n;continue}
-   if(at.has(i)||pre(i)){const p=pre(i),l=lastNP(),and=/^و/.test(w)&&l&&l.w+l.r.n===i;const d=np(p||(and?l.rel:""),i);if(d){i+=d;continue}}
+   if(at.has(i)||pre(i)){const p=pre(i),l=lastNP(),and=/^و/.test(w)&&l&&l.r&&l.w+l.r.n===i;const d=np(p||(and?l.rel:""),i);if(d){i+=d;continue}}
    for(const [rel,re,rp] of PREP){const m=rp.exec(z);if(m){P.push({rel,r:null,suf:m[1],w:i});used.add(i);hit=1;break}
     if(re.test(z)&&z!=="ب"&&z!=="ل"){used.add(i);let j=i+1,r2=rel;/* («من تحته», «من فوق الطاولة») */if(rel==="from"&&ws[j]&&j<=q.e){for(const [,re2,rp2] of PREP.slice(0,5)){const m2=rp2.exec(ws[j].w);if(m2){P.push({rel:"from",r:null,suf:m2[1],w:j});used.add(j);hit=2;break}if(re2.test(ws[j].w)){used.add(j);j++;break}}if(hit)break}
      const d=np(r2,j);hit=d?j-i+d:1;if(!d&&ws[j]&&j<=q.e&&!skip(j))P.push({rel:r2,r:null,lost:1,w:j});break}}

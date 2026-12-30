@@ -823,4 +823,4 @@ const LEX=(()=>{
  const NOAL=new Set(["درج","علم","عيش","ليت","فلاش","اضاءه","سوني","كاس","حجر","خشب","خشبه","شفاط","سيفون","فرش","فرشه","ورق","اوراق","ملف","كتب","عظم","ايس","جمل","بعير","صوف","ماسك","لوح","تيب","box","tape","fan","key","bat","jack","plate","rice","tea","bag","light"].map(norm));
  const alC=new Map(),alSet=name=>{let S=alC.get(name);if(S)return S;S=new Set();const H=keys(name).words,k=keyIn(name);SYN.forEach(g=>{if(g.some(s=>H.has(s)))g.forEach(s=>S.add(s))});if(BAG[k])bagOf(BAG[k].split("|")[0]).forEach(m=>m.length===1&&S.add(m[0]));alC.set(name,S);return S};
  const alias=(name,w)=>{const S=alSet(name);if(S.has(w)&&!NOAL.has(w))return true;for(const x of peel(w))if(!NOAL.has(x)&&S.has(x))return true;return false};
- return{GOAL,read,stop:w=>STOPV.has(w),norm,base,words,peel,lev,forms,itemAt,item,alias,keys,acts,uniq,chip,afford,ACTS,byK}})();
+ return{GOAL,read,verb:w=>FORM.has(w),names:SYN,aliases:n=>[...alSet(n)],stop:w=>STOPV.has(w),norm,base,words,peel,lev,forms,itemAt,item,alias,keys,acts,uniq,chip,afford,ACTS,byK}})();
