@@ -104,7 +104,7 @@ function make(K){const{X,E,goTo,clean,best,free,result,squish,cq,at,dbg,bump,W,F
 
  /* ---- called over by something he likes ---- */
  function lure(op,oi){const T=op.a;if(!T||!T.I||T===H||!cq(T)||at(X.t).y>.06)return false;const L=[op.it,op.it2].filter(p=>p&&!p.quiet&&X.IT[p.id]),G=Zs()&&Zs().A===T?Zs():null,nm=L.map(nameOf).join(" و"),cT=cq(T);
-  const kid=WIT.KID.test(T.k),HAIL=L.length?(T.ani?"بس بس! تعال!":"تعال تعال! شوف "+nm+"!"):kid?"يا وليييد! تعال لأمك!":"تعال هنا!";
+  const kid=WIT.KID.test(T.k),HAIL=L.length&&!L.every(q=>/^(horn|phone|nokia|drum)$/.test(WIT.keyOf(q)||WIT.keyOf(q.p)||""))?(T.ani?"بس بس! تعال!":"تعال تعال! شوف "+nm+"!"):kid?"يا وليييد! تعال لأمك!":"تعال هنا!";
   if(!G&&(T.sup&&!(T.ani&&win&&X.down)||T.I.R&&T.I.R.seated||T.slot||/^(faint|sleep|stuck)$/.test(X.cur(T))||!(T.per||T.ani)))return false;
   // the hero gets into place
   const C=posts(T,G?1.7:2.5,G?4:3.6,G);if(!C.length){dbg("lure: no place");return false}

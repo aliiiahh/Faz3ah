@@ -11,7 +11,7 @@ const CH=(()=>{
 const PI=Math.PI,hyp=Math.hypot,at2=Math.atan2;
 /* what they say as they arrive (Arabic is the source; English comes from scripts/i18n) */
 const STRONG=/^(superhero|giant|robot)$/,HELLO={firetruck:"وين النار؟!",firefighter:"وين النار؟!",ambulance:"وين المصاب؟",doctor:"وين المريض؟",towtruck:"أبشر بالسحب!",crane:"وسّعوا الطريق!",bulldozer:"وخّروا يا جماعة!",tanker:"جاتكم الموية!",
- taxi:"وين رايحين؟",robot:"بيب! جاهز للخدمة!",genie:"شبيك لبيك!",superhero:"لا تخافون، أنا هنا!",parachutist:"جيتكم من فوق!",giant:"هوووه! وش عندكم؟",crowd:"جيناكم يا الربع!",ufo:"سلام يا أهل الأرض!",
+ courier:"طلبكم وصل!",taxi:"وين رايحين؟",robot:"بيب! جاهز للخدمة!",genie:"شبيك لبيك!",superhero:"لا تخافون، أنا هنا!",parachutist:"جيتكم من فوق!",giant:"هوووه! وش عندكم؟",crowd:"جيناكم يا الربع!",ufo:"سلام يا أهل الأرض!",
  police:"وش صاير هنا؟",worker:"وين الشغلة؟",chef:"وين المطبخ؟",security:"وش المشكلة؟",dj:"جاهزين للأجواء؟",boss:"وش اللي يصير هنا؟!",grandma:"وش فيكم يا عيالي؟",elder:"خير يا جماعة؟",woman:"وش سويتوا؟!",
  thief:"ما شفتوني، صح؟",man:"أبشروا بالفزعة!",guest:"السلام عليكم!",boy:"أنا جيت!",girl:"أنا جيت!",bride:"وش هذا؟!",groom:"وش هذا؟!"};
 const CRY={lion:"رووواااار!",dog:"هو هو هو!",cat:"ميااااو!",cow:"مووووو!",horse:"نييييه!",camel:"بعععع!",goat:"مااااع!",sheep:"مااااع!",fox:"يب يب!",chicken:"كاك كاك!",falcon:"كيييك!",parrot:"السلام عليكم!",bird:"تويت تويت!",ants:"تك تك تك!"},
@@ -295,6 +295,13 @@ function MORE(E){
    face(c,t,angL(headOf(c,t),S[2],1),.4);t+=.55;pose(c,t,"hop",1);const te=hop(c,t,.5,S[0],S[1],yy,.3+yy*.35);pose(c,te,P0,1);return{bad:clean([c],t0,te-.1)+(yA==null?1:0),t0,ta:t,te,S,yy,st}});
   // (no way to where it lies, or no room there: he pulls it over to where he is)
   let r=go(pd);W.put=PUT;bump();if(!r&&pd&&!T)r=go(null);
+  // (no room there either: to the nearest place with room for the two of them, and it comes along)
+  if(!r&&!T){const t0=X.t,up=lying(A),p=posAt(c,t0+(up?.85:.1)),L=[],bx=[sl[0]&&Object.assign({},sl[0],{x0:b.x0-.06,x1:b.x1+.06,z0:b.z0-.06,z1:b.z1+.06,y0:.05,y1:Math.max(.2,top)})].filter(Boolean);
+   if(pd){W.put=PUT.filter(q=>hyp(q.x-pd.p[0],q.z-pd.p[2])>.05);bump()}
+   for(const g of[.8,1.3,1.8,2.4,3])for(let k=0;k<12;k++){const o=k*PI/6,x=p.x+Math.sin(o)*g,z=p.z+Math.cos(o)*g;if(z<3.2)L.push({x,z,g})}
+   const fit=[];for(const q of L){if(fit.length>4)break;const a=[0,.5,-.5,.9,-.9].find(a=>around(A,()=>W.posedFree(q.x,q.z,a,sl,[A],0)&&W.posedFree(q.x,q.z,a,bx,[A],0)&&W.posedFree(q.x,q.z,a,W.poseSl(A.I,"stand"),[A])));if(a!=null)fit.push(Object.assign(q,{a}))}
+   if(fit.length)r=best(fit.length,v=>{const q=fit[v];let t=t0+.1;if(up){pose(c,t,"stand");t+=.75}const pts=around(A,()=>W.path({x:p.x,z:p.z},{x:q.x,z:q.z},[A]));if(!pts)return null;if(X.IT[op.it.id])X.ik(op.it.id,t+.02,{m:"hand",c,h:"2"});t=walk(c,t+.3,pts,2.2,"walk");pose(c,t,"stand");face(c,t,angL(headOf(c,t),q.a,1),.4);t+=.55;pose(c,t,"hop",1);X.ik(op.it.id,t+.06,{m:"at",p:[q.x,0,q.z],a:q.a,d:.26,h:.06,s:gs,y0:0});const te=hop(c,t,.5,q.x,q.z,yy0,.62);F.snd(t+.3,"pop");pose(c,te,P0,1);return{bad:clean([c],t0,te+.3),t0,ta:t,te,S:[q.x,q.z,q.a],yy:yy0,st:null}});
+   W.put=PUT;bump()}
   if(!r)return false;const {t0,te,S,yy,st}=r,at={x:S[0],z:S[1]},me=A===H;
   // (he who set it down for him steps back out of the way first: nobody sits down with another man's face in his)
   if(!me&&!T)room(t0,S,r.ta);

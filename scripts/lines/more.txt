@@ -330,3 +330,88 @@
 برجع البيت أصرخ بالمخدة!|Going home to yell at my pillow!
 خذوا فزعتكم وخلّوني!|Take your rescue and leave me be!
 رجعت لكم… بس زعلان!|I'm staying... but I'm angry!
+
+# help.brought
+جبته لكم!|Got it for you!
+وصلت، والغرض معي!|I'm here, and so is it!
+هذا اللي تبونه؟|This what you wanted?
+أبشر، جبته!|Say no more, got it!
+طلبك وصل!|Your order's here!
+من البيت لكم!|From my house to yours!
+لا تقولون ما جبت شي!|Never say I showed up empty-handed!
+جبته ركض!|Ran all the way with it!
+أمانة، رجّعوه!|It's a loan, bring it back!
+هذا حقي، انتبهوا له!|That's mine, be careful with it!
+لقيته تحت السرير!|Found it under the bed!
+أخذته من ورا أمي!|Snuck it past my mom!
+خذوه قبل ما أغيّر رأيي!|Take it before I change my mind!
+توصيل مجاني!|Free delivery!
+ثقيل! وين أحطه؟|Heavy! Where do I put it?
+أصلي، مو تقليد!|The real deal, no knockoff!
+جديد في كرتونه!|Fresh out of the box!
+مستعمل، بس نظيف!|Used, but clean!
+شريته بدم قلبي!|Paid way too much for this!
+الفاتورة معي!|I kept the receipt!
+قلت أجيبه احتياط!|Figured I'd bring it just in case!
+من زمان مخبّيه لهاليوم!|Been saving it for a day like this!
+هاكم!|Here you go!
+وصل المدد!|Reinforcements have arrived!
+أنا قلت لكم عندي!|Told you I had one!
+آخر واحد بالمحل!|Last one in the shop!
+طلع عندي واحد!|Turns out I had one!
+جبت اللي ينقصكم!|Brought the missing piece!
+جيت وجاب الله معي!|I came, and I came prepared!
+تفضّلوا، هدية!|Here, my treat!
+سلّموه لي مثل ما هو!|I want it back in one piece!
+لا أحد يلمسه غيري… يلا خذوه!|Nobody touches it but me… fine, take it!
+هذا غالي عليّ!|This one's dear to me!
+نفضت عنه الغبار وجيت!|Dusted it off and came!
+قطعت الإشارة عشانه… أمزح!|Ran a red light for it… kidding!
+الحل بيدي! حرفياً!|The answer's in my hands! Literally!
+شوفوا وش معي!|Look what I've got!
+من يبي هذا؟|Who wants this?
+طلبتوا؟ حضر!|You called? It's here!
+جابه لكم الشجاع!|Delivered by yours truly!
+ما نسيت شي هالمرة!|Didn't forget anything this time!
+أول مرة ينفع بشي!|First time it's been useful!
+دوّرت البيت كله عليه!|Turned the house upside down for it!
+هذا مع ضمان سنة!|Comes with a year's warranty!
+بدون مقابل… الحين!|No charge… for now!
+عندي منه اثنين!|I've got two of these!
+جاهز للاستعمال!|Ready to use!
+اتصلتوا بالشخص الصح!|You called the right person!
+وزنه أثقل مني!|It weighs more than me!
+لا تسألون من وين!|Don't ask where from!
+الجار يسلّم عليكم!|The neighbor says hi!
+صاحبه ما يدري!|Its owner has no idea!
+خذ، وسوّ شغلك!|Here, work your magic!
+قالوا مستعجلين، جيت طيران!|They said hurry, so I flew!
+معه كتالوج بالصيني!|The manual's in Chinese!
+ما أعرف أشغّله، بس جبته!|No clue how it works, but I brought it!
+وصلت المعدات الثقيلة!|The heavy gear is here!
+هذا يحل نص المشاكل!|This fixes half of all problems!
+مجرّب، وأنا أشهد!|Tried it myself, I swear!
+أمي قالت خذه وارجع!|Mom said take it and come right back!
+وصلت القطعة الناقصة!|Here's the missing part!
+سامحوني على التأخير، هذا هو!|Sorry I'm late, here it is!
+حطّوه بعيونكم!|Guard it with your life!
+هذا ورث جدي!|It was my grandpa's!
+أخذت أول واحد شفته!|Grabbed the first one I saw!
+ما لقيت غيره، يمشي؟|Only one I could find, will it do?
+طازة!|Fresh!
+الله لا يحوجكم لغيري!|May you never need anyone else!
+جبته وجبت حماسي معه!|Brought it, and my enthusiasm too!
+سجّلوها فزعة عليّ!|Put this favor on my record!
+مسافة الطريق وأنا عندكم!|A quick drive, and here I am!
+لا تكسرونه، توّه جديد!|Don't break it, it's brand new!
+استلموا ووقّعوا هنا!|Take it and sign here!
+اللي طلبتوه، بالحرف!|Exactly what you asked for!
+خفيف وعملي!|Light and handy!
+لو ما نفع، رجّعوه!|If it doesn't work, send it back!
+حارس عليه بالطريق!|Guarded it the whole way!
+من الشنطة للموقع مباشرة!|Straight from my trunk to the scene!
+خلاص، ما لكم عذر!|There, no more excuses!
+قلت لكم انتظروني!|Told you to wait for me!
+كنت أحتاجه، بس أنتم أولى!|I needed it, but you need it more!
+هذا ولا ميّة كلمة!|Better than a hundred words!
+معي ومعه، المشكلة انتهت!|With me and this, problem over!

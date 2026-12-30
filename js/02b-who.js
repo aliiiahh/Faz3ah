@@ -42,6 +42,7 @@ const WHO=(()=>{
   superhero:C("m","man","🦸","البطل الخارق","lift","سوبرمان|سوبر مان|باتمان|بات مان|سبايدرمان|سبايدر مان|بطل خارق|ابطال خارقين|هالك|ايرون مان","superman|batman|spiderman|spider man|superhero|super hero|hulk|iron man"),
   doctor:C("m","man","🩺","الدكتور","heal","دكتور|دكتوره|طبيب|طبيبه|ممرض|ممرضه|دكاتره","doctor|nurse|dr"),
   firefighter:C("m","man","🧑‍🚒","رجل الإطفاء","spray","اطفايي|رجل اطفاء","firefighter|fireman"),
+  courier:C("m","man","🛵","المندوب","give","مندوب|مندوبين|مندوب توصيل|عامل توصيل|سواق توصيل|مرسول|هنقرستيشن","courier|delivery guy|delivery man|delivery driver|delivery boy"),
   taxi:C("m","car","🚕","التاكسي","whistle","تاكسي|تكسي|اوبر|كريم|ليموزين|سياره اجره|تاكس","taxi|cab|uber|careem|taxicab"),
   horse:C("m","beast","🐎","الحصان","pull","حصان|خيل|فرس|حصانه|احصنه|خيول","horse|horses|pony"),
   cow:C("f","beast","🐄","البقرة","pull","بقره|بقر|ثور|عجل","cow|bull|ox"),

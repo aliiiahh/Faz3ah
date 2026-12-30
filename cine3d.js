@@ -189,6 +189,8 @@ function cine(T,plan,sc,opt){
  // (the real thing, items3d.js, in a holder: the holder is where it is, the pivot which way it is turned, and the model hangs on the pivot by its grip
  //  or stands on it by its foot)
  const ITM=(F.items||[]).map(it=>{const id=icOf(it.p)||"bulb",M=typeof ITEM3D!=="undefined"?ITEM3D.make(id):null,g=M?new T.Group():voxel(id,.78);let pv=null;if(M){pv=new T.Group();pv.add(M.g);g.add(pv)}g.visible=false;scene.add(g);it.p.c=avg(id);return{it,g,id,M,pv,last:new T.Vector3(),lq:new T.Quaternion(),lo:new T.Vector3(),k:null}});
+ /* ---- a light that is lit: it glows, and it lights what is round it ---- */
+ const LIT=(F.lit||[]).map(l=>{const x=ITM.find(x=>x.it.p.id===l.id);if(!x)return null;const L=new T.PointLight(0xffc070,0,9,1.4),o=new T.Group(),big=/^(torch|phonelight)$/.test(x.id);scene.add(L);GL.push(L);return{t0:l.t0,t1:l.t1,x,L,o,f:W.dark?2.6:1.1,h:x.M?Math.max(.2,(x.M.box.y1-x.M.box.y0)*(x.M.hold==="bag"?.1:.85)):.3,s:big?.45:.6}}).filter(Boolean);
  /* ---- tape / rope / covers left on the target ---- */
  // (each is made on the real shape of the thing, as it stands at that moment, and fastened to it: patch3d.js; the film is compiled by now)
  const patches=(F.patches||[]).map(p=>({p,g:null}));
@@ -634,7 +636,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
  function evalAt(t){actAt(t);
   if(hcue){const R=W.hero.A.I.R;if(R.phone&&ITM.some(x=>x.g.visible))R.phone.visible=false;if(R.box)R.box.visible=false}
   camAt(t);
-  ITM.forEach(x=>itemAt(x,t));if(ROPE.some(q=>q.r.a.it||q.r.b.it))ropesAt(t);   // (a rope with an item on its end)
+  ITM.forEach(x=>itemAt(x,t));for(const l of LIT){const on=t>=l.t0&&t<l.t1&&l.x.g.visible;l.L.intensity=on?l.f*Math.min(1,(t-l.t0)/.35)*(1+.07*Math.sin(t*17)+.05*Math.sin(t*29)):0;if(on){l.L.position.copy(l.x.g.position);l.L.position.y+=l.h+.35;l.L.position.z+=.35;l.o.position.copy(l.x.g.position);l.o.position.y+=l.h;l.o.updateMatrixWorld();if(!l.e||!fx.em.includes(l.e))l.e=fx.emit("halo",l.o,[0,-.1,0],{s:l.s,t0:l.t0});l.e.on=true}else if(l.e)l.e.on=false}if(ROPE.some(q=>q.r.a.it||q.r.b.it))ropesAt(t);   // (a rope with an item on its end)
   patches.forEach(q=>{if(q.g)q.g.visible=t>=q.p.t&&!(F.patchEnd&&t>=F.patchEnd&&!q.p.keep)&&!(q.p.t1&&t>=q.p.t1)});
   fxAt(t);
   if(F.dim&&F.dim.length&&W.env.dim){let k=F.dim[0][1];for(let i=0;i<F.dim.length;i++){const a=F.dim[i],b=F.dim[i+1];if(t>=a[0]){k=b&&t<b[0]?a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]):a[1]}}W.env.dim(k)}

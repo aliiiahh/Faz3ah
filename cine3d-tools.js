@@ -9,7 +9,7 @@
    Items are known by their icon (icons.js), whatever the player called them. */
 const CT=(()=>{
 const PI=Math.PI,hyp=Math.hypot,at2=Math.atan2,cl=(v,a,b)=>Math.min(b,Math.max(a,v));
-const icOf=it=>{if(!it)return"";const i=String(it.icon||it.ic||"");if(i)return i.replace(/^c_/,"");try{return typeof itemIcon==="function"?String(itemIcon(it.label||"")||"").replace(/^c_/,""):""}catch(e){return""}};
+const icOf=it=>{if(!it)return"";const i=String(it.icon||it.ic||"")||(/^(horn|flag)$/.test(it.id||"")?it.id:"");if(i)return i.replace(/^c_/,"");try{return typeof itemIcon==="function"?String(itemIcon(it.label||"")||"").replace(/^c_/,""):""}catch(e){return""}};
 const PUMPW=/منفاخ|منافيخ|منفخ|كمبروسر|كمبريسر|مضخ[هة]? ?(?:هوا|كفر|اطار)|(?:tire|tyre|air|bike|wheel) ?(?:inflator|pump|compressor)|inflator|\bpump\b|compressor/i,JACKW=/(?:^|[\s«"])(?:ال|بال|ب)?(?:جاك|رافع[هة])(?=$|[\s»"])|\bjack\b/i;
 const isPump=it=>!!it&&(icOf(it)==="pump"||PUMPW.test(it.label||"")),isJack=it=>!!it&&(icOf(it)==="jack"||JACKW.test(it.label||""));
 const live=A=>!!A&&(A.per||A.ani),car=A=>!!A&&A.fam==="vehicle",HOLLOW=/^(tire|ball|balloon|pool|tent|raft|mattress|bed|pillow|float|bike|motorbike)$/;
@@ -123,7 +123,7 @@ function verb(V,op,T){const it=op.it,id=icOf(it),k=op.k;if(!id){// (with his bar
  if(id==="fan"&&S0("use","blow","cool","dry","spin","wave","shake","extinguish"))return near(V,{p:"fan",x:"gust",d:.9,u:2.3});
  if(id==="pump"&&S0("blow"))return near(V,{p:"spray",x:"gust",d:.9});
  if((id==="charger"||id==="wire"&&k==="plug")&&S0("use","repair","connect","plug","insert","put","heat","switch"))return touch(V,{p:"press",x:"charge",u:2.2});
- if(id==="remote"&&S0("use","switch","press","play","stop"))return near(V,{p:"shine",x:"click",d:1.5,u:1.8});
+ if(id==="remote"&&S0("use","switch","press","play","stop","unplug","open","close","remove","repair"))return near(V,{p:"shine",x:"click",d:1.5,u:1.8});
  if(id==="wand"&&S0("use","spin","shake","wave","switch","spray","repair"))return near(V,{p:"spray",x:"magicw",d:1.3});
  if(id==="magnet"&&S0("use","pull","suck","lift","remove","take"))return near(V,{p:"spray",x:"suck",d:.8});
  if(id==="bakhoor"&&S0("use","spray","shake","heat","smell","wave","burn","spin"))return near(V,{p:"fan",x:"incense",d:.8,u:2.4});
@@ -265,6 +265,21 @@ function make(K){const{X,E,place,goTo,clean,best,contact,free,result,reshape,las
   {const P=[],b=W.box(T),tc=td-.12,q=posAt(c,tb);E.tall(c,ts,tb,P);E.tall(c,tb,td,P);legs1(T,P);if(tc>ts+.4)still2(P,ts,tc,yaw0*.3,12,[A,T],1.05,[ts,tc]);still2([[b.x-.95,0,b.z-.5],[b.x+.95,0,b.z+.5],[b.x,1.7,b.z]],Math.max(ts,tc),tE,open1(b,W.A.filter(q=>q.per&&q!==A).map(q=>[q.x,q.z]).concat([[at(tb).x,at(tb).z],[q.x,q.z]]),cl(yaw0*.3+(q.x>b.x?-16:16),-30,30)),27,[T],1,[td+.4,tE-.1],3.4,[A,H])}
   paired(T,cT,win,tl,it,tE);if(p&&E.settle)E.settle(A,c,tE);else if(p){const q=posAt(c,tE);A.x=q.x;A.z=q.z;A.yaw=yawAt(c,tE)}bump();if(at(td).y<.06&&!X.held){pose(hc,td+.7,win?"cheer":"shocked",1);pose(hc,tE,"stand")}
   result(T,td+.75,oi);X.t=tE+.05;return true}
+ /* ---- «خويي جاب دريل ثاني»: in he comes with it in his hand. He sets it down where it belongs, or hands it over ---- */
+ function deliver(op,oi){const A=one(op),it=op.it,c=A&&cq(A),T0=op.a&&op.a.I&&cq(op.a)&&!cq(op.a).gone&&op.a!==A?op.a:null,T=T0||H,cT=cq(T);if(!A||!it||!X.IT[it.id]||!cT||!A.per||!onFeet(A))return false;
+  const him=T.per,b=W.box(T),s0=X.snap(),VD=him?{m:"give",p:"give",h:"R",d:.4,u:1.9}:{m:"touch",p:b.y1>1.1?"give":"put",h:"R",d:.25,u:1},S=[],no=[],p0=at0(A);
+  for(let i=0;i<8;i++){const p=place(A,T,VD,{x:p0.x,z:p0.z},no);if(!p)break;no.push(p);S.push(p)}if(!S.length){dbg("deliver: no place");return false}
+  // (beside it on the floor, on our side; on the table it stands on, if there is one)
+  const gp=him?null:T.sup&&!T.sup.per?[b.x+(b.hx+.42)*(p0.x<b.x?-1:1),b.y0+.02,b.z+.1]:[b.x+(b.hx+.38)*(p0.x<b.x?-1:1),.02,b.z+.25];
+  if(gp&&T.sup){const q=W.box(T.sup);gp[0]=cl(gp[0],q.x-q.hx+.3,q.x+q.hx-.3)}
+  const r=best(Math.min(6,S.length),v=>{const p=S[v],t0=X.t,ts=t0+1.35;X.ik(it.id,t0+.15,{m:"hand",c,h:"R"});const tb=goTo(A,c,ts,p,false);if(tb==null)return null;pose(c,tb+.05,VD.p,1);const td=tb+(him?.85:.5),tE=td+1.6;
+   if(him){X.ik(it.id,td,{m:"hand",c:cT,h:"R"});if(T.per&&!T.sup)pose(cT,tb+.1,"give",1);pose(cT,td+.45,win?"cheer":"stand",1);if(T!==H)pose(cT,tE,"stand");else pose(hc,tE,"stand")}else X.ik(it.id,td,{m:"fly",to:gp,t1:td+.4,h:.3,stay:1});
+   pose(c,td+.55,win?"clap":"stand",1);pose(c,tE,"stand");return{bad:clean(him?[c,cT]:[c],t0,tE,2),t0,ts,tb,td,tE,p}});if(!r){X.back(s0);dbg("deliver: no way");return false}
+  const{t0,ts,tb,td,tE}=r;F.snd(t0+.15,"pop");F.addFx("sparkle",t0+.2,t0+1.3,{a:"hand",c},{s:.7});F.tags.push({t0:t0+.25,t1:ts+.5,id:it.id,txt:it.label,at:{a:"hand",c}});say(A,t0+.3,F.say("help.brought"),1.4);
+  {const P=[];E.tall(c,t0,ts,P);still2(P,t0,ts,yaw0*.3,9,[A],1.05,[t0+.2,ts])}
+  {const P=[];E.tall(c,ts,tE,P);if(him)E.tall(cT,ts,tE,P);else legs1(T,P);still2(P,ts,tE,yaw0*.3,11,[A,T],1.03,[tb,tE-.1])}
+  if(him){if(T===H)X.held=it.id;F.pop(td+.1,"تسلم!",{a:"head",c:cT,dy:.9},"#3ddc84");F.snd(td,"ding")}else{F.addFx("puff1",td+.35,td+1.2,{a:"world",p:gp},{s:.6,col:col()});F.snd(td+.38,"ding");squish(T,td+.42,.12)}
+  if(E.settle)E.settle(A,c,tE);bump();result(him?W.focus:T,td+.7,oi);X.t=tE+.05;return true}
  // the pair is whole again (or it is some other shoe)
  function paired(T,cT,ok,tl,it,tE){if(ok){CF.state(cT,tl,"idle",.05);X.ik(it.id,tl,{m:"hide"});settled(T,CW.stateBox(T.I,"idle"));squish(T,tl+.02,.2);F.snd(tl,"pop");F.snd(tl+.12,"ding");F.pop(tl+.07,"كمل الزوج!",{a:"world",p:[T.x,1.5,T.z]},"#3ddc84");F.addFx("sparkle",tl+.02,tl+1.3,{a:"world",p:[T.x,.3,T.z]},{s:1.2})}
   else{F.pop(tl,"مو أختها!",{a:"world",p:[T.x,1.5,T.z]},"#ff4b5c");F.snd(tl,"snap");X.ik(it.id,tE-.1,{m:"poof"})}}
@@ -289,5 +304,27 @@ function make(K){const{X,E,place,goTo,clean,best,contact,free,result,reshape,las
   if(!r)return false;const q=r.q,P=[];E.tall(hc,r.t1,r.tE,P);legs1(T,P);P.push([B.x,B.y1+.9,B.z]);still2(P,r.t1,r.tE,cl((q.a>0?1:-1)*16+yaw0*.2,-28,28),9,[H,T],1.03,[r.td,r.te]);result(T,r.te+.1,oi);X.t=r.tE+.05;done();
   const down=t=>{if(win)tk(cT,t,.4,{rz:0},"in");r.c.on[1]=t+.45;F.addFx("puff1",t+.4,t+1.3,{a:"world",p:[q.x,.3,q.z]},{s:.7,col:0xffffff})},nx=ops.slice(oi+1).filter(o=>!o.skip&&!o.auto),keep=win&&nx.length&&nx.every(o=>/^(remove|swap|repair|put|insert|open|spin|check|look|say|touch|hammer|pull|take|connect|tape|clean)$/.test(o.k)&&(!o.rig||o.rig==="act"));
   if(keep||!nx.length)F.late.push(down);else if(win){down(X.t);X.t+=.5;F.shots[F.shots.length-1].t1+=.55}else r.c.on[1]=r.tE+.1;return true}
- return{pump,jack,found,thief}}
+ // the air goes out of the wheels: he gets down to the valve, it hisses, and the car sinks a little («نفست الكفرات»)
+ function hiss(op,oi){const T=op.a&&op.a.I&&!live(op.a)?op.a:null,cT=T&&cq(T),v=T&&valve(T);if(!v||at0(H).y>.06)return false;const s0=X.snap(),no=[],S=[],p0=at0(H),e=v.p,o1=[e[0]+v.n[0]*1.3,e[1]+.5,e[2]+v.n[1]*1.3];
+  for(let i=0;i<8;i++){const p=place(H,T,VW,{x:p0.x,z:p0.z},no);if(!p)break;no.push(p);S.push([hyp(p.x-e[0],p.z-e[2]),p])}if(!S.length){dbg("hiss: no place");return false}S.sort((a,b)=>a[0]-b[0]);
+  const r=best(Math.min(6,S.length),i=>{const p=S[i][1],t0=X.t;const tb=goTo(H,hc,t0+.05,p,false);if(tb==null)return null;face(hc,tb,at2(e[0]-p.x,e[2]-p.z),.2);pose(hc,tb+.1,W.posedFree(p.x,p.z,yawAt(hc,tb+.2),W.actSl(H.I,"tie_k"),[H,T])?"tie_k":"tie");const t1=tb+.6,te=t1+2.1;for(let j=0;j<4;j++){const q=t1+j*.5;F.addFx("gust",q,q+.6,{a:"world",p:e},{to:o1,s:.75});F.addFx("puff1",q+.1,q+.8,{a:"world",p:[(e[0]+o1[0])/2,e[1]+.2,(e[2]+o1[2])/2]},{s:.45,col:0xffffff})}
+   pose(hc,te,win?"cheer":"stand",1);pose(hc,te+.8,"stand");return{bad:clean([hc],t0,te+.8,2)+S[i][0]*.4,t0,tb,t1,te,tE:te+.8,p}});if(!r){X.back(s0);dbg("hiss: no way");return false}
+  const{t0,tb,t1,te,tE}=r;F.snd(t1,"whoosh");F.snd(t1+1,"whoosh");F.pop(t1+.1,"فسسسسس!",{a:"world",p:[e[0],e[1]+1.1,e[2]]},"#cfe9ff");F.pop(te-.5,"كذا يمشي على الرمل!",{a:"world",p:[e[0],e[1]+1.5,e[2]]},"#ffe14d");
+  if(!T.riders.length&&!/^(stuck|sunk|sink)$/.test(T.st0)){const k=lastTf(cT).s;tk(cT,t1+.2,1.7,{s:[k[0]*1.02,k[1]*.95,k[2]*1.02]},"in")}
+  {const P=[];E.tall(hc,t0,tb,P);legs1(T,P);still2(P,t0,tb+.2,yaw0*.3,9,[H,T],1.03,[t0,tb])}
+  {const P=[];E.tall(hc,tb,te,P);[[e[0]-.7,.05,e[2]],[e[0]+.7,1.4,e[2]],o1].forEach(q=>P.push(q));still2(P,tb+.2,tE,cl((e[0]>r.p.x?1:-1)*18+yaw0*.2,-28,28),9,[H,T],1.04,[t1,te])}
+  result(T,te-.1,oi);X.t=tE+.05;return true}
+ // the bucket is set down beside it, and what was in there goes into the bucket («حطيت الأكل في سطل ثلج»)
+ function stow(op,oi){const T=op.a&&op.a.I&&cq(op.a)?op.a:f,it=op.it,x=op.it2,cT=cq(T);if(!it||!x||!X.IT[it.id]||!X.IT[x.id]||!cT||T===H||at0(H).y>.06)return false;
+  const b=W.box(T),s0=X.snap(),VD={m:"touch",p:"put",h:"R",d:.25,u:1},no=[],S=[],p0=at0(H);for(let i=0;i<8;i++){const p=place(H,T,VD,{x:p0.x,z:p0.z},no);if(!p)break;no.push(p);S.push(p)}if(!S.length){dbg("stow: no place");return false}
+  const D=opt.dims?opt.dims(it):null,h=D&&D.h?D.h:.5;
+  const r=best(Math.min(6,S.length),i=>{const p=S[i],t0=X.t;X.ik(it.id,t0+.05,{m:"hand",c:hc,h:"R"});const tb=goTo(H,hc,t0+.5,p,false);if(tb==null)return null;const l=hyp(T.x-p.x,T.z-p.z)||1,sx=-(T.z-p.z)/l,sz=(T.x-p.x)/l;let gp=null,gs=-1e9;for(const e of[1,-1])for(const w of[.95,1.1])for(const fw of[.15,-.35]){const g=[p.x+sx*e*w+(T.x-p.x)/l*fw,.02,p.z+sz*e*w+(T.z-p.z)/l*fw];if(g[0]>b.x-b.hx-.25&&g[0]<b.x+b.hx+.25&&g[2]>b.z-b.hz-.25&&g[2]<b.z+b.hz+.25)continue;const fr=Math.min(1.1,...W.A.filter(A=>A!==H&&!A.sup&&A.fp&&!W.FLAT.test(A.k)).map(A=>{const q=W.box(A);return hyp(Math.max(0,Math.abs(g[0]-q.x)-q.hx),Math.max(0,Math.abs(g[2]-q.z)-q.hz))}));const v=Math.min(fr,.5)*4+g[2]*.5-w*.2;if(v>gs){gs=v;gp=g}}if(!gp)return null;
+   const ya=at2(gp[0]-p.x,gp[2]-p.z),yT=at2(T.x-p.x,T.z-p.z);face(hc,tb,ya,.2);pose(hc,tb+.1,"put");X.ik(it.id,tb+.5,{m:"fly",to:gp,t1:tb+.75,h:.1,stay:1});let t=tb+1;const N=3,hits=[];
+   for(let j=0;j<N;j++){face(hc,t,yT,.22);pose(hc,t+.12,b.y1>1.3?"give":"put",1);X.ik(x.id,t+.4,{m:"hand",c:hc,h:"R"});face(hc,t+.5,ya,.22);pose(hc,t+.55,"put",1);X.ik(x.id,t+.8,{m:"fly",to:[gp[0],gp[1]+h*.62,gp[2]],t1:t+1.05,h:.25,stay:1});hits.push(t+1.05);t+=1.15}
+   const te=t+.1;pose(hc,te,win?"cheer":"stand",1);pose(hc,te+.8,"stand");return{bad:clean([hc],t0,te+.8,2)-Math.min(.9,Math.abs(p.x-T.x))*.8+(p.z>gp[2]+.1&&Math.abs(p.x-gp[0])<.5?1:0),t0,tb,te,tE:te+.8,p,gp,hits}});if(!r){X.back(s0);dbg("stow: no way");return false}
+  const{t0,tb,te,tE,gp,hits}=r;F.tags.push({t0:t0+.1,t1:tb,id:it.id,txt:it.label,at:{a:"hand",c:hc}});F.snd(tb+.75,"pop");F.addFx("puff1",tb+.72,tb+1.5,{a:"world",p:gp},{s:.5,col:col()});hits.forEach((q,i)=>{F.snd(q,"pop");F.addFx("sparkle",q,q+.7,{a:"world",p:[gp[0],gp[1]+h,gp[2]]},{s:.45});F.pop(q-.05,["جوّا!","وهذي!","وآخر وحدة!"][i%3],{a:"world",p:[gp[0],gp[1]+h+.9,gp[2]]},i%2?"#7ff0ff":"#ffe14d")});
+  {const P=[];E.tall(hc,t0,tb,P);legs1(T,P);still2(P,t0,tb+.3,yaw0*.3,9,[H,T],1.03,[t0,tb])}
+  {const P=[];E.tall(hc,tb,te,P);[[gp[0]-.5,.05,gp[2]],[gp[0]+.5,h+.5,gp[2]],[b.x,Math.min(b.y1,1.9),b.z]].forEach(q=>P.push(q));still2(P,tb+.3,tE,cl((gp[0]>r.p.x?-1:1)*16+yaw0*.2,-28,28),10,[H,T],1.04,[tb,te])}
+  result(T,te-.1,oi);X.t=tE+.05;return true}
+ return{pump,jack,found,thief,deliver,hiss,stow}}
 return{sense,lost,meet,verb,FX,make,tint,icOf,isPump,isJack,hollow:A=>!!A&&!A.per&&!A.ani&&(car(A)||HOLLOW.test(A.k)||A.st0==="flat"),WORN,TINT}})();
