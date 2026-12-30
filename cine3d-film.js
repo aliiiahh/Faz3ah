@@ -10,6 +10,8 @@
      he takes out the item, walks around everything to the right spot, acts the verb out ON the target, the target reacts,
      somebody reacts; then the climax (slow motion) and the ending everyone sees: fixed, patched up, chaos or backfire. */
 const CF=(()=>{
+/* what he can do instead, when the thing itself is not touched (see «left») */
+const LEFT={chair:/^(sit|perch|lie)$/,mic:/^(shout|sing|say)$/,dj_booth:/^(sing|play|dance|clap)$/,dallah:/^(give|wave|pay)$/,teapot:/^(give|wave)$/,sweets:/^(give|wave|cut)$/,balloon:/^give$/,clock:/^(sing|shout|whistle|spray|hit|play)$/,camera:/^(film|paint|write)$/,escalator:/^(trip|climb|crawl|enter|jump)$/,bus:/^(ride|fly|run)$/,screen:/^(write|lecture|read)$/,toolbox:/^(hammer|hit)$/,cup:/^give$/,gas_cylinder:/^(cook|give)$/};
 const PI=Math.PI,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,u)=>a+(b-a)*u,ease=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
 const hsh=s=>{let x=7;for(const c of String(s))x=(x*31+c.charCodeAt(0))>>>0;return x};
 const angL=(a,b,u)=>{let d=((b-a)%(2*PI)+3*PI)%(2*PI)-PI;return a+d*u};
@@ -1593,7 +1595,9 @@ function* fixG(W,plan,sc,opt){opt=opt||{};plan=plan||{};/* (what he meant, whate
  const L0=finT||{},lop=L0.op||ops[ops.length-1]||{},lgood=finT?L0.good:!(lop.it&&!lop.by&&!lop.rig&&!fits0(lop.it.id)),NOFAKE=/^(call|shout|sing|dance|pray|read|say|sorry|wait|look|film|run|trip|laugh|cry|sleep|eat|drink|play|jump|hide|scare|wave|breathe|earplug|wear|shade|heal|sit|sleep)$/;
  const swept0=()=>F.swp===f||win&&/^(sweep|tidy|suck)$/.test(lop.k)&&L0.T===f&&/^(plate|cup|finjan|egg|food|juice|milk|teapot|bulb|sand|papers|sweets)$/.test(f.k)&&/^(broken|spill|exploded|fallen|dirty)$/.test(f.st0)&&!f.riders.length;
  const mode=oc==="backfire"?"back":win?(oc==="absurd_win"&&!lgood?"luck":"ok"):lgood&&!NOFAKE.test(lop.k)&&lop.rel!=="self"&&!f.per&&!f.ani?"fake":"worse";
- const okAll=(at,d)=>things.forEach(A=>{if(A===f&&swept0())return;const s=okSt(A);if(s!==cur(A))state(F.cueOf(A),at,s,d)}),stuckBy=(a,b)=>{const CK=mkCheck(F,W);for(let q=a;q<=b;q+=.07)if(CK.clash(hc,q,CK.at(hc,q)))return true;return false};
+ // (he did without it: he sat on a box, spoke through the horn, served karak. The broken chair stays broken: nothing mends itself)
+ const asIs=win&&!f.per&&!f.ani&&LEFT[f.k]&&/^(broken|off|jammed|empty|exploded|torn|frozen|moving|melted)$/.test(f.st0)&&ops.length&&!ops.some(o=>[o.tgt,o.tgt2,o.a,o.b].includes(f)||o.by&&!/^(sit|eat|drink|clap|cheer|dance|laugh|go|come|wear|give)$/.test(o.k)||/^(call|repair|magic|build|swap)$/.test(o.k))&&ops.some(o=>LEFT[f.k].test(o.k));F.left=asIs?f:null;
+ const okAll=(at,d)=>things.forEach(A=>{if(A===f&&(swept0()||asIs))return;const s=okSt(A);if(s!==cur(A))state(F.cueOf(A),at,s,d)}),stuckBy=(a,b)=>{const CK=mkCheck(F,W);for(let q=a;q<=b;q+=.07)if(CK.clash(hc,q,CK.at(hc,q)))return true;return false};
  /* (it is going to stand up where he is bending over it: he straightens his back and steps away from it first) */
  const stepOff=()=>{const S0=F.cues.map(c=>c.S.slice()),P0=hc.P.slice(),Q0=hc.Q.slice(),E0=hc.eng,E1=hc.engs,u=()=>{hc.eng=null;hc.engs=null;okAll(tc,.6);const b=stuckBy(tc-.05,tc+.75);F.cues.forEach((c,i)=>{if(S0[i])c.S=S0[i].slice()});hc.eng=E0;hc.engs=E1;return b};
   if(f.per||f.ani||posAt(hc,t).y>.06||!u())return 0;const p=posAt(hc,t),b=W.box(f),a0=Math.atan2(p.x-b.x,p.z-b.z);
@@ -1673,7 +1677,7 @@ function* fixG(W,plan,sc,opt){opt=opt||{};plan=plan||{};/* (what he meant, whate
    if(ok)return;
    // (no room to step off: down to its foot, one behind the other)
    c.P=s0.slice();c.Q=q0.slice();c.Y=y0.slice();c.off=0;c.offT=0;c.engs=null;const k=i*1.45,xx=x0+sx*(.25+k),dd=Math.abs(p.x-xx)/1.5;if(k<4&&(p.x-xx)*sx>.2){holdP(c,tc+.35);c.P.push({t:tc+.35+dd,x:xx,z:p.z,y:.12+(.25+k)*Math.abs(m)});pose(c,tc+.2,"laugh")}})});
- const EX={F,W,f,H,hc,ppl,h0,win,tc,op:lop,fake:mode==="fake",L:things.filter(A=>okSt(A)!==A.st0&&!(A===f&&swept))};
+ const EX={F,W,f,H,hc,ppl,h0,win,tc,op:lop,fake:mode==="fake",L:things.filter(A=>okSt(A)!==A.st0&&!(A===f&&(swept||asIs)))};
  if(typeof CEND!=="undefined"&&(win||mode==="fake"))try{CEND.payoff(Object.assign(EX,{tc:win?tc:tf}))}catch(e){console.warn("end: "+(e&&e.stack||e))}
  if(win){okAll(tc,.7);if(mode==="luck")F.pop(tH+.1,"اشتغلت؟!",{a:"head",c:hc,dy:.9},"#ffd23a");
   W.A.filter(A=>A.per||A.ani).forEach((A,i)=>{const c=F.cueOf(A);if(A.sup&&!A.at&&!off0(A)||A.sup&&A.sup.k==="escalator"&&c.off)return;pose(c,tc+.15+i*.12,A.per?okSt(A):cur0(A)==="eat"?"eat":(A.st0==="angry"||A.st0==="run"?(i%2?"sit":"happy"):cur0(A)));if(A.per&&A.st0==="stuck")state(c,tc,"stand",.6)});

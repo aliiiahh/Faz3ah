@@ -65,7 +65,6 @@ const READ=(()=>{
   N("محاسب|محاسبه|كاشير|cashier",c=>c.pool.find(A=>A.k==="cashier")||c.pool.find(A=>A.k==="boss"),{who:1}),
   N("موظف|موظفه|بايع|بياع|employee|seller",folk("worker man boss"),{who:1}),N("حارس|سكيورتي|سكرتي|امن|رجل الامن|guard|security",folk("security police"),{who:1}),
   N("عامل|عمال|worker",folk("worker"),{who:1}),N("طباخ|شيف|chef|cook",folk("chef"),{who:1}),
-  N("خويي|خوي|صديقي|صديق|صاحبي|رفيقي|زميلي|زميل|friend",folk("guest man"),{who:1}),
   N("مصور|مصوره|photographer",c=>c.pool.find(A=>A.per&&/^(film|phone)$/.test(A.st0))||null,{who:1}),
   N("زبون|عميل|ضيف|customer|client|guest",folk("guest man elder"),{who:1}),
   N("ضيوف|معازيم|زباين|زبائن|زبايني|عملا|طابور|صف|سرا|جمهور|ناس|حضور|جماعه|شباب|ربع|كل|جميع|كلهم|متفرجين|بنات|حريم|حاضرين|موجودين|واقفين|جيران|عالم|everyone|guests|people|queue|crowd|customers",crowd,{who:1})
@@ -90,6 +89,8 @@ const READ=(()=>{
   let x=TI[0]||items[0]||null,a=c.ob&&c.ob.A&&!c.ob.self?c.ob:things.find(r=>!TA.includes(r))||null;
   if(!a&&c.sfx){const h=c.him(c.sfx,FOLKV.test(k)?"who":"what")||c.him(c.sfx);if(h&&h.A)a=h;else if(h&&h.it&&!x)x=h}
   if(!x&&mineB)x={it:mineB.p};
+  // (after the bus: it is the bus that is getting away, not the man at the stop)
+  if(k==="chase"){const v=[a&&a.A,focus].find(A=>A&&(A.fam==="vehicle"||A.ani||A.k==="tent"||A.k==="balloon"));if(v){S({do:k,a:{A:v},with:x&&!x.it?null:x&&items.includes(x)?x:null});return true}}
   if(FOLKV.test(k)){if(!a||!live(a.A)){const n=c.needy(null,null);a=n?{A:live(focus)?focus:n}:null}if(!a)return false;S({do:k,a,with:x});return true}
   if(SELFV.test(k)){if(/^(trip|ride|fetch|build|write|call|look|seek|enter|stop)$/.test(k))return false;S({do:k,a:x&&!/^(sit|climb|hide|sleep)$/.test(k)?null:a&&!live(a.A)?a:null,with:x});return true}
   // (done to a thing, and he does not say to which: to the one that is in trouble)
@@ -103,7 +104,7 @@ const READ=(()=>{
  /* L: the ops of one reading of the clause; c: {k, named: [{A|it}], bag: [what of his bag is named nowhere in the plan]} */
  function score(L,c){if(!L||!L.length)return-9;let s=0;const used=x=>L.some(o=>x.it?o.it===x.it||o.it2===x.it||o.obj===x.it||o.with===x.it:[o.a,o.b,o.tgt,o.tgt2].includes(x.A)||o.by&&o.by.i===x.A.i||o.to&&(o.to===x.A||o.to.i===x.A.i));
   const good=L.filter(o=>same(c.k,o.k)||same(c.k,o.rig||"")).length;s+=good?3:-1;s-=Math.max(0,L.filter(o=>o.k!=="come").length-1)*1.5;
-  for(const n of c.named)s+=used(n)?2:-2;if(!SELFV.test(c.k)&&L.some(o=>o.tgt||o.a||o.by||o.to))s+=1;
+  for(const n of c.named)s+=used(n)?2:-2;/* (bought: he pays, and has it) */if(/^(pay|fetch|sell)$/.test(c.k)&&L.length>1&&L[0].k==="pay"&&L[0].it)s+=4;if(!SELFV.test(c.k)&&L.some(o=>o.tgt||o.a||o.by||o.to))s+=1;
   const N=x=>c.named.some(n=>n.A===x||n.it===x);
   for(const o of L){if(/^im/.test(o.k))s-=2;const T=o.tgt&&o.tgt!=="hero"?o.tgt:null;if(T&&T.ext&&!N(T)&&!T.cast)s-=2;if(T&&c.named.some(n=>n.A)&&!N(T)&&!N(o.a)&&!N(o.b))s-=1.5;if(o.it&&o.it.ext&&!o.it.quiet&&!N(o.it))s-=1;if(o.it&&!o.it.ext&&!N(o.it)&&!c.bag.includes(o.it))s-=1.5}
   return s}
@@ -145,15 +146,22 @@ const READ=(()=>{
    ID("(?:ت)?(?:قاسم|شارك)(ت|نا)(?:هم| معهم| معه| معاهم) ",(m,a,c,p)=>a+c+(p==="ت"?"عطيتهم":"عطيناهم")+" "),
    ID("رجع(ت|نا)(ه|ها)$",(m,a,c,p,s)=>c?a+c+(p==="ت"?"حطيت":"حطينا")+s+" علي الطاوله":m),
    [/ (?:لين|حتي|لحد) ن\S{2,}(?: \S+)?$/,""],
+   ID("نزل(ت|نا) (?:مع )?(?:ال)?(?:درج|سلالم)",(m,a,c,p)=>a+c+"مشي"+p+" مع الدرج"),
+   ID("(?:ابتعد|بعد|وخر)(ت|نا)$",(m,a,c,p)=>c?a+c+"مشي"+(p==="ت"?"ت":"نا"):m),
+   ID("وجه(ت|نا) (?:ال)?(ناس|زوار|زباين|ضيوف|سيارات)(?: ينزلون| يطلعون| يمشون| يرجعون)?((?: ب\\S+)?)(?: ينزلون| يطلعون| يمشون| يرجعون)?(?: واحد واحد| بالدور)?",(m,a,c,p,n,t)=>a+c+"نظم"+p+" ال"+n+t),
+   ID("مشي(ت|نا) (?:قدام|مع|قبل) (ال\\S+|هم) (ب(?:ال)?(?:فانوس|كشاف|كشاف الجوال|شمعه|لمبه|سراج))",(m,a,c,p,n,t)=>a+c+"نور"+p+" "+t),
+   ID("فضي(ت|نا) (?:ال)?(?:مغسله|حوض|مجلي|بركه) (ب(?:ال)?(?:سطل|كاس|كوب|قدر|جيك))",(m,a,c,p,t)=>a+c+"غرف"+p+" المويه "+t),
+   ID("(دف|سحب|مسك|رفع|شال|جر) (خويي|صديقي|صاحبي|زميلي|اخوي|رفيقي)",(m,a,c,v,n)=>a+c+"خليت "+n+" ي"+({"شال":"شيل"}[v]||v)),
+   ID("غطي(ت|نا) (يدي|ايدي|يديني|كفي|راسي|وجهي|رجلي) (ب\\S+)",(m,a,c,p,n,t)=>a+c+"لفي"+p+" "+n+" "+t),
    ID("خلص(?:ت|نا)$",(m,a,c)=>c?"":m),
    ID("مدي(ت|نا) ((?:ال)?(?:لوح|خشبه|حبل|سجاده|زوليه|كرتون|كيس|بطانيه|شرشف|شماغ|فوطه|سلم|بساط))((?: [^\\s]+)?) (علي|فوق|بين|تحت|من فوق)",(m,a,c,p,x,y,r)=>a+c+"حطي"+p+" "+x+y+" "+r),
-   ID("(جذب|اغري|استدرج|لفت)(ت|نا) (ال(?:ولد|طفل|بزر|قطه|كلب|ثعلب|خروف|ناقه|بنت))",(m,a,c,v,p,n)=>a+c+"استدرج"+p+" "+n),
+   ID("(جذب|اغري|غري|استدرج|لفت)(ت|نا) (ال(?:ولد|طفل|بزر|قطه|كلب|ثعلب|خروف|ناقه|بنت))",(m,a,c,v,p,n)=>a+c+"استدرج"+p+" "+n),
    ID("(?:لقي|شف|اكتشف|عرف)(ت|نا) (?:ال)?(?:غلط|خطا|سبب|مشكله|عيب|حل|خلل)",(m,a,c)=>a+c+"فرحت"),
    ID("اشتغل(ت|نا) (بال|ب)(\\S+)",(m,a,c,p,b,n)=>a+c+"دق"+(p==="ت"?"يت":"ينا")+" "+b+n),
    ID("كب(?:يت|ينا)(ها|ه) (?:برا|بره|بعيد|في الشارع|في الحوش|في البلاعه)",(m,a,c,s)=>c?a.trim():m)
   ];
  // («وستر الفتق», «وراح الألم»: what came of it, after a deed of his own. The ending of the film shows that)
- const CAME=/^و(?:ستر|غطي|خف|زان|ضبط|زبط|نجح|صلح|انحل|اشتغل|زال|انسد|وقف|برد|نشف|التصق|ثبت)$/;
+ const CAME=/^و(?:رجع|انفتح|انطفي|انفك|ستر|غطي|خف|زان|ضبط|زبط|نجح|صلح|انحل|اشتغل|زال|انسد|وقف|برد|نشف|التصق|ثبت)$/;
  function idiom(text,W){const low=LEX.base(text).replace(/\s+/g," ");let o=low;for(const[re,to]of IDIOMS)o=o.replace(re,to);o=o.replace(/\s+/g," ").trim();if(low.trim()===o)o=low;
   // («ناديت السواق»: the one at the wheel of what is driving off, not the man at the stop)
   if(W&&W.focus&&W.focus.fam==="vehicle"&&W.focus.st0==="moving"&&/^(bus|truck|taxi)$/.test(W.focus.k))o=o.replace(/(^| )([وف]?)(?:ال|لل)سواق(?= |$)/g,"$1$2الباص");
@@ -172,6 +180,7 @@ const READ=(()=>{
    if(!b.length&&a.length&&o.k===p.k&&TN(p)&&TN(p)===TN(o)&&/^(remove|pull|take|lift|sweep|dry|wash|cut|open|repair|cover)$/.test(o.k)){R.splice(j,1);continue}
    // (what the two of them do together is done: not each of them once more)
    if(p.link&&j===i+1&&(p.link==="fan"&&/^(blow|put)$/.test(o.k)||p.link==="tip"&&o.k==="put"&&b.length&&sub(b,a)&&!(o.tgt&&(o.tgt.per||o.tgt.ani||o.rel==="in"))||p.link==="fill"&&/^(throw|put)$/.test(o.k)&&b.length&&sub(b,a))&&!o.rig){R.splice(j,1);j=R.length;continue}
+   if(p.link==="tip"&&/^(tape|tie|wrap)$/.test(o.k)&&b.length&&sub(b,a)&&!o.rig&&!(o.tgt&&(o.tgt.per||o.tgt.ani))){R.splice(j,1);continue}
    if(o.k===p.k&&/^(drag|tow)$/.test(o.rig||"")&&/^(drag|tow)$/.test(p.rig||"")){R.splice(j,1);continue}}
   const key=p=>String(p&&(p.icon||p.id)||"").replace(/^(?:x:|c_)+/,"");
   for(const o of R){if(!mine(o)||o.rig&&o.rig!=="mount")continue;const k=o.it?key(o.it):"";
@@ -179,19 +188,32 @@ const READ=(()=>{
    if(o.k==="call"&&o.it&&!/^(phone|nokia|phonelight|horn|laptop|mic|radio|alarm)$/.test(k)){const n=R[R.indexOf(o)+1];if(n&&mine(n)&&!n.it&&/^(say|show|give)$/.test(n.k))n.it=o.it;o.it=null}
    if(/^(ride|climb|trip|run|sit)$/.test(o.k)&&o.it&&!o.it.ext&&!said(o.it)&&!/^(ladder|chair|rope|box|stool|carpet)$/.test(k))o.it=null;
  // (sugar goes into the pot, not beside it)
-   if(/^(put|use|spread|throw)$/.test(o.k)&&!o.rig&&/^(sugar|cardamom|milk|honey|salt|spice|coffee|karak|rice|egg|onion|butter|cream|lemon)$/.test(k)&&TN(o)&&/^(teapot|dallah|pot|pan|cup|finjan|kettle|rice_tray)$/.test(TN(o).k)&&!/(?:^| )(?:جنب|جمب|تحت|حول|قدام|عند|beside|near|under)(?: |$)/.test(low)&&!/^(broken|fallen)$/.test(TN(o).st0||"")){o.tgt=TN(o);o.a=o.b=null;o.k="pour";o.rel="in"}
+   if(/^(put|use|spread|throw)$/.test(o.k)&&!o.rig&&/^(sugar|cardamom|milk|honey|salt|spice|coffee|karak|rice|egg|butter|cream|lemon)$/.test(k)&&TN(o)&&/^(teapot|dallah|pot|pan|cup|finjan|kettle|rice_tray)$/.test(TN(o).k)&&!/(?:^| )(?:جنب|جمب|تحت|حول|قدام|عند|beside|near|under)(?: |$)/.test(low)&&!/^(broken|fallen)$/.test(TN(o).st0||"")){o.tgt=TN(o);o.a=o.b=null;o.k="pour";o.rel="in"}
+   if(o.k==="remove"&&/^(broom|brush|vacuum)$/.test(k))o.k="sweep";
+   if(o.k==="say"&&!o.say&&/مكالم|يدق علي|يتصل|اتصل/.test(low)&&R.some(q=>q.k==="call"))o.say="عندي مكالمة!";
+   // (wood is gathered, it is no broom)
+   if(/^(sweep|tidy)$/.test(o.k)&&o.it&&/^(wood|charcoal|stone|flower|dates|coin|nail|peg|egg|onion|rice|sand|sandwich)$/.test(k)){o.k="take";o.tgt=o.a=null;o.rel=null}
+   // (poured, pinned, stuck on nothing that he names: on what he turns to next, or on what is in trouble)
+   if(/^(pour|spray|connect|cover|plug|tape|sew)$/.test(o.k)&&o.it&&!TN(o)&&!o.b&&!o.rel&&c.W){const n=R.slice(R.indexOf(o)+1).find(q=>mine(q)&&q.tgt&&q.tgt!=="hero"&&!q.tgt.per),f=c.W.focus;if(!(!n&&f.per&&/^(pour|spray)$/.test(o.k))&&!/^(coffee|karak|dallah|milk|bucket|cup|plate)$/.test(k)&&!/(?:هم|كم)$/.test(LEX.norm(String(o.cap||"")).split(" ")[0])&&!(o.k==="pour"&&/ارض|بلاط|floor|ground/.test(low)))o.tgt=n?n.tgt:f}
    // (what he swept into the bag is thrown away, not onto the fridge)
    {const p=R[R.indexOf(o)-1];if(o.k==="throw"&&p&&mine(p)&&/^(sweep|tidy|clean|collect)$/.test(p.k)&&p.it===o.it&&o.it&&TN(o)&&!TN(o).per&&!TN(o).ani){o.tgt=o.a=null;o.rel=null}}
+   if(/^(tape|tie|cover)$/.test(o.k)&&/^(towel|shmagh|cotton|tissue|cloth)$/.test(k)&&TN(o)&&TN(o).per&&/(?:^| )[وب]?(?:يدي|ايدي|يديني|كفي|رجلي|اصبعي|صبعي)(?: |$)/.test(low))o.k="heal";
+   if(o.k==="distract"&&TN(o)&&TN(o).k==="hole")o.k="dig";
    // (what he said, in his own words)
-   if(o.k==="say"&&!o.say&&!(R[R.indexOf(o)+1]||{}).by){const m=/(?:^|\s)و?قل(?:ت|نا)\s+(?:(?:له|لها|لهم|لهن|لل?\S{3,})\s+)?(.+?)(?=\s+و\S+(?:ت|نا)(?:\s|$)|$)/.exec(String(c.text||""));if(m&&m[1].length>1&&m[1].length<40)o.say=m[1].trim()+"!"}
+   if(/^(say|shout)$/.test(o.k)&&!(R[R.indexOf(o)+1]||{}).by){
+    const T=" "+String(c.text||"").replace(/[إأآ]/g,"ا")+" ",DEV=/\sب(?:ال)?(?:مكبر|ميكروفون|مايك|بوق|سماعه|سماعة|جوال)(?: الصوت)?(?=\s)/g,m=/\sو?قل(?:ت|نا)(?:له|لها|لهم)?\s+(?:(?:له|لها|لهم|لهن|لا?ا?بو\s+\S+|لام\s+\S+|(?!لازم|لما|لو\s|ليش|ليه)لل?\S{3,})\s+)?(.+?)(?=\s+و\S+(?:ت|نا)(?:ه|ها|هم)?\s|\s+(?:عشان|علشان)\s|\s*$)/.exec(T.replace(DEV,""));
+    const x=m&&m[1].trim().replace(/[.!،؟]+$/,""),old=String(o.say||"").replace(/[!؟.]+$/,"").replace(/[إأآ]/g,"ا").trim();
+    // (his whole sentence, but for a line that is no part of it)
+    if(x&&x.length>1&&x.length<40&&(!old||x!==old&&(x.includes(old)||old.includes(x)||DEV.test(" "+old+" ")))){const raw=String(c.text||""),k=raw.replace(/[إأآ]/g,"ا").indexOf(x);o.say=(k>=0?raw.substr(k,x.length):x)+"!"}}
    // (one talks to somebody)
    if(/^(say|sorry|whisper|order)$/.test(o.k)&&o.tgt&&o.tgt!=="hero"&&!o.tgt.per&&!o.tgt.ani&&o.tgt.fam!=="vehicle")o.tgt=c.W&&c.W.A.find(A=>A.per&&!A.ext&&A!==(c.W.hero&&c.W.hero.A))||null}
   return R.length?R:L}
  /* ---- words that look like a deed and are none ----  «رشيت عطر يخفي الريحة», «نظارة سباحة», «قلت هذا طبخي» */
+ const PREP=/^(?:من|في|علي|عند|فوق|تحت|جنب|قدام|ورا|بين|داخل)$/,FLAWY=/^(?:فتحه|فتحات|شق|كسر|حرق|لصقه|ضربه|قطعه)$/;
  const GER=/^(?:ال)?(?:سباحه|رياضه|طبخ|غوص|حلاقه|قياده|لحام|نوم|تصوير|رسم|كتابه|غسيل|تنظيف|تقطيع|قص|ركض|مشي|لعب|شوي|قلي|زراعه|صيد|حفر)$/;
  function nodeed(acts,ws,mine){const own=a=>mine.some(m=>m.w===a.w);
-  for(let i=acts.length;i--;){const a=acts[i],w=ws[a.w].w,pv=a.w?ws[a.w-1].w:"",p=acts.filter(b=>b.w<a.w).pop();if(!p||/^[a-z]/.test(w)||own(a))continue;
-   if(/^ي/.test(w)&&a.w-p.w>1&&!acts.some(b=>b.w===a.w-1)&&!/^[وف]?(?:خلي|قل|طلب|امر|نادي)/.test(ws[p.w].w)){acts.splice(i,1);continue}
+  for(let i=acts.length;i--;){const a=acts[i],w=ws[a.w].w,pv=a.w?ws[a.w-1].w:"",p=acts.filter(b=>b.w<a.w).pop();if(p&&FLAWY.test(w)&&PREP.test(pv)){acts.splice(i,1);continue}if(!p||/^[a-z]/.test(w)||own(a))continue;
+   if((/^ي/.test(w)||/^ت/.test(w)&&/(?:ت|نا)(?:ه|ها|هم)?$/.test(ws[p.w].w)&&!/(?:ت|نا)(?:ه|ها|هم)?$/.test(w)&&/^(?:عشان|علشان|حتي|لين)$/.test(pv)===false)&&a.w-p.w>1&&!acts.some(b=>b.w===a.w-1)&&!/^[وف]?(?:خلي|قل|طلب|امر|نادي)/.test(ws[p.w].w)){acts.splice(i,1);continue}
    if(GER.test(w)&&!acts.some(b=>b.w===a.w-1)&&!/^(?:قمت|بديت|بدات|رحت|عن|طريق)$/.test(pv)&&pv.length>2){acts.splice(i,1);continue}
    // (what he says is no deed, up to the next «و…ت»)
    if(/^[وف]?[ان]?قل(?:ت|نا)$/.test(ws[p.w].w)&&a.w-p.w<=6&&!/^[وف]..+(?:ت|نا)(?:ه|ها|هم)?$/.test(w)&&!/^(?:قم|تعال|روح|اجلس|اسكت|ابعد)/.test(w)&&/(?:ي|ه)$/.test(w)){acts.splice(i,1)}}}

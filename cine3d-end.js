@@ -54,7 +54,7 @@ function comeOut(X,T){const {F,W,f,hc}=X,K=CF.K,b=W.box(f),L=(f.riders||[]).filt
  const R=go(0,t);if(!R.n){S0.forEach(put);if(way)way.undo();return 0}X.freed=new Set(R.s.map(q=>q.c.A));return R.te}
 /* ---- the last picture ---- */
 const DRINK=/^(dallah|teapot|kettle|coffee|pot|finjan|cup)$/,FOOD=/^(cake|rice_tray|sweets|burger|pizza|pan|egg|bread|plate|onion|food|watermelon|dates)$/,NOTES=/^(dj_booth|speaker|mic|oud|drum|tv|piano)$/;
-function epilogue(X){const {F,W,f,hc,ppl,t0:T,win}=X,K=CF.K,c=F.cueOf(f),b=W.box(f),mid=[b.x,cl((b.y0+b.y1)/2,.5,2.6),b.z],top=[b.x,Math.min(b.y1+.7,4.2),b.z];let more=0,theirs=null,his=null,his0=0;if(!win||!c||c.gone||(c.hid||[]).some(h=>h[1]>T))return 0;
+function epilogue(X){const {F,W,f,hc,ppl,t0:T,win}=X,K=CF.K,c=F.cueOf(f),b=W.box(f),mid=[b.x,cl((b.y0+b.y1)/2,.5,2.6),b.z],top=[b.x,Math.min(b.y1+.7,4.2),b.z];let more=0,theirs=null,his=null,his0=0;if(!win||!c||c.gone||F.left===f||(c.hid||[]).some(h=>h[1]>T))return 0;
  const say=(s,at,col)=>F.pop(T+.35,s,at||{a:"world",p:top},col||"#ffe14d");
  if(isV(f)){// off it goes, and they wave after it
   // (forward if there is any room there, once whoever stands in front of it has walked out of its way; else back)

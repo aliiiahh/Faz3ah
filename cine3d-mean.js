@@ -37,6 +37,8 @@ const keyOf=p=>String(p&&(p.icon||p.id)||"").replace(/^(?:x:|c_)+/,"");
 const SET=s=>new Set(s.split(" ")),PUTS=SET("put hang throw insert bury roll shoot drop"),GIVES=SET("give pay"),SELF=SET("dance laugh cry cheer clap pray jump breathe wait whistle sing panic sorry fall stand faint"),
  ACTS=SET("enter dry wash sweep tidy cut hammer repair hold tape wrap sew cover open close hit smash kick push pull remove lift switch unplug dig burn heat cool extinguish spray paint suck fill shake squeeze mix check look touch take move flip blow heal calm cook tie plug connect shade split melt freeze pour swap stop hug tickle wake bite smell spin scare expel chase film read eat drink play seek");
 /* what goes where, when he does not say: the coal in the fire, the bulb in the lamp */
+const TELLS=/^(shout|say|call|order|whisper|make)$/;
+const RIDEN=[[/^(?:سيكل|سياكل|دراجه|بسكليت|بسكليته|bicycle|bike)$/,"bike","سيكل"],[/^(?:تاكسي|ليموزين|اوبر|كريم|taxi|cab|uber)$/,"taxi","تاكسي"]];
 const HOME=[[/^(charcoal|coal|wood|candle|lighter|matches)$/,/^(fire_pit|grill|campfire)$/],[/^(bulb|lamp)$/,/^(chandelier|lamp|bulb|traffic_light)$/],[/^(tire|jack|pump)$/,/^(sedan|suv|pickup|bus|bike|police_car|taxi)$/],[/^(peg|tent)$/,/^tent$/],[/^(battery)$/,/^(remote|laptop|phone|sedan|suv|camera|clock|robot)$/],[/^(ice|water|milk)$/,/^(fridge|cooler)$/],[/^(medicine|pill|bandage|firstaid|cotton)$/,A=>A.per&&/^(cry|faint|stuck|cough|panic)$/.test(A.st0)],[/^(cream|candle)$/,/^cake$/],[/^(chain|oil)$/,/^(bike|motorbike)$/],[/^(papers|paper)$/,/^printer$/],[/^(gas)$/,/^(stove|sedan|suv)$/]];
 /* tools everybody knows, never in the bag: in his hand all the same when he says what he does it with */
 const HANDT=[[/^(?:ا?سفنج|ا?سفنجه|ليفه|sponge)$/,"sponge","إسفنجة"],[/^(?:سلك|اسلاك|wire)$/,"wire","سلك حديد"],[/^(?:منشار|مناشير|saw)$/,"saw","منشار"],[/^(?:مجرفه|مجراف|كريك|رفش|مسحاه|shovel|spade)$/,"shovel","مجرفة"],[/^(?:ممسحه|مماسح|موب|mop)$/,"mop","ممسحة"],[/^(?:خرطوم|هوز|ليات|hose)$/,"hose","خرطوم"],
@@ -65,13 +67,17 @@ function read(cx){const {ws,obs,its,acts,C,cw,cast,hero,focus,brk,words,skip,OBJ
   if(L)return w!==L&&w.slice(1).replace(/^ال/,"").slice(0,3)===L.replace(/^ال/,"").slice(0,3)?r:"";const rest=w.slice(1);if(o&&o.A)return kind(rest)&&kind(rest)===kind(w)&&rest.length>2?r:"";return BODY.test(rest)?r:""};
  const noun=i=>{if(i>=ws.length)return null;const w0=ws[i].w;/* («أطرافها», «كفرها»: of what he spoke of last) */{const m=/^[وفب]?(?:اطراف|حواف|حافه|زوايا|جوانب|ارجل|رجول|قاعد|راس|وجه|باب|سقف|كفر|كفرات|فم|مكان)(ه|ها|هم)$/.exec(w0);if(m&&!at.get(i)){const h=him(m[1],"what")||him(m[1]);if(h&&h.A)return{A:h.A,n:1,w:i,fem:h.fem,part:/كفر/.test(w0)?"wheel":/سقف/.test(w0)?"roof":null}}}const w=AND(w0),p=pre(i),b=bare(p&&!/^(?:بال|لل)/.test(w)?w.slice(1):w),nx=ws[i+1]&&!brk(i+1)?ws[i+1].w:"",o=at.get(i),fem=MASCW.test(b)?false:FEMW.test(b)||!!(o&&o.A&&FEMK.test(o.A.k)),R=(r,n)=>Object.assign({n:n||1,fem,w:i,def:/^(?:بال|لل|ال)/.test(w)},r);
   if(BODY.test(p?w.slice(1):w)||/^(?:myself|me)$/.test(w))return R({self:1});
+  // (the stain is on him)
+  if(focus.per&&/^(?:بقعه|بقع|لطخه|stain)$/.test(b)&&/^(shocked|sad|dirty|wet|angry|panic|cry)$/.test(focus.st0)&&pool.some(A=>/^(finjan|cup|juice|dallah)$/.test(A.k)&&/^(fallen|spill)$/.test(A.st0)))return R({A:focus});
+  // (what he rides and is not there yet comes into the picture: a bicycle, a taxi)
+  {const v=RIDEN.find(q=>q[0].test(b));if(v&&!(o&&o.A&&!o.A.ext&&o.A.k===v[1])&&!(o&&o.it)){const A=pool.find(A=>A.k===v[1])||cx.ext(v[1],v[2]);return R({A})}}
   // («رجل الكرسي», «باب السيارة»: a part of what is named next)
   const pt=(cx.PARTS||[]).find(q=>q[1].test(w)),on=at.get(i+1);if(pt&&on&&on.A&&!brk(i+1)&&/^ال/.test(nx)&&!live(on.A)&&(!o||o.A!==on.A)&&!/^(?:tire)$/.test(o&&o.A?o.A.k:""))return R({A:on.A,part:pt[0]},2);
   // («بالاسفنجة», «بالمنشار»: none of the scene's and none of the bag's)
   if(p==="with"||EN&&ws[i-1]&&/^(?:the|a|with)$/.test(ws[i-1].w)&&/\bwith$/.test(ws.slice(Math.max(0,i-3),i).map(q=>q.w).filter(q=>!/^(?:the|a|an|my)$/.test(q)).join(" "))){if(!o||o.A&&o.A.ext){const t=HT(b);if(t)return R({it:t})}}
   // («عطيته ثوب ثاني», «لبست الجاكيت»: other clothes, not the ones somebody has on. «حطيت قدر تحته»: the pot, right after what he did)
   if(/^(?:ثوب|جاكيت|فروه|jacket|coat)$/.test(b)&&!(o&&o.it)&&(FRESH.test(nx)||!/^(?:ال|بال|لل)/.test(w)&&!EN||acts.some(a=>a.k==="wear"&&a.w<i&&a.w>i-3)))return R({it:HT(b,1)},FRESH.test(nx)?2:1);
-  if(b==="قدر"&&i&&acts.some(a=>a.w===i-1))return R({it:HT("القدر",1)});
+  if(b==="قدر"&&i&&acts.some(a=>a.w===i-1)&&!(/^القدر$/.test(w)&&pool.some(A=>/^(pot|pan)$/.test(A.k))))return R({it:HT("القدر",1)});
   // («بالمكنسة الكهربائية»: no broom, unless it is the broom that is in his bag)
   if((/^مكنسه$/.test(b)&&/^(?:ال)?كهرب/.test(nx)||/^vacuum$/.test(b))&&!(o&&o.it&&!o.it.ext))return R({it:HT("vacuum")},/^(?:ال)?كهرب|^cleaner$/.test(nx)?2:1);
   // (the new one: out of his bag, or like the one that is there)
@@ -106,6 +112,8 @@ function read(cx){const {ws,obs,its,acts,C,cw,cast,hero,focus,brk,words,skip,OBJ
   while(i<=q.e){const w=ws[i].w,z=AND(w);let hit=0;
    // (from here on he only says why, or what is to come of it)
    if(typeof READ!=="undefined"&&READ.TAILW.test(w)&&!(at.has(i)&&at.get(i).it)){for(let u=i;u<=q.e;u++)used.add(u);r.tail=i;break}
+   // («لوح تحت المكيف يصرف الموية», «ورجع الملف»: what it does then, and to what, is no part of what he does)
+   if(typeof READ!=="undefined"&&!at.has(i)&&P.length&&!acts.some(a=>a.w===i)&&READ.RES.test(w)&&/^ي/.test(w)&&!GIVES.has(k)&&!TELLS.test(k)){for(let u=i;u<=q.e;u++)used.add(u);r.tail=i;break}
    // («عطيت الضيف فلوس يشتري جزمة»: what it is for, and nothing of that is handed over)
    if(!EN&&P.length&&(GIVES.has(k)||k==="bring")&&/^ل?(?:ي(?!د|مين|سار|وم|ا[^كخ])|ت(?=شتر|جيب|روح|لعب|شرب|اكل|لبس|مسح|نظف|نشف|هد|سكت|صحصح|جلس|نام|تغط|دف|طلع))..+/.test(w)&&!noun(i)){for(let u=i;u<=q.e;u++)used.add(u);break}
    // («وأنا لابس نظارة»)
@@ -188,13 +196,15 @@ function read(cx){const {ws,obs,its,acts,C,cw,cast,hero,focus,brk,words,skip,OBJ
    if(k==="run"&&dst&&/^(behind|beside|front)$/.test(dst.rel)&&dr&&dr.A){S({do:"run",a:dr});return done()}
    if(k==="trip"&&dst&&dst.rel==="on"&&dr&&(dr.A||dr.it)){const pud=some(/^(puddle|sea|pool)$/)||focus;S({do:"cross",a:dr.A?dr:{A:pud}});return done()}
    if(k==="run"&&!P.length){S({do:"run"});return done()}return fail()}
-  if(k==="shout"||k==="say"||k==="call"){const m=ob&&(live(ob.A)||k==="shout"&&ob.A&&ob.A.fam==="vehicle")?ob:to&&live(to.A)?to:dr&&dst.rel==="on"&&live(dr.A)?dr:null,x=TI[0]||(ob&&ob.it?ob:null);if(ob&&!m&&!x)return fail();if(k==="call"&&!x&&!m)return fail();if(k==="say"&&!(out0&&out0.mic)&&(!x||!/^(mic|horn|megaphone|speaker|phone|radio)/.test(ik(x))))return fail();S({do:k==="say"?"shout":k,a:m,with:x||(out0&&out0.mic?{it:MIC}:null)});return done()}
+  if(k==="shout"||k==="say"||k==="call"){const m=ob&&(live(ob.A)||k==="shout"&&ob.A&&ob.A.fam==="vehicle")?ob:to&&live(to.A)?to:dr&&dst.rel==="on"&&(live(dr.A)||k==="shout"&&dr.A&&dr.A.fam==="vehicle")?dr:null,x=TI[0]||(ob&&ob.it?ob:null);if(ob&&!m&&!x)return fail();if(k==="call"&&!x&&!m)return fail();if(k==="say"&&!(out0&&out0.mic)&&(!x||!/^(mic|horn|megaphone|speaker|phone|radio)/.test(ik(x))))return fail();S({do:k==="say"?"shout":k,a:m,with:x||(out0&&out0.mic?{it:MIC}:null)});return done()}
   // («مسكت المايك وغنيت»: in his hand, at his mouth)
   if(/^(hold|take|lift)$/.test(k)&&!third&&/^(?:مايك|ميكروفون|مايكروفون|مكرفون|ميكرفون|mic|microphone)$/.test(bare((ws[V.w+1]||{}).w||""))&&C[ck+1]&&/^(sing|shout|say)$/.test((C[ck+1].a[0]||{}).k)){r.mic=words(V.w,q.e);r.hole=0;return done()}
   if(SELF.has(k)&&!live(ob&&ob.A)){if(third)return fail();const x=ob&&ob.it?ob:TI[0]||null;const mc=k==="sing"&&!x&&(out0&&out0.mic||ws.some(z=>/^(?:مايك|ميكروفون|مايكروفون|مكرفون|ميكرفون|mic|microphone)$/.test(bare(z.w))));if(mc){const o=S({do:k,with:{it:MIC}});if(out0&&out0.mic)o.cap=out0.mic+" "+o.cap;r.hole=0;return done()}if(k==="hammer")return fail();S({do:k,with:x});return done()}
   if(!ACTS.has(k)||third||k==="enter"&&!TI.length)return fail();
   /* ---- done to a thing, with his hands or with a tool ---- */
   // («غطيت راسي بالبطانية»: himself; «غطيت البقعة بوردة على صدره»: on him)
+  // («شيكت على الطبلون»: that is what he looks at)
+  if(/^(check|look|read)$/.test(k)&&!ob&&dst&&dst.rel==="on"&&dr&&dr.A){S({do:k,a:dr,with:TI[0]||null});return done()}
   if(/^(cover|wrap)$/.test(k)&&ob&&ob.self&&TI[0]){S({do:"wrap",with:TI[0],rel:"self"});return done()}
   if(/^(cover|tape|sew|decorate)$/.test(k)&&ob&&ob.A&&!live(ob.A)&&dst&&/^(on|front)$/.test(dst.rel)&&dr&&dr.A&&live(dr.A)&&dr.A.per)ob=dr;
   if(!ob&&sfx)ob=him(sfx,/^(calm|hug|heal|wake|tickle|scare)$/.test(k)?"who":null);
