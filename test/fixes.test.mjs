@@ -28,3 +28,21 @@ test("every Saudi name of every thing in the bag is known, whatever stands aroun
   for (const k in NAMES) { const it = getItem("c" + k) || { n: k }; for (const w of NAMES[k]) for (const c of ["حطيت W هنا", "استخدمت W بسرعة", "جبت W من البيت"]) { n++; if (LEX.item(LEX.norm(c.replace("W", w)), it) < 0 && LEX.item(c.replace("W", w), it) < 0) lost.push(k + ": " + c.replace("W", w)); } }
   assert.ok(n > 2500, "" + n); assert.deepEqual(lost.slice(0, 20), []);
 });
+test("what he does is done with the right thing, to the right one", () => {
+  // problem | things | plan | the step the film must have (kind @ whom + things) | a kind it must not have
+  const T = `الثلاجة ما تبرد|bucket|حطيت الأكل في سطل ثلج|put
+السكين انزلقت|yarn|لفيت الخيط على صبعي|tape@man
+المكبس انحشر|ice|حطيت ثلج على يدي لين خف الورم|heal@man
+الزميل يطلب منك|onion|قربت البصل من عيوني وبكيت له|smell
+البالونة فرقعت|horn|زمرت بالبوري في أذنها|sing@bride
+ريحة البخور|cotton|حطيت قطن بخشومهم|heal@guest
+الشاي انسكب|shoe|دعست النمل بالجزمة|hit@ants|kick
+الجوال طاح في البالوعة|phone|دقيت على جوالي عشان أعرف وينه|call|come
+الستارة طاحت على|mask|قلت لأبو سعود أنت شبح|say@elder
+الكيكة طاحت|umb|غطيت الكيكة عن الكاميرا بالشمسية|shade|cover
+موظف المحل|umb|حطيت الشمسية بيني وبينه|shade|put
+الإطار ثقب|knife|نفست الكفرات عشان تمشي على الرمل|hiss:hiss|blow`;
+  const bad = []; for (const l of T.split("\n")) { const [p, k, t, want, not] = l.split("|"), sc = BANK.find(s => s.t.startsWith(p)), I = [getItem("c" + k)]; assert.ok(sc && I[0], l);
+    const S = direct(sc, I, t, true).map(o => o.k + (o.rig ? ":" + o.rig : "") + (o.tgt && o.tgt.k ? "@" + o.tgt.k : "")); if (!S.some(s => s === want || s.startsWith(want) && /[@:]/.test(s[want.length] || "")) || not && S.some(s => s.split(/[@:]/)[0] === not)) bad.push(l + " → " + S); }
+  assert.deepEqual(bad, []);
+});

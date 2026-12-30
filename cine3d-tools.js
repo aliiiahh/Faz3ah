@@ -123,7 +123,7 @@ function verb(V,op,T){const it=op.it,id=icOf(it),k=op.k;if(!id){// (with his bar
  if(id==="fan"&&S0("use","blow","cool","dry","spin","wave","shake","extinguish"))return near(V,{p:"fan",x:"gust",d:.9,u:2.3});
  if(id==="pump"&&S0("blow"))return near(V,{p:"spray",x:"gust",d:.9});
  if((id==="charger"||id==="wire"&&k==="plug")&&S0("use","repair","connect","plug","insert","put","heat","switch"))return touch(V,{p:"press",x:"charge",u:2.2});
- if(id==="remote"&&S0("use","switch","press","play","stop","unplug","open","close","remove","repair"))return near(V,{p:"shine",x:"click",d:1.5,u:1.8});
+ if(id==="remote"&&S0("use","switch","press","play","stop","unplug","open","close","remove","repair","swap","change","control"))return near(V,{p:"shine",x:"click",d:1.5,u:1.8});
  if(id==="wand"&&S0("use","spin","shake","wave","switch","spray","repair"))return near(V,{p:"spray",x:"magicw",d:1.3});
  if(id==="magnet"&&S0("use","pull","suck","lift","remove","take"))return near(V,{p:"spray",x:"suck",d:.8});
  if(id==="bakhoor"&&S0("use","spray","shake","heat","smell","wave","burn","spin"))return near(V,{p:"fan",x:"incense",d:.8,u:2.4});

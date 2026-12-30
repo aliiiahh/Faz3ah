@@ -179,7 +179,7 @@ function bringers(L,c){const {W,f}=c,H=W.hero&&W.hero.A,T=it=>{const k=keyOf(it)
 /* The deed is known by now and so is the thing; what is put right here is the way: an oven is set down and the food goes into it, a remote works from across the room,
    ice goes on the burn and not on the pot, whoever is told to push is the friend who has just come and not a second one. */
 const APPL=/^(oven|stove|microwave|heater|washer|fridge)$/,BURNT=/(?:^| )(?:ال)?(?:حرق|محروق|حروق|جرح|مجروح|لسعه|الم|وجع|يوجعه|رجله|يده|ركبته|راسه)(?: |$)/,STUFFS=/^(towel|tissue|cotton|shmagh|pillow|bag|cushion|blanket|news|newspaper|paper|sock|shirt|bread|gum|sponge)$/,WRAPS=/^(bag|tissue|towel|blanket|shmagh|foil|tape|cotton|news|newspaper|rope|yarn|shirt)$/,
- SEATS=/^(?:كنبه|كنب|كرسي|كراسي|مقعد|جلسه|دكه|بنش|سرير|عرش|طاوله)$/,MAKES=/^[وف]?(?:سوي|صنع|بني|عمل|ركب|رتب|ضبط)(?:ت|نا)$/,ONFEET=/^(?:ال)?(?:نعال|جزمه|حذاء|حذا|نعل|صندل|كندره|جزم)$/,PLACEW=/^(put|throw|fetch|use|spread|cover|hang|give|wear|open|hold|take|bring|insert)$/;
+ SEATS=/^(?:كنبه|كنب|كرسي|كراسي|مقعد|جلسه|دكه|بنش|سرير|عرش|طاوله)$/,MAKES=/^[وف]?(?:سوي|صنع|بني|عمل|ركب|رتب|ضبط)(?:ت|نا)$/,ONFEET=/^(?:ال)?(?:نعال|جزمه|حذاء|حذا|نعل|صندل|كندره|جزم)$/,HISOWN=/ [وف]?(?:ب|علي |في |ل|من |عن )?(خشوم|خشم|انوف|انف|اذان|اذون|اذن|وجيه|وجوه|وجه|روس|راس|يدين|يد|ايدي|صبع|اصبع|اصابع|صوابع|رجول|رجل|ظهر|ثوب|ثياب|رقب[هت]?|شعر|عيون|عين|فم|كرش|بطن)(ها|هم|هن|ه|ي|نا) /,RINGS=/ [وف]?(?:دقيت|رنيت|اتصلت|دقينا|كلمت) (?:علي |ب)?(?:ال)?(?:جوال|موبايل|تلفون)(?:ي|ه|ها)? /,PLACEW=/^(put|throw|fetch|use|spread|cover|hang|give|wear|open|hold|take|bring|insert)$/;
 function tune(L,c){const {W,f,win}=c,H=W.hero&&W.hero.A,me=o=>!o.by||o.by==="hero",txt=nrm(c.plan&&c.plan.text||""),cat=typeof IC!=="undefined"&&IC.cat||{},names=(it,t)=>!!it&&LEX.item(t,{n:it.label})>=0,out=[];
  const tw=txt.split(" "),seatWork=tw.some((w,i)=>MAKES.test(w)&&tw.slice(i+1,i+4).some(x=>SEATS.test(x)));
  const friend=(L.find(o=>o.k==="come"&&o.cs&&o.cs.length===1&&/^(man|friend|kid|brother)$/.test(o.cs[0]))||{}).cs;
@@ -204,6 +204,22 @@ function tune(L,c){const {W,f,win}=c,H=W.hero&&W.hero.A,me=o=>!o.by||o.by==="her
   const K=o.it?keyOf(o.it):"";
   // «حطيت ثلج على مكان الحرق»: on whoever got burnt
   if(o.it&&!o.rig&&/^(put|cool|use|spray|pour|cover|heal|paint)$/.test(o.k)&&/^(ice|cream|honey|cotton|tissue|water|oil|bandage|medicine|toothpaste|towel)$/.test(K)&&BURNT.test(" "+txt+" ")&&(!o.tgt||!live(o.tgt))){const V=f&&f.per?f:W.A.find(A=>A.per&&A!==H&&!A.ext);if(V){o.tgt=V;o.rel=null;o.k=K==="ice"?"cool":"heal"}}
+  // «هفيت على ثوبه», «حطيت قطن بخشومهم», «زمرت في أذنها»: what is his is on him; «حطيت ثلج على يدي» is on whoever the trouble hit, when the trouble hit «you»
+  {const M=HISOWN.exec(" "+ws.join(" ")+" ");if(M&&!o.rig&&/^(put|blow|cool|dry|fan|wipe|wash|spray|pour|heal|insert|use|cover|wave|heat|clean|tape|shade|touch|spin|wrap|tie|say|shout|sing)$/.test(o.k)&&(!live(o.tgt)||/^(ها|هم|هن)$/.test(M[2])||M[2]==="ي")){
+   const PP=W.A.filter(A=>A.per&&A!==H&&!A.ext),fem=A=>/woman|bride|girl|mum|mom|lady|aunt/.test(A.k+" "+(A.look||"")),hurt=f&&f.per?f:PP.find(A=>/trap|stuck|burn|hurt|ouch|faint/.test(A.st0||A.st||""))||PP.find(A=>/^(cry|panic|cough|sweat|shiver|angry|shocked|hot|wet|hurt|stuck|ouch|sit)$/.test(A.st0||""))||PP[0];
+   const you=/(?:^| )(?:انت|وانت|عليك|منك|معك|تحتك|\S\S+ك)(?: |$)/.test(nrm(c.sc&&c.sc.t||"").replace(/(?:^| )(?:بنك|شباك|كيك|سمك|شوك|ديك|ورك|محرك|كرك|فلك|ملك|شبك|اسلاك|سلك)(?= |$)/g," "));
+   const V=M[2]==="ي"||M[2]==="نا"?(you&&!/^(عيون|عين|فم)$/.test(M[1])?hurt:null):M[2]==="ها"?PP.find(fem)||hurt:hurt;
+   if(V){o.tgt=V;o.a=null;o.rel=null;if(o.k==="put"||o.k==="insert")o.k=/^(cotton|tissue|gum|ice|cream)$/.test(K)?"heal":"give";else if(o.k==="spin"||o.k==="wrap"||o.k==="tie")o.k=/^(yarn|rope|tape|towel|scarf|tissue|cotton)$/.test(K)?"tape":o.k}
+   else if(M[2]==="ي"&&o.k==="put"&&/^(عيون|عين|خشم|خشوم|وجه)$/.test(M[1])){o.k="smell";o.tgt=null;o.a=null;o.rel=null}}}
+  // «دعست النمل بالجزمة»: down on them with it (nobody feeds them a shoe)
+  if(/^(kick|kickit|throw|put|step)$/.test(o.k)&&/^(shoe|book|pan|brick)$/.test(K)&&o.tgt&&o.tgt.ani&&/(?:^| )[وف]?(?:دعس|دهس|داس|دس|فعص|سحق|هرس)/.test(txt)){o.k="hit";o.rel=null;o.a=null;o.rig=null}
+  // «غطيت الكيكة بالشمسية»: it is opened over it
+  if(o.k==="cover"&&/^(umb|umbrella)$/.test(K)&&!o.rig){o.k="shade"}
+  if(o.k==="put"&&/^(umb|umbrella)$/.test(K)&&/ بين/.test(txt)){o.k="shade";o.a=null;o.rel=null}
+  // «دقيت على جوالي»: it rings where it lies; nobody comes to repair it
+  if(RINGS.test(" "+txt+" ")&&(o.k==="come"||o.k==="repair"&&o.by&&o.by!=="hero"))continue;
+  // «قلت لأبو سعود أنت شبح»: he says so to him, there is no second ghost
+  if(/^(say|scare)$/.test(o.k)&&o.tgt&&o.tgt.ext&&o.tgt.k==="ghost"&&/(?:^| )[وف]?(?:قلت|قلنا|صرخت|ناديت) /.test(txt)){const A=o.tgt,z=W.A.indexOf(A);if(o.k==="say")o.tgt=f&&f.per?f:W.A.find(q=>q.per&&q!==H&&!q.ext)||null;if(z>=0&&!L.some((q,n)=>n>i&&(q.tgt===A||q.by&&q.by.i===z)))W.A.splice(z,1)}
   // «حشيت الكفر فوط»: into it, not at it
   if(/^(fill|insert)$/.test(o.k)&&o.it&&STUFFS.test(K)&&o.tgt&&!live(o.tgt)&&!o.rig){o.k="insert";o.rel=null}
   // «لفيت رجول الضيوف بأكياس»: round them
