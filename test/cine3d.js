@@ -1,4 +1,4 @@
-// Run: node test/cine3d.js [part…]   (parts: intro fix verbs1 verbs2 places helpers literal steps1 steps2 steps3 looks sides1 sides2 sides3 sense deeds story motion clip1 clip2 sets traffic crowd1 crowd2; all of them, side by side, when none is named)
+// Run: node test/cine3d.js [part…]   (parts: intro fix verbs1 verbs2 places helpers literal steps1 steps2 steps3 looks sides1 sides2 sides3 sense deeds story motion clip1 clip2 sets traffic crowd1 crowd2 duo1 duo2 duo3; all of them, side by side, when none is named)
 // The 3D films, watched by a machine. Every disaster of the bank is played as an intro, every one gets a fix film, and every action a plan can
 // name is acted at least once. A film fails when: anything goes through anything, somebody walks or floats through the scenery, an item flies
 // although the plan never said throw, an action or an item of the plan is not shown, the film is shorter than 10 s or longer than 50 s,
@@ -7,7 +7,7 @@ const { chromium } = require("playwright"); const http = require("http"), fs = r
 const root = path.join(__dirname, "..");
 const TYPE = { ".js": "text/javascript", ".css": "text/css", ".html": "text/html" };
 const srv = http.createServer((q, s) => { const f = q.url.split("?")[0] === "/" ? "index.html" : q.url.slice(1).split("?")[0]; try { const b = fs.readFileSync(path.join(root, f)); s.setHeader("content-type", TYPE[path.extname(f)] || "application/octet-stream"); s.end(b); } catch (e) { s.statusCode = 404; s.end(); } });
-const PARTS = ["intro", "fix", "verbs1", "verbs2", "places", "helpers", "literal", "steps1", "steps2", "steps3", "looks", "sides1", "sides2", "sides3", "sense", "deeds", "story", "motion", "clip1", "clip2", "sets", "traffic", "crowd1", "crowd2"], want = process.argv.slice(2).filter(a => PARTS.includes(a)), RUN = want.length ? want : PARTS;
+const PARTS = ["intro", "fix", "verbs1", "verbs2", "places", "helpers", "literal", "steps1", "steps2", "steps3", "looks", "sides1", "sides2", "sides3", "sense", "deeds", "story", "motion", "clip1", "clip2", "sets", "traffic", "crowd1", "crowd2", "duo1", "duo2", "duo3"], want = process.argv.slice(2).filter(a => PARTS.includes(a)), RUN = want.length ? want : PARTS;
 
 /* runs in the page */
 async function watch(part) {
@@ -333,6 +333,14 @@ async function watch(part) {
         if (need && most < need) bad.push(name + ": only " + most + " people about in " + sp.place + "/" + (sp.side || "")); if (says.size) bad.push(name + ": " + [...says].slice(0, 3).join("; ")); v.dispose();
       } });
   }
+  // two things he picked, used on each other: one in each hand, before our eyes, and the film holds up like any other
+  if (/^duo/.test(part)) {
+    window.__DUO.forEach((q, i) => {
+      if (i % 3 !== +part[3] - 1) return; const it = q.k.map(getItem), win = i % 7 !== 3, plan = { outcome: win ? "saved" : "chaotic_fail", props: it.map(i => ({ id: i.id, label: i.n, icon: i.sp })), text: q.text, summary: "" }, v = film(q.t, plan), name = "«" + q.text + "» on «" + q.t + "»" + (win ? "" : " (fails)") + ": "; if (!v) return;
+      const F = v.film, d = F.ops.find(o => o.rig === "duo"), K = id => (F.items.find(x => x.p.id === id) || { keys: [] }).keys, out = i % 9 < 3 ? v.audit(.25, real) : [];
+      if (d) { const a = K(d.it.id).find(k => k.m === "hand" && (k.h === "R" || d.link === "cook")), b = K(d.it2.id).find(k => k.m === "hand" && (k.h === "L" || d.link === "cook")); if (!a || !b || Math.abs(a.t - b.t) > 1.2) out.push(d.link + " was not acted"); } else if (/^(reflect|drive|tip|bang|wet|fan|loud)$/.test(q.want)) out.push("no " + q.want);
+      if (F.dur < 10 || F.dur > 50) out.push(F.dur.toFixed(1) + " s long"); if (out.length) bad.push(name + out.slice(0, 3).join("; ")); v.dispose(); });
+  }
   if (part === "sets") {
     V3.renderer(); MD3.init(T); const LET = /(bush|grass|tree|palm|rock|plant|x_sand|x_bed).* x .*(bush|grass|tree|palm|rock|plant|x_sand|bench|play)|lines x|room x x_|x_mill|tent x x_sand|#sedan x car/, all = [...new Set(Object.keys(MD3.RICH).map(q => q.split("/")[0]))].map(q => [q, null]).concat(Object.keys(MD3.RICH).filter(q => q.includes("/")).map(q => q.split("/")));
     for (const k of Object.keys(MD3.KB)) { const f = MD3.KB[k]; MD3.KB[k] = function () { const R = f.apply(this, arguments); if (R && R.g) R.g.userData.lab = R.g.userData.lab || "#" + k; return R; }; }
@@ -426,10 +434,11 @@ async function watch(part) {
   const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }); let fail = 0;
   const one = async part => {
     const pg = await (await b.newContext()).newPage(), errs = [];
-    pg.on("pageerror", e => errs.push(e.message)); pg.on("console", m => { if (/cine3d:|3D|^(rig|help|moves|tools|who|cast|labels|patch|rope|top|traffic|goals|improv):/.test(m.text()) && /warn|error/.test(m.type())) errs.push(m.text().slice(0, 300)); });
+    pg.on("pageerror", e => errs.push(e.message)); pg.on("console", m => { if (/cine3d:|3D|^(rig|help|moves|tools|who|cast|labels|patch|rope|top|traffic|goals|improv|duo):/.test(m.text()) && /warn|error/.test(m.type())) errs.push(m.text().slice(0, 300)); });
     await pg.route(/cdn\.jsdelivr|fonts\.g|vendor\/peerjs|workers\.dev/, r => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
     await pg.goto(base, { waitUntil: "load" }); await pg.waitForFunction(() => typeof V3 !== "undefined" && typeof LEX !== "undefined"); await pg.addScriptTag({ path: path.join(__dirname, "lib", "measure3d.js") });
     if (/^steps/.test(part)) await pg.evaluate(L => { window.__DO = L; }, (await import("../worker/ai-worker.mjs"))._test.ACT.do);
+    if (/^duo/.test(part)) { let n = 0; const T = Object.values((await import("./engine.mjs")).BANK).map(b => b.t); await pg.evaluate(L => { window.__DUO = L; }, (await import("./fixtures-duo.mjs")).default.split("\n").flatMap(l => { if (l[0] === "#") { n = parseInt(l.slice(2)); return []; } if (!l) return []; const [k, want, text] = l.split("|"); return [{ t: T[n], k: k.split(" ").map(k => "c" + k), want, text }]; })); }
     const r = await pg.evaluate("(" + watch.toString() + ")(" + JSON.stringify(part) + ")"); r.bad.push(...errs); if (r.bad.length) fail = 1;
     console.log((r.bad.length ? "FAIL  " : "ok    ") + part + ": " + r.n + " checked, " + r.bad.length + " wrong (" + Math.round((Date.now() - t0) / 1000) + " s)"); r.bad.slice(0, 20).forEach(x => console.log("      " + x)); await pg.close(); };
   // four at a time

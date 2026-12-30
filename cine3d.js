@@ -68,7 +68,7 @@ void main(){
 const V3={T:null,p:null,look:null,R:null,gl:null,P:null,
  /* the 3D engine is not part of the first screen: its files are fetched together but run one after another, each only once; if one
     does not arrive the rest wait for it, and it is asked for again next time */
- PACK:["vendor/three.min.js","models3d.js","bake3d.js","people3d.js","touch3d.js","animals3d.js","kinds3d-out.js","kinds3d-home.js","kinds3d-tools.js","kinds3d-ways.js","patch3d.js","cast3d.js","odds3d.js","odds3d-fine.js","items3d-fine.js","items3d.js","env3d.js","env3d-sides.js","env3d-rich.js","street3d.js","cine3d-world.js","cine3d-cause.js","cine3d-wits.js","cine3d-goals.js","cine3d-lure.js","cine3d-mean.js","cine3d-end.js","cine3d-gag.js","cine3d-film.js","cine3d-help.js","cine3d-moves.js","cine3d-tools.js","cine3d-rig.js","cine3d-eyes.js","cine3d-traffic.js","cine3d-crowd.js","cine3d-life.js","cine3d-reach.js","cine3d-improv.js"],got:{},
+ PACK:["vendor/three.min.js","models3d.js","bake3d.js","people3d.js","touch3d.js","animals3d.js","kinds3d-out.js","kinds3d-home.js","kinds3d-tools.js","kinds3d-ways.js","patch3d.js","cast3d.js","odds3d.js","odds3d-fine.js","items3d-fine.js","items3d.js","env3d.js","env3d-sides.js","env3d-rich.js","street3d.js","cine3d-world.js","cine3d-cause.js","cine3d-wits.js","cine3d-goals.js","cine3d-lure.js","cine3d-mean.js","cine3d-end.js","cine3d-gag.js","cine3d-film.js","cine3d-help.js","cine3d-moves.js","cine3d-tools.js","cine3d-rig.js","cine3d-eyes.js","cine3d-traffic.js","cine3d-crowd.js","cine3d-life.js","cine3d-reach.js","cine3d-improv.js","cine3d-duo.js"],got:{},
  url(f){return/^vendor/.test(f)?f:f+"?v="+VERSION},
  load(){if(this.ready)return Promise.resolve(true);if(this.p)return this.p;
   for(const f of this.PACK)if(!this.got[f]){const l=document.createElement("link");l.rel="preload";l.as="script";l.href=this.url(f);document.head.appendChild(l)}
@@ -252,11 +252,12 @@ function* cine(T,plan,sc,opt){
  const FXE=(F.fx||[]).map(e=>({e,em:null}));
  const SHD=typeof LURE!=="undefined"?(F.fx||[]).filter(e=>e.kind==="chalk").map(e=>LURE.shade(T,e)).filter(Boolean):[];SHD.forEach(s=>{scene.add(s.m);own.push(s.g,s.mt)});
  function anchorOf(at){if(!at||at.a==="world")return{o:null,off:at?at.p:[0,0,0]};const c=at.c,I=c&&c.A.I;if(!I)return{o:null,off:[0,0,0]};
-  if(at.a==="hand")return{o:I.R.hand||I.g,off:[0,0,0]};if(at.a==="handL")return{o:I.R.handL||I.g,off:[0,0,0]};if(at.a==="feet")return{o:I.g,off:[0,at.dy==null?.05:at.dy,0]};if(at.a==="head")return{o:I.R.head||I.g,off:[0,at.dy==null?.9:at.dy,0]};
+  if(at.it){/* (the thing he holds itself: the glass of a mirror, not the hand round its handle) */const x=ITM.find(x=>x.it.p.id===at.it);if(x&&x.M){const b=x.M.box;return{o:x.M.g,off:[(b.x0+b.x1)/2,b.y0+(b.y1-b.y0)*(at.u||.5),(b.z0+b.z1)/2]}}}if(at.a==="hand")return{o:I.R.hand||I.g,off:[0,0,0]};if(at.a==="handL")return{o:I.R.handL||I.g,off:[0,0,0]};if(at.a==="feet")return{o:I.g,off:[0,at.dy==null?.05:at.dy,0]};if(at.a==="head")return{o:I.R.head||I.g,off:[0,at.dy==null?.9:at.dy,0]};
   if(at.a==="hook")return{o:I.R.hook||I.g,off:[0,at.dy||0,0]};if(at.a==="at")return{o:I.g,off:at.p};if(at.a==="top")return{o:I.g,off:[0,(c.A.fp?c.A.fp.y1:1)/(I.g.scale.y||1)+(at.dy||.2),0]};return{o:I.g,off:[0,.05,0]}}
  function fxAt(t){for(const s of SHD)s.at(t);for(const x of FXE){const e=x.e,on=t>=e.t0&&t<e.t1;if(on){if(!x.em){const an=anchorOf(e.at),o=Object.assign({},e.opt,{t0:e.t0});if(Array.isArray(o.to))o.to=new T.Vector3(o.to[0],o.to[1],o.to[2]);x.em=fx.emit(e.kind,an.o,an.off.slice(),o)}
    else if(!x.em.on){x.em.on=true;x.em.done=0;if(!fx.em.includes(x.em))fx.em.push(x.em)}
    if(e.opt.toL){const c=e.at.c;if(c&&c.A.I.R.handL){c.A.I.R.handL.getWorldPosition(TV);x.em.to=x.em.to||V();x.em.to.copy(TV)}}
+   if(e.opt.toIt){const y=ITM.find(y=>y.it.p.id===e.opt.toIt);if(y&&y.M&&y.g.visible){const b=y.M.box;y.M.g.updateWorldMatrix(true,false);x.em.to=x.em.to||V();x.em.to.set((b.x0+b.x1)/2,b.y0+(b.y1-b.y0)*(e.opt.u||.5),(b.z0+b.z1)/2).applyMatrix4(y.M.g.matrixWorld)}}
    if(e.opt.toHand&&W.hero){W.hero.A.I.R.hand.getWorldPosition(TV);x.em.to=x.em.to||V();x.em.to.copy(TV)}}
   else if(x.em&&x.em.on)x.em.on=false}}
  /* ---- where an item is at time t ---- */
@@ -280,7 +281,7 @@ function* cine(T,plan,sc,opt){
    if(M.hold==="pole"){const u=smooth(-.55,-.9,HD.y);if(u>0){HA.set(HF.x*.07,1,HF.z*.07).normalize();HB.copy(HF).addScaledVector(HA,-HF.dot(HA)).normalize();HC.crossVectors(HB,HA);basis(HA,HC,HB,JB);q.slerp(JB,u)}}return q}
   if(M.hold==="aim"||M.hold==="mid"||M.hold==="bag"){// level, the way he is going; held out in front of him with a long thing in it: across him
    HC.crossVectors(HF,UP);basis(HF,UP,HC,q);if(M.hold==="mid"){if(M.turn)q.multiply(JB.setFromAxisAngle(UP,Math.PI/2));const u=smooth(.15,.6,fwd);if(u>0){yawQ(M.turn?a+Math.PI/2:a,JB);q.slerp(JB,u)}}return q}
-  return yawQ(L?a+Math.PI:a,q)}
+  return yawQ(L&&!/^(stove|oven|alarm)$/.test(M.key||"")?a+Math.PI:a,q)}
  const g3=V();
  // one on each hand, one on each foot, or on his chest: the thing itself and (for a pair) its twin
  function worn(x,c,s){const {g,pv,M}=x,R=c.A.I.R,w=M.wear,ks=c.A.I.g.scale.x;c.A.I.g.updateMatrixWorld(true);const put=(G,V0,j,a)=>{const e=j.matrixWorld.elements;j.getWorldQuaternion(JA);
@@ -325,6 +326,9 @@ function* cine(T,plan,sc,opt){
    if(k.sink){const v=Math.max(0,Math.min(1,(t-k.t-d)/.34));if(v>=1){g.visible=false;x.last.copy(P);return}P.y-=k.sink*v*v;s*=1-.35*v}}
   // (a balloon at his lips: every breath makes it bigger; its neck to his mouth)
   else if(k.m==="mouth"){const H=k.c.A.I.R.head;H.getWorldPosition(P);H.getWorldQuaternion(Q);const n=5,u=Math.max(0,Math.min(1,(t-k.t)/(k.t1-k.t)))*n,i=Math.min(n-1,Math.floor(u)),f=smooth(0,.6,u-i);s=(.14+.96*(i+f)/n)*(1+.05*Math.sin(t*26)*(u<n?1:0));const ks=H.matrixWorld.elements,kh=Math.hypot(ks[4],ks[5],ks[6])||1;P.add(HA.set(0,.2,.6).applyQuaternion(Q).multiplyScalar(kh));Q.multiply(JB.setFromAxisAngle(HA.set(1,0,0),1.4));lay(x,"mid",O);O.y=-.76}
+  // (stuck to the end of a stick, tied to the end of a rope)
+  else if(k.m==="tip"){const y=ITM.find(y=>y.it.p.id===k.on);if(!y||!y.M||!y.g.visible){g.visible=false;return}const b=y.M.box,end=!k.cord&&/^(tool|pole)$/.test(y.M.hold),f=start(),e=smooth(0,1,(t-k.t)/.2),h=(M.box.y1-M.box.y0)/2,w=(M.box.x1-M.box.x0)/2;s=M.hold==="card"||Math.max(h,w)>.3?.8:1;
+   HA.set(end?b.x1:(b.x0+b.x1)/2,end?(b.y0+b.y1)/2:k.cord?b.y0:b.y1,(b.z0+b.z1)/2).add(y.lo).applyQuaternion(y.lq).add(y.last);if(!end)HA.y+=k.cord?-h*s*.8:h*s*.8;P.lerpVectors(f,HA,e);Q.copy(y.lq);if(k.cord||!end)yawQ(Math.atan2(cam.position.x-P.x,cam.position.z-P.z),Q);if(M.hold==="card"&&!M.stand)faceQ(x,Math.atan2(cam.position.x-P.x,cam.position.z-P.z),Q);lay(x,"mid",O);if(e<1)glide(e)}
   else if(k.m==="lift"){handPos(hc,k.h,P);const u=Math.min(1,(t-k.t)/.35),big=Math.max(1.05,Math.min(2.2,1.35/Math.max(M.box.y1-M.box.y0,M.box.x1-M.box.x0)));s=.8+(big-.8)*(1-Math.pow(1-u,3));faceQ(x,Math.atan2(cam.position.x-P.x,cam.position.z-P.z),Q);Q.multiply(JB.setFromAxisAngle(HA.set(0,0,1),Math.sin(t*2)*.05));if(M.air)lay(x,"foot",O);else{lay(x,"mid",O);P.y+=.1+(M.hold==="card"&&!M.stand?M.box.z1-M.box.z0:M.box.y1-M.box.y0)/2*s}}
   else if(k.m==="front"){const c=k.c,q=c.A.I.g.position,r=c.A.I.g.rotation.y,u=Math.min(1,(t-k.t)/.3),flat=M.hold==="card"&&!M.stand,h=flat?M.box.z1-M.box.z0:M.box.y1-M.box.y0,w=M.box.x1-M.box.x0,big=Math.min(1.95/Math.max(h,.2),2.2/Math.max(w,.2),4.5);s=.8+(big-.8)*(1-Math.pow(1-u,3));faceQ(x,r,Q);lay(x,"mid",O);P.set(q.x+Math.sin(r)*(k.d||1),q.y+.03+h/2*s,q.z+Math.cos(r)*(k.d||1));P.x+=Math.sin(t*9)*.01}
   else if(k.m==="head"){const c=k.c;if(!c){g.visible=false;return}const H=c.A.I.R.head;H.getWorldPosition(P);H.getWorldQuaternion(Q);
@@ -678,7 +682,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
  function evalAt(t){actAt(t);
   if(hcue){const R=W.hero.A.I.R;if(R.phone&&ITM.some(x=>x.g.visible))R.phone.visible=false;if(R.box)R.box.visible=false}
   camAt(t);
-  ITM.forEach(x=>itemAt(x,t));for(const l of LIT){const on=t>=l.t0&&t<l.t1&&l.x.g.visible;l.L.intensity=on?l.f*Math.min(1,(t-l.t0)/.35)*(1+.07*Math.sin(t*17)+.05*Math.sin(t*29)):0;if(on){l.L.position.copy(l.x.g.position);l.L.position.y+=l.h+.35;l.L.position.z+=.35;l.o.position.copy(l.x.g.position);l.o.position.y+=l.h;l.o.updateMatrixWorld();if(!l.e||!fx.em.includes(l.e))l.e=fx.emit("halo",l.o,[0,-.1,0],{s:l.s,t0:l.t0});l.e.on=true}else if(l.e)l.e.on=false}if(ROPE.some(q=>q.r.a.it||q.r.b.it))ropesAt(t);   // (a rope with an item on its end)
+  ITM.forEach(x=>itemAt(x,t));/* (what is on the end of another thing goes where that goes) */ITM.forEach(x=>{const k=CF.stepAt(x.it.keys,t);if(k&&k.m==="tip")itemAt(x,t)});for(const l of LIT){const on=t>=l.t0&&t<l.t1&&l.x.g.visible;l.L.intensity=on?l.f*Math.min(1,(t-l.t0)/.35)*(1+.07*Math.sin(t*17)+.05*Math.sin(t*29)):0;if(on){l.L.position.copy(l.x.g.position);l.L.position.y+=l.h+.35;l.L.position.z+=.35;l.o.position.copy(l.x.g.position);l.o.position.y+=l.h;l.o.updateMatrixWorld();if(!l.e||!fx.em.includes(l.e))l.e=fx.emit("halo",l.o,[0,-.1,0],{s:l.s,t0:l.t0});l.e.on=true}else if(l.e)l.e.on=false}if(ROPE.some(q=>q.r.a.it||q.r.b.it))ropesAt(t);   // (a rope with an item on its end)
   patches.forEach(q=>{if(q.g)q.g.visible=t>=q.p.t&&!(F.patchEnd&&t>=F.patchEnd&&!q.p.keep)&&!(q.p.t1&&t>=q.p.t1)});
   fxAt(t);
   if(F.dim&&F.dim.length&&W.env.dim){let k=F.dim[0][1];for(let i=0;i<F.dim.length;i++){const a=F.dim[i],b=F.dim[i+1];if(t>=a[0]){k=b&&t<b[0]?a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]):a[1]}}W.env.dim(k)}

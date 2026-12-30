@@ -1,7 +1,7 @@
 // Run: node --test test/fixes.test.mjs
 // A thousand fixes go through the whole road a player's words take: the reader, the judge, and the director of the film. And every name people here have for every thing.
 import test from "node:test"; import assert from "node:assert";
-import { TIDY, IMP, WIT, CT, CRG, CF, LEX, SSPEC, LOGIC, BANK, getItem, CGOAL } from "./engine.mjs";
+import { DUO, TIDY, IMP, WIT, CT, CRG, CF, LEX, SSPEC, LOGIC, BANK, getItem, CGOAL } from "./engine.mjs";
 import FIXES from "./fixtures-fixes.mjs"; import NAMES from "./fixtures-names.mjs";
 
 const L = []; { let n = 0; for (const l of FIXES.split("\n")) { if (l[0] === "#") { n = parseInt(l.slice(2)); assert.ok(l.endsWith(BANK[n].t), "the problems moved: " + l + " / " + BANK[n].t); } else if (l) { const [k, t] = l.split("|"); L.push({ n, I: k.split(" ").map(x => getItem("c" + x)), t: t.replace(/^\+/, ""), good: t[0] === "+" }); } } }
@@ -9,7 +9,7 @@ const world = sc => { const spec = SSPEC.forScenario({ t: sc.t, s: sc.s }), W = 
 // the same steps as CF.fix takes before anything is staged
 const direct = (sc, its, text, win) => { text = TIDY.tidy(text, sc, its); const props = its.map(i => ({ id: i.id, label: i.n, icon: i.sp || i.id })), W = world(sc), f = W.focus, plan = { text, props, outcome: win ? "saved" : "chaotic_fail" }, rp = (t, P) => CF.readPlan({ text: t, outcome: plan.outcome, props: P }, W, P), n0 = W.A.length;
   let ops = CGOAL.read(plan, W, props, { sc, win, rp }); const goal = !!ops; if (!ops) { W.A.length = n0; ops = CF.readPlan(plan, W, props); } const said = ops.said; ops = IMP.refine(goal ? ops : IMP.fill(ops, text, W, props)); ops.said = said;
-  const M = WIT.mind(ops, { W, f, win, sc, plan, props, read: rp }); if (M && M.length) { ops = M; ops.said = said; } CRG.ropes(ops); return CT.meet(CT.lost(ops, { W, f, win }), { W, f, win }); };
+  const M = WIT.mind(ops, { W, f, win, sc, plan, props, read: rp }); if (M && M.length) { ops = M; ops.said = said; } ops = DUO.pair(ops, { W, f, win, sc, plan, props, read: rp }); ops.said = said; CRG.ropes(ops); return CT.meet(CT.lost(ops, { W, f, win }), { W, f, win }); };
 const WIN = /saved|absurd/, wins = q => WIN.test(LOGIC.judge(BANK[q.n], q.I, q.t).oc), say = q => q.n + " " + q.t;
 
 test("a thousand of them, ten for every problem", () => { assert.ok(L.length >= 1000, "" + L.length); const c = {}; L.forEach(q => c[q.n] = (c[q.n] || 0) + 1); assert.equal(Object.keys(c).length, 100); assert.ok(L.every(q => q.I.every(Boolean))); });

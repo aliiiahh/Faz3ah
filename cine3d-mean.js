@@ -219,7 +219,7 @@ function read(cx){const {ws,obs,its,acts,C,cw,cast,hero,focus,brk,words,skip,OBJ
    if(d==="seek"){const h=inSet(ws[B[0].w].w);S({do:"seek",a:h||null,with:x||null});return done()}
    if(d==="sing"||/^(hit|hammer)$/.test(d)&&/^(drum|guitar|oud|tambourine|piano|bell|horn|pot|pan|lid|violin|mic|music)/.test(key)){S({do:"sing",with:a});return done()}   // («ضربت العود»: played. A mirror is not)
    if(/^(lift|take|hold|remove|pull|swap)$/.test(d)&&!x){S({do:d==="swap"?"swap":d==="hold"||d==="lift"?"lift":"take",with:a});return d==="lift"||d==="swap"?done():fail()}
-   if(/^(cut|sew|wash|dry|repair|cover|wrap|tape|smash)$/.test(d)&&x){const v=CLOTH.test(key)?pool.find(vicOf):null,h=v?{A:v}:inSet(ws[B[0].w].w);if(!h)return fail();a=h}else return fail()}
+   if(/^(cut|sew|wash|dry|repair|cover|wrap|tape|smash)$/.test(d)&&x){const v=CLOTH.test(key)?pool.find(vicOf):null,h=v?{A:v}:B[0]&&ws[B[0].w]?inSet(ws[B[0].w].w):null;if(!h)return fail();a=h}else return fail()}
   if(a&&a.place){if(a.place==="floor"&&/^(sweep|wash|dry|dig|suck|cover)$/.test(d)){const wt=/^(wash|dry|suck)$/.test(d)&&!some(/^puddle$/)&&(!ST(/^(spill|leaking|flooded|splash)$/)(focus)||/^(sink|washer|fridge|water_cooler|bathtub|toilet|pipe|ac|fountain)$/.test(focus.k))&&cx.ext,w=some(/^puddle$/)||(wt?cx.ext("puddle","ماء"):focus);a={A:w}}else return fail()}
   if(!a&&/^(read|look|check|play)$/.test(d)&&src&&src.it){r.hole=0;S({do:d,a:src});return done()}
   if(/^(expel|chase)$/.test(d)&&!(a&&live(a.A)))return fail();
