@@ -90,7 +90,7 @@ function make(K){const{X,E,goTo,clean,best,free,result,squish,cq,at,dbg,bump,W,F
   const y=M?Math.atan2(M.x-A.x,M.z-A.z):0;pose(c,t1,"stand");face(c,t1,cl(y,-1.2,1.2),.25);G.e.fill=t1-.05;F.snd(t1-.05,"ding");F.snd(t1+.05,"pop");F.addFx("puff1",t1-.05,t1+1.1,{a:"world",p:[A.x,.7,A.z]},{s:.8,col:0xffffff});F.addFx("sparkle",t1,t1+1.6,{a:"world",p:[A.x,1.4,A.z]},{s:1.3});F.pop(t1+.05,"لقيناه!",{a:"world",p:[A.x,3.3,A.z]},WIN.pop);
   G.back=t1;let tE=t1+2.1;
   if(mc&&!M.sup&&!M.I.R.seated){// (she runs the last steps to him: he is in her arms)
-   const q=posAt(mc,t1),dx=A.x-q.x,dz=A.z-q.z,d=hyp(dx,dz)||1,need=d-1.12;pose(mc,Math.max(t1-1.1,t),"shocked");let tm=t1+.1;const bk=[mc.P.slice(),mc.Y.slice(),mc.Q.slice()];
+   const q=posAt(mc,t1),dx=A.x-q.x,dz=A.z-q.z,d=hyp(dx,dz)||1,need=d-1.42;pose(mc,Math.max(t1-1.1,t),"shocked");let tm=t1+.1;const bk=[mc.P.slice(),mc.Y.slice(),mc.Q.slice()];
    if(need>.12){const e={x:q.x+dx/d*need,z:q.z+dz/d*need},w=need>1.2?W.path({x:q.x,z:q.z},e,[M,A]):[e];if(w){tm=walk(mc,t1+.05,w,3.2,"walk")}}
    face(mc,tm,Math.atan2(A.x-posAt(mc,tm).x,A.z-posAt(mc,tm).z),.2);pose(mc,tm+.1,"hugk");(mc.engs=mc.engs||[]).push([t1,1e9,[A]]);(c.engs=c.engs||[]).push([t1,1e9,[M]]);if(clean([mc],t1+.1,tm+1,3)>2){[mc.P,mc.Y,mc.Q]=bk.map(k=>k.slice());pose(mc,t1+.1,"cheer");tm=t1}
    if(E.settle)E.settle(M,mc,tm+.6);F.addFx("hearts",tm+.2,tm+2.4,{a:"head",c:mc,dy:.3},{s:1.2});F.snd(tm+.25,"magic");F.bub(tm+.25,tm+1.9,M,F.say("mum.found"));tE=tm+2.3;G.mum=M;pose(c,t1+.3,"stand");pose(c,tm+2.4,"laugh");M.st0="cheer"}

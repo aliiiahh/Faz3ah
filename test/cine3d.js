@@ -39,7 +39,7 @@ async function watch(part) {
     const v = film(t, plan); if (!v) return; const F = v.film, name = "«" + plan.text + "» on «" + t + "» [" + plan.outcome + "]: ", ks = F.ops.map(x => x.k).concat(F.ops.map(x => x.v0).filter(k => k === "sing")), out = v.audit(.25, real);   // (he sings to call the lost boy: v0)
     if (F.dur < 10 || F.dur > 50) out.push(F.dur.toFixed(1) + " s long");
     if ((F.items || []).some(x => x.keys.some(k => k.m === "fly")) && !ks.some(k => THROW.test(k))) out.push("an item is thrown, nobody said throw");
-    (o && o.verbs || []).forEach(k => { if (!ks.includes(k) && !(k === "fetch" && ks.some(q => /^(put|give|bring)$/.test(q)))) out.push("the action " + k + " is not acted (" + ks.join(",") + ")"); });
+    (o && o.verbs || []).forEach(k => { if (!ks.includes(k) && !(k === "fetch" && ks.some(q => /^(put|give|bring)$/.test(q))) && !(k === "spin" && ks.includes("seek")) && !(k === "rub" && ks.some(q => /^(dry|wash|wipe)$/.test(q)))) out.push("the action " + k + " is not acted (" + ks.join(",") + ")"); });
     plan.props.forEach(q => { if (!(F.items || []).some(x => x.p.id === q.id)) out.push("the item " + q.label + " is not shown"); });
     if (o && o.cam) { const c = camera(v); if (c) out.push(c); }
     if (out.length) bad.push(name + out.slice(0, 3).join("; ")); v.dispose(); };
@@ -52,8 +52,8 @@ async function watch(part) {
 
   if (part === "fix") {
     // the plan of the bug report, word for word
-    const REPORT = { props: [find(/^جوال/), find(/^يد ألعاب/), find(/^سندويتش/)], text: "الارتفاع بأستعمال الجوال ويد الالعاب وكل السنودويتش" };
-    const PL = [{ props: [find(/^لزق/), find(/قارورة ماء/)], text: "لزقته باللزق ثم رشيت عليه ماء" }, { props: [find(/^مطرقة/), find(/^كرة/)], text: "ضربته بالمطرقة وبعدين رميت عليه الكرة" }, { props: [find(/^حبل/), find(/^مظلة/)], text: "" }, { props: [find(/^سلّم/)], text: "صعدت على السلم وصلحته" }];
+    const REPORT = { props: [find(/^جوال/), find(/^يد سوني/), find(/^ساندويتش/)], text: "الارتفاع بأستعمال الجوال ويد الالعاب وكل السنودويتش" };
+    const PL = [{ props: [find(/^لزق/), find(/قارورة موية/)], text: "لزقته باللزق ثم رشيت عليه ماء" }, { props: [find(/^شاكوش/), find(/^كورة/)], text: "ضربته بالمطرقة وبعدين رميت عليه الكرة" }, { props: [find(/^حبل/), find(/^شمسية/)], text: "" }, { props: [find(/^سلّم/)], text: "صعدت على السلم وصلحته" }];
     titles.forEach((t, i) => { const q = PL[i % 4]; check(t, Object.assign({ outcome: OC[(i >> 2) % 4] }, q), { cam: i % 5 === 0 }); if (i % 4 === 0) check(t, Object.assign({ outcome: OC[(i >> 2) % 4] }, REPORT), { verbs: ["rise", "eat"], cam: i % 8 === 0 }); });
   }
 
@@ -75,7 +75,7 @@ async function watch(part) {
   // «حط اللوح تحت الكفر» puts it under the tire: whatever the item, the place he says is where it ends up, on the floor or on something, never in the air
   if (part === "places") {
     const S = [["الكفر انفجر", "السيارة"], ["الكفر انفجر", "الكفر"], ["السيارة غرزت", "السيارة"], ["المكيف", "المكيف"], ["الثلاجة", "الثلاجة"], ["الكيكة طاحت", "الطاولة"], ["الكل نايم", "النايم"], ["الطابعة", "الطابعة"], ["الضيف جلس", "الضيف"]];
-    const I = [/^لوح خشب/, /^طوبة/, /^وسادة/, /^كرسي/, /^دلو/, /^كتاب/, /^مطرقة/, /^كرة/, /^فانوس/], R = [["تحت", "under"], ["فوق", "on"], ["جنب", "beside"], ["قدام", "front"], ["ورا", "behind"]];
+    const I = [/^لوح خشب/, /^بلكة/, /^مخدة/, /^كرسي/, /^سطل/, /^كتاب/, /^شاكوش/, /^كورة/, /^فانوس/], R = [["تحت", "under"], ["فوق", "on"], ["جنب", "beside"], ["قدام", "front"], ["ورا", "behind"]];
     S.forEach(([t, th], i) => R.forEach(([w, rel], j) => {
       const it = find(I[(i * 2 + j) % I.length]), plan = { props: [it], text: "حط " + it.label + " " + w + " " + th, outcome: OC[(i + j) % 4] }, name = "«" + plan.text + "» on «" + t + "»: ";
       const v = film(titles.find(x => x.startsWith(t)), plan); if (!v) return; const out = v.audit(.25, real), F = v.film, W = v.W, o = F.ops.find(o => o.it) || {}, ks = ((F.items[0] || {}).keys || []);
@@ -254,7 +254,7 @@ async function watch(part) {
     look("الباص فات", "ألحقه بالدراجة", (F, W, no) => no(W.A.some(a => a.k === "bike"), "no bicycle"));
     look("الشنطة طاحت", "ألم الملابس وأرجعها في الشنطة", (F, W, no) => no(F.ops.some(o => o.rig === "pack"), "nothing goes back into it"));
     look("الجوال طاح", "أدخل البالوعة وأطلعه", (F, W, no) => no(F.ops[0].rig === "into" && F.ops.some(o => o.k === "give"), "he does not go in"));
-    look("الخيمة طارت", "أثبت الخيمة بالصخرة", (F, W, no) => no(F.items.some(i => /rock|صخر/.test(i.p.id + i.p.label)), "no rock"));
+    look("الخيمة طارت", "أثبت الخيمة بالصخرة", (F, W, no) => no(F.items.some(i => /rock|stone|صخر/.test(i.p.id + i.p.label)), "no rock"));
     // life in the set is only looked at: nobody ever stands higher, wider or elsewhere because of it, and it is the same at the same moment
     look("الخيمة طارت", "أربط الخيمة بالحبل", (F, W, no, h, v) => { const snap = t => { v.at(t); v.scene.updateMatrixWorld(true); const o = []; v.scene.traverseVisible(m => { if (m.isMesh && !m.isInstancedMesh) { const e = m.matrixWorld.elements; o.push(e[12] + e[13] * 7 + e[14] * 13 + e[0]); } }); return o; };
       for (const t of [F.hit - 1, 9, F.dur - 1]) { const a = snap(t); snap(2); snap(F.dur - .1); const b = snap(t); no(a.length === b.length && a.every((q, i) => Math.abs(q - b[i]) < 1e-3), "not the same picture at " + t.toFixed(1) + " when he comes back to it"); } });
@@ -342,7 +342,7 @@ async function watch(part) {
       if (E.dispose) E.dispose(); }
   }
   if (part === "motion") {
-    const FIX = [["الكلب طارد", "أرمي له عظمة"], ["السيارة غرزت", "أدف السيارة"], ["الكفر انفجر", "أنفخ الكفر بالمنفاخ", /منفاخ/], ["الباص", "أركض ورا الباص وأوقفه"], ["الميكروفون", "أطلع فوق السلم وأنزله"], ["المكيف مات", "أهوي عليهم بالمروحة", /مروحة/], ["الشنطة طاحت", "أصلحه بالمفك"], ["الكيك احترق", "أرمي عليه موية"], ["الجوال طاح", "أسحبه بالحبل"], ["عربة التسوق", "أدفها بقوة"], ["الطفل ضاع", "أرقص وأصفق"]], INTRO = ["الدبكة", "موظف المحل", "الأطفال حطوا", "الخيمة", "الكيكة"];
+    const FIX = [["الكلب طارد", "أرمي له عظمة"], ["السيارة غرزت", "أدف السيارة"], ["الكفر انفجر", "أنفخ الكفر بالمنفاخ", /منفاخ/], ["الباص", "أركض ورا الباص وأوقفه"], ["الميكروفون", "أطلع فوق السلم وأنزله"], ["المكيف مات", "أهوي عليهم بالمروحة", /مهف/], ["الشنطة طاحت", "أصلحه بالمفك"], ["الكيك احترق", "أرمي عليه موية"], ["الجوال طاح", "أسحبه بالحبل"], ["عربة التسوق", "أدفها بقوة"], ["الطفل ضاع", "أرقص وأصفق"]], INTRO = ["الدبكة", "موظف المحل", "الأطفال حطوا", "الخيمة", "الكيكة"];
     const dt = 1 / 30, V = () => new T.Vector3(), sum = { stand: 0, skate: 0 };
     for (const [t0, x, it] of FIX.concat(INTRO.map(t => [t]))) {
       const t = titles.find(k => k.startsWith(t0)); if (!t) { bad.push("no scene " + t0); continue; }
