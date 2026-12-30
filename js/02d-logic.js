@@ -160,11 +160,16 @@ const has=(it,p)=>{const q=of(it);return!!q&&q.p.has(p)};
 const can=(it,k)=>{const q=of(it),c=CAN[k];return!!q&&!!c&&c.some(p=>q.p.has(p))};
 const gag=it=>{const q=of(it);if(!q)return"slip";for(const[p,g]of GAG)if(q.p.has(p))return g;return"slip"};
 const fail=it=>{const q=of(it);return q?q.b:""};
-function judge(sc,items,text,o){o=o||{};const low=o.low||AI.norm(text),hits=(o.hits||LEX.acts(text,low)).concat(typeof SENSE!=="undefined"?SENSE.goals(low):[]),md=sc.mode||"two",blank=!String(text||"").trim();
+function judge(sc,items,text,o){o=o||{};
+ /* «اخلي السجادة ترجع نظيفة بالمناديل»: he says what he wants, and what it is good for here is known (js/02e-wish.js) */
+ const Wi=typeof WISH!=="undefined"?WISH.plain(sc,items,text):{n:0,its:[]};
+ const low=o.low||AI.norm(text),hits=(o.hits||LEX.acts(text,low)).concat(typeof SENSE!=="undefined"?SENSE.goals(low):[]),md=sc.mode||"two",blank=!String(text||"").trim();
  const N=typeof SENSE!=="undefined"?SENSE.of(sc):{v:new Set(),x:new Set(),n:0},said=i=>LEX.item(text,i,low)>=0;
  const good=items.filter(i=>fits(sc,i.id)),oth=items.filter(i=>!good.includes(i)),nm=items.filter(said),hand=nm.length?nm:items;
- const harm=i=>!good.includes(i)&&((sc.bad||[]).includes(i.id)||N.x.has(key(i))),worse=hand.filter(harm),bad=oth.filter(harm);
- const us=AI.used(sc,items,text,low,hits),need=md==="two"||md==="hard"?2:1;
+ /* (the things he does the right work with, whether he says the work or only what should come of it) */
+ const KS=hits.filter(h=>h.k&&!SENSE.not(low,h.at)).map(h=>h.k),mine=typeof WISH==="undefined"?[]:items.filter(i=>(!N.x.has(key(i))||key(i)!=="water"&&/^عطيت/.test(WISH.sent(sc,key(i),"")||""))&&(Wi.its.includes(i)||(said(i)||items.length===1)&&KS.length&&WISH.same(sc,i,KS)));
+ const harm=i=>!good.includes(i)&&!mine.includes(i)&&((sc.bad||[]).includes(i.id)||N.x.has(key(i))),worse=hand.filter(harm),bad=oth.filter(harm);
+ const us=mine.some(i=>good.includes(i))&&!worse.length?2:AI.used(sc,items,text,low,hits),need=md==="two"||md==="hard"?2:1;
  const KK=[...new Set(hits.filter(h=>!SENSE.not(low,h.at)).map(h=>h.k))].sort((a,b)=>(N.v.has(b)?1:0)-(N.v.has(a)?1:0));
  const R=(oc,rs,use,it)=>{it=it||hand[0]||items[0]||null;return{oc,rs,use,it,k:KK[0]||(it?LEX.afford(it):""),gag:it?gag(it):"slip"}};
  // «الصح بس»: one wrong thing in the bag spoils the whole job
@@ -177,7 +182,7 @@ function judge(sc,items,text,o){o=o||{};const low=o.low||AI.norm(text),hits=(o.h
   const w=nm.find(i=>oth.includes(i));if(w)return cap("absurd_win","mix",2,w);           // (the right one did it, the other one left its mark)
   return good.length>=need?cap("saved","full",2,good.find(said)||good[0]):cap("absurd_win","half",2,good.find(said)||good[0])}
  // a deed this disaster needs, with a thing nobody would have thought of: can it?
- const K=KK.filter(k=>N.v.has(k)),im=!worse.length&&!KK.some(k=>AI.IDLE.has(k)&&!N.v.has(k))&&hand.filter(i=>!good.includes(i)).find(i=>K.some(k=>can(i,k)));
+ const K=KK.filter(k=>N.v.has(k)),im=!worse.length&&mine.find(i=>!good.includes(i))||!worse.length&&!KK.some(k=>AI.IDLE.has(k)&&!N.v.has(k))&&hand.filter(i=>!good.includes(i)).find(i=>K.some(k=>can(i,k)));
  if(im)return cap(md==="luck"?"saved":"absurd_win","improv",2,im);
  if(us===1&&good.length)return cap("absurd_win","clumsy",1,good.find(said)||good[0]);
  if(good.length&&!hits.length){// (he chose well and wrote nothing: the thing does its own work, and nobody claps. He wrote something else altogether: nothing is done)

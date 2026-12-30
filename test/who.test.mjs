@@ -5,7 +5,7 @@ import test from "node:test"; import assert from "node:assert"; import fs from "
 
 const ctx = { console, document: { documentElement: { classList: { contains: () => false } }, querySelector: () => null } };
 ctx.window = ctx; vm.createContext(ctx);
-for (const f of ["icons.js", "js/01-data.js", "js/02a-lex.js", "scenespec.js", "js/02b-who.js", "scenebank3d.js"]) vm.runInContext(fs.readFileSync(new URL("../" + f, import.meta.url), "utf8"), ctx, { filename: f });
+for (const f of ["icons.js", "js/01-data.js", "js/02a-lex.js", "js/02e-wish.js", "scenespec.js", "js/02b-who.js", "scenebank3d.js"]) vm.runInContext(fs.readFileSync(new URL("../" + f, import.meta.url), "utf8"), ctx, { filename: f });
 const { LEX, WHO, SSPEC, SCENES3D } = vm.runInContext("({LEX, WHO, SSPEC, SCENES3D})", ctx);
 const cast = (...k) => k.map(k => ({ k, fam: SSPEC.FAMOF[k] })), hero = (t, r) => LEX.acts(t).filter(a => { let k = -1; r.ws.forEach((q, i) => { if (q.at <= a.at) k = i; }); return !r.take.has(k); }).map(a => a.k).join(",");
 const CAR = cast("pickup", "man", "bush"), MAJ = cast("carpet", "dallah", "finjan", "guest"), MALL = cast("balloon", "boy", "woman"), AC = cast("ac", "elder", "bucket", "guest"), WED = cast("round_table", "cake", "bride");

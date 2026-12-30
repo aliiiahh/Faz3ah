@@ -5,7 +5,7 @@ import test from "node:test"; import assert from "node:assert"; import fs from "
 const ctx = { console, location: { search: "" }, addEventListener() {}, localStorage: { getItem: () => null, setItem() {} }, document: { documentElement: { classList: { contains: () => false } }, querySelector: () => null, addEventListener() {} } };
 ctx.window = ctx; vm.createContext(ctx);
 const src = f => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8"), run = (s, f) => vm.runInContext(s, ctx, { filename: f });
-for (const f of ["icons.js", "icongrid.js", "scenarios.js", "js/01-data.js", "js/02a-lex.js", "js/02c-sense.js", "js/02d-logic.js", "js/02-ai-schema.js"]) run(src(f), f);
+for (const f of ["icons.js", "icongrid.js", "scenarios.js", "js/01-data.js", "js/02a-lex.js", "js/02c-sense.js", "js/02e-wish.js", "js/02d-logic.js", "js/02-ai-schema.js"]) run(src(f), f);
 run("const N={late:0,nonce:'',code:''},I18N={en:()=>false,tr:x=>x};", "stubs");
 { const e = src("js/04-engine.js"), a = e.indexOf("if(window.ICG)"), b = e.indexOf("\n", e.indexOf("const GI={};function getItem")); run(e.slice(a, b), "engine"); }
 { const s = src("js/03-scene.js"), a = s.indexOf("const MD={"), b = s.indexOf("\n/* the local bank"); run(s.slice(a, b), "modes"); }

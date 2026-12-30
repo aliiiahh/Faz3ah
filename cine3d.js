@@ -65,7 +65,7 @@ void main(){
  vec3 d2=c-best;vec3 b2nd=pal(clamp(c+d2*1.15,0.,1.));vec3 ab=b2nd-best;float L2=dot(ab,ab);if(L2>.0004&&L2<.16){float m=dot(d2,ab)/L2;if(m>.3+.4*b4(p))best=b2nd;}
  gl_FragColor=vec4(best,1.);
 }`;
-const V3={T:null,p:null,R:null,gl:null,P:null,
+const V3={T:null,p:null,look:null,R:null,gl:null,P:null,
  /* the 3D engine is not part of the first screen: its files are fetched together but run one after another, each only once; if one
     does not arrive the rest wait for it, and it is asked for again next time */
  PACK:["vendor/three.min.js","models3d.js","bake3d.js","people3d.js","touch3d.js","animals3d.js","kinds3d-out.js","kinds3d-home.js","kinds3d-tools.js","kinds3d-ways.js","patch3d.js","cast3d.js","odds3d.js","odds3d-fine.js","items3d-fine.js","items3d.js","env3d.js","env3d-sides.js","env3d-rich.js","cine3d-world.js","cine3d-cause.js","cine3d-wits.js","cine3d-goals.js","cine3d-lure.js","cine3d-mean.js","cine3d-end.js","cine3d-gag.js","cine3d-film.js","cine3d-help.js","cine3d-moves.js","cine3d-tools.js","cine3d-rig.js","cine3d-eyes.js","cine3d-traffic.js","cine3d-life.js","cine3d-reach.js","cine3d-improv.js"],got:{},
@@ -85,7 +85,7 @@ const V3={T:null,p:null,R:null,gl:null,P:null,
   this.P={mat,u:mat.uniforms,scn,cam:new T.OrthographicCamera(-1,1,1,-1,0,1),rt:null,w:0,h:0,type:half?T.HalfFloatType:T.UnsignedByteType}},
  /* size of the low-res frame for a target canvas: integer scale k, ≈600 px wide (fewer when the machine cannot keep up: ql) */
  ql:0,ao:1,QW:[600,460,340],
- fit(cw){const Q=this.QW[this.ql],k=Math.max(1,Math.round(cw/Q)),w=Math.max(160,Math.floor(cw/k)),h=Math.round(w*9/16);return{k,w,h}},
+ fit(cw){const Q=this.look&&this.look.px||this.QW[this.ql],k=Math.max(1,Math.round(cw/Q)),w=Math.max(160,Math.floor(cw/k)),h=Math.round(w*9/16);return{k,w,h}},
  /* how many pixels the screen canvas gets for a place pw real pixels wide: exactly those, if an even number of them makes one of
     our pixels of the right size; else twice our picture, which the browser fits to the place */
  back(pw){const k=Math.max(1,Math.round(pw/600)),w=Math.floor(pw/k);return w>=500&&w<=760?w*k:1200},
@@ -97,6 +97,7 @@ const V3={T:null,p:null,R:null,gl:null,P:null,
  /* render the scene through the pixel pass into the GL canvas, then nearest-blow it up onto the 2D canvas c */
  frame(scene,cam,c,o){this.pace();const R=this.R,P=this.P,cv=c.canvas,f=this.fit(cv.width);this.resize(f.w,f.h);
   P.u.uN.value=cam.near;P.u.uF.value=cam.far;P.u.uMos.value=o.mos||1;P.u.uFlash.value=o.flash||0;P.u.uP.value=f.h/2/Math.tan(cam.fov*Math.PI/360);P.u.uAO.value=this.ql>1?0:this.ao;P.u.uExp.value=o.exp||.8;P.u.uTint.value.copy(o.tint||P.u.uTint.value.set(0,0,0,0));
+  {const k=this.look,u=P.u,d=k||{sat:1.22,ink:1,dith:.024,ao:1};if(k||this.lk0){u.uSat.value=d.sat;u.uInk.value=d.ink;u.uDith.value=d.dith;if(k){u.uExp.value*=k.exp/.8;u.uAO.value*=k.ao}this.lk0=k}}
   R.setRenderTarget(P.rt);R.render(scene,cam);R.setRenderTarget(null);R.render(P.scn,P.cam);
   const dw=Math.round(f.w*f.k),dh=Math.round(f.h*f.k),ox=Math.floor((cv.width-dw)/2),oy=Math.floor((cv.height-dh)/2);
   c.save();c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;if(ox>0||oy>0){c.fillStyle="#06062d";c.fillRect(0,0,cv.width,cv.height)}c.drawImage(this.gl,0,0,f.w,f.h,ox,oy,dw,dh);c.restore()},
@@ -745,7 +746,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
  const WIND=W.env.indoor?0:(W.env.air||1)*.6-.25,SWP=F.cues.map(c=>c.A.I.R).filter(R=>R&&R.sway),swayAll=t=>{for(const R of SWP){const g=R.root.parent;if(g&&g.parent&&!g.visible)continue;R.root.updateWorldMatrix(true,true);PPL.sway(R,t,WIND)}};
  let t=0,disposed=false;
  const api={scene,cam,W,film:F,items:ITM,reach:()=>REACH,kind:intro?"intro":"fix",spec,_g:{GFX,GD,camRaw,sway:swayAll,get PL(){return PL}},
-  tick(dt){if(disposed)return;t+=dt*rate(t)*(api.ff||1);if(!intro&&t>F.dur)t=F.dur},
+  tick(dt){if(disposed)return;t+=dt*rate(t)*(api.ff||(typeof Dev!=="undefined"?Dev.fast():1));if(!intro&&t>F.dur)t=F.dur},
   draw(c){if(disposed)return;evalAt(t);swayAll(t);sounds(t);let flash=0;for(const f of F.flash){const v=t-f[0];if(v>=0&&v<.3)flash=Math.max(flash,f[1]*(1-v/.3))}
    V3.frame(scene,cam,c,{flash,exp:.8});hud(c,t)},
   /* a photograph of this very film, without the words on it: the paper prints it (js/06e-paper.js). moment() is when to take it */

@@ -4,7 +4,7 @@
    Developer: a live player counter, special abilities for your own rounds, and a look (aura + DEV badge) that no one else can pick. */
 const Dev=(()=>{const H=LK.H,K="fz_dev",KA="fz_devab";
  const AU=[["بدون",0],["نيون",1],["نار",2],["جليتش",3],["ذهب ملكي",4]];
- const ab={fo:"",it:0,tm:0,dg:0,tg:1,au:1,pk:0,sk:""};try{Object.assign(ab,JSON.parse(ls(KA)||"{}"))}catch(e){}
+ const ab={fo:"",it:0,tm:0,dg:0,tg:1,au:1,pk:0,sk:"",tw:"",ts:0,hp:0,jk:0,ff:0,ai:0,lag:0,ws:1,wy:"",rx:null,fps:0,sec:"all",lb:0};try{Object.assign(ab,JSON.parse(ls(KA)||"{}"))}catch(e){}
  const on=()=>ls(K)===H,saveAb=()=>ls(KA,JSON.stringify(ab));
  const hex=async s=>{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")};
  /* what other players see on me (presence): the aura and the badge, only while I am a developer */
@@ -42,8 +42,10 @@ const Dev=(()=>{const H=LK.H,K="fz_dev",KA="fz_devab";
  function render(){if(!on()){tabTo("play");return}
   document.querySelectorAll("#dvfo button").forEach(b=>b.classList.toggle("on",b.dataset.v===(ab.fo||"")));
   $("#dvit").checked=!!ab.it;$("#dvpk").checked=!!ab.pk;$("#dvtm").checked=!!ab.tm;$("#dvdg").checked=!!ab.dg;$("#dvtg").checked=!!ab.tg;
-  look();skies();paint();beat();try{Ann.render()}catch(e){}clearInterval(poll);poll=setInterval(()=>{if(T.cur!=="dev"){clearInterval(poll);poll=0;return}beat()},15000)}
- function apply(){const o=on();if(typeof Prof!=="undefined"&&Prof.d)Prof.save({});   /* shows / hides + resets the developer-only looks */
+  look();skies();paint();beat();more().then(ok=>{if(ok&&on())Lab.build()});try{Ann.render()}catch(e){}clearInterval(poll);poll=setInterval(()=>{if(T.cur!=="dev"){clearInterval(poll);poll=0;return}beat()},15000)}
+ /* ---- the lab: many more tools (js/08d-lab.js), fetched only on a developer's device ---- */
+ let lab=null;const more=()=>lab||(lab=new Promise(res=>{const s=document.createElement("script");s.src="js/08d-lab.js?v="+VERSION;s.onload=()=>res(true);s.onerror=()=>{s.remove();lab=null;res(false)};document.head.appendChild(s)}));
+ function apply(){const o=on();if(o)more();else{if(typeof V3!=="undefined")V3.look=null;document.querySelectorAll(".dvfps").forEach(e=>e.remove())}if(typeof Prof!=="undefined"&&Prof.d)Prof.save({});   /* shows / hides + resets the developer-only looks */
   $("#tdev").hidden=!o;if(typeof SKY!=="undefined")SKY.style(skyOn());try{Studio.dev(o)}catch(e){}if(o&&$("#dvau"))look();document.body.classList.toggle("isdev",o);
   if(o&&ab.dg)$("#tdbg").style.display="";else if(!DEBUG)$("#tdbg").style.display="none";try{Meta.dev()}catch(e){}}
  /* ---- the hidden way in: 7 quick taps on the version badge ---- */
@@ -69,4 +71,5 @@ const Dev=(()=>{const H=LK.H,K="fz_dev",KA="fz_devab";
  
  apply();setTimeout(()=>{try{Meta.dev()}catch(e){}},1000);if(on()){setTimeout(push,1500);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}   /* once unlocked it stays on this device for good (asks the browser not to evict it) */
  const badge=v=>{if(v!==undefined){ab.tg=v?1:0;saveAb();$("#dvtg").checked=!!ab.tg;look();push()}return !!ab.tg};
- return{on,ab,pres,render,sky:skyOn,look,badge,fo:()=>on()&&ab.fo||"",items:()=>on()&&!!ab.it,peek:()=>on()&&!!ab.pk,freeze:()=>on()&&!!ab.tm,live:last}})();
+ const opt=(k,d)=>on()&&ab[k]||d;
+ return{on,ab,saveAb,more,twist:()=>opt("tw",""),secs:()=>opt("ts",0),hearts:()=>!!opt("hp",0),jokers:()=>!!opt("jk",0),fast:()=>opt("ff",0)?2:1,noai:()=>!!opt("ai",0),lag:()=>+opt("lag",0),wipe:()=>on()?{way:ab.wy,speed:+ab.ws||1}:null,pres,render,sky:skyOn,look,badge,fo:()=>on()&&ab.fo||"",items:()=>on()&&!!ab.it,peek:()=>on()&&!!ab.pk,freeze:()=>on()&&!!ab.tm,live:last}})();

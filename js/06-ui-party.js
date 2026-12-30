@@ -1,10 +1,12 @@
 "use strict";
 /* ===== UI + PARTY (room presence; host is authoritative) ===== */
 const N={used:new Set(),cats:[],room:null,host:false,code:"",key:"",tm:0,deck:[],gl:null,adv:0,plan:null};
-function show(n){Eng.stop();if(n!==4&&curV3){curV3.dispose();curV3=null;stageTok++}clearTimeout(N.tm);const was=document.querySelector(".scr.on:not(.tab)"),nx=$("#s"+n);unleave(nx);if(was&&was!==nx&&!document.body.classList.contains("intab"))leave(was);
- document.querySelectorAll(".scr:not(.tab)").forEach(s=>s.classList.toggle("on",s.id==="s"+n));window.scrollTo(0,0);stag(nx);navSync();sky(n,was)}
+function show(n){Eng.stop();if(n!==4&&curV3){curV3.dispose();curV3=null;stageTok++}clearTimeout(N.tm);const was=document.querySelector(".scr.on:not(.tab)"),nx=$("#s"+n);unleave(nx);let end=null;if(was&&was!==nx&&!document.body.classList.contains("intab"))end=leave(was);
+ document.querySelectorAll(".scr:not(.tab)").forEach(s=>s.classList.toggle("on",s.id==="s"+n));window.scrollTo(0,0);const up=stag(nx);navSync();sky(n,was,end,up)}
 /* the night behind the screens follows the game (js/09-sky.js), and the pixel curtain falls whenever the whole screen changes inside the game (never between the menu's own tabs) */
-function sky(n,was){if(typeof SKY==="undefined")return;document.body.dataset.scr=n;SKY.mood(n===2?"hot":"calm");if(was&&was.id!=="s"+n&&!document.body.classList.contains("intab"))SKY.wipe(n===1?-1:1)}
+function sky(n,was,end,up){if(typeof SKY==="undefined")return;document.body.dataset.scr=n;SKY.mood(n===2?"hot":"calm");if(was&&was.id!=="s"+n&&!document.body.classList.contains("intab")){
+ // (the old screen stands still until it is covered; the new one comes up as it is uncovered)
+ let on=0;const hold=()=>{if(on===1){on=2;if(end)end.go();if(up)up.forEach(a=>{try{a.play()}catch(e){}})}};if(SKY.wipe(n===1?-1:1,hold)===true&&!on){on=1;if(end)end.stop();if(up)up.forEach(a=>{try{a.pause()}catch(e){}})}}}
 /* «القائمة الرئيسية» shows inside a game or party; the «العب» tab hides while the main menu itself is on screen */
 function navSync(){const sc=document.querySelector(".scr.on:not(.tab)"),home=!sc||sc.id==="s1",cur=typeof T==="undefined"?"play":T.cur,b=document.body;
  b.classList.toggle("ingame",!home||!!(typeof N!=="undefined"&&N.room&&N.code));b.classList.toggle("home",home&&cur==="play")}
@@ -13,12 +15,13 @@ function leave(sec){if(RM.matches||!sec||!sec.animate||sec.classList.contains("o
  sec.classList.add("out");Object.assign(sec.style,{top:r.top+"px",left:r.left+"px",width:r.width+"px",height:r.height+"px"});sec.setAttribute("aria-hidden","true");
  // the fade must not outlive its job: a forwards-filled animation left on the element would keep the screen invisible the next time it is shown
  let ok=0;const done=()=>{if(ok++)return;sec._lv=null;try{a&&a.cancel()}catch(e){}sec.classList.remove("out");["top","left","width","height"].forEach(k=>sec.style.removeProperty(k));sec.removeAttribute("aria-hidden")};let a=null;sec._lv=done;
- try{a=sec.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-8px) scale(.98)"}],{duration:170,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});a.finished.then(done,done)}catch(e){done()}}
+ try{a=sec.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-8px) scale(.98)"}],{duration:170,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});a.finished.then(done,done)}catch(e){done()}
+ return{stop:()=>{try{if(!ok)a.pause()}catch(e){}},go:done}}
 /* a screen coming back while it is still fading out is restored at once */
 const unleave=sec=>{if(sec&&sec._lv)sec._lv()};
 /* motion helpers: one entrance cascade per screen (Web Animations, so it never fights the CSS idle loops) */
 const RM=matchMedia("(prefers-reduced-motion: reduce)");
-function stag(sec){if(!sec||RM.matches||!sec.animate)return;let k=0;for(const c of sec.querySelectorAll(":scope>:not(.pcw),:scope>.pcw>*")){if(!c.getClientRects().length)continue;try{c.animate([{opacity:0,translate:"0 18px"},{opacity:1,translate:"0 0"}],{duration:380,delay:Math.min(k++,9)*55,easing:"cubic-bezier(.2,.9,.25,1.25)",fill:"backwards"})}catch(e){}}}
+function stag(sec){const L=[];if(!sec||RM.matches||!sec.animate)return L;let k=0;for(const c of sec.querySelectorAll(":scope>:not(.pcw),:scope>.pcw>*")){if(!c.getClientRects().length)continue;try{L.push(c.animate([{opacity:0,translate:"0 18px"},{opacity:1,translate:"0 0"}],{duration:380,delay:Math.min(k++,9)*55,easing:"cubic-bezier(.2,.9,.25,1.25)",fill:"backwards"}))}catch(e){}}return L}
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 /* a player's own words: shown exactly as he typed them (never translated), read in their own direction */
 function said(t,c,x,none){const e=el(t,c,x||none);if(x){e.setAttribute("data-notr","");e.dir="auto"}return e}
@@ -74,7 +77,7 @@ function jokers(){const box=$("#jkr");if(!box)return;box.textContent="";const sc
     Rules.juse("h");G.rev=(G.rev||[]).concat(a.it.id);G.hint=a.it.id;Case.render();Case.insp(a.it);Snd.win();toast("🔎 هذا واحد صح: «"+a.it.n+"»");try{Meta.ev("joker",{j})}catch(e){}}
    else if(j==="s"){Rules.juse("s");G.hint="";G.rev=[];Case.fresh();Snd.boom();toast("🔄 شنطة جديدة!");const c=$("#case");c.classList.remove("shuf");void c.offsetWidth;c.classList.add("shuf");try{Meta.ev("joker",{j})}catch(e){}}
    jokers()};box.appendChild(b)}}
-function startTimer(){clearInterval(N.tk);N.late=0;const sc=D.sc[G.sc];if(sc.mode!=="timed")return;let left=TIMED;const b=$("#mbd");
+function startTimer(){clearInterval(N.tk);N.late=0;const sc=D.sc[G.sc];if(sc.mode!=="timed")return;let left=typeof Dev!=="undefined"&&Dev.secs()||TIMED;const b=$("#mbd");
  const tick=()=>{if(!$("#s3").classList.contains("on")||N.sub){clearInterval(N.tk);return}b.textContent="⏱ باقي "+left+" ثانية";b.classList.toggle("hot",left<=8);if(left<=8&&left>0){Snd.pop();if(typeof SKY!=="undefined")SKY.mood("hot")}
   if(((typeof Dev!=="undefined")&&Dev.freeze()?left:left--)<=0){clearInterval(N.tk);N.late=1;if(!G.sel.length){const a=G.lay[0];if(a)Case.pick(a.it)}if(!planOk())$("#plan").value="ما لحقت أفكّر!";try{Meta.ev("late")}catch(e){}submitPlan(false)}};N.tk=setInterval(tick,1000);tick()}
 let stageTok=0;

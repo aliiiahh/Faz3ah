@@ -22,7 +22,7 @@ const Rules={
  rn(g){return Math.max(1,((g&&g.r)||0)-((g&&g.r0)||0))},
  gid(){return Math.random().toString(36).slice(2,8)},
  /* ---- twists (host) ---- */
- pickTw(g,r){if(!g||g.daily)return g&&g.daily&&r-(g.r0||0)===this.DAILY?"x2":"";
+ pickTw(g,r){if(!g||g.daily)return g&&g.daily&&r-(g.r0||0)===this.DAILY?"x2":"";const dv=typeof Dev!=="undefined"&&Dev.twist();if(dv)return dv==="none"?"":dv;
   const cf=N.cfg;if(cf&&cf.tw===false)return "";if(this.rn(Object.assign({},g,{r}))<2||g.tw)return "";
   try{if(window.FZ_NOTW||ls("fz_notw")==="1")return ""}catch(e){}
   if(Math.random()>.42)return "";const pool=g.solo?TW_SOLO:TWK;return pool[Math.random()*pool.length|0]},
@@ -34,7 +34,7 @@ const Rules={
  /* ---- jokers (local; the double travels with the plan as s.j) ---- */
  jkey(){const g=N.gl||N.lastG||{};const base=(g.gid||N.code||"solo")+"";return g.solo&&!g.daily?base+":"+Math.floor((this.rn(g)-1)/5):base},
  jget(){let o=null;try{o=JSON.parse(sessionStorage.getItem("fz_jk")||"null")}catch(e){}return o&&o.k===this.jkey()?o:{k:this.jkey(),u:{}}},
- jused(j){return !!this.jget().u[j]},
+ jused(j){return !(typeof Dev!=="undefined"&&Dev.jokers())&&!!this.jget().u[j]},
  juse(j){const o=this.jget();o.u[j]=1;try{sessionStorage.setItem("fz_jk",JSON.stringify(o))}catch(e){}},
  /* ---- scoring (host) ---- */
  score(g,ps){const t=Object.assign({},g.t),st=Object.assign({},g.st||{}),gs=JSON.parse(JSON.stringify(g.gs||{})),rp={},rb={},tw=g.tw||"",by=id=>ps.find(x=>x.peer===id);
@@ -66,7 +66,7 @@ const Rules={
   const out={t,rp,rb,st,gs};
   /* solo: a failure costs a heart; the run ends at zero. The daily challenge ends after its rounds */
   if(g.solo){const me=o[0],r=me&&res[me];if(g.daily){if(this.rn(g)>=this.DAILY)out.over=1;out.dg=(g.dg||"")+(r?r.B[0][0]:"C")}
-   else{let hp=g.hp==null?this.HP:g.hp;if(r&&!r.win)hp--;out.hp=Math.max(0,hp);if(out.hp<=0)out.over=1}}
+   else{let hp=g.hp==null?this.HP:g.hp;if(r&&!r.win&&!(typeof Dev!=="undefined"&&Dev.hearts()))hp--;out.hp=Math.max(0,hp);if(out.hp<=0)out.over=1}}
   return out},
  /* ---- end-of-game awards (from the game stats) ---- */
  awards(g,ps){const gs=g.gs||{},t=g.t||{},nm=id=>{const p=ps.find(x=>x.peer===id);return p?p.presence:null},A=[];

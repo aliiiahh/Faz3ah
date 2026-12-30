@@ -364,6 +364,14 @@ const LEX=(()=>{
   if(k==="spin"&&/^[ايتن]?لف/.test(x))for(let j=1;j<4&&n(j);j++){if(/^(?:ب(?:ال)?|في )(?:بلاستيك|نايلون|قصدير|شاش|قماش|بطاني|ورق|شماغ|غتر|لحاف|سجاد|فوط|منشف|كيس|مناديل|كلينكس|جاكيت|فرو)/.test(n(j)))return"cover";if(/^ب(?:ال)?(?:حبل|حبال|سلك|شريط|لزق|تيب|سلسل)/.test(n(j)))return"wrap"}
   if(k==="stop"&&/^[ايتن]?وقف(?:ت|نا)?$/.test(x)&&/^(?:فوق|علي)$/.test(n(1))&&n(2)&&!/^(?:ال)?(?:راس|رجل|حيل|طابور|جنب|يد|اعصاب|بعد|حق|اشاره|باب|طرف|خط)/.test(n(2)))return"climb";
   if(k==="close"&&/^وصد(?:ت|نا)$/.test(w))return"take";
+  // «نلقى العدة بالكشاف»: found, not thrown («ألقي الكرة على الكلب» is thrown)
+  if(k==="throw"&&/^[وف]?(?:نلقي|القي|تلقي|يلقي|لقينا|نلقاه|نلقاها|القاه|القاها)$/.test(w)&&!/^(?:علي|في|عليه|عليها|بعيد|ل[^ا].*)$/.test(n(1))&&!/^(?:علي|عليه|عليها|بعيد|برا|تحت|فوق)$/.test(n(2)))return"seek";
+  // «soak up the paint», «clean the paint off»: the paint is what is wiped, nobody paints
+  if(/^(?:paint|burn|cut|milk|smell|weigh)$/.test(w)&&/^(?:the|this|that|of|his|her|my|a)$/.test(n(-1)))return null;
+  // «weigh the table down with the stone», «throw the shmagh over the hole», «hold the bag over the burner», «أعدل طعم القهوة بالسكر»
+  if(w==="weigh"&&[1,2,3,4].some(j=>n(j)==="down"))return"put";
+  if((k==="throw"||k==="hold")&&/^[a-z]/.test(w))for(let j=2;j<5&&n(j);j++)if(n(j)==="over"&&/^(?:shmagh|towel|blanket|cloth|sheet|bag|shirt|umbrella|tissues?|newspaper|lid|box|pillow|thobe|coat|jacket)$/.test(n(j-1)))return"cover";
+  if(k==="repair"&&/^(?:ال)?(?:طعم|طعمه|طعمها|نكهه|مذاق)$/.test(n(1)))return"mix";
   // «فكيت المكيف»: off the wall with it
   if(k==="open"&&/^[وف]?[ايتن]?فك(?:يت|ينا)?$/.test(w)&&/^(?:ال)?(?:مكيف|كفر|كفرات|عجله|شاشه|تلفزيون|ساعه|لوحه|ثريا|ستاره|لمبه|محرك|مروحه)$/.test(n(1)))return"remove";
   // «طلعت الثلاجة فوق السطح»: up there with it

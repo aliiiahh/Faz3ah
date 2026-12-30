@@ -2,11 +2,12 @@
 // The game's own judge (AI.gen / Gem.plan) without a browser: a right item that the plan really uses never loses to the dice, and the card says the true reason when it does lose.
 import test from "node:test"; import assert from "node:assert"; import fs from "node:fs"; import vm from "node:vm";
 import { SOUND, SILLY, NEW } from "./fixtures-sound.mjs";
+import { WISHES } from "./fixtures-wish.mjs";
 
 const ctx = { console, setTimeout, clearTimeout, AbortController, Response, performance, location: { search: "" }, addEventListener() {}, localStorage: { getItem: () => null, setItem() {} }, document: { documentElement: { classList: { contains: () => false } }, querySelector: () => null } };
 ctx.window = ctx; vm.createContext(ctx);
 const src = f => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8"), run = (s, f) => vm.runInContext(s, ctx, { filename: f });
-for (const f of ["icons.js", "icongrid.js", "scenarios.js", "js/01-data.js", "js/02a-lex.js", "js/02c-sense.js", "js/02d-logic.js", "js/02-ai-schema.js"]) run(src(f), f);
+for (const f of ["icons.js", "icongrid.js", "scenarios.js", "js/01-data.js", "js/02a-lex.js", "js/02c-sense.js", "js/02e-wish.js", "js/02d-logic.js", "js/02-ai-schema.js"]) run(src(f), f);
 run("const N={late:0,nonce:'',code:''},I18N={en:()=>false,tr:x=>x};", "stubs");
 { const e = src("js/04-engine.js"), a = e.indexOf("if(window.ICG)"), b = e.indexOf("\n", e.indexOf("const GI={};function getItem")); run(e.slice(a, b), "engine"); }
 { const s = src("js/03-scene.js"), a = s.indexOf("const MD={"), b = s.indexOf("\n/* the local bank"); run(s.slice(a, b), "modes"); }
@@ -91,6 +92,19 @@ test("whatever the server finds sound wins, in every kind of round and with any 
   const cup = getItem("ccup"), sc = BANK.find(s => s.t.startsWith("الخيمة طارت")), ok = { verdict: "logical", comment: "فكرة والله… الخيمة ثبتت والعشا كمل على مهله!", understanding: "يثبت الخيمة" };
   for (const mode of MODES) { const bad = getItem(sc.bad[0]), { v } = await plan(() => ok, Object.assign({}, sc, { mode }), [bad, cup], "سويت شي غريب عجيب"); assert.match(v.outcome, WIN, mode); }
   const { v } = await plan(() => ({ verdict: "illogical", comment: "الوتد ما له علاقة والخيمة للحين تطير!", understanding: "يدق الوتد" }), sc, [pick("peg")], "ثبت الخيمة بالوتد"); assert.match(v.outcome, WIN);
+});
+
+/* ---- a wish: only the result he wants is written («the guests cool down», «عشان ما يزعل»), and the game reads the deed that grants it (js/02e-wish.js) ---- */
+const WISH = run("WISH", "wish");
+test("every right item of every problem has its own sentence, and that sentence wins", () => {
+  const bad = []; let n = 0;
+  for (const sc of BANK) for (const id of sc.good) { const it = getItem(id), t = WISH.sent(sc, WISH.keyOf(it), it.n); n++; if (!t) { bad.push("no sentence: " + sc.t + " / " + it.n); continue; } const r = AI.gen(Object.assign({}, sc, { mode: "two" }), [it], t); if (!WIN.test(r.outcome)) bad.push(sc.t + " | " + t + " > " + r.rs); }
+  assert.ok(n >= 190, "" + n); assert.deepEqual(bad.slice(0, 10), []);
+});
+test("plans that only say how it should end are understood, in dialect and in English", () => {
+  const bad = [];
+  for (const l of WISHES) { const [b, ids, t] = l.split("|"), sc = BANK[+b], its = ids.split(",").map(getItem); assert.ok(its.every(Boolean), l); const r = AI.gen(Object.assign({}, sc, { mode: "two" }), its, t); if (!WIN.test(r.outcome)) bad.push(sc.t + " | " + t + " > " + r.rs); }
+  assert.ok(WISHES.length > 150, "" + WISHES.length); assert.deepEqual(bad.slice(0, 10), []);
 });
 
 test("every word the judge can say about a deed has an English one", () => {

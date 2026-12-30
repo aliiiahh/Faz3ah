@@ -83,7 +83,8 @@ async function watch(part) {
       else if (!(o.tgt.per && rel === "on")) {   // (on somebody's head it is worn)
         const k = ks.filter(k => k.m === "at").pop(), b = W.box(o.tgt);
         if (!k) out.push("it is not put anywhere"); else {
-          const d = W.cdist(b, k.p[0], k.p[2]);
+          const under = b.y0 > 2.6 && rel === "under" && W.A.filter(a => a !== o.tgt && !a.help && !W.FLAT.test(a.k)).map(a => W.box(a.sup || a)).sort((p, q) => Math.hypot(p.x - b.x, p.z - b.z) - Math.hypot(q.x - b.x, q.z - b.z))[0];
+          const d = Math.min(W.cdist(b, k.p[0], k.p[2]), under ? W.cdist(under, k.p[0], k.p[2]) : 99);   // (what hangs on the wall over somebody: on the floor right by him)
           if (d > (rel === "on" ? .3 : b.y0 > 1.9 ? 2.2 : 1.9)) out.push("it is " + d.toFixed(1) + " away from " + o.tgt.k);
           if (rel === "on" ? !k.rs : k.p[1] > (o.tgt.sup ? b.y0 : 0) + .9) out.push("it hangs at " + k.p[1].toFixed(1)); } }
       if (out.length) bad.push(name + out.slice(0, 3).join("; ")); v.dispose(); }));

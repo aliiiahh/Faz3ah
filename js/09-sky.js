@@ -87,14 +87,22 @@ const SKY=(()=>{
  function set(m){m=m||"calm";if(m===mood)return;mood=m;if(box)box.dataset.m=m;if(m==="win")works();else wake()}
  /* lets off fireworks: a few now and then (soft), a handful for a rescue, or as many as asked */
  function works(n){if(RMQ.matches||!S||document.hidden)return;const t=clock(),soft=n===1,q=soft?2:n>1?n:6;if(B.length>40)return;for(let i=0;i<q;i++){const k=Math.random()*4|0,big=S.w>260?1.5:1;B.push({t:t+i*(soft?.7:n>1?.24:.3)+Math.random()*.2,x:.08+Math.random()*.84,y:.12+Math.random()*.5,r:(15+Math.random()*19)*big,n:k===2?34:26,d:1.5+Math.random()*.8,k,a:Math.random(),s:Math.random()*99|0,c:FC[Math.random()*7|0],c2:FC[Math.random()*7|0]})}wake()}
- /* the pixel curtain: squares close over the old screen from one corner, and open on the new one. It never takes a tap, and the new screen is there from the first moment */
- let wq=0;
- function wipe(dir){if(RMQ.matches||document.hidden)return;let c=document.getElementById("wipe");if(!c){c=document.createElement("canvas");c.id="wipe";c.setAttribute("aria-hidden","true");document.body.appendChild(c)}
-  const s=Math.max(26,Math.round(Math.min(innerWidth,innerHeight)/13)),W=Math.ceil(innerWidth/s),Hh=Math.ceil(innerHeight/s),g=c.getContext("2d");if(!g)return;c.width=W;c.height=Hh;c.style.width=W*s+"px";c.style.height=Hh*s+"px";c.style.display="block";
-  const R=rnd(1+Math.random()*1e6|0),D=[];for(let y=0;y<Hh;y++)for(let x=0;x<W;x++)D.push(((dir<0?W-1-x:x)/W*.62+y/Hh*.38)*.74+R()*.26);const HUE=["#ffe14d","#22e6ff","#ff2e93"],id=++wq,t0=performance.now(),IN=150,OUT=270;
-  const step=t=>{if(id!==wq)return;const u=t-t0;g.clearRect(0,0,W,Hh);if(u>=IN+OUT){c.style.display="none";return}
-   const a=Math.min(1,u/IN)*1.12,b=Math.max(0,(u-IN)/OUT)*1.14;for(let i=0;i<D.length;i++){const d=D[i];if(d>a||d<b)continue;const e=b?d-b:a-d;g.fillStyle=e<.055?HUE[(i*7+(i/W|0))%3]:"#0b0a16";g.fillRect(i%W,i/W|0,1,1)}requestAnimationFrame(step)};
-  step(t0)}
+ /* the pixel curtain: a soft wave of squares swells over the old screen until it is covered, and shrinks away off the new one.
+    Every square grows and shrinks smoothly, and the wave keeps its own clock: a busy frame makes it wait, never jump.
+    mid: called once, when everything is covered (the screens change there). It never takes a tap. Says whether it runs. */
+ const WAYS={sweep:(x,y,w,h,r,d)=>((d<0?w-1-x:x)/w*.64+y/h*.36)*.88+r*.12,iris:(x,y,w,h,r)=>Math.min(1,Math.hypot((x+.5-w/2)/w,(y+.5-h/2)/h)*1.42)*.9+r*.1,rain:(x,y,w,h,r)=>y/h*.6+r*.4,blinds:(x,y,w,h,r,d)=>(x%6)/6*.45+y/h*.45+r*.1,dust:(x,y,w,h,r)=>r},EZ=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
+ let wq=0,wmid=null;
+ function wipe(dir,mid,o){o=o||{};if(wmid){const f=wmid;wmid=null;f()}if(RMQ.matches||document.hidden)return false;let dv=null;try{dv=Dev.wipe()}catch(e){}const way=WAYS[o.way]||WAYS[dv&&dv.way]||WAYS.sweep,k=1/(o.speed||dv&&dv.speed||1);
+  let c=document.getElementById("wipe");if(!c){c=document.createElement("canvas");c.id="wipe";c.setAttribute("aria-hidden","true");document.body.appendChild(c)}const g=c.getContext("2d");if(!g)return false;
+  const vw=innerWidth,vh=innerHeight,q=Math.min(window.devicePixelRatio||1,2,Math.sqrt(16e5/(vw*vh))),s=Math.max(8,Math.round(Math.max(22,Math.min(vw,vh)/17)*q)),W=Math.ceil(vw*q/s),Hh=Math.ceil(vh*q/s);c.width=W*s;c.height=Hh*s;c.style.width=W*s/q+"px";c.style.height=Hh*s/q+"px";c.style.display="block";
+  const R=rnd(1+Math.random()*1e6|0),D=new Float32Array(W*Hh);for(let y=0;y<Hh;y++)for(let x=0;x<W;x++)D[y*W+x]=way(x,y,W,Hh,R(),dir);
+  const HUE=[[255,225,77],[34,230,255],[255,46,147]],BG=[11,10,22],IN=380*k,HOLD=70*k,OUT=520*k,SOFT=.36,id=++wq,t0=performance.now();let last=t0,u=0;wmid=mid||null;
+  const half=()=>{if(wmid&&id===wq){const f=wmid;wmid=null;f()}},end=()=>{c.style.display="none";c.width=c.height=0};
+  const step=t=>{if(id!==wq)return;u+=Math.max(0,Math.min(40,t-last));last=t;if(t-t0>(IN+OUT)*2.2)u=1e9;if(u>=IN)half();if(u>=IN+HOLD+OUT)return end();
+   const out=u>IN+HOLD,p=out?1-(u-IN-HOLD)/OUT:Math.min(1,u/IN),f=(out?1-Math.sin((1-p)*Math.PI/2):Math.sin(p*Math.PI/2))*(1+SOFT);g.clearRect(0,0,c.width,c.height);g.fillStyle="rgb(11,10,22)";g.beginPath();const L=[];
+   for(let i=0;i<D.length;i++){const e=EZ((f-(out?1-D[i]:D[i]))/SOFT);if(e<=.01)continue;if(e>=.995)g.rect(i%W*s,(i/W|0)*s,s,s);else L.push(i,e)}g.fill();
+   for(let n=0;n<L.length;n+=2){const i=L[n],e=L[n+1],h=HUE[(i*7+(i/W|0))%3],m=EZ((e-.25)/.6),z=s*e;g.fillStyle="rgb("+h.map((v,j)=>v+(BG[j]-v)*m|0)+")";g.fillRect(i%W*s+(s-z)/2,(i/W|0)*s+(s-z)/2,z,z)}requestAnimationFrame(step)};
+  step(t0);setTimeout(()=>{if(id!==wq)return;half();if(performance.now()-last>900)end()},Math.max(1600,(IN+OUT)*2.4));return true}
  /* a tap on a big button throws off a few pixels */
  const SP=["#ffe14d","#fff6c9","#22e6ff","#ff2e93"];
  addEventListener("pointerdown",e=>{const b=e.target&&e.target.closest&&e.target.closest(".btn:not(.g):not(:disabled)");if(!b||RMQ.matches||!document.body.animate)return;const n=innerWidth<700?8:10;
@@ -105,6 +113,6 @@ const SKY=(()=>{
   Object.assign(g.style,{left:a.left+"px",top:a.top+"px",width:a.width+"px",height:a.height+"px"});document.body.appendChild(g);const dx=b.left+b.width/2-a.left-a.width/2,dy=b.top+b.height/2-a.top-a.height/2,k=Math.max(.35,Math.min(1,b.width/a.width));
   const q=g.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+dx*.4+"px,"+(dy*.4-46)+"px) scale(1.18) rotate(-9deg)",opacity:1,offset:.42},{transform:"translate("+dx+"px,"+dy+"px) scale("+k+") rotate(0)",opacity:.15}],{duration:360,easing:"cubic-bezier(.35,.05,.4,1)"});q.onfinish=q.oncancel=()=>g.remove()}
  (window.requestIdleCallback||(f=>setTimeout(f,300)))(build,{timeout:1500});
- return{mood:set,wipe,fly,build,style,auto,phase,works,thumb,nyear,LOOKS:()=>Object.keys(LOOK).map(k=>[k,LOOK[k].n]),get look(){return cur},get now(){return mood},get size(){return[W,Hh,K]},get busy(){return!!raf},still:t=>{if(S)draw(cx,t,0)}}})();
+ return{mood:set,wipe,WAYS:Object.keys(WAYS),fly,build,style,auto,phase,works,thumb,nyear,LOOKS:()=>Object.keys(LOOK).map(k=>[k,LOOK[k].n]),get look(){return cur},get now(){return mood},get size(){return[W,Hh,K]},get busy(){return!!raf},still:t=>{if(S)draw(cx,t,0)}}})();
 SKY.mood("calm");
 try{if(Dev.sky())SKY.style(Dev.sky())}catch(e){}

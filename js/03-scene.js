@@ -176,8 +176,8 @@ const Loc={deck(){const n=SCN.bases;let b;try{b=JSON.parse(ls("fz_sb")||"[]")}ca
   const fits=b=>!cf||cf.places.includes(SCN.placeOf(b))&&cf.modes.includes(modeOf(SCN.titleOf(b)));
   let deck=Loc.deck();if(!deck.some(fits))deck=deck.concat(Loc.shuffle(recent).filter(b=>!deck.includes(b)));
   const last2=places.slice(-2),just=sess.slice(-3),ok=deck.filter(fits);
-  let base=ok.find(b=>!last2.includes(SCN.placeOf(b))&&!just.includes(b))??ok.find(b=>!just.includes(b))??ok[0];
-  if(base==null){const any=[...Array(n).keys()].filter(fits);if(!any.length)return null;base=any[Math.random()*any.length|0]}
+  let base=Number.isInteger(N.force)&&N.force<n?N.force:ok.find(b=>!last2.includes(SCN.placeOf(b))&&!just.includes(b))??ok.find(b=>!just.includes(b))??ok[0];
+  N.force=null;if(base==null){const any=[...Array(n).keys()].filter(fits);if(!any.length)return null;base=any[Math.random()*any.length|0]}
   deck=deck.filter(b=>b!==base);ls("fz_sb",JSON.stringify(deck));
   const vn=Math.max(1,Math.floor(SCN.count/n)),seen=new Set(H);let id=base;
   for(let t=0;t<12;t++){id=base+n*(Math.random()*vn|0);if(!seen.has(id))break}

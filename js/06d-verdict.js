@@ -17,20 +17,21 @@ const Verdict=(()=>{
  const hash=s=>{let x=7;for(const c of String(s))x=(x*31+c.charCodeAt(0))>>>0;return x};
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  /* how one item did, and why (the scenario's own words when it has them) */
- function judge(sc,it,h){const w=(sc.why&&sc.why[it.id])||null,good=fits(sc,it.id),bad=!good&&(sc.bad||[]).includes(it.id);
+ function judge(sc,it,h,pl){const w=(sc.why&&sc.why[it.id])||null,good=fits(sc,it.id),bad=!good&&(sc.bad||[]).includes(it.id);
   if(good)return{k:"g",st:"✓ صح",why:((sc.good||[]).includes(it.id)&&w&&w.d)||(!it.cat&&it.d)||"يناسب هالمصيبة بالضبط"};
+  if(pl&&pl.rs==="improv"&&pl.gi===it.id&&(pl.outcome==="saved"||pl.outcome==="absurd_win"))return{k:"g",st:"✓ صح",why:"غرض غريب… بس يقدر عليها"};   // (an odd thing that did it anyway never «made it worse»)
   if(bad){const b=(w&&w.b)||(it.b&&it.b!=="حسب الموقف"?it.b:"");return{k:"b",st:"💥 زادها",why:b?"بس "+b:LOGIC.fail(it)||"يزيد الطين بلّة"}}
   return{k:"n",st:"✗ ما نفع",why:LOGIC.fail(it)||"ما له أي دخل بالموضوع"}}
  /* what the game read from the sentence */
- function read(sc,text,items){const low=AI.norm(text),acts=[];
-  LEX.read(text,low).forEach(k=>acts.push(k));   // action ids (LEX.byK): throw, hit, kick, tape, pour…
+ function read(sc,text,items){const low=AI.norm(text),acts=[],W=typeof WISH!=="undefined"?WISH.plain(sc,items,text):{n:0},pt=W.n?W.text:text;   // (a wish is read as the deed that grants it: js/02e-wish.js)
+  LEX.read(pt,W.n?AI.norm(pt):low).forEach(k=>acts.push(k));   // action ids (LEX.byK): throw, hit, kick, tape, pour…
   const kw=(sc.kw||[]).filter(k=>k&&low.includes(AI.norm(k))).slice(0,3),named=items.filter(i=>LEX.item(text,i,low)>=0).map(i=>i.n);
   return{acts,kw:kw.filter(k=>!named.includes(k)),named}}
  let raf=0;
  function hide(){const c=$("#vdc");if(c){c.hidden=true;c.textContent="";c.classList.remove("in")}cancelAnimationFrame(raf)}
  function show(g,p,plan){const c=$("#vdc");if(!c||!p||!p.presence||!p.presence.s||!plan)return;const s=p.presence.s,sc=D.sc[matSc(g)];if(!sc)return;
   const o=plan.outcome,its=itemsOf(s),text=String(s.t||""),h=hash(text+"|"+(s.i||[]).join()),win=o==="saved"||o==="absurd_win",md=MD[sc.mode]||MD.two;
-  const J=its.map(it=>Object.assign({it},judge(sc,it,h))),R=read(sc,text,its),end=END[o]!=null?END[o]:100,HH=HD[o]||HD.chaotic_fail;
+  const J=its.map(it=>Object.assign({it},judge(sc,it,h,plan))),R=read(sc,text,its),end=END[o]!=null?END[o]:100,HH=HD[o]||HD.chaotic_fail;
   let x='<div class="vd-hd"><i aria-hidden="true">'+HH[0]+'</i><b>'+HH[1]+'</b><span class="vd-md">'+md.tag+'</span></div>';
   if(plan.summary)x+='<p class="vd-ln" '+(plan.understanding?"data-notr":"")+'>'+esc(plan.summary)+'</p>';
   {const fid="v|"+g.gid+"|"+(g.r|0)+"."+(g.k|0),R=LINES.reel(fid,h),t=R.say(win?"tail.win":"tail.lose");if(t){R.end([t]);x+='<p class="vd-tl">'+esc(t)+'</p>'}}   // a last word, never the same one twice

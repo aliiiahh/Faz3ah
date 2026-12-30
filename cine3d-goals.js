@@ -14,7 +14,7 @@ const nrm=s=>LEX.norm(String(s||"")).replace(/[،؛.!؟?,;:«»"“”()]/g," ")
 const AR=/[ء-ي]/;
 // (the words of a goal live with the other words, js/02a-lex.js: the film, the judge and the card read them alike)
 const{V,PEOPLE,CARS,CTRL,re,has,HELP,traffic:TRAFFIC}=LEX.GOAL;
-const THEN=/^(ثم|بعدين|بعدها|وبعدين|وبعدها|then|afterwards|next)$/,WHY=/^(عشان|علشان|عشانهم|لين|الين|حتي|لكي|كي|لاجل|قبل|بدل|until|till|before|so|because|while)$/;
+const{THEN,WHY,clauses}=WISH;   // his text in clauses, one deed or one wish each (js/02e-wish.js)
 /* ---------- whose, and with what ---------- */
 const PERSON=[["العريس|groom","groom"],["العروسه|العروس|bride","bride"],["المدير|مديري|boss|manager","boss"],["الصراف|الكاشير|cashier","cashier_man"],["العم|عمي|uncle","elder"],["ابوي|dad|father","elder"],["امي|mom|mother","mother"],["الطفل|الولد|البزر|kid|child|boy|baby","boy"],["البايع|البياع|salesman|seller","seller"],["الجار|جاري|neighbor","neighbor"],["الشرطي|العسكري|cop|policeman","police"],["العامل|worker","worker"]];
 function who(s,W){for(const[r,k]of PERSON)if(has(s,r)){const A=W.A.find(A=>A.k===k||A.k.includes(k));if(A)return A;const P=W.A.filter(A=>A.per&&!A.help);if(P.length===1)return P[0];/* (whoever he calls so is the one the problem is about) */return P.find(A=>A===W.focus)||null}return null}
@@ -62,25 +62,17 @@ const G=[
  ["escape",c=>/(?:^| )(?:و)?(?:اتهرب|تهربت|اتسلل|تسللت|انحاش|انحشت|اتخبي منه)(?= |$)|sneak (?:out|away|off)|slip away|get out of (?:here|it)/.test(c.s),c=>"اهرب"],
  ["mute",c=>/(?:^| )(?:و)?(?:اكتم|كتمت|اسكت|اوقف) (?:صوت )?(?:الجوال|التلفون|المنبه|السماعه|الجهاز|الصوت)|mute|silence the/.test(c.s),c=>"اطفي "+(c.f.per?"الجوال":"الجهاز")],
  ["lookup",c=>/(?:^| )(?:و)?(?:ادور|دورت|ابحث|بحثت|اسال|اشوف|look up|search|google|find)(?: |$).*(?:وصفه|طريقه|حل|مقطع|يوتيوب|قوقل|recipe|tutorial|how to|solution|video)/.test(c.s),c=>"اقرا من "+(c.its[0]?lab(c.its[0]):"الجوال")],
- ["rescue",c=>/(?:^| )(?:و)?(?:انقذ|انقذت|ننقذ|اسعف|rescue|save)(?=ت?ه?ا?ه?م? )/.test(c.s)&&c.its[0],c=>{const t=typeof WIT!=="undefined"&&WIT.how(c.sc,c.its[0]);return t||null}]];
+ ["rescue",c=>/(?:^| )(?:و)?(?:انقذ|انقذت|ننقذ|اسعف|rescue|save)(?=ت?ه?ا?ه?م? )/.test(c.s)&&c.its[0],c=>{const t=typeof WIT!=="undefined"&&WIT.how(c.sc,c.its[0]);return t||null}],
+ /* he says what should come of it, and not what his hands do: the thing does here what it is good for (js/02e-wish.js) */
+ ["wish",c=>c.its[0]&&WISH.is(c.s,c.sc),c=>c.its.slice(0,2).map(i=>WIT.how(c.sc,i,c.s)).filter(Boolean).join(" ثم ")||null]];
 
 /* the same goals as steps of the online director: (his thing, the one person it is for) -> a deed */
 const STEP={conduct:()=>({rig:"conduct",k:"wave"})};Object.entries({entertain:"joke",lineup:"line",gather:"gather",warn:"warn",makepeace:"peace",convince:"talk",calmall:"hush",treat:"serve",signal:"signal"}).forEach(([k,st])=>{STEP[k]=(it,P)=>{const c={its:it?[it]:[],P};return crowd(k==="entertain"?styleOf(c,"joke"):st)(c)}});
 /* ---------- the reading ---------- */
-/* his text in clauses: [{txt: his own words, s: normalised, goal?}] */
-function clauses(text){const T=String(text||"").replace(/[،؛;,.!؟?\n]+/g," ، ").split(/\s+/).filter(Boolean),L=[];let cur=[],tail=0;const flush=()=>{if(cur.length)L.push(cur);cur=[];tail=0};
- const verb=w=>{if(!w||/^ال|^لل|^بال/.test(w))return false;if(GV.test(" "+w+" "))return true;try{return/^(?:[انيتس]|.*ت$)|^[a-z]/.test(w)&&!/^(?:the|a|an|my|his|with|to|it)$/.test(w)&&LEX.acts(w,w).length>0}catch(e){return false}};
- for(let i=0;i<T.length;i++){const w=T[i],n=nrm(w),nx=nrm(T[i+1]||"");if(w==="،"){if(verb(nx.replace(/^و(?=[ان])/,""))||THEN.test(nx))flush();continue}
-  if(THEN.test(n)){flush();continue}
-  if((n==="and"||n==="و")&&verb(nx)&&!(tail&&/^ي/.test(nx))){flush();continue}
-  if(/^و[انت]/.test(n)&&n.length>3&&verb(n.slice(1))||/^و.{2,}ت$/.test(n)&&verb(n.slice(1)))flush();
-  if(WHY.test(n))tail=1;cur.push(w)}
- flush();return L.map(q=>{const s=nrm(q.join(" "));let m=q.findIndex((w,i)=>i&&WHY.test(nrm(w)));return{txt:q.join(" "),s:" "+s+" ",main:" "+(m>0?nrm(q.slice(0,m).join(" ")):s)+" "}})}
-let GV=null;const boot=()=>{if(!GV)GV=re(V("تحكم|نظم|رتب|وجه|قود|رشد|جمع|شغل|لهي|سلي|ونس|ضحك|حذر|نبه|صالح|صادق|ستسلم|قنع|تفاهم|ترجي|هدي|طمن|حمي|ضيف|وزع|قدم|رشي|نقذ|شجع|نبه|دل|انظف|control|direct|manage|guide|organi[sz]e|entertain|distract|warn|convince|persuade|protect|serve|rescue|lead|gather|calm"))};
 function find(cx,c){for(const[name,t,f]of G){let ok=false;try{ok=t(c)}catch(e){ok=false}if(!ok)continue;const r=f(c);if(r)return{name,r}}return null}
 const ROAD=/^(street|parking)$/;
 /* → the deeds, or null: there is no goal in it and the ordinary reading is right. rp(text, props) is that reading */
-function read(plan,W,props,o){boot();const text=String(plan&&plan.text||"").slice(0,240);if(!text.trim()||typeof LEX==="undefined")return null;const f=W.focus,L=clauses(text);if(!L.length)return null;
+function read(plan,W,props,o){const text=String(plan&&plan.text||"").slice(0,240);if(!text.trim()||typeof LEX==="undefined")return null;const f=W.focus,L=WISH.plain(o.sc,props,text).q.filter(q=>!q.drop);if(!L.length)return null;
  const road=ROAD.test(W.spec&&W.spec.place||"")||W.A.some(A=>A.k==="traffic_light"),said=props.filter(p=>L.some(q=>named(q.s,p))),free=props.filter(p=>!said.includes(p));let any=0;
  L.forEach(q=>{const own=props.filter(p=>named(q.s,p)),c={s:q.s,W,f,sc:o.sc,win:o.win,road,its:own,P:who(q.s,W),B:beast(q.s,W)};let g=find(null,Object.assign({},c,{s:q.main}));if(!g&&q.s!==q.main){/* (what it is for is the goal: «ارفع الراية عشان السيارات توقف») */const h=G[0];if(h[1](c))g={name:h[0],r:h[2](c)}}
   // (an item he picked and says nothing about belongs to the goal)
@@ -91,7 +83,7 @@ function read(plan,W,props,o){boot();const text=String(plan&&plan.text||"").slic
  const out=[];let i=0,w=0;const push=R=>{(R||[]).forEach(x=>{x.w=w++;out.push(x)})};
  while(i<L.length){const q=L[i];if(!q.g){const run=[];while(i<L.length&&!L[i].g)run.push(L[i++]);const t=run.map(r=>r.txt).join(" ثم "),P=props.filter(p=>run.some(r=>named(r.s,p)));push(o.rp(t,P));continue}
   i++;const r=q.g.r,cap=q.txt.replace(/\s+/g," ").trim();
-  if(typeof r==="string"){const n=W.A.length,R=(o.rp(r,q.its)||[]).filter(x=>!x.un||x.it);if(!R.length){W.A.length=n;push(o.rp(q.txt,q.its));continue}R.forEach((x,j)=>{x.cap=j?"":cap;x.goal=q.g.name});R[0].cap=cap;push(R);continue}
+  if(typeof r==="string"){const n=W.A.length,G2=o.deep?null:read({text:r},W,q.its,{...o,deep:1}),R=(G2||o.rp(r,q.its)||[]).filter(x=>!x.un||x.it);if(!R.length){W.A.length=n;push(o.rp(q.txt,q.its));continue}R.forEach((x,j)=>{x.cap=j?"":cap;x.goal=q.g.name});R[0].cap=cap;push(R);continue}
   const op=Object.assign({it:q.its[0]||null,it2:q.its[1]||null,tgt:null,b:null,cap,goal:q.g.name,more:q.its.slice(2)},r);if(op.rig&&op.a===undefined)op.a=null;push([op]);
   if(r.then&&o.win&&i>=L.length){const R=o.rp(r.then,[]);(R||[]).forEach(x=>{x.aux=1});push(R)}}
  // (one performance said in two breaths is one performance)
@@ -166,5 +158,5 @@ function make(K){const{X,E,goTo,clean,best,free,result,squish,cq,at,dbg,bump,W,F
   // (he puts what he holds away again, or it is handed over)
   still(P,t0,te+.1,cl(yaw0*.3,-18,18),12,[H].concat(GR.slice(0,3)),1.04,[ta,te-.1]);pose(hc,te,"stand");result(op.a||f,te-.6,oi);X.t=te+.15;return true}
  return{conduct,crowd:crowdDo}}
-return{STEP,read,clauses,make,release,drive,G,boot}})();
+return{STEP,read,clauses,make,release,drive,G}})();
 if(typeof module!=="undefined")module.exports=CGOAL;
