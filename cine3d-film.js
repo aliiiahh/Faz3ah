@@ -410,7 +410,7 @@ const FALL={ouch:["cry","shocked","stand"],open:["give","stand"],stiff:["stand"]
  wave:["phone","stand"],hop:["stand"],film:["phone","stand"],point:["angry","stand"],laugh:["stand"],dance:["dance2","clap","stand"],hammer:["angry","stand"],angry:["stand"],
  seek:["look","stand"],wait:["stand"],talk:["give","stand"],sorry:["pray","stand"],hug:["give","clap","stand"],bite:["shout","stand"],write:["read","stand"],stop:["push","stand"],whistle:["phone","stand"],ears:["oops","stand"],fly:["float","stand"],swim:["sitf","stand"],crawl:["sitf","stand"],
  cross:["clasp","stand"],hips:["clasp","cross","stand"],clasp:["stand"],chin:["clasp","stand"],scratch:["stand"],watch:["clasp","stand"],
- idea:["stand"],sabr:["clasp","stand"],wesh:["sabr","stand"],khashm:["clasp","stand"],heart:["clasp","stand"],palm:["scratch","stand"],yes:["clap","stand"],ardah:["clap","stand"],gossip:["clasp","stand"],peek:["sweat","stand"],thumb:["clap","stand"],
+ idea:["stand"],sabr:["clasp","stand"],wesh:["sabr","stand"],khashm:["clasp","stand"],heart:["clasp","stand"],palm:["scratch","stand"],yes:["clap","stand"],ardah:["clap","stand"],gossip:["clasp","stand"],selfie:["thumb","stand"],peek:["sweat","stand"],thumb:["clap","stand"],
  breathe:["pray","stand"],smell:["give","stand"],think:["phone","stand"],ride:["cheer","stand"],sew:["tie","stand"],tickle:["give","stand"],look:["point","stand"],
  cry:["stand"],sweat:["stand"],phone:["stand"],spin:["stand"],shout:["stand"],oops:["stand"],hide:["stand"],cough:["stand"],shiver:["stand"],sing:["stand"],scare:["shout","stand"]};
 /* the checker: where every actor's real body is at any moment (a person in its pose or on its way between two poses, an animal in its mood,
@@ -504,7 +504,7 @@ function legalize(F,W){const T1=F.dur>1e8?F.acted+4:F.dur,CK=mkCheck(F,W),{H,cue
       for(const dt of[-.3,-.6,-.9,-1.2,.3,.6,.9]){const t1=k.t+dt;if(t1<Q[i-1].t+.35||t1>tn-.4)continue;if(ok(c,k.v,t1,tn,prev)&&(dt<0||ok(c,prev,Q[i-1].t,t1,pp))){k.t=t1;mv=true;break}}
       if(!mv&&calm(c,i,k.v,tn))break;
       if(!mv&&cnt(c,prev,k.t,tn,null)<cnt(c,k.v,k.t,tn,prev))k.v=prev;break}}}
-    continue}if(c.A===H&&!/^(cheer|oops|panic|clap|laugh|hop|give|point|sitf|yes|ardah|palm|wesh|peek|cry)$/.test(k.v))continue;
+    continue}if(c.A===H&&!/^(cheer|oops|panic|clap|laugh|hop|give|point|sitf|yes|ardah|selfie|palm|wesh|peek|cry)$/.test(k.v))continue;
    const tn=i+1<Q.length?Q[i+1].t:T1,prev=i?Q[i-1].v:null,next=i+1<Q.length?Q[i+1].v:null,chain=[k.v].concat(/_k$/.test(k.v)?[k.v.slice(0,-2)]:[],/^im_[a-z]+$/.test(k.v)?[k.v+"_n","give","stand"]:FALL[k.v.replace(/_k$/,"")]||["stand"]);
    // the plainest one (standing) is checked too — on its way in: if even that would touch somebody, he keeps what he was doing
    const intoOk=v=>{if(!prev||/^(walk|run|stand)$/.test(prev)||c.A===H)return true;for(const f of[.12,.3,.5,.7,.9]){const tt=k.t+f*.32;if(clash(c,tt,at(c,tt,v,prev,f)))return false}return true};
@@ -1713,7 +1713,9 @@ function* fixG(W,plan,sc,opt){opt=opt||{};plan=plan||{};/* (what he meant, whate
   W.A.filter(A=>A.per&&(!A.sup||A.at||off0(A))&&!(/^(sit|sitf|faint|sleep)$/.test(A.st0)&&!off0(A))).forEach((A,i)=>pose(F.cueOf(A),tc+.25+i*.12,"laugh"));F.snd(tc,"boom");F.snd(tc+.6,"fail");m=12}
  else{things.forEach((A,i)=>{const s=badSt(A);if(s!==cur(A))state(F.cueOf(A),tc+(A===f?0:.2+i*.1),s,.7)});
   nature(badSt(f)).forEach(([k,d,o])=>F.addFx(k,tc,tc+d,{a:"world",p:fC},Object.assign({s:1.3},o||{})));
-  W.A.filter(A=>A.per&&(!A.sup||A.at||off0(A))&&!(/^(sit|sitf|faint|sleep)$/.test(A.st0)&&!off0(A))).forEach((A,i)=>{const c=F.cueOf(A);pose(c,tc+.2+i*.12,i%3===1?"film":i%3?"shocked":"panic");/* (and when it has sunk in) */if(i%3!==1){const l0=c.Q.slice(),q=tc+1.7+i*.35;pose(c,q,moodOf(0,A,h0+i*2));const CK=mkCheck(F,W);for(let u=q+.05;u<q+1.4;u+=.15)if(CK.clash(c,u,CK.at(c,u),null,1)){c.Q=l0;break}}});if(mode==="fake"){const w=WHYBAD.find(q=>q[0].test(lop.k)&&(!q[2]||lop.it&&q[2].test(lop.it.label||"")));F.pop(tc+.02,w?w[1]:"رجعت أخس!",{a:"world",p:[fC[0],fC[1]+1.3,fC[2]]},"#ff4b5c");if(!turnUs(tH,.4,"cheer"))pose(hc,tH+.1,"cheer");down(tc+.12)}
+  // (somebody at his left shoulder: the two of them have a word about it)
+  const ear=(c,t)=>{const p=posAt(c,t),y=yawAt(c,t);return W.A.some(B=>{const d=B.per&&B!==c.A&&B!==H&&F.cueOf(B);if(!d||d.gone)return false;const q=posAt(d,t),x=q.x-p.x,z=q.z-p.z,r=Math.hypot(x,z);return r<2.3&&Math.abs((q.y||0)-(p.y||0))<.3&&(x*Math.cos(y)-z*Math.sin(y))/r>.72})};
+  W.A.filter(A=>A.per&&(!A.sup||A.at||off0(A))&&!(/^(sit|sitf|faint|sleep)$/.test(A.st0)&&!off0(A))).forEach((A,i)=>{const c=F.cueOf(A);pose(c,tc+.2+i*.12,i%3===1?"film":i%3?"shocked":"panic");/* (and when it has sunk in) */if(i%3!==1){const l0=c.Q.slice(),q=tc+1.7+i*.35;pose(c,q,ear(c,q)?"gossip":moodOf(0,A,h0+i*2));const CK=mkCheck(F,W);for(let u=q+.05;u<q+1.4;u+=.15)if(CK.clash(c,u,CK.at(c,u),null,1)){c.Q=l0;break}}});if(mode==="fake"){const w=WHYBAD.find(q=>q[0].test(lop.k)&&(!q[2]||lop.it&&q[2].test(lop.it.label||"")));F.pop(tc+.02,w?w[1]:"رجعت أخس!",{a:"world",p:[fC[0],fC[1]+1.3,fC[2]]},"#ff4b5c");if(!turnUs(tH,.4,"cheer"))pose(hc,tH+.1,"cheer");down(tc+.12)}
   else if(!turnUs(tH,.4,"oops")&&!stepUs(tH,"oops"))down(tH);else down(tH+.42);F.snd(tc,"boom");F.snd(tc+.7,"fail");m=12}
  // (whoever came to help turns to us too, a little towards him: no backs in the last picture)
  if(help)W.A.filter(A=>A.help&&A.per&&!A.sup).forEach((A,i)=>{const c=F.cueOf(A),h=stepAt(c.Q,tc+.9),p=posAt(c,tc+.7);if(!h||/^(sit|sitf|sleep|faint)$/.test(h.v))return;turnUs(tc+.62+i*.12,.45,h.v,c,toUs+cl((posAt(hc,tc).x-p.x)*.12,-.55,.55))});

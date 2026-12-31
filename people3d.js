@@ -477,6 +477,8 @@ const POSE={
  yes(P,t){const u=(t*1.55)%1,d=u<.22?ez(u/.22):1-ez((u-.4)/.5);P.Rr=[.24,1.62-d*.78,.2,0];P.eR=1.35+d*.45;P.hR="f";P.L=[.3,.16+d*.12,.3,0];P.eL=1.1+d*.35;P.hL="f";P.sp=[.02+d*.16,-.12*d,0];P.hd=[-.1+d*.16,0,.04];P.toe=.12;feet(P,.22,.1,.22,-.12,-.05-d*.07)},
  // the ardah: side by side, one arm high, from one foot to the other all together
  ardah(P,t){const k=S(t*3.6),a=A(k);P.Rr=[.2,2.52+a*.08,.08,0];P.eR=.32;P.hR="f";armL(P,"belly","o");P.px=k*.1;P.pr=-k*.07;P.sp=[.03,.05*k,k*.1];P.hd=[-.06,0,-k*.08];feet(P,.21,.05,.21,-.03,-.05-a*.02,mx(k)*.13,mx(-k)*.13,mx(k)*.3,mx(-k)*.3)},
+ // everybody in the picture: the phone at the end of his arm, his head to one side, a thumb up beside it
+ selfie(P,t){rest(P,t);const q=S(t*2.3);P.Rr=[.34,1.92+q*.03,.1,0];P.eR=.2;P.hR="f";P.L=[.2,1.02,.12,0];P.eL=1.28+q*.04;P.hL="t";P.sp=[-.07,.1,.05];P.hd=[-.1,-.16,.13+q*.03];feet(P,.22,.06,.22,-.06,-.05);P.prop="film"},
  // a word in his neighbour's ear, behind his hand
  gossip(P,t){rest(P,t);const q=S(t*2.2);armR(P,"cheek","o");P.Rr[0]+=.12;armL(P,"belly","o");P.sp[2]-=.09;P.sp[1]+=.1;P.hd=[.04,.34+q*.05,-.12]},
  // he cannot look; and yet he must
