@@ -376,6 +376,12 @@ const READ=(()=>{
   // (the burnt bit is peeled off the cake it is on)
   for(const o of R)if(mine(o)&&/^(peel|cut|shave)$/.test(o.k)&&!TN(o)&&!o.rig&&c.W&&c.W.focus&&/^(food|kitchen|party)$/.test(c.W.focus.fam))o.tgt=c.W.focus;
   // («سخنت القهوة على النار»: on the fire it goes, and the fire is lit)
+  // («مسكت الخيمة بحبل وربطته في حصاة كبيرة»: one rope, from the one to the other; and the stone he ties it to lies there, as big as it takes)
+  {const ST=/(?:^| )(?:ال)?(?:حجر|حجار|حصا|حصي|صخر|بلك|طوب|طابوق|stone|rock|brick)/,isS=it=>!!it&&ST.test(LEX.norm(it.label||"")),rock=()=>{let A=c.W&&c.W.A.find(A=>A.k==="rock");if(!A&&c.W&&typeof CRG!=="undefined"){A={i:c.W.A.length,k:"rock",n:"صخرة",ext:1,fam:"thing",per:false,ani:false,riders:[],st0:"idle"};c.W.A.push(A)}return A||null};
+   for(let i=0;i<R.length;i++){const o=R[i];if(!mine(o)||o.rig!=="tie"||!o.a||o.a==="hero"||o.b)continue;const q=R[i+1];
+    if(isS(o.it2)){o.b=rock();if(o.b)o.it2=null}
+    else if(q&&mine(q)&&q.k==="tie"&&(!TN(q)||TN(q)===o.a)&&(q.b&&q.b!==o.a&&q.b!=="hero"||isS(q.it)||isS(q.it2))){o.b=q.b||rock();if(o.b){o.cap=[o.cap,q.cap].filter(Boolean).join(" ");R.splice(i+1,1)}}
+    else if(new RegExp("(?:^| )(?:ب|في |علي )(?:ال)?(?:حجر|حجار|حصا|صخر|بلك|طوب)").test(LEX.norm(String(o.cap||""))))o.b=rock()}}
   // («شلت العجوز ونزلت بها الدرج»: down she comes with him)
   for(let i=1;i<R.length;i++){const o=R[i],q=R[i-1];if(mine(o)&&!o.rig&&!TN(o)&&!o.it&&/^(enter|climb|walk|run|trip)$/.test(o.k)&&mine(q)&&TN(q)&&TN(q).per&&/^(lift|hold|carry|take)$/.test(q.k)&&/(?:^| )[وف]?(?:نزل|طلع|مشي|رح|رحت|وصل)\S* (?:به|بها|بهم|فيه|فيها|معه|معها)(?: |$)/.test(LEX.norm(String(o.cap||"")))){Object.assign(o,{k:"remove",tgt:TN(q)})}}
   // («كملت الطبخ على الفحم»: what is cooked is the pot that stands there)
