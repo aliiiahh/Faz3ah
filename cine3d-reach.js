@@ -134,12 +134,13 @@ function make(X){const {T,W,F,items,base}=X,V=()=>new T.Vector3(),UP=new T.Vecto
   give(w,t,f){const u=ez((t-w.t0-.05)/Math.max(.2,w.tk-w.t0-.1)),v=t>w.tk?ez((t-w.tk-.1)/.35):0,C=w.M?carryAt(w.c,w.x,w.M):null;at(w.mt,A0);if(C){IT.lay="mid";IT.sq=1;IT.pt=null;IT.q.copy(C.q);IT.p.copy(C.m).lerp(A0,u);OUT.it=t<w.tk+.02?IT:null;A0.copy(IT.p)}
    // (held out just as he carried it, in the same hand or hands, until the other one has it; then his arms come back)
    if(C&&t<w.tk){(w.gq=w.gq||new T.Quaternion()).copy(C.q);A2.copy(C.R.p).sub(C.m).add(A0);OUT.R=hand(HR,A2,A4.copy(C.R.n||A3.copy(f.F).negate()));if(C.two){A5.copy(C.L.p).sub(C.m).add(A0);OUT.L=hand(HL,A5,A3.copy(C.L.n||f.F))}else rest(w,"L")}
-   else{at(w.mt,A2);A2.addScaledVector(f.F,-.12-v*.5).addScaledVector(UP,-v*.28);OUT.R=hand(HR,A2,A3.copy(f.F).negate());rest(w,"L")}}};
+   else{at(w.mt,A2);if(C)A2.add(A4.copy(C.R.p).sub(C.m).multiplyScalar(1-v));else A2.addScaledVector(f.F,-.12);A2.addScaledVector(f.F,-v*.5).addScaledVector(UP,-v*.28);OUT.R=hand(HR,A2,A3.copy(f.F).negate());
+    if(C&&C.two){at(w.mt,A2);A2.add(A4.copy(C.L.p).sub(C.m)).addScaledVector(f.F,-v*.5).addScaledVector(UP,-v*.4);OUT.L=hand(HL,A2,C.L.n||f.F);OUT.L.k=1-ez((t-w.tk-.15)/.4)}else rest(w,"L")}}};
  // the other hand: on the thing beside where he works, or on his own knee, or hanging easily
  function lean(w,f){if(w.lh){at(w.lh,A0,A1);OUT.L=hand(HL,A0.addScaledVector(A1,.015),A1)}else rest(w,"L")}
  function rest(w,sd){const s=sd==="L"?1:-1,q=w.S?w.S.q:0,b=w.S?w.S.b:0,H=sd==="L"?HL:HR;
   // (the lower he goes, the more of its weight his arm puts there: the hand does not jump to his knee)
-  const own=sd==="R"&&w.M,kq=s>0?own?q>.55?1:0:ez((q-.38)/.3):0,kb=own?b>.42?1:0:ez((b-.3)/.24),kk=Math.max(kq,kb);
+  const own=sd==="R"&&w.M,kq=s>0?own?q>.55?1:0:ez((q-.12)/.6):0,kb=own?b>.42?1:0:ez((b-.1)/.45),kk=Math.max(kq,kb);
   if(kk>.01){toW(w.c,s*.26,1.08-.4*q,.36-.1*q,A0);A1.copy(fwd(w.c,A1)).multiplyScalar(.9).setY(.45).normalize();if(kq>0){A0.lerp(toW(w.c,.26,.98,.3+.28*w.S.sf,A2),kq/kk);A1.lerp(A3.set(0,1,0),kq/kk).normalize()}}
   else{if(sd==="R"&&w.M){const C=carryAt(w.c,w.x,w.M);IT.p.copy(C.p);IT.q.copy(C.q);IT.lay=C.lay;IT.sq=1;OUT.it=IT;OUT.R=hand(HR,C.R.p,C.R.n,C.R.d);return}OUT[sd]=null;return}
   if(sd==="R"&&w.M){OUT.it=null;IT.off=1}OUT[sd]=hand(H,A0,A1);OUT[sd].k=kk}
@@ -175,9 +176,12 @@ function make(X){const {T,W,F,items,base}=X,V=()=>new T.Vector3(),UP=new T.Vecto
  const prep=()=>{const g=prepG();let r;while(!(r=g.next()).done);return r.value};
  /* the way he holds a long tool while he works with it: tried at moments all through the work, once the film can show him at it */
  /* (and how far back he keeps his head from what, or whom, he bends over: one way for all of it, not in and out at every beat) */
- function* steady(){for(const w of works){if(!w.TG)continue;w.col=[];w.bc=0;w.cn=0;const n=Math.min(9,Math.max(4,Math.ceil((w.t1-w.t0)/.22)));for(let i=0;i<n;i++){base(w.t0+.2+(w.t1-w.t0-.4)*(i+.5*((i*7)%3)/3)/n);if(!w.cn&&!w.bc&&i>4&&!(w.T&&w.T.per))break;if(i%3===2)yield}
+ function* steady(){for(const w of works){if(!w.TG)continue;w.col=[];w.bc=0;w.cn=0;w.ar={};const ro={},ra={},c=w.c,R=c.A.I.R,free=w.T&&!R.seated&&R.aR,own=s=>w.ar[s];const n=Math.min(9,Math.max(4,Math.ceil((w.t1-w.t0)/.22)));for(let i=0;i<n;i++){base(w.t0+.2+(w.t1-w.t0-.4)*(i+.5*((i*7)%3)/3)/n);if(free)for(const s of["R","L"])if(!own(s)){const o=restAt(c,R,s,w.T);if(o&&(!ro[s]||o.k>ro[s].k))ro[s]=o}if(i%3===2)yield}
    w.bk=w.bc<.015?0:Math.min(.5,w.bc);
-   const P=w.col;w.col=null;if(!w.cn||w.kind==="place")continue;let b=0,bs=1e9;for(let i=0;i<SWN;i++){const e=(P[i]<.02?0:P[i]*3+.3)+i*.14*.12;if(e<bs){bs=e;b=i}}w.sw=b*.14}}
+   const P=w.col;w.col=null;for(const s in ro)if(own(s)||ro[s].k<.25)delete ro[s];if(Object.keys(ro).length)w.ro=ro;
+   // (and just after it, while he is still there)
+   if(free){const p=CF.posAt(c,w.t1),still=t=>{const q=CF.posAt(c,t);return hyp(q.x-p.x,q.z-p.z)<.06&&!works.some(o=>o!==w&&o.c===c&&o.t0>w.t1-.1&&t>o.t0-.25)};for(let i=0;i<4;i++){const t=w.t1+.3*(i+1);if(!still(t))break;base(t);for(const s of["R","L"]){const o=restAt(c,R,s,w.T);if(o&&!holding(c,t)[s])(ra[s]=ra[s]||[])[i]=o}}yield;if(Object.keys(ra).length)w.ra=ra}
+   if(!w.cn||w.kind==="place")continue;let b=0,bs=1e9;for(let i=0;i<SWN;i++){const e=(P[i]<.02?0:P[i]*3+.3)+i*.14*.12;if(e<bs){bs=e;b=i}}w.sw=b*.14}}
  function* prepG(){const done=[];works.push(...extra());for(const w of works){yield;let ok=false;try{ok=w.kind&&aimAt(w)}catch(e){console.warn("reach: "+(e&&e.stack||e))}
    if(ok){done.push(w);const L=byC.get(w.c)||[];L.push(w);byC.set(w.c,L)}else w.c.Q.forEach(q=>{if(q.v==="work"&&q.t>w.t0-.1&&q.t<w.t1)q.v=w.p||"stand"})}
   DONE=done;
@@ -410,17 +414,20 @@ function make(X){const {T,W,F,items,base}=X,V=()=>new T.Vector3(),UP=new T.Vecto
   const m=mech(w,t0,S);N0.px=m.px;const bk=w.bk!=null?w.bk:c.back||0;bend(N0,{y:cl(S.y+m.y,-1.02,.06),b:cl(S.b+m.b-bk*.42,-.42,1.3),pz:S.pz+m.pz-bk*.42,q:S.q,sf:S.sf},{tw:m.tw,lk:.3+m.lk,hy:m.hy});N0.sp[2]=m.rl;
   if(!w.lh&&/^(strike|cut|wind|sew|stir)$/.test(w.kind)&&S.q<.6){N0.L=w.kind==="strike"?[.62-m.tw*.5,.18-m.tw*.55,.1]:[.42+m.b*-.6,.5-m.tw*1.1,.15];N0.eL=P.eL=.85}
   for(const f of["sp","hd","L","Rr","gL","gR"])P[f]=N0[f];["y","px","pz","pw","pr","rx","rz","lx","ly","lap"].forEach(f=>{P[f]=N0[f]});P.gr=1;P.air=B.air;if(w.kind==="free"){const T=IMP.arms(w.mv,t0-w.t0,N0);for(const f of["L","Rr"])P[f]=N0[f];P.eL=N0.eL;P.eR=N0.eR;P.ex=T.ex}if(k<1)PPL.poseLerp(P,B,k,1);P.hL=hL;P.hR=hR;if(w.kind==="free"&&k>.5){P.hL=N0.hL;P.hR=N0.hR}P.prop=null}
- /* a free arm (s: R or L) that would go into T stops where it meets it, the palm flat on it */
+ /* a free arm (s: R or L) that would go into T stops where it meets it, the palm flat on it: k how much it has to, p and n where (it is settled before
+    the film plays, once for all of a piece of work: worked out afresh at every frame his hand would hop from one side of the thing to the other) */
  const QF0=V(),QF1=V(),QF2=V();
- function restOn(c,R,s,T0,k){const a=s==="L"?R.aL:R.aR,B=W.box(T0);if(!a||!a.sh||!a.wr)return false;a.sh.updateMatrixWorld(true);a.sh.getWorldPosition(QF0);a.wr.getWorldPosition(QF1);
-  if(W.cdist(B,QF1.x,QF1.z)>.3||QF1.y>B.y1+.25||QF1.y<B.y0-.2)return false;QF2.copy(QF1).sub(QF0);const l=QF2.length()||1;QF2.multiplyScalar(1/l);let h=cast(rootsOf(T0),QF0,QF2,l+.2),fr=l+.2;/* (it takes hold of him little by little, the farther in his hand would be) */const deep=()=>{k*=ez((fr-h.p.distanceTo(QF0))/.2)};if(h)deep();
+ function restAt(c,R,s,T0){let k=1;const a=s==="L"?R.aL:R.aR,B=W.box(T0),g=c.A.I.g;if(!a||!a.sh||!a.wr)return null;a.sh.updateMatrixWorld(true);a.sh.getWorldPosition(QF0);a.wr.getWorldPosition(QF1);
+  if(W.cdist(B,QF1.x,QF1.z)>.3||QF1.y>B.y1+.25||QF1.y<B.y0-.2)return null;QF2.copy(QF1).sub(QF0);const l=QF2.length()||1;QF2.multiplyScalar(1/l);let h=cast(rootsOf(T0),QF0,QF2,l+.2),fr=l+.2;/* (it takes hold of him little by little, the farther in his hand would be) */const deep=()=>{k*=ez((fr-h.p.distanceTo(QF0))/.34)};if(h)deep();
   // (or only his fingers would: on from the elbow, as far as they reach)
   if(!h&&a.el){a.el.getWorldPosition(QF0);QF2.copy(QF1).sub(QF0);const m=QF2.length()||1;h=cast(rootsOf(T0),QF0,QF2.multiplyScalar(1/m),m+.32);fr=m+.32;if(h)deep()}
   // (his shoulder is over it already: from behind his back, then)
-  if(!h){fwd(c,QF2);a.sh.getWorldPosition(QF0);QF0.addScaledVector(QF2,-.8);QF2.copy(QF1).sub(QF0);const m=QF2.length()||1;h=cast(rootsOf(T0),QF0,QF2.multiplyScalar(1/m),m-.03);fr=m-.03;if(h)deep()}if(!h||k<.004)return false;
+  if(!h){fwd(c,QF2);a.sh.getWorldPosition(QF0);QF0.addScaledVector(QF2,-.8);QF2.copy(QF1).sub(QF0);const m=QF2.length()||1;h=cast(rootsOf(T0),QF0,QF2.multiplyScalar(1/m),m-.03);fr=m-.03;if(h)deep()}if(!h||k<.1)return null;
   // (it is right before his shoulder: an arm folded that tight sticks its elbow into it. It hangs down by his side)
-  a.sh.getWorldPosition(QF0);const u=s==="L"?1:-1,down=cl((.8-h.p.distanceTo(QF0))/.16,0,1);if(down<1)PPL.armTo(R,u,h.p.clone().addScaledVector(h.n,.02),h.n,null,k);
-  if(down>0){toW(c,u*.72,1.32,.02,QF0);PPL.armTo(R,u,QF0.clone(),null,null,k*ez(down))}return true}
+  a.sh.getWorldPosition(QF0);const u=s==="L"?1:-1,down=h.p.distanceTo(QF0)<.72;
+  // (where that is, as seen from himself)
+  g.updateMatrixWorld(true);if(down)return{k,p:g.worldToLocal(toW(c,u*.72,1.32,.02,V())),n:null};MI.copy(g.matrixWorld).invert();return{k,p:g.worldToLocal(h.p.clone().addScaledVector(h.n,.02)),n:h.n.clone().transformDirection(MI)}}
+ const restTo=(c,R,s,o,k)=>{if(k<.004)return;const g=c.A.I.g;QF0.copy(o.p);g.localToWorld(QF0);if(o.n)QF1.copy(o.n).transformDirection(g.matrixWorld);PPL.armTo(R,s==="L"?1:-1,QF0,o.n?QF1:null,null,k)};
  /* ---- the hands themselves, once everybody and everything stands where it is ---- */
  const HO=new Map(),PM=V();const G0=V(),G1=V(),G2=V(),DN=V();
  // (a thing that goes from one man's hand into another's, with no work of its own for it: he holds it out, the other reaches for it, and for a
@@ -437,8 +444,9 @@ function make(X){const {T,W,F,items,base}=X,V=()=>new T.Vector3(),UP=new T.Vecto
   for(const w of works)if(w.pud&&t>w.t0){const u=cl((t-w.t0-.25)/(w.t1-w.t0-.4),0,1),f=1-u*(w.good===false?.4:.96);w.pud.scale.x*=f;w.pud.scale.z*=f}for(const c of cars()){const g=c.A.I.g,R=c.A.I.R;if(!g.visible||R.seated)continue;const n=now(c,t);
    // (an arm that is not aimed at anything does not go through the thing he works on, or has just worked on: it comes to rest on it)
    // (only while he stands still at it: as he bends down to it, and as he gets up from it, his arms go with him)
-   {let w1=null,u1=.004;for(const w of works)if(w.c===c&&w.T&&t>w.t0&&t<w.t1+1.4){const u=t<w.t1+.2?ez((t-w.t0-.05)/.3)*(1-ez((t-w.t1+.25)/.2)):ez((t-w.t1-.3)/.4)*(1-ez((t-w.t1-1)/.4));let q=u;if(t>w.t1)for(const o of works)if(o!==w&&o.c===c&&o.t0>w.t1-.1)q*=1-ez((t-o.t0+.45)/.35);if(q>u1){u1=q;w1=w}}
-    if(w1){g.updateMatrixWorld(true);R.g_s=g.scale.x||1;for(const s of["R","L"])restOn(c,R,s,w1.T,u1)}}
+   for(const w of works)if(w.c===c&&(w.ro||w.ra)&&t>w.t0&&t<w.t1+1.5){g.updateMatrixWorld(true);R.g_s=g.scale.x||1;
+    if(w.ro&&t<w.t1+.1)for(const s in w.ro)restTo(c,R,s,w.ro[s],ez((t-w.t0-.05)/.45)*(1-ez((t-w.t1+.25)/.3))*w.ro[s].k);
+    if(w.ra&&t>w.t1)for(const s in w.ra){const L=w.ra[s],x=(t-w.t1)/.3,i=Math.floor(x),f=x-i,a=i>0?L[i-1]:null,b=L[i];if(i>4||!a&&!b)continue;const k=mix(a?a.k:0,b?b.k:0,f);if(k<.004)continue;if(a&&b){A5.copy(a.p).lerp(b.p,f);restTo(c,R,s,{p:A5,n:a.n&&b.n?(f<.5?a.n:b.n):null},k)}else restTo(c,R,s,a||b,k)}}
    const H=holding(c,t),gv=n?null:works.find(w=>w.kind==="give"&&w.mt&&w.key.c===c&&t>w.tk-.6&&t<w.tk+.55)||(q=>q&&!q.out&&t>q.tk-.6&&t<q.tk+.55?q:null)(passes(c,t)),go=n||gv?null:(q=>q&&q.out?q:null)(passes(c,t)),free1=gv&&t>=gv.tk?1:go?Math.max(freeK(c,t),ez((t-go.tk+.6)/.4)):freeK(c,t);if(!n&&!H.R&&!H.L&&!gv)continue;
    const tg={R:null,L:null};let it=null,itx=null;const sc=g.scale.x||1;R.g_s=sc;g.updateMatrixWorld(true);
    // what he carries
@@ -446,14 +454,16 @@ function make(X){const {T,W,F,items,base}=X,V=()=>new T.Vector3(),UP=new T.Vecto
    if(H.L&&free1>0&&!(car.R&&car.it&&car.it.two)){const C=carryAt(c,H.L.x,H.L.x.M,true),kk=free1*ez((t-H.L.t)/.3)*(H.L.te!=null?1-ez((t-H.L.te)/.34):1);car.L={p:C.L.p.clone(),n:C.L.n&&C.L.n.clone(),d:C.L.d&&C.L.d.clone(),k:kk};if(H.L.te==null)HO.set(H.L.x,{p:C.p.clone(),q:C.q.clone(),lay:C.lay,k:kk,sq:1})}
    // (what is handed to him: he reaches out for it, takes it, and draws it in)
    if(gv){const F1=fwd(c,V()),u=t<gv.tk?ez((t-gv.tk+.6)/.5):1-ez((t-gv.tk-.05)/.45),M=gv.M,r=M?Math.min(.3,(M.box.z1-M.box.z0)/2):0;at(gv.mt,G0);G0.addScaledVector(F1,-r-.03);
-    if(!car.R||!car.it)car.R={p:G0.clone(),n:F1.clone().negate(),d:null,k:u};
+    if(!car.R||!car.it){// (his hand goes to where he is going to hold it by, as it will be in his hand)
+     if(M&&gv.x&&t<gv.tk){const C=carryAt(c,gv.x,M),m0=mid(M,C),dv=G0.addScaledVector(F1,r+.03).sub(m0);car.R={p:C.R.p.clone().add(dv),n:C.R.n&&C.R.n.clone(),d:C.R.d&&C.R.d.clone(),k:u};if(C.two&&!car.L)car.L={p:C.L.p.clone().add(dv),n:C.L.n&&C.L.n.clone(),d:C.L.d&&C.L.d.clone(),k:u}}
+     else car.R={p:G0.clone(),n:F1.clone().negate(),d:null,k:u}}
     else{car.R.k=1;const m0=mid(car.it.x.M,car.it),dv=G0.addScaledVector(F1,r+.03).sub(m0).multiplyScalar(u);car.R.p.add(dv);if(car.L)car.L.p.add(dv),car.L.k=1;car.it.p.add(dv);car.it.k=1;if(gv.gq)car.it.q.slerp(gv.gq,u);if(car.it.lay!=="mid"){car.it.p.copy(m0).add(dv);car.it.lay="mid"}}}
    // (and he who hands it over holds it out to him, and lets go of it there)
    if(go&&car.R&&(!car.it||car.it.x===go.x)){const u=t<go.tk?ez((t-go.tk+.6)/.52):1;if(car.it){const m0=mid(car.it.x.M,car.it),dv=G0.copy(go.mt.p).sub(m0).multiplyScalar(u);car.R.p.add(dv);if(car.L)car.L.p.add(dv);car.it.p.copy(m0).add(dv);car.it.lay="mid"}else car.R.p.lerp(go.mt.p,u)}
    if(car.it)keepOut(c,car.it.x.M,car.it,car.it.two?[car.R,car.L]:[car.R]);
    for(const s of["R","L"])if(car[s])PPL.armTo(R,s==="L"?1:-1,car[s].p,car[s].n,car[s].d,car[s].k);
    if(car.it)HO.set(car.it.x,Object.assign(car.it,{sq:1}));
-   if(n){const {w,k}=n;w.S=stAt(w,t);const O=run(w,t);let sh=0;/* (a hammer swings back over his hand, not into his chest: it turns about his fist) */if(O.it&&w.M&&w.kind!=="place")keepOut(c,w.M,O.it,[O.R,O.L===HL&&(w.kind==="give"&&CC.get(c)&&CC.get(c).two||w.M.hold==="pole"||LONG.test(w.M.key))?O.L:null],w.kind!=="strike",w);for(const s of["R","L"]){const h=O[s];if(!h)continue;const a=s==="L"?R.aL:R.aR,m=PPL.armTo(R,s==="L"?1:-1,h.p,h.N?h.n:null,h.D?h.d:null,k*(h.k==null?1:h.k));sh=Math.max(sh,m);if(k*(h.k==null?1:h.k)>.4)grip(R,a,h.g);
+   if(n){const {w,k}=n;w.S=stAt(w,t);const O=run(w,t);let sh=0;/* (a hammer swings back over his hand, not into his chest: it turns about his fist) */if(O.it&&w.M&&w.kind!=="place")keepOut(c,w.M,O.it,[O.R,O.L===HL&&(w.kind==="give"&&CC.get(c)&&CC.get(c).two||w.M.hold==="pole"||LONG.test(w.M.key))?O.L:null],w.kind!=="strike",w);for(const s of["R","L"]){const h=O[s];if(!h)continue;const a=s==="L"?R.aL:R.aR,m=PPL.armTo(R,s==="L"?1:-1,h.p,h.N?h.n:null,h.D?h.d:null,k*(h.k==null?1:h.k));sh=Math.max(sh,m);if(w.col&&k*(h.k==null?1:h.k)>.5)w.ar[s]=1;if(k*(h.k==null?1:h.k)>.4)grip(R,a,h.g);
      // (he does not get there: then what he holds does not either)
      if(m>.03&&s==="R"&&O.it){a.sh.getWorldPosition(G0);G1.copy(G0).sub(h.p).setLength(m);O.it.p.add(G1)}}
     w.miss=sh;if(w.M&&w.x){const h0=HO.get(w.x);if(O.it){const q=O.it;if(k<1&&h0){// (from how he carried it to how he uses it)

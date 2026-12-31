@@ -670,10 +670,11 @@ function dip(P,d,back){/* (as much of it as he stands on his feet: turning round
  P.y-=d;P.pz-=d*.12;ik(P,1,...q[0]);ik(P,-1,...q[1]);P.sp[0]+=d*.8;P.hd[0]-=d*.45;for(const a of[P.L,P.Rr])a[1]+=back?-d*1.9:d*.9}
 /* what he was doing before (b: {st, qt: since when, bt: until when, mv: he was walking as he did it, was: and before that}) goes on while he turns to the next thing: nothing
    freezes for a moment, and a change in the middle of a change starts from where he really is */
-function before(R,b,t,G){if(!b.mv)G=null;const q=R._qt;R._qt=b.qt;const F=said(R,b.mv&&(!G||G.tn)&&STAND.test(b.st)?"stand":b.st,t,G);const B1=b.was?btOf(b.was.st,b.st):0;if(b.was&&t<b.was.bt+B1)blend(F,before(R,b.was,t,G),cl((t-b.was.bt)/B1,0,1),!(G&&STAND.test(b.st)&&STAND.test(b.was.st)),swingOf(R,b.was.st,b.st,b.was.bt,b.was.qt));F.exS={ex:b.ex||F.ex,st:b.st,qt:b.qt};R._qt=q;return F}
+const lowOf=b=>!!b.was&&(!STAND.test(b.was.st)||lowOf(b.was));/* (he was still getting up when he set off: his legs come out of that, too) */
+function before(R,b,t,G){if(!b.mv)G=null;const q=R._qt;R._qt=b.qt;const F=said(R,b.mv&&(!G||G.tn)&&STAND.test(b.st)?"stand":b.st,t,G);const B1=b.was?btOf(b.was.st,b.st):0;if(b.was&&t<b.was.bt+B1)blend(F,before(R,b.was,t,G),cl((t-b.was.bt)/B1,0,1),!(G&&STAND.test(b.st)&&STAND.test(b.was.st)&&!lowOf(b.was)),swingOf(R,b.was.st,b.st,b.was.bt,b.was.qt));F.exS={ex:b.ex||F.ex,st:b.st,qt:b.qt};R._qt=q;return F}
 /* the pose at time t: what it says, blended out of the pose before it */
 function solve(R,st,t,G){const P=said(R,st,t,G);
- const bt=R._bl?R._bl.bt:R._bf?R._bt:1e9,k=cl((t-bt)/(R._bl?btOf(R._bl.st,st):BT),0,1);if(bt<1e9&&k<1)blend(P,R._bl?before(R,R._bl,t,G):R._bf,k,!(G&&STAND.test(st)&&STAND.test((R._bl?R._bl.st:R._bfs)||"")),R._bl?swingOf(R,R._bl.st,st,bt,R._bl.qt):null);
+ const bt=R._bl?R._bl.bt:R._bf?R._bt:1e9,k=cl((t-bt)/(R._bl?btOf(R._bl.st,st):BT),0,1);if(bt<1e9&&k<1)blend(P,R._bl?before(R,R._bl,t,G):R._bf,k,!(G&&STAND.test(st)&&STAND.test((R._bl?R._bl.st:R._bfs)||"")&&!(R._bl&&lowOf(R._bl))),R._bl?swingOf(R,R._bl.st,st,bt,R._bl.qt):null);
  if(R.J&&R.J.d>.004)dip(P,R.J.d,R.J.back);
  // (his hands are busy with something real, or he carries something: how he stands to it is worked out from where it is, cine3d-reach.js)
  if(R.rx&&!M.meas)R.rx(P,t,R);
@@ -714,7 +715,10 @@ function armTo(R,s,p,n,d,k,o){if(!ax)ax={M:new T.Matrix4(),B:new T.Matrix4(),p:n
  z.h1.copy(q.qs).multiply(q.qe.setFromAxisAngle(XX,-e)).multiply(q.q);z.f0.copy(a.sh.quaternion).multiply(z.qe0.setFromAxisAngle(XX,el));z.h0.copy(z.f0).multiply(a.wr.quaternion);
  z.E0.set(0,-AU,0).applyQuaternion(a.sh.quaternion);z.W0.set(0,-AF,0).applyQuaternion(z.f0).add(z.E0);z.v1.copy(q.E).sub(q.S);z.W1.copy(q.W).sub(q.S);
  const side=(v,W)=>{const l=W.lengthSq()||1;v.addScaledVector(W,-v.dot(W)/l);return v.lengthSq()};z.v0.copy(z.E0);const l0=side(z.v0,z.W0),l1=side(z.v1,z.W1);if(l1<1e-5)z.v1.copy(q.v.set(s*.7,-.75,-.3));z.v1.normalize();if(l0<1e-4)z.v0.copy(z.v1);else z.v0.normalize();
- q.W.copy(z.W0).lerp(z.W1,k);let r=q.W.length()||1e-4;q.u.copy(q.W).multiplyScalar(1/r);r=cl(r,.24,AU+AF-.004);q.W.copy(q.u).multiplyScalar(r);q.v.copy(z.v0).lerp(z.v1,k);if(side(q.v,q.W)<1e-4){q.v.set(s*.7,-.75,-.3);side(q.v,q.W)}q.v.normalize();
+ q.W.copy(z.W0).lerp(z.W1,k);
+ // (from one side of him to the other it goes round before him, not through his chest)
+ {const x0=z.W0.x+q.S.x,z0=z.W0.z,x1=z.W1.x+q.S.x,z1=z.W1.z,a0=Math.atan2(x0,z0),a1=Math.atan2(x1,z1),m=ez(cl((A(a1-a0)-.5)/.7,0,1))*(1-ez(cl((max(A(a0),A(a1))-2.2)/.5,0,1)));if(m>.001){const an=a0+(a1-a0)*k,h=mix(Math.hypot(x0,z0),Math.hypot(x1,z1),k);q.W.x+=(sin(an)*h-q.S.x-q.W.x)*m;q.W.z+=(cos(an)*h-q.W.z)*m}}
+ let r=q.W.length()||1e-4;q.u.copy(q.W).multiplyScalar(1/r);r=cl(r,.24,AU+AF-.004);q.W.copy(q.u).multiplyScalar(r);q.v.copy(z.v0).lerp(z.v1,k);if(side(q.v,q.W)<1e-4){q.v.set(s*.7,-.75,-.3);side(q.v,q.W)}q.v.normalize();
  const cw=cl((AU*AU+r*r-AF*AF)/(2*AU*r),-1,1);q.E.copy(q.u).multiplyScalar(AU*cw).addScaledVector(q.v,AU*Math.sqrt(1-cw*cw));q.a.copy(q.E).multiplyScalar(1/AU);q.f.copy(q.W).sub(q.E).multiplyScalar(1/AF);
  const c2=cl(q.a.dot(q.f),-1,1),e2=Math.acos(c2);q.Z.copy(q.f).addScaledVector(q.a,-c2);if(q.Z.lengthSq()<1e-5)q.Z.copy(q.v).negate();q.Z.normalize();q.Y.copy(q.a).negate();q.X.crossVectors(q.Y,q.Z);q.B.makeBasis(q.X,q.Y,q.Z);
  a.sh.quaternion.setFromRotationMatrix(q.B);a.el.rotation.set(-e2,0,0);z.h0.slerp(z.h1,k);a.wr.quaternion.copy(a.sh.quaternion).multiply(q.qe.setFromAxisAngle(XX,-e2)).invert().multiply(z.h0);const w2=2*Math.acos(min(1,A(a.wr.quaternion.w)));if(w2>wm)a.wr.quaternion.slerp(q.qe.identity(),1-wm/w2);

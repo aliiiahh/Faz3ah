@@ -613,9 +613,8 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
     // (what the rig is told: how high above the floor he is, and his steps, now and a moment ago: his clothes follow his legs)
     const rig=tt=>{R.seat=W.seatOf(A,CF.posAt(c,tt).y);R.G=CF.gait(c,tt);R.G2=CF.gait(c,tt-.085,1);R.J=CF.leap(c,tt)};
     // (while he changes from one thing to the next, the one before goes on underneath, and the one before that if it was still fading)
-    const ph=I.ph||0,pv=i=>{let j=i-1;while(j>0&&Q[i].t-Q[j].t<.05)j--;return j},/* (what he was told and untold in the same breath he never began) */
-     was=i=>{const j=pv(i);return j>=0&&Q[j].v!=null?{st:nm(Q[j].v),ex:Q[j].ex,qt:Q[j].t+ph,bt:Q[i].t+ph,mv:(g=>!!g&&!g.tn)(CF.gait(c,Q[i].t-.01)),was:j>0&&Q[i].t-Q[j].t<PPL.btOf(nm(Q[pv(j)].v),nm(Q[j].v))?was(j):null}:null};
-    R._ps=nm(q.v);R._bf=null;R._bl=qi>0&&t>=q.t&&t-q.t<PPL.btOf(nm(Q[pv(qi)].v),nm(q.v))?was(qi):null;
+    const ph=I.ph||0,was=i=>i>0&&Q[i-1].v!=null?{st:nm(Q[i-1].v),ex:Q[i-1].ex,qt:Q[i-1].t+ph,bt:Q[i].t+ph,mv:(g=>!!g&&!g.tn)(CF.gait(c,Q[i].t-.01)),was:i>1&&Q[i].t-Q[i-1].t<PPL.btOf(nm(Q[i-2].v),nm(Q[i-1].v))?was(i-1):null}:null;
+    R._ps=nm(q.v);R._bf=null;R._bl=qi>0&&t>=q.t&&t-q.t<PPL.btOf(nm(Q[qi-1].v),nm(q.v))?was(qi):null;
     R._qt=q.t+(I.ph||0);rig(t);R.exo=q.ex||null;R.say=SAYS.has(A)?saying(A,t):0}
    else if(A.ani){const q=CF.stepAt(c.Q,t),b=q&&t-q.t<.4?c.Q[c.Q.indexOf(q)-1]:null;I.mood=q?q.v:I.st;I.R.G=CF.trot(c,t);
     // (and out of the mood before: where it had come to a stop it stands)
@@ -860,7 +859,7 @@ window.__lay&&window.__lay("pose");  if(REACH)REACH.frame(t);window.__lay&&windo
  ITM.forEach(x=>{if(x.M)x.it.keys.forEach(k=>{if(k.m!=="at"||!k.T||!(k.rs||k.pr)||k.T.per||k.t>1e8)return;try{actAt(k.t+(k.d||.24));if(k.T.I.model){k.T.I.model.updateWorldMatrix(true,false);k.mi=k.T.I.model.matrixWorld.clone().invert()}if(k.rs&&k.p)k.ry=topUnder(k.T,x,k,new T.Vector3(k.p[0],k.p[1],k.p[2]))}catch(e){console.warn("top: "+e.message)}})});
  // (where a rope is tied: that very point of the thing, as it stands when the knot is made)
  (F.ropes||[]).forEach(r=>[r.a,r.b].forEach(e=>{if(e.on==="head"){e.par=e.A.I.R.head;e.lo=new T.Vector3(e.lo[0],e.lo[1],e.lo[2]);return}if(!e.A||!e.w)return;try{actAt(e.tk+.02);const I=e.A.I,par=e.A.per?I.R.spine:I.model;par.updateWorldMatrix(true,false);e.lo=par.worldToLocal(new T.Vector3(e.w[0],e.w[1],e.w[2]));e.par=par}catch(q){console.warn("rope: "+q.message)}}));
- if((!intro||F.works.length)&&typeof CRH!=="undefined")try{const r=CRH.make({T,W,F,items:ITM,base:q=>{actAt(q);scene.updateMatrixWorld()},hero:()=>hcA});yield* r.prepG();back();REACH=r;F.cues.forEach(CF.turnsOk);yield* r.steady();back()}catch(e){console.warn("reach: "+(e&&e.stack||e))}
+ if((!intro||F.works.length)&&typeof CRH!=="undefined")try{const r=CRH.make({T,W,F,items:ITM,base:q=>{actAt(q);scene.updateMatrixWorld()},hero:()=>hcA});yield* r.prepG();back();REACH=r;F.cues.forEach(CF.turnsOk);F.cues.forEach(CF.brief);yield* r.steady();back()}catch(e){console.warn("reach: "+(e&&e.stack||e))}
  try{reframe()}catch(e){console.warn("reach: "+(e&&e.stack||e))}
  if(REACH&&hcue){const mid=w=>(w.t0+w.t1)/2;try{REACH.room(w=>{const r=camRaw(mid(w));return r&&r.E})}catch(e){console.warn("reach: "+(e&&e.stack||e))}
   const bow=()=>{try{CF.bow(F,W)}catch(e){console.warn("bow: "+(e&&e.stack||e))}};bow();
@@ -869,6 +868,7 @@ window.__lay&&window.__lay("pose");  if(REACH)REACH.frame(t);window.__lay&&windo
   try{if(REACH.room(w=>{const r=camRaw(mid(w));return r&&xf(r.E,r.L,GFX.get(r.s))})){bow();GFX.clear();yield;back();PL=yield* mkPL();back()}}catch(e){console.warn("reach: "+(e&&e.stack||e))}
   F.cues.forEach(CF.turnsOk)}
  else{PL=yield* mkPL();back()}
+ F.cues.forEach(CF.brief);
  if(typeof CFACE!=="undefined")try{CFACE.make({W,F,intro,people:PPS,story:sc?(sc.t||"")+" "+(sc.s||""):""})}catch(e){console.warn("face: "+(e&&e.stack||e))}
  if(typeof CEYE!=="undefined")try{EYES=CEYE.make({T,W,F,intro,reach:REACH})}catch(e){console.warn("eyes: "+(e&&e.stack||e))}
  if(typeof CLIFE!=="undefined")try{LIFE=CLIFE.make({T,W,F,scene,intro,spec,own,win:!intro&&!!F.win})}catch(e){console.warn("life: "+(e&&e.stack||e))}

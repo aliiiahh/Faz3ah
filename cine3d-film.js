@@ -30,6 +30,8 @@ function tfSl(sl,v){const cx=Math.cos(v.rx),sx=Math.sin(v.rx),cz=Math.cos(v.rz),
  O.forEach(q=>{if(q){q.x0+=o[0];q.x1+=o[0];q.y0+=o[1];q.y1+=o[1];q.z0+=o[2];q.z1+=o[2]}});return{sl:O,o}}
 /* every turn of his begins facing the way he really faces then (steps that were put in later, a pace aside or nearer, have turns of their own),
    and nobody spins round in a tenth of a second */
+/* what he was told and untold in the same breath he never began: out of his list (else he twitches toward it and back) */
+function brief(c){const Q=c.Q;if(!c.A.per||Q.length<2)return;for(let i=Q.length-2;i>=0;i--)if(Q[i+1].t-Q[i].t<.09&&Q[i].v!=null&&(i>0||Q[i].t>.1)){if(Q[i].ex&&!Q[i+1].ex&&Q[i].v===Q[i+1].v)Q[i+1].ex=Q[i].ex;Q.splice(i,1)}}
 function turnsOk(c){if(!c.A.per)return;const Y=c.Y;Y.sort((a,b)=>a.t-b.t);for(let i=1;i<Y.length;i++){const p=Y[i-1],k=Y[i],f0=p.f!=null?p.f:p.v,cur=p.d>0?f0+(p.v-f0)*(p.lin?cl((k.t-p.t)/p.d,0,1):ease((k.t-p.t)/p.d)):p.v,v0=k.f!=null?k.f:p.v,d=angL(v0,cur,1)-v0;
   if(!(k.d>0))continue;if(Math.abs(d)>.04){k.v=angL(cur,k.v,1);k.f=cur}else{k.v+=cur-(v0+d);k.f=cur}
   const n=i+1<Y.length?Y[i+1].t-k.t:9,m=Math.min(n,.12+Math.abs(k.v-k.f)*.13);if(k.d<m)k.d=m}c.gs=null}
@@ -1784,6 +1786,6 @@ function traffic(F,W){const T1=Math.min(F.dur>1e8?F.acted+3:F.dur,70),L=F.cues.f
 /* before the film: is there anything in his plan that it would not know how to show? {miss: the words, n: how many steps it reads, cast} */
 function unread(sc,text,props,spec){const sp=SSPEC.after(spec&&spec.objects?spec:SSPEC.forScenario(sc)),fam=k=>SSPEC.FAMOF[k],W={A:sp.objects.map((o,i)=>({i,k:o.k,fam:fam(o.k),per:fam(o.k)==="person",ani:fam(o.k)==="animal",st0:o.st,riders:[],o})),spec:sp,hero:null,env:{indoor:!/^(street|desert|park|beach|farm|parking)$/.test(sp.place)}};W.focus=W.A[sp.focus|0]||W.A[0];
  const n0=W.A.length;let g=null;/* (a goal: the film knows how it is done, and needs nobody's steps) */if(typeof CGOAL!=="undefined")try{if(typeof TIDY!=="undefined")text=TIDY.tidy(text,sc,(props||[]).map(p=>({id:p.id,n:p.label||p.n})));g=CGOAL.read({text},W,props,{sc,win:1,rp:(t,P)=>readPlan({text:t},W,P)})}catch(e){}W.A.length=n0;const R=g||readPlan({text,props},W,props);/* (he picked two things and it is not clear what they do to each other) */let two=0;try{if(typeof DUO!=="undefined"&&(props||[]).length>1)two=DUO.unsure(text,props)}catch(e){}return{two,miss:g?[]:R.miss||[],goal:g?g.map(o=>o.goal||""):undefined,sure:g||R.sure?1:0,n:R.filter(o=>!o.un).length,cast:[...new Set(sp.objects.map(o=>o.k+(o.st&&/^[a-z]+$/.test(o.st)&&!/^(idle|stand)$/.test(o.st)?":"+o.st:"")))]}}
-return{folk,moodOf,ownWords,hereOf,bow,TALL,unread,TF0,tfAt,tfSl,wheelOf,state,intro,fix,fixG,on(W,F){WW=W;FF=F},readPlan,legalize,mkCheck,FALL,VB,FX2,OUT,cue,posAt,yawAt,turnsOk,ramp,leap,stepAt,walks,gait,trot,aim,fitD,blocked,goodShot,nature,hsh,
+return{folk,moodOf,ownWords,hereOf,bow,TALL,unread,TF0,tfAt,tfSl,wheelOf,state,intro,fix,fixG,on(W,F){WW=W;FF=F},readPlan,legalize,mkCheck,FALL,VB,FX2,OUT,cue,posAt,yawAt,turnsOk,ramp,leap,stepAt,walks,gait,trot,aim,brief,fitD,blocked,goodShot,nature,hsh,
  // (what cine3d-help.js builds with)
  K:{face,gaze,pose,state,walk,hop,holdP,lastP,turnWay,actShot,faceShot,pts3,grpPts,grpC,faceY,castPts,angL,ease,cl,lerp,FW,bodySl}}})();
