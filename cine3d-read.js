@@ -376,6 +376,10 @@ const READ=(()=>{
   // (the burnt bit is peeled off the cake it is on)
   for(const o of R)if(mine(o)&&/^(peel|cut|shave)$/.test(o.k)&&!TN(o)&&!o.rig&&c.W&&c.W.focus&&/^(food|kitchen|party)$/.test(c.W.focus.fam))o.tgt=c.W.focus;
   // («سخنت القهوة على النار»: on the fire it goes, and the fire is lit)
+  // («انتظرت لين طلعت سيارة ووقفت مكانها» where the car park is full: somebody drives off, and in goes his car)
+  {const f=c.W&&c.W.focus,rid=A=>(A.riders||[]).length>0||c.W.A.some(B=>B.o&&B.o.on!=null&&(B.o.on===A||c.W.A[B.o.on]===A)),oth=f&&f.fam==="vehicle"&&rid(f)?c.W.A.filter(A=>A!==f&&A.fam==="vehicle"&&!A.per&&!A.ext&&!rid(A)):[];
+   if(oth.length>1&&/(?:^| )[وف]?(?:لين |حتي |الين |عشان |علشان )?[يت]?(?:طلع|فضي|فضا|حرك|مشي|روح|خرج)(?:ت|وا|ون)?(?: |$)/.test(low)&&/(?:نتظر|ستني|صبر|راعي|صاحب|سياره|سيارته|سيارتهم|احد|واحد|وحده|مكان|موقف|باركن|بوري|هرن)/.test(low)&&!/(?:^| )[وف]?(?:شل|رفع|دف|سحب|قلب|ضرب|كسر|رمي|طير)(?:ت|نا)/.test(low)){
+    const I=[];R.filter(mine).forEach(o=>ITS(o).concat(o.more||[]).forEach(i=>{if(i&&(said(i)||!o.wit&&!o.un)&&!I.includes(i)&&!/car|sedan/.test(key(i)))I.push(i)}));const h=R.find(mine)||{},P=Object.assign({},h,{k:"wait",rig:"park",a:f,b:null,tgt:f,tgt2:null,rel:null,it:I[0]||null,it2:null,more:[],link:null,un:0,wit:0,cap:String(c.text||h.cap||"").trim()});R=[P].concat(R.filter(o=>!mine(o)&&!/^(go|leave|come|trip)$/.test(o.k)))}}
   // («مسكت الخيمة بحبل وربطته في حصاة كبيرة»: one rope, from the one to the other; and the stone he ties it to lies there, as big as it takes)
   {const ST=/(?:^| )(?:ال)?(?:حجر|حجار|حصا|حصي|صخر|بلك|طوب|طابوق|stone|rock|brick)/,isS=it=>!!it&&ST.test(LEX.norm(it.label||"")),rock=()=>{let A=c.W&&c.W.A.find(A=>A.k==="rock");if(!A&&c.W&&typeof CRG!=="undefined"){A={i:c.W.A.length,k:"rock",n:"صخرة",ext:1,fam:"thing",per:false,ani:false,riders:[],st0:"idle"};c.W.A.push(A)}return A||null};
    for(let i=0;i<R.length;i++){const o=R[i];if(!mine(o)||o.rig!=="tie"||!o.a||o.a==="hero"||o.b)continue;const q=R[i+1];

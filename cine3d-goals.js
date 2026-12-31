@@ -157,6 +157,29 @@ function make(K){const{X,E,goTo,clean,best,free,result,squish,cq,at,dbg,bump,W,F
   else{GR.forEach((A,i)=>{if(can(A))pose(cq(A),ta+1.2+i*.13,i%2?"angry":"cross")});if(GR[0])F.bub(ta+1.5,ta+2.9,GR[0],F.say("crowd.no"));pose(hc,te-.7,"shocked",1)}
   // (he puts what he holds away again, or it is handed over)
   still(P,t0,te+.1,cl(yaw0*.3,-18,18),12,[H].concat(GR.slice(0,3)),1.04,[ta,te-.1]);pose(hc,te,"stand");result(op.a||f,te-.6,oi);X.t=te+.15;return true}
- return{conduct,crowd:crowdDo}}
+ /* ---- a place to park: he waits by one of the parked cars, it drives off, and in goes his car (round the corner, out of the picture, and back in from that side), he guiding it in ---- */
+ function park(op,oi){if(at(X.t).y>.06)return false;const car=A=>A&&A.fam==="vehicle"&&cq(A)&&!cq(A).gone&&!A.sup,M=car(op.a)?op.a:car(f)?f:W.A.find(A=>car(A)&&A.riders.length);if(!M)return false;
+  const bm=W.box(M),nose=Math.cos(M.yaw)>=0?1:-1,alone=(A,s)=>!W.A.some(B=>{if(B===A||B===M||B.per||W.FLAT.test(B.k)||B.sup)return false;const b=W.box(B),a=W.box(A);return Math.abs(b.z-a.z)<b.hz+a.hz-.1&&(b.x-a.x)*s>0});
+  const C=[];W.A.filter(A=>car(A)&&A!==M&&!A.riders.length&&Math.abs(Math.sin(A.yaw))<.4).forEach(A=>{for(const s of[1,-1])if(alone(A,s)){const b=W.box(A);const out=(B,x,z)=>(x-B.x)*s<-(B.hx+.45)||Math.abs(z-B.z)>B.hz+.45;for(let x=-7.6;x<=7.6;x+=.55)for(let z=-1.6;z<=3;z+=.45){if(!out(b,x,z)||!out(bm,x,z))continue;const d=hyp(x-b.x,(z-b.z)*.8);if(d>7.5)continue;C.push({A,s,x,z,a:(x<b.x?1:-1)*.8,q:(s===nose?0:1.5)+Math.abs(d-3.4)*.5+(z<b.z?2:0)+Math.max(0,Math.abs(x)-6)*.5})}}});C.sort((p,q)=>p.q-q.q);
+  const sl=W.actSl(H.I,"wave"),D=C.filter(q=>Math.abs(q.x)<8.4&&W.free(q.x,q.z,.45,[])&&W.posedFree(q.x,q.z,q.a,sl,[]));if(!D.length){dbg("park: no place");return false}
+  const r=best(Math.min(10,D.length),v=>{const q=D[v],t0=X.t;free(t0);const ta=goTo(H,hc,t0+.05,{x:q.x,z:q.z,act:{x:q.x,z:q.z,yaw:q.a}},false,1);return ta==null?null:{bad:clean([hc],t0,ta+.3,2),t0,ta,q}});if(!r)return false;
+  const{t0,ta,q}=r,T=q.A,s=q.s,cT=cq(T),bT=W.box(T),wide=[];E.tall(hc,ta,ta+.5,wide);for(const b of[bT,bm])wide.push([b.x-b.hx,0,b.z],[b.x+b.hx,b.y1+.3,b.z]);
+  // 1) he waits, and looks at his watch; and there: somebody gets in and is off
+  pose(hc,ta,"watch",1);F.pop(ta+.2,"…",{a:"head",c:hc,dy:.9},"#cfd8ff");F.snd(ta+.2,"tick");F.snd(ta+.7,"tick");let t=ta+1.3;
+  // (with what he has: a call to the owner, money for the place, a hoot, a sign)
+  const it=its(op)[0];if(it){const ph=isK(/phone|جوال/i,it),mo=isK(/coin|ريال|فلوس|money/i,it),ld=isK(LOUD,it);t=ta+.8;hold(it,t-.05,"R");tag(it,t);pose(hc,t,ph?"phone":ld?"whistle":"wave",1);if(ld)toot(t+.2,2,1.4);F.bub(t+.15,t+1.9,H,ph?"ألو؟ تكفى طلّع سيارتك!":mo?"اللي يطلع له مني قهوة!":ld?"يا أهل الموقف! أحد طالع؟":"أحد طالع يا جماعة؟");t+=1.9}const top=[bT.x,bT.y1+.6,bT.z],keep=[M].concat(M.riders||[]);
+  if(!win){[.1,.6].forEach(d=>{F.snd(t+d,"horn");F.pop(t+d,d>.3?"مو طالع اليوم!":"بيييب!",{a:"world",p:top},"#ff8a1e")});squish(T,t+.1,.06);pose(hc,t+.8,"shocked",1);still(wide,t0,t+2.4,cl(yaw0*.3,-14,14),12,[H],1.02,[ta,t+2.2]);result(M,t+1.8,oi);X.t=t+2.45;pose(hc,X.t,"stand");return true}
+  const mk=typeof CEND!=="undefined"&&CEND.makeWay?(A,m)=>{const w=CEND.makeWay({F,W},A,t,m);return w?w.te:t}:()=>t;t=Math.max(t,mk(T,s*Math.sign(Math.cos(T.yaw))*12)-.2);
+  F.snd(t,"snap");F.snd(t+.25,"roar");F.pop(t+.2,"طالع!",{a:"world",p:top},"#3ddc84");pose(hc,t+.15,"point",1);squish(T,t+.2,.06);for(let i=0;i<4;i++)F.addFx("puff1",t+.4+i*.2,t+1.6+i*.2,{a:"world",p:[bT.x-s*(bT.hx-i*1.4),.25,bT.z]},{col:W.ctx.dust||0xcfc4b0,s:.7});
+  const tg=t+.35;holdP(cT,tg);cT.P.push({t:tg+1.9,x:s*15,z:T.z,y:T.y||0,ez:1});cT.roll=tg;(cT.engs=cT.engs||[]).push([tg,1e9,W.A.slice()]);(cT.hid=cT.hid||[]).push([tg+1.88,1e9]);cT.gone=1;T.gone=1;const i0=W.A.indexOf(T);if(i0>=0)W.A.splice(i0,1);bump();
+  // 2) his own goes out of the picture on that side…
+  t=Math.max(tg+.9,mk(M,s*nose*13)-.1);F.pop(t-.1,"فضى موقف! الحقوه!",{a:"head",c:hc,dy:.9},"#ffe14d");pose(hc,t-.2,"wave",1);F.snd(t,"horn");F.snd(t+.1,"roar");const flip=s===nose,t1=t+1.45,t2=t1+.45,t3=t2+2.1,Y1=M.yaw+(flip?PI:0);
+  keep.forEach(A=>{const c=cq(A);if(!c)return;const p=(holdP(c,t),posAt(c,t)),ox=p.x-M.x,oz=p.z-M.z,k=flip?-1:1,y=p.y||0,yw=yawAt(c,t);c.P.push({t:t1,x:s*15+ox,z:M.z+oz,y,ez:1},{t:t2,x:s*15+k*ox,z:T.z+k*oz,y},{t:t3,x:T.x+k*ox,z:T.z+k*oz,y,ez:1});if(flip)c.Y.push({t:t2-.04,v:yw+PI,d:.03});if(A===M)c.roll=t;(c.engs=c.engs||[]).push([t,t3+.2,W.A.slice()])});
+  for(let i=0;i<4;i++)F.addFx("puff1",t+.1+i*.2,t+1.3+i*.2,{a:"world",p:[bm.x-s*(bm.hx-i*1.4),.25,bm.z]},{col:W.ctx.dust||0xcfc4b0,s:.7});
+  // 3) …and comes back in, into the empty place: left, right, and stop
+  face(hc,t2,s*1.0,.3);pose(hc,t2,"wave",1);F.pop(t2+.25,"تعال تعال تعال…",{a:"head",c:hc,dy:.9},"#7ff0ff");F.snd(t2+.3,"horn");pose(hc,t3-.55,"stop",1);F.pop(t3-.5,"بس بس بس!",{a:"head",c:hc,dy:.9},"#ff4b5c");F.snd(t3-.12,"screech");squish(M,t3-.05,.07);F.addFx("sparkle",t3,t3+1.2,{a:"world",p:[T.x,bT.y1*.6,T.z+bT.hz]},{s:1.1});F.snd(t3+.05,"ding");F.pop(t3+.1,"ركنّا!",{a:"world",p:top},"#3ddc84");
+  const dx=T.x-M.x,dz=T.z-M.z,mx=M.x,mz=M.z;keep.forEach(A=>{const k=flip?-1:1,ox=A.x-mx,oz=A.z-mz;A.x=T.x+k*ox;A.z=T.z+k*oz;if(flip)A.yaw+=PI});if(M===f){X.fC[0]+=dx;X.fC[2]+=dz;X.fp.x+=dx;X.fp.z+=dz}F.parked=M;bump();
+  still(wide,t0,t3+.9,cl(yaw0*.3,-12,12),12,[H,M],1.0,[ta,t3+.7],[],9);pose(hc,t3+.45,"thumb");result(M,t3+.3,oi);X.t=t3+.95;return true}
+ return{conduct,crowd:crowdDo,park}}
 return{STEP,read,clauses,make,release,drive,G}})();
 if(typeof module!=="undefined")module.exports=CGOAL;

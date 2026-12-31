@@ -119,4 +119,4 @@ function flee(X){const {F,W,ops,tc,hc}=X,K=CF.K;W.A.filter(A=>A.ani&&!A.ext&&!A.
   let bad=0;if(!ant){const CK=CF.mkCheck(F,W);for(let u=t+.1;u<te-.1;u+=.09)if(CK.clash(c,u,CK.at(c,u),null,1))bad++}
   if(bad>1)continue;c.hid=(c.hid||[]).concat([[te,1e9]]);c.fled=te;F.addFx("dust",t+.1,te,ant?{a:"at",c,p:[0,.1,0]}:{a:"feet",c},{s:ant?.5:.9});F.snd(t,"whoosh");if(!ant&&typeof CH!=="undefined"&&CH.CRY)F.pop(t+.1,CH.CRY[A.k]||"",{a:A.I.R.head?"head":"top",c,dy:.7});return}
  c.P=P0;c.Q=Q0;c.Y=Y0})}
-return{payoff,epilogue,feed,flee,EATS}})();
+return{payoff,epilogue,feed,flee,EATS,makeWay}})();
