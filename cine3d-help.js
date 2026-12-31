@@ -77,8 +77,8 @@ function make(X){
  /* he goes there round everything, turns to it and steps in; returns the time he is there (null: no way) */
  const wide=A=>A.per?ST.r*Math.max(1.22,A.I.g.scale.x*.95):undefined;// (with room to spare round everybody, if there is any; a giant needs more)
  const lenOf=(p,pts)=>pts.reduce((s,q,i)=>{const a=i?pts[i-1]:p;return s+hyp(q.x-a.x,q.z-a.z)},0),detour=(p,pts)=>{const q=pts[pts.length-1];return lenOf(p,pts)>Math.max(8,hyp(q.x-p.x,q.z-p.z)*1.6+2.5)};// (nobody walks all the way round the set to help)
- function goTo(A,c,t,pl,fast){const p=posAt(c,t),idle=A.ani?"idle":"stand";
-  if(hyp(pl.x-p.x,pl.z-p.z)>.15){const bk=[c.P.slice(),c.Q.slice(),c.Y.slice()],P0=around(A,()=>[A.per?W.path({x:p.x,z:p.z},pl,[A],wide(A)):null,W.path({x:p.x,z:p.z},pl,[A])]).filter(q=>q&&!detour(p,q));if(!P0.length)return null;
+ function goTo(A,c,t,pl,fast,any){/* (any: there is no other way than the long one) */const p=posAt(c,t),idle=A.ani?"idle":"stand";
+  if(hyp(pl.x-p.x,pl.z-p.z)>.15){const bk=[c.P.slice(),c.Q.slice(),c.Y.slice()],P0=around(A,()=>[A.per?W.path({x:p.x,z:p.z},pl,[A],wide(A)):null,W.path({x:p.x,z:p.z},pl,[A])]).filter(q=>q&&(any||!detour(p,q)));if(!P0.length)return null;
    for(let i=0;i<P0.length;i++){const pts=P0[i],len=lenOf(p,pts),run=fast||len>7,t1=walk(c,t,pts,run?4.2:2.8,run?"run":"walk",1.5);pose(c,t1,idle);if(i===P0.length-1||!clean([c],t,t1,1)){t=t1;break}[c.P,c.Q,c.Y]=bk.map(q=>q.slice())}}
   const a=pl.act,d=hyp(a.x-pl.x,a.z-pl.z);face(c,t,a.yaw,.3);t+=.3;
   if(d>.6&&A.per){t=walk(c,t,[{x:a.x,z:a.z}],2.2,"walk");pose(c,t,idle);face(c,t,a.yaw,.2);t+=.2}

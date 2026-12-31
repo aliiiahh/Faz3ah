@@ -455,18 +455,18 @@ function make(X,E){
  const say=()=>F.caps[F.caps.length-1];
  /* ============ one thing tied to another ============ */
  function tie(op,oi){let A=op.a,B=op.b;if(hero(A)&&B){A=B;B="hero"}if(!A||hero(A))return false;if(!B)return hitch(op,oi);const me=hero(B),it=op.it&&op.it.id;
-  const p0=at(X.t);if(p0.y>.06)return false;const cA=cq(A),cB=me?hc:cq(B);if(!cA||!cB)return false;
-  const SA=sides(A,{x:p0.x,z:p0.z},10);if(!SA.length)return false;const C=[];
+  const p0=at(X.t);if(p0.y>.06)return false;const cA=cq(A),cB=me?hc:cq(B);if(!cA||!cB){dbg("tie: no cue",!!cA,!!cB);return false}
+  /* (only where he can get to: the others are no choice at all) */const SA=sides(A,{x:p0.x,z:p0.z},14).filter(a=>{let q=p0,n=0;const w=W.path({x:p0.x,z:p0.z},{x:a.pl.x,z:a.pl.z},[H]);if(!w)return false;for(const e of w){n+=hyp(e.x-q.x,e.z-q.z);q=e}a.end+=Math.max(0,n-6)*.12;return true}).slice(0,10);if(!SA.length){dbg("tie: no place at",A.k);return false}const C=[];
   if(me)SA.forEach(a=>C.push({a,b:null,s:a.end*.3+hyp(a.pl.x-p0.x,a.pl.z-p0.z)*.05}));
   else{const SB=sides(B,{x:SA[0].pl.x,z:SA[0].pl.z},10),bx=W.box(B),from={x:SA[0].pl.x,z:SA[0].pl.z};if(!SB.some(b=>b.pl.act.z>bx.z-.5))SB.push(...sides(B,from,6,TN));if(!SB.length&&bx.y0>2.6)/* (it hangs high on the wall over a table: from below he throws the end up to it) */{const y=tieY(B),LF=W.actSl(H.I,"lift"),GV=W.actSl(H.I,"give");for(const [P,SL] of[["lift",LF],["give",GV]])if(!SB.length)for(const r of[1.4,1.8,2.2,2.7,3.2,3.7,4.3,5])for(const w of[0,.3,-.3,.6,-.6,.9,-.9,1.15,-1.15]){const x=bx.x+Math.sin(w)*r,z=bx.z+Math.cos(w)*r,yaw=Math.atan2(bx.x-x,bx.z-z);if(SB.length<6&&W.free(x,z)&&W.posedFree(x,z,yaw,SL,[H]))SB.push({pl:{x,z,act:{x,z,yaw},P},cp:toward(B,[x,y,z],y),end:0})}}SB.forEach(b=>{const q=W.path(from,b.pl,[H]);if(!q){b.far=6;return}let L=0,p=from;q.forEach(e=>{L+=hyp(e.x-p.x,e.z-p.z);p=e});b.far=Math.max(0,L-hyp(b.pl.x-from.x,b.pl.z-from.z)*1.3-1)*.9});
    SA.forEach(a=>{const y=tieY(B),pb=toward(B,a.cp,y),w=cross(W,a.cp,pb,[],.07,.97)+veil(W,a.cp,pb,[A,B])*.5;SB.forEach(b=>{// (his way from the one to the other with the rope behind him, round nothing)
      const d=hyp(b.pl.x-a.pl.x,b.pl.z-a.pl.z);C.push({a,b,pb,s:b.far+w*2.4+a.end+cross(W,a.cp,[b.pl.act.x,1.2,b.pl.act.z],[],.1,.95)*1.1+d*.08+hyp(a.pl.x-p0.x,a.pl.z-p0.z)*.03+(b.pl.act.z<bx.z-.7?1.2:0)+(a.pl.act.z<A.z-1?.8:0)})})})}
-  if(!C.length)return false;C.sort((q,r)=>q.s-r.s);const V=[];for(const q of C){if(V.length>5)break;if(V.some(r=>r.a===q.a&&r.b&&q.b&&hyp(r.b.pl.x-q.b.pl.x,r.b.pl.z-q.b.pl.z)<.5))continue;V.push(q)}
-  const r=best(V.length,v=>{const {a,b,pb}=V[v],t0=X.t;free(t0,it);if(X.held!==it){X.ik(it,t0+.12,{m:"hand",c:hc,h:"R"});X.held=it}const ta=goTo(H,hc,t0,a.pl,false);if(ta==null)return null;pose(hc,ta+.05,"tie",1);const tk=ta+1.05;pose(hc,tk+.3,"stand");let tb,t2,te;
+  if(!C.length){dbg("tie: no place at the other end",B.k,B.x,B.z);return false}C.sort((q,r)=>q.s-r.s);const V=[];for(const q of C){if(V.length>5)break;if(V.some(r=>r.a===q.a&&r.b&&q.b&&hyp(r.b.pl.x-q.b.pl.x,r.b.pl.z-q.b.pl.z)<.5))continue;V.push(q)}
+  const r=best(V.length,v=>{const {a,b,pb}=V[v],t0=X.t;free(t0,it);if(X.held!==it){X.ik(it,t0+.12,{m:"hand",c:hc,h:"R"});X.held=it}const ta=goTo(H,hc,t0,a.pl,false,1);if(ta==null){dbg("tie: way to the first",v,a.pl.x.toFixed(1),a.pl.z.toFixed(1),JSON.stringify(p0));return null}pose(hc,ta+.05,"tie",1);const tk=ta+1.05;pose(hc,tk+.3,"stand");let tb,t2,te;
    if(me){tb=tk+.45;pose(hc,tb,"tie",1);t2=tb+1;pose(hc,t2+.25,"stand");te=t2+1.1}
-   else{tb=goTo(H,hc,tk+.32,b.pl,false);if(tb==null)return null;pose(hc,tb+.05,b.pl.P||"tie",1);t2=tb+1.25;pose(hc,t2+.22,"pull",1);te=t2+1.75;pose(hc,te-.3,"stand")}
+   else{tb=goTo(H,hc,tk+.32,b.pl,false,1);if(tb==null){dbg("tie: way to the other",v,a.pl.x.toFixed(1),a.pl.z.toFixed(1),"->",b.pl.x.toFixed(1),b.pl.z.toFixed(1));return null}pose(hc,tb+.05,b.pl.P||"tie",1);t2=tb+1.25;pose(hc,t2+.22,"pull",1);te=t2+1.75;pose(hc,te-.3,"stand")}
    return{bad:clean([hc],t0,te),dear:v*.01,t0,ta,tk,tb,t2,te,a,b,pb}});
-  if(!r)return false;const {t0,ta,tk,tb,t2,te,a,b,pb}=r;fast(A,a.cp,a.pl,tk);
+  if(!r){dbg("tie: none is clean");return false}const {t0,ta,tk,tb,t2,te,a,b,pb}=r;fast(A,a.cp,a.pl,tk);
   const eA={A,w:a.cp,tk},w=at(t2),pe=me?[w.x,1.55,w.z]:pb,mid=[(a.cp[0]+pe[0])/2,Math.max(.6,(a.cp[1]+pe[1])/2),(a.cp[2]+pe[2])/2];
   F.ropes.push({t0:tk,t1:t2,a:eA,b:{c:hc,a:"hand"},sl:[[tk,.02],[tk+.5,.1],[Math.max(tk+.6,(tk+tb)/2),.2],[t2,.2]]});
   if(me)F.patches.push({t:t2,kind:"wrap",A:H,p:pe,n:[0,0,1],id:null,keep:1});else fast(B,pb,b.pl,t2);
@@ -987,5 +987,5 @@ if(D<.9)return false;const e={x:b.x-s*(b.hx+1.25),z:b.z+.25},ST0=W.actSl(H.I,"ru
  if(typeof LURE!=="undefined")Object.assign(DO,LURE.make({X,E,P0:{face,pose,walk,holdP,lastP,posAt,yawAt},goTo,clean,best,free,result,squish,cq,at,dbg,bump,W,F,H,hc,f,win,ops,yaw0}));
  if(typeof CGOAL!=="undefined")Object.assign(DO,CGOAL.make({X,E,P0:{face,pose,walk,holdP,lastP,posAt,yawAt},goTo,clean,best,free,result,squish,cq,at,dbg,bump,W,F,H,hc,f,win,ops,yaw0}));
  if(typeof DUO!=="undefined")Object.assign(DO,DUO.make({X,E,P0:{face,pose,walk,holdP,lastP,posAt,yawAt},goTo,clean,best,free,result,cq,at,dbg,W,F,H,hc,f,win,ops,yaw0}));
- return{step(op,oi){for(const k of["a","b","tgt","tgt2"])if(op[k]&&op[k].under)op[k]=op[k].under;if(op.a&&op.a===op.b)return false;const t0=X.t,l=F.caps[F.caps.length-1];if(!(l&&l.txt===op.cap&&op.cap))F.caps.push({t0,t1:0,txt:op.cap||"",ic:op.it&&!op.it.quiet?op.it.id:null});if(!DO[op.rig]||!DO[op.rig](op,oi))return false;F.caps[F.caps.length-1].t1=X.t;X.prev=op;return true}}}
+ return{step(op,oi){for(const k of["a","b","tgt","tgt2"])if(op[k]&&op[k].under)op[k]=op[k].under;if(op.a&&op.a===op.b)return false;const t0=X.t,l=F.caps[F.caps.length-1];if(!(l&&l.txt===op.cap&&op.cap))F.caps.push({t0,t1:0,txt:op.cap||"",ic:op.it&&!op.it.quiet?op.it.id:null});if(!DO[op.rig]||!DO[op.rig](op,oi)){dbg("NO",op.rig,op.k,op.a&&op.a.k,op.b&&op.b.k,op.rel,op.cap);return false}F.caps[F.caps.length-1].t1=X.t;X.prev=op;return true}}}
 return{oddC,DOORS,filler:w=>[WHEELW,TOPSY,HALF,POCK,MOUTH,ADJW].some(r=>r.test(w)),relate,direct,kindFor,guest,WHEELW,PLAIN,rigOf,fuse,ropes,colOf,furnish,sets,make,nouns,cross,ROPY}})();
