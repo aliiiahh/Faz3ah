@@ -37,7 +37,7 @@ function arm(R,s,t,O){const a=s>0?R.aL:R.aR,q=x,wide=R.L.dress==="abaya"||R.L.dr
  q.S.copy(a.sh.position);q.qs.copy(a.sh.quaternion);const e0=-a.el.rotation.x;q.qe.setFromAxisAngle(q.X0,a.el.rotation.x);q.qf.copy(q.qs).multiply(q.qe);q.qh.copy(q.qf).multiply(a.wr.quaternion);
  q.E.set(0,-AU,0).applyQuaternion(q.qs).add(q.S);q.W.set(0,-AF,0).applyQuaternion(q.qf).add(q.E);q.W0.copy(q.W);
  // (his hand comes right through the middle of somebody: there is no nearest way out there, it goes over from one side to the other little by little)
- let cen=t.sp?offMid(t.sp,q.W.x,q.W.y,q.W.z):1;for(const o of O)if(o.t.sp){q.v.copy(q.W).applyMatrix4(o.S);cen=Math.min(cen,offMid(o.t.sp,q.v.x,q.v.y,q.v.z))}
+ let cen=t.sp?offMid(t.sp,q.W.x,q.W.y,q.W.z):1;if(t.hd){q.v.copy(q.W).applyMatrix4(q.Hi);cen=Math.min(cen,offMid(t.hd,q.v.x,q.v.y,q.v.z))}for(const o of O)if(o.t.sp){q.v.copy(q.W).applyMatrix4(o.S);cen=Math.min(cen,offMid(o.t.sp,q.v.x,q.v.y,q.v.z))}
  /* (everything he touches has its say, the deeper the more: were it only the deepest, his hand would jump the moment another one is deeper) */
  let moved=0;for(let it=0;it<12;it++){let D=0,sw=0;q.dW.set(0,0,0);q.dE.set(0,0,0);
   const feel=(p,r,l)=>{const go=(dd,m,rot)=>{if(!(dd>0))return;q.o.copy(q.n);if(rot)q.o.transformDirection(rot);if(dd>D)D=dd;const w=dd*dd;sw+=w;if(l>=.6)q.dW.addScaledVector(q.o,w*dd);else{const f=l/AF;q.dW.addScaledVector(q.o,w*dd*(.35+f*.75));q.dE.addScaledVector(q.o,w*dd*(1.25-f*.7))}};

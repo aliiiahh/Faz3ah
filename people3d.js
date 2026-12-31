@@ -618,7 +618,7 @@ const STAND=/^(stand|walk|run)$/;
 function raw(R,st,t,G){const P=newP();P.ox=P.oz=P.fl=0;
  if(G&&G.tn&&(STAND.test(st)&&st!=="run"||REST.test(st))){(REST.test(st)?POSE[st]:POSE.stand)(P,t,R);const k=1-ez(min(1,min(G.u,1-G.u)/.22));P.px*=k;P.pr*=k;turnLegs(P,G);return P}
  // (his first step grows out of how he stood, or ran on the spot, and his last one ends in how he will stand)
- if(G&&!G.tn&&STAND.test(st)){const e=G.n<1e5?ez(min(1,min(G.s,G.n-G.s)/.55)):1,Q=e<1?raw(R,st==="run"&&G.s<1&&G.t0+(R._ph||0)-(R._qt||0)>.12?"run":"stand",t,null):null;gaitPose(P,G,t,Q);if(st==="run"&&G.run<.5)P.fx="sweat";if(Q){const s0=Q.sp[0]>.12&&G.s<1?ez(G.s/.4):1;/* (his knees were up) */if(s0<1){P.gL=legMix(Q.gL,P.gL,s0);P.gR=legMix(Q.gR,P.gR,s0)}poseLerp(P,Q,e,0)}return P}
+ if(G&&!G.tn&&STAND.test(st)){const e=G.n<1e5?ez(min(1,min(G.s,G.n-G.s)/.55))*/* (one short step swings no arms) */cl(G.n/1.2,.3,1):1,Q=e<1?raw(R,st==="run"&&G.s<1&&G.t0+(R._ph||0)-(R._qt||0)>.12?"run":"stand",t,null):null;gaitPose(P,G,t,Q);if(st==="run"&&G.run<.5)P.fx="sweat";if(Q){const s0=Q.sp[0]>.12&&G.s<1?ez(G.s/.4):1;/* (his knees were up) */if(s0<1){P.gL=legMix(Q.gL,P.gL,s0);P.gR=legMix(Q.gR,P.gR,s0)}poseLerp(P,Q,e,0)}return P}
  if(st==="walk"||st==="run"){if(M.meas){gaitPose(P,freeGait(t,st==="run"),t);return P}if(st==="walk"){POSE.stand(P,t,R);return P}
   // running on the spot: knees up, the feet come down where they were
   const q=S(t*11);P.L=[.16,-q*1.0,.2];P.Rr=[.16,q*1.0,.2];P.eL=P.eR=1.5;P.hL=P.hR="f";P.sp=[.16,q*.2,0];feet(P,.16,.02,.16,-.02,-.08+A(q)*.04,mx(q)*.46,mx(-q)*.46,mx(q)*.7,mx(-q)*.7);P.ex=["w","o","up"];P.fx="sweat";return P}

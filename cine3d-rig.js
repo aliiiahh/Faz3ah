@@ -587,12 +587,13 @@ function make(X,E){
   const hB=Math.max(B.fp.x1-B.fp.x0,B.fp.z1-B.fp.z0)/2,wA=A.fp.x1-A.fp.x0,dA=A.fp.z1-A.fp.z0,hA=A.fp.y1-A.fp.y0,k=Math.max(.36,Math.min(1,.86/Math.max(wA,dA),.9/hA)),s0=lastTf(cA).s,old=[B.x,B.z,cB.P,B.yaw];
   // (not where it stands yet: out of everybody's way until he sets it down)
 
-  let ok=false;const r=craft(S0?Object.assign({},op,{a:S0}):op,oi,{p:"work",u:3.1,at:.35,hands:1,d:.25,load:S0?1:0},(t,r)=>{const ta=r.ta,p=at(ta+.2),y0=yawAt(hc,ta+.3);let b=null;
+  // (the sack he puts it in is the one he picked: it opens on the floor, it is not in his hand as well)
+  const own=op.it&&B.hid0===op.it.id;let ok=false;const r=craft(S0||own?Object.assign({},op,S0?{a:S0}:{},own?{it:null}:{}):op,oi,{p:"work",u:3.1,at:.35,hands:1,d:.25,load:S0?1:0},(t,r)=>{const ta=r.ta,p=at(ta+.2),y0=yawAt(hc,ta+.3);let b=null;
    // (a house stands behind him, its door at his side: we see it go in)
    const HS=/^(house|castle|shop|building|garage)$/.test(B.k),hx=(B.fp.x1-B.fp.x0)/2,hz=(B.fp.z1-B.fp.z0)/2;if(HS)for(const sx of[1,-1])for(const g of[1.5,1.9,2.4,1.2])for(const gz of[.55,.9,1.3,.3]){const x=p.x+sx*g,z=p.z-hz-gz;if(Math.abs(x)>9.2||z<-4.4||!W.posedFree(x,z,0,B.sl,[B,H,A]))continue;const q=Math.abs(g-1.5)+Math.abs(gz-.55)*.6+Math.abs(x)*.05;if(!b||q<b.q){const d=Math.atan2(x-p.x,z+hz+.75-p.z)-y0;b={q,x,z,da:Math.atan2(Math.sin(d),Math.cos(d))}}}
    if(!b)for(const da of[1.4,-1.4,1.7,-1.7,1.15,-1.15,2.1,-2.1,2.5,-2.5])for(const g of[.95,1.1,.8,1.25]){const a=y0+da,x=p.x+Math.sin(a)*(hB+g),z=p.z+Math.cos(a)*(hB+g);if(Math.abs(x)>9.2||z>3.3||z<-4||!W.posedFree(x,z,0,B.sl,[B,H]))continue;const q=Math.abs(da)*.3+Math.abs(g-.95)*2+(z<p.z-.2?(p.z-z)*.9:0);if(!b||q<b.q)b={q,x,z,da}}
    if(!b){const a=y0+1.6;b={x:p.x+Math.sin(a)*(hB+.6),z:p.z+Math.cos(a)*(hB+.6),da:1.6}}
-   B.x=b.x;B.z=b.z;B.yaw=0;cB.P=[{t:0,x:b.x,z:b.z,y:0}];cB.hid=[[0,ta-.2]];bump();
+   B.x=b.x;B.z=b.z;B.yaw=0;cB.P=[{t:0,x:b.x,z:b.z,y:0}];cB.hid=[[0,ta-.2]];bump();if(B.hid0&&X.held===B.hid0){X.ik(B.hid0,ta-.2,{m:"poof"});X.held=null}
    F.addFx("puff1",ta-.25,ta+1,{a:"world",p:[b.x,.35,b.z]},{col:0xffffff,s:1});F.snd(ta-.2,"pop");tk(cB,ta-.2,.01,{s:[.3,.3,.3]});tk(cB,ta-.18,.4,{s:[1,1,1]},"pop");
    (cB.engs=cB.engs||[]).push([ta-.3,1e9,[H,A]]);(hc.engs=hc.engs||[]).push([ta-.3,ta+3.4,[A,B]]);(cA.engs=cA.engs||[]).push([ta-.3,1e9,[H,B]]);
    if(S0)(hc.engs=hc.engs||[]).push([ta-.3,ta+3.4,[S0]]);const g0=ta+.8,Y=1.02,rr=.5+dA*k/2,yb=y0+b.da,P=(a,y)=>[p.x+Math.sin(a)*rr-A.x,y-(A.y||0),p.z+Math.cos(a)*rr-A.z],q0=P(y0,Y),rl=rail([A],g0);
