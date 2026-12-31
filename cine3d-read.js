@@ -191,6 +191,8 @@ const READ=(()=>{
    ID("(?:بدل|غير)(?:ت|نا) (?:ثوب|ملابس|لبس) (ال\\S+)",(m,a,c,x)=>a+c+"عطيت "+x+" ثوب جديد"),
    ID("رشي(?:ناه|ته|تها|ناها|ناهم|تهم) (?:ب)?(?:ال)?(عطر|معطر|دهن عود)",(m,a,c,x)=>a+c+"رشيت عليه "+x),
    ID("نشر(ت|نا) (?:ال)?(رمل|ملح|تراب|سكر|نشاره|طحين)",(m,a,c,p,x)=>a+c+"رش"+(p==="نا"?"ينا":"يت")+" "+x),
+   ID("ضحك(?:ت|نا) ((?:ال)?(?:عروس|عروسه|عريس|معرس|عم|ضيف|ولد|طفل|بزر|ام|مدير)) وعطي(ت|نا)(ه|ها) (\\S+)(?: (?:بدال|بدل|مكان) \\S+)?",(m,a,c,x,p,s,y)=>a+c+"عطي"+p+" "+x+" "+y),
+   ID("(?:ومسك|مسك|تمسك)(ت|نا) (?:بال|في ال|ب)(\\S+) ونزل(ت|نا)(?: (?:شوي شوي|بشويش|بهدوء|شوي|بالراحه))?",(m,a,p,x)=>a+"نزل"+p+" من السلم بال"+x),
    ID("(?:وفاز|فاز) (?:واحد|احدهم|ولد)(?: منهم)? ب(?:ال)?(\\S+)",(m,a,x)=>a+"وعطيت الولد ال"+x),
    ID("رجع(ت|نا) (?:ال)?(عربه|عربيه|طاوله|سياره|كرسي|دراجه) علي (?:كفرات|رجول|ارجل|عجلات)(?:ها|ه)",(m,a,c,p,x)=>a+c+"عدل"+p+" ال"+x),
    ID("دفع(ت|نا) (?:عن طريق|من|عبر) (?:ال)?(جوال|ساعه|تطبيق|ابل باي)",(m,a,c,p)=>a+c+"دفع"+p+" بالجوال"),
@@ -296,6 +298,12 @@ const READ=(()=>{
    for(let i=R.length;i--;){const o=R[i],w=LEX.norm(String(o.cap||"")).split(/\s+/)[0]||"";if(R.length>1&&/^[يت]/.test(w)&&w.length>3&&!/^ت\S*(?:ت|نا)$/.test(w)&&new RegExp("(?:^| )(?:عشان|علشان|لجل|قبل لا|قبل ما|بدون ما) (?:ما |لا )?(?:ال\\S+ )?"+w.replace(/[^\u0621-\u064a]/g,"")+"(?: |$)").test(low)&&(mine(o)||/^(chase|go|run)$/.test(o.k)))R.splice(i,1)}
    // («سكرت شق الخيمة»: the slit is there already, he does not make one)
    if(/(?:سكر|لزق|لصق|سد|خيط|خيطت|رقع|غطي)\S* (?:ال)?(?:شق|فتق|فتحه)/.test(low)&&R.length>1)for(let i=R.length;i--;)if(mine(R[i])&&R[i].k==="split"&&R.some(q=>q!==R[i]&&mine(q)&&TN(q)===TN(R[i]))){const it=R[i].it;R.splice(i,1);const q=R.find(q=>mine(q)&&!q.it&&/^(tape|sew|cover)$/.test(q.k));if(q&&it)q.it=it}
+   // (up on his friend's shoulders: the friend is what he stands on, whatever is in the bag)
+   if(/(?:كتوف|كتف|اكتاف|ظهر) (?:خويي|خوي|صاحبي|زميلي|اخوي|الشباب)/.test(low)){const o=R.find(o=>mine(o)&&/^(climb|stand|sit)$/.test(o.k));if(o&&!(o.it&&/colleague/.test(key(o.it)))){o.it=(c.props||[]).find(p=>/colleague/.test(key(p)))||{id:"x:colleague",label:"خويّك",icon:"c_colleague",ext:1}}if(o){delete o.rig;o.it2=null;for(let i=R.length;i--;)if(R[i].k==="come"&&/^(man|colleague)$/.test(String((R[i].cs||[])[0])))R.splice(i,1)}}
+   // («وردة بدال البالونة»: the balloon is what he leaves)
+   {const m=/(?:^| )(?:بدال|بدل|مكان|عوض عن) (?:ال)?(\S+)/.exec(low);if(m)for(let i=R.length;i--;){const o=R[i];if(R.length>1&&mine(o)&&o.it&&(c.props||[]).includes(o.it)&&/^(give|put)$/.test(o.k)&&LEX.item(m[1],{n:o.it.label})>=0&&R.some(q=>q!==o&&mine(q)&&q.k===o.k&&q.it&&q.it!==o.it&&TN(q)===TN(o)))R.splice(i,1)}}
+   // (sand, salt, sugar on the wet floor: strewn over the wet)
+   {const P=((c.W&&c.W.A)||[]).find(A=>A.k==="puddle"&&!A.ext);if(P)for(const o of R)if(mine(o)&&/^(spray|pour|season|put|throw)$/.test(o.k)&&o.rig!=="strew"&&(!o.rig||o.k!=="put")&&/^(sand|salt|sugar|flour|rice)$/.test(key(o.it||{}))&&(!TN(o)||TN(o)===P)&&/(?:ارض|ارضيه|مويه|ماء|بقعه|زلق|بلل|بلاط)/.test(LEX.norm(String(o.cap||""))))Object.assign(o,{k:"put",rig:"strew",rel:"on",tgt:P,a:null,b:null})}
    // (his own rope is the rope)
    for(const o of R)if(mine(o)&&o.it&&o.it.ext&&o.it.quiet){const p=(c.props||[]).find(p=>key(p)===key(o.it));if(p)o.it=p}
    for(const o of R)if(o.k==="say"&&o.say&&/^(?:لين|الين|حتي|حتى|عشان|علشان)(?: |$)/.test(LEX.norm(String(o.say))))delete o.say;

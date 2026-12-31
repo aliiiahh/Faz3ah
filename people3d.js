@@ -193,6 +193,7 @@ function handGeo(st,col){const k=st+col;if(HG[k])return HG[k];const B=new Bake()
  const Z=[-.066,-.022,.022,.066];
  if(st==="o"){Z.forEach((z,i)=>fing(z,[.12,.145,.155,.14][i],.06,z*2.2));B.add(GEO.cap(.034,.1),c,[.0,-.1,.125],[-.85,0,0])}
  else if(st==="r"){Z.forEach((z,i)=>fing(z,[.12,.14,.15,.135][i],.5));B.add(GEO.cap(.033,.09),c,[-.03,-.12,.1],[-.4,0,-.3])}
+ /* (the five tips together, pointing up when the palm is turned up) */else if(st==="b"){Z.forEach((z,i)=>fing(z,[.12,.14,.14,.12][i],.42,-z*2.6));B.add(GEO.cap(.033,.11),c,[-.075,-.15,.03],[-.25,0,.12])}
  else{const pt=st==="p";Z.forEach((z,i)=>{if(pt&&i===3){fing(z,.19,.03);return}B.add(GEO.cap(.034,.07),i%2?c:d,[-.045,-.19,z],[0,0,1.25]);B.add(GEO.cap(.03,.05),c,[-.085,-.15,z],[0,0,.1])});
   if(st==="t")B.add(GEO.cap(.036,.11),c,[-.02,-.1,.16],[-1.45,0,0]);else B.add(GEO.cap(.034,.08),c,[-.1,-.13,.045],[-1.1,0,0])}
  return HG[k]=B.geos()[""]}
@@ -386,7 +387,7 @@ const PKEYS=["eL","eR","y","px","pz","pw","pr","rx","rz","lx","ly","gr","air","l
 /* arms that reach a place: [out, forward, inward twist, forearm twist], elbow. (worked out from where the hand should be) */
 const ARM={hip:[[.77,-.25,1.04,0],1.83],belly:[[.17,.34,1.03,0],1.69],mouth:[[.03,1.63,.9,0],1.66],mic:[[.05,1.53,.93,0],1.68],ear:[[.63,2.19,.66,0],2.04],brow:[[.3,2.43,.98,0],1.23],eye:[[-.03,1.77,.61,0],1.54],cheek:[[.38,1.79,.62,0],1.97],
  temple:[[.68,2.47,.9,0],1.81],cup:[[.25,1.71,.84,0],1.73],dua:[[.01,.93,.71,1.35],1.83],pad:[[.02,.59,.72,0],1.71],box:[[.18,.35,.39,0],1.71],press:[[.04,1.05,.97,0],1.61],lap:[[.15,.14,.69,0],1.5],knee:[[.37,-.07,.43,0],1.45],hug:[[-.37,1.05,1.16,0],1.48],hug2:[[-.3,.84,1.24,0],1.34],
- clap0:[[-.1,.98,.9,0],1.54],clap1:[[.14,.88,.73,0],1.77],film:[[-.08,1.95,.92,0],.82],film2:[[-.03,1.89,.94,0],.93],bite:[[-.09,1.52,.83,0],1.61],plate:[[-.05,.66,.8,.6],1.72],dish:[[-.03,.41,.73,.9],1.84],stir:[[-.06,.79,.81,0],1.31],bowl:[[.02,.58,.72,.6],1.42],clasp:[[0,.35,1.25,0],1.06],clasp2:[[0,.41,1.2,0],1.06]};
+ clap0:[[-.1,.98,.9,0],1.54],clap1:[[.14,.88,.73,0],1.77],film:[[-.08,1.95,.92,0],.82],film2:[[-.03,1.89,.94,0],.93],bite:[[-.09,1.52,.83,0],1.61],plate:[[-.05,.66,.8,.6],1.72],dish:[[-.03,.41,.73,.9],1.84],stir:[[-.06,.79,.81,0],1.31],bowl:[[.02,.58,.72,.6],1.42],nose:[[.02,1.72,.86,0],1.72],heart:[[.12,.74,1.04,0],1.95],clasp:[[0,.35,1.25,0],1.06],clasp2:[[0,.41,1.2,0],1.06]};
 const armL=(P,k,h)=>{const a=ARM[k];P.L=a[0].slice();P.eL=a[1];if(h)P.hL=h},armR=(P,k,h)=>{const a=ARM[k];P.Rr=a[0].slice();P.eR=a[1];if(h)P.hR=h},arms=(P,k,h)=>{armL(P,k,h);armR(P,k,h)},
  armMix=(P,sd,k0,k1,u)=>{const a=ARM[k0],b=ARM[k1],v=a[0].map((x,i)=>x+(b[0][i]-x)*u),e=a[1]+(b[1]-a[1])*u;if(sd>0){P.L=v;P.eL=e}else{P.Rr=v;P.eR=e}};
 const newP=()=>({sp:[0,0,0],hd:[0,0,0],L:[.1,.02,0,0,0],Rr:[.1,.02,0,0,0],gL:[0,0,0,1,0,0,.14],gR:[0,0,0,1,0,0,-.14],eL:.16,eR:.16,y:0,px:0,pz:0,pw:0,pr:0,rx:0,rz:0,lx:0,ly:0,lz:0,gr:1,air:0,lap:0,jit:0,hL:"r",hR:"r",ex:["o","n","n"],fx:null,prop:null});
@@ -459,6 +460,29 @@ const POSE={
  hips(P,t){rest(P,t);arms(P,"hip","f");P.sp[0]-=.05;P.hd[0]+=.03},
  chin(P,t){rest(P,t);const q=S(t*1.3);armR(P,"mouth","f");P.Rr[1]-=.17+q*.02;armL(P,"belly","o");P.sp[0]+=.07;P.hd[0]+=.06;P.hd[2]+=.07},
  scratch(P,t){rest(P,t);const on=cl(S(t*1.5)*3+1.2,0,1),q=S(t*17)*on;armR(P,"temple","o");P.Rr[1]+=.1+q*.05;P.eR+=q*.07;P.hd[2]-=.1;P.hd[0]+=.05;P.ex=["o","n","up"]},
+ /* what hands say here: (everybody at home knows them) */
+ // an idea: one finger up, up on his toes with it, and down
+ idea(P,t){const q=S(t*5.2),b=mx(q);armL(P,"hip","f");P.Rr=[.46,1.72+q*.06,.05,0];P.eR=1.16;P.hR="p";P.sp=[-.05,-.08,-.03];P.hd=[-.1,.1,.05+q*.02];P.toe=.1;feet(P,.19,.02,.19,-.02,-.02+b*.05,b*.05,b*.05,b*.3,b*.3)},
+ // «اصبر»: his fingertips together, the hand going up and down before him
+ sabr(P,t){rest(P,t);const q=S(t*6.4);P.Rr=[.16,.62+q*.1,.34,1.1];P.eR=1.62+q*.14;P.hR="b";P.sp[0]+=.05;P.hd[0]+=.05+q*.03;P.hd[2]+=.05},
+ // «وش صار؟»: both palms turned up and shaken, his shoulders with them
+ wesh(P,t){rest(P,t);const q=S(t*8.5)*cl(S(t*1.9)*3+1.4,0,1);P.L=[.42,.42,-.15,1.25+q*.35];P.Rr=[.42,.42,-.15,1.25+q*.35];P.eL=P.eR=1.32+q*.06;P.hL=P.hR="o";P.sp[0]-=.05;P.hd[0]-=.04;P.hd[2]+=.1},
+ // «على خشمي»: a finger on his nose, and a nod
+ khashm(P,t){rest(P,t);const q=mx(S(t*4.6));armR(P,"nose","p");P.eR-=.03+(1-q)*.05;armL(P,"belly","o");P.sp[0]+=.05;P.hd[0]+=.02+q*.13;P.hd[2]-=.05},
+ // his hand on his heart, and a bow of the head
+ heart(P,t){rest(P,t);const q=.5+.5*S(t*2.4);armR(P,"heart","o");P.sp[0]+=.04+q*.1;P.hd[0]+=.06+q*.14},
+ // his hand over his face: no… no, no
+ palm(P,t){rest(P,t);armR(P,"eye","o");P.Rr[1]-=.08;armL(P,"hip","f");P.sp[0]+=.13;P.hd=[.24,S(t*3.3)*.16,-.05]},
+ // yes! his fist comes down, his knees with it
+ yes(P,t){const u=(t*1.55)%1,d=u<.22?ez(u/.22):1-ez((u-.4)/.5);P.Rr=[.24,1.62-d*.78,.2,0];P.eR=1.35+d*.45;P.hR="f";P.L=[.3,.16+d*.12,.3,0];P.eL=1.1+d*.35;P.hL="f";P.sp=[.02+d*.16,-.12*d,0];P.hd=[-.1+d*.16,0,.04];P.toe=.12;feet(P,.22,.1,.22,-.12,-.05-d*.07)},
+ // the ardah: side by side, one arm high, from one foot to the other all together
+ ardah(P,t){const k=S(t*3.6),a=A(k);P.Rr=[.2,2.52+a*.08,.08,0];P.eR=.32;P.hR="f";armL(P,"belly","o");P.px=k*.1;P.pr=-k*.07;P.sp=[.03,.05*k,k*.1];P.hd=[-.06,0,-k*.08];feet(P,.21,.05,.21,-.03,-.05-a*.02,mx(k)*.13,mx(-k)*.13,mx(k)*.3,mx(-k)*.3)},
+ // a word in his neighbour's ear, behind his hand
+ gossip(P,t){rest(P,t);const q=S(t*2.2);armR(P,"cheek","o");P.Rr[0]+=.12;armL(P,"belly","o");P.sp[2]-=.09;P.sp[1]+=.1;P.hd=[.04,.34+q*.05,-.12]},
+ // he cannot look; and yet he must
+ peek(P,t){const u=cl(S(t*2.1)*4-1.6,0,1);rest(P,t);armL(P,"eye","o");armMix(P,-1,"eye","cheek",u);P.hR="o";P.hd=[.16-u*.1,-u*.12,u*.08];P.sp[0]+=.12},
+ // well done: his thumb up, held out
+ thumb(P,t){rest(P,t);const q=S(t*4.4);P.Rr=[.12,1.12+q*.05,.1,0];P.eR=.62-q*.06;P.hR="t";armL(P,"hip","f");P.sp[0]-=.03;P.hd[0]-=.03+q*.03},
  // (what time is it?)
  watch(P,t){rest(P,t);armL(P,"dish","f");P.L[1]+=.16;P.L[3]=-.5;armR(P,"hip","f");P.hd=[.3,.22,.04];P.ex=["o","frown","n"]},
  panic(P,t){const k=S(t*20)*.32;P.L=[2.45+k,.2,0,1.2];P.Rr=[2.45-k,.2,0,1.2];P.eL=P.eR=.4+S(t*20)*.2;P.hL=P.hR="o";P.hd[1]=S(t*12)*.3;P.sp=[-.04,S(t*8)*.12,S(t*16)*.05];const q=S(t*16);feet(P,.19,.02,.19,-.02,-.08+A(q)*.03,mx(q)*.3,mx(-q)*.3,mx(q)*.5,mx(-q)*.5);P.ex=["w","o","up"];P.fx="sweat"},

@@ -196,7 +196,7 @@ function make(X){const {T,W,F,items,base}=X,V=()=>new T.Vector3(),UP=new T.Vecto
   const back=(t,d,t0,t1,o)=>{base(t);if(o)F0.copy(F1);else fwd(c,F0);const p=CF.posAt(c,t);asOf(t,()=>{for(let i=0;i<4&&d>.08;i++,d*=.7)if(W.clear(p.x,p.z,p.x-F0.x*d,p.z-F0.z*d,.3,[c.A].concat(w.T||[])))return;d=0});if(d>.08){const q={t0,t1,x:-F0.x*d,z:-F0.z*d};if(o){q.in=Math.max(.35,d*.8);q.t0=t0+q.in;q.out=Math.max(.35,d*.7)}(c.sh=c.sh||[]).push(q)}};
   if(end>.1&&u0)back(w.t1-.05,Math.min(.8,end+.05),w.t1-.1,nx,1);if(mx>=.1)back(w.t0+(w.t1-w.t0)*.5,Math.min(.95,mx-.04),w.t0,w.t1)}
  /* they make room for him: whoever stands between us and what his hands are at walks a few steps aside first, to where he sees it too */
- const IDLE=/^(stand|sad|think|scared|shock|worry|nervous|cry|angry|look|phone|talk|laugh|clap|hide|sweat|shiver|wave|cheer|point|hips|cross|panic|gasp|pray|cough|sorry|facepalm|clasp|chin|scratch|watch|_)/;
+ const IDLE=/^(stand|sad|idea|sabr|wesh|khashm|heart|palm|yes|ardah|gossip|peek|thumb|think|scared|shock|worry|nervous|cry|angry|look|phone|talk|laugh|clap|hide|sweat|shiver|wave|cheer|point|hips|cross|panic|gasp|pray|cough|sorry|facepalm|clasp|chin|scratch|watch|_)/;
  let DONE=[];
  // (whom it is no trouble to ask for a step aside: he is only standing there, then and for a while before)
  const busyOf=()=>{const S=new Set();for(const w of works){if(w.T)S.add(w.T);if(w.key&&w.key.c)S.add(w.key.c.A)}return S};

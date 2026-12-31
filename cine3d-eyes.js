@@ -6,7 +6,7 @@
 const CEYE=(()=>{
 const cl=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,u)=>a+(b-a)*u,GD=.1;
 // how much of the head is free to look about in a pose (the rest belongs to the pose)
-const FREE={sleep:0,faint:0,cry:0,spin:0,hop:.3,dance:.15,eat:.35,drink:.4,cheer:.35,laugh:.4,run:.35,walk:.55,panic:.6,hide:.4,wave:.6,phone:.7,film:.75,clap:.85,stand:1,sit:1,sitf:1,talk:.9,point:.9,look:.5,oops:.4,sorry:.2,pray:0,cross:1,hips:1,clasp:1,chin:.8,scratch:.8,watch:.1,ouch:.2,hug:.2,ride:.6};
+const FREE={sleep:0,faint:0,cry:0,spin:0,hop:.3,dance:.15,eat:.35,drink:.4,cheer:.35,laugh:.4,run:.35,walk:.55,panic:.6,hide:.4,wave:.6,phone:.7,film:.75,clap:.85,stand:1,sit:1,sitf:1,talk:.9,point:.9,look:.5,oops:.4,sorry:.2,pray:0,cross:1,hips:1,clasp:1,chin:.8,scratch:.8,watch:.1,idea:.7,sabr:.9,wesh:.9,khashm:.6,heart:.5,palm:.15,yes:.5,ardah:.4,gossip:.35,peek:.3,thumb:.9,ouch:.2,hug:.2,ride:.6};
 function make(X){const {T,W,F,intro}=X,V=()=>new T.Vector3(),H=V(),D=V(),Q=new T.Quaternion(),REACH=X.reach,hc=W.hero&&F.cueOf(W.hero.A),foc=W.focus&&F.cueOf(W.focus);
  const PC=F.cues.filter(c=>c.A.per&&c.A.I.R&&c.A.I.R.head&&c.A.I.R.spine),N=Math.ceil(((F.dur<1e8?F.dur:F.acted+4)+1)/GD)+2,GR=new Map();
  const mid=(c,t)=>{const p=CF.posAt(c,t),A=c.A;if(A.per)return[p.x,(p.y||0)+A.I.h*(A.I.g.scale.x||1)*(/^(sit|sitf)/.test((CF.stepAt(c.Q,t)||{}).v||"")?.72:.9),p.z];const h=A.I.h*(A.I.g.scale.y||1);return[p.x,(p.y||0)+Math.min(h*.55,2.2),p.z]};

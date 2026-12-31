@@ -460,7 +460,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
   // what is wrong with the picture at sample i, if the shot is moved by tf (0: nothing)
   const bad=(i,tf,sh,lv)=>{const r=raw(i);if(!r)return 0;const L=r.L,E=xf(r.E,L,tf);
    if(E[1]<.59)return 1;const hx=E[0]-L[0],hz=E[2]-L[2],hh=Math.hypot(hx,hz);
-   if(hh>.5&&hz<-.08*hh)return 2;                                                       // it looks out of the set (its open front)
+   if(hh>.5&&hz<(lv<2?.4:lv<3?.2:-.08)*hh)return 2;                                                       // it looks out of the set (its open front)
    if(Math.atan2(E[1]-L[1],hh)>58*D2R)return 9;                                         // straight down on their heads
    if(W.env.indoor&&(Math.abs(E[0])>14.6||E[2]<-6.6||E[1]>9)||W.env.wall!=null&&E[2]<W.env.wall+.5)return 2;
    const sm=sample(i),fov=sh.a.f+(sh.b.f-sh.a.f)*r.e,P=lens(E,L,fov),G=subjOf(sh);
