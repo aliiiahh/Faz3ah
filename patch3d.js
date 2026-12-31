@@ -68,6 +68,13 @@ function tie(A,y,side,col,own){const L=tris(A),b=bounds(L),g=new T.Group(),H=b[3
    const tl=[];for(let i=0;i<=9;i++){const a=i/9;tl.push(at(e*(.02+.1*sin(a*2.2))*z,-(.02+.34*a)*z,(.06+.035*sin(a*PI))*z))}lines.push({p:tl,open:1,q:q*.72})}
   const B=new Bake();B.sp(q*1.5,mixC(col,0x20140c,.12),at(0,0,q*1.1),[1.15,.95,.9]);for(const e of[1,-1])B.cn(q*1.05,q*2.6,c2,at(e*.105*z,-.4*z,.055*z),null,"",7);const G=B.geos();for(const v in G)g.add(mesh(G[v],v,own))}
  g.add(mesh(rope(lines,q,col,c2),"",own));return g}
+/* ---------- a rope on an animal goes round its neck, as a collar with a knot under the chin and an end that hangs ---------- */
+function collar(A,col,own){const R=A.I.R,N=R&&R.neck,nl=R&&R.q&&R.q.nl;if(!N||!nl)return null;const v=new T.Vector3(),L=[];
+ for(const m of N.children){if(!m.isMesh||!m.geometry||!m.geometry.attributes.position)continue;const P=m.geometry.attributes.position,X=m.geometry.index,n=X?X.count:P.count,o=new Float32Array(n*3);m.updateMatrix();for(let i=0;i<n;i++){v.fromBufferAttribute(P,X?X.getX(i):i).applyMatrix4(m.matrix);o[i*3]=v.x;o[i*3+1]=v.y;o[i*3+2]=v.z}L.push(o)}
+ if(!L.length)return null;const g=new T.Group(),c2=mixC(col,0xfff2d0,.34),q=cl(nl*.075,.024,.05),lines=[];let K=null;
+ for(let k=0;k<2;k++){const y=nl*.42+k*q*2.1;let h=ring(L,y);if(!h||girth(h)<.12)continue;const pts=along(round(h,q*.95),.04);lines.push({p:pts.map(p=>[p[0],y,p[1]])});if(!k)K=pts.reduce((a,b)=>b[0]>a[0]?b:a)}
+ if(!K)return null;const y=nl*.42,e=[];for(let i=0;i<=14;i++){const a=i/14;e.push([K[0]+q*1.4+.05*Math.sin(a*PI),y-a*Math.min(.62,nl*1.1+.12),K[1]+.035*Math.sin(a*7)])}lines.push({p:e,open:1,q:q*.85});
+ const B=new Bake();B.sp(q*1.7,mixC(col,0x20140c,.12),[K[0]+q*1.2,y,K[1]],[1,1,1.15]);const G=B.geos();for(const u in G)g.add(mesh(G[u],u,own));g.add(mesh(rope(lines,q,col,c2),"",own));N.add(g);(A.pt=A.pt||[]).push(g);return g}
 /* ---------- the thing as it looks from one side: for every cell of a grid, how far out its surface comes ---------- */
 function field(L,o,u,v,n,nu,nv,gu,gv){const F=new Float32Array(nu*nv).fill(-1e9),hu=(nu-1)/2,hv=(nv-1)/2,a=[0,0,0],b=[0,0,0],d=[0,0,0];
  for(const t of L)for(let i=0;i<t.length;i+=9){for(let k=0;k<3;k++){const x=t[i+k*3]-o[0],y=t[i+k*3+1]-o[1],z=t[i+k*3+2]-o[2];a[k]=(x*u[0]+y*u[1]+z*u[2])/gu+hu;b[k]=(x*v[0]+y*v[1]+z*v[2])/gv+hv;d[k]=x*n[0]+y*n[1]+z*n[2]}
@@ -135,6 +142,7 @@ function hook(at,side,col,own){const g=new T.Group(),B=new Bake(),u=[side[2],0,-
  const G=B.geos();for(const v in G)g.add(mesh(G[v],v,own));g.add(mesh(rope(lines,.034,col,c2),"",own));return g}
 function make(p,A,yaw,own){T=MD3.T;let q=p.sd?p.sd:p.n?[p.n[0],0,p.n[2]]:[0,0,1],l=hypot(q[0],q[2])||1;q=p.sd?q:[q[0]/l,0,q[2]/l+.9];l=hypot(q[0],q[2])||1;q=[q[0]/l,0,q[2]/l];// (the side he is on, turned toward us)
  const I=A.I,par=A.per?I.R.spine:I.model;let g=null;
+ if(A.ani&&(p.kind==="wrap"||p.kind==="hook")){const c=collar(A,p.col,own);if(c)return c}
  if(p.kind==="cover"){const w=A.per?A:(A.riders||[]).find(r=>r.per);if(w)return PPL.shawl(w.I.R,p.col,p.slim);g=cover(A,yaw,p.col,own)}
  else if(p.kind==="tape")g=tape(A,p.p,q,p.col,own,yaw)||tie(A,p.p[1],q,p.col,own);
  else if(p.kind==="hook")g=hook(p.p,q,p.col,own);

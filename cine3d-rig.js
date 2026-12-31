@@ -187,7 +187,7 @@ function relate(ops,c){const {ws,acts,EV,W,quiet,obs,its,W0}=c,edge=o=>{const at
    if(two&&(/^(tie|connect)$/.test(o.k)||o.k==="put"||use||o.k==="hold")){o.rig="tie";o.a=a;o.b=b;o.it=use||quiet("rope","حبل");o.it2=null;if(o.k!=="tie"&&o.k!=="connect")o.k="tie";if(a!=="hero")o.tgt=a;o.rel=null;roped=null;
     // (the rope, or the other end of it, said again: it is this one step)
     for(let j=k+1;j<ops.length;j++)if(Math.floor(ops[j].w+.001)===at&&!ops[j].by&&(!ops[j].it||ROPY.test(ops[j].it.label||""))){ops.splice(j--,1)}}
-   else if((o.k==="tie"||o.k==="connect"&&use)&&(a&&a!=="hero"||use)){const t=a||(pron?last:null)||f;if((!LIVE(t)||LED(t)&&(ops[k+1]||{}).k==="pull")&&(rope&&!rope.pr||t.fam==="vehicle"||(ops[k+1]||{}).k==="pull")){o.rig="tie";o.a=t;o.b=null;o.tgt=t;o.k="tie";o.it=use||o.it||quiet("rope","حبل");o.rel=null;roped=o}}
+   else if((o.k==="tie"||o.k==="connect"&&use)&&(a&&a!=="hero"||use)){const t=a||(pron?last:null)||f;if((!LIVE(t)||LED(t))&&(rope&&!rope.pr||t.fam==="vehicle"||(ops[k+1]||{}).k==="pull")){o.rig="tie";o.a=t;o.b=null;o.tgt=t;o.k="tie";o.it=use||o.it||quiet("rope","حبل");o.rel=null;roped=o}}
    if(a&&a!=="hero")last=a;if(o.rig||o.k==="tie"||o.k==="connect"){done();continue}}
   // ---- pulled with a rope, or by something that can pull ----
   if(o.k==="pull"){const dir=T.find(n=>n.A&&!/^(?:ب|with|by)$/.test(n.pr)),by=T.find(n=>n.A&&/^(?:ب|with|by)$/.test(n.pr)&&(n.A.fam==="vehicle"||n.A.ani||n.A.cast)),t=dir&&dir.A||(pron||!T.length)&&(roped&&roped.a||last)||f;
