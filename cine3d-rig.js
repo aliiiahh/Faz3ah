@@ -579,11 +579,11 @@ function make(X,E){
    (cA.engs=cA.engs||[]).push([t1,1e9,L]);F.snd(t1,"whoosh");F.addFx("dust",t1,t1+.9,{a:"world",p:[A.x,.1,A.z]},{col:col(),s:.9});squish(B,tl,.12);boom(B.x,hA,B.z,tl,.9);F.pop(tl+.05,word("put",oi,"تحتها بالضبط!"),{a:"world",p:[B.x,hA+bb.y1+.6,B.z]},"#ffe14d");stay(A,dx,0,dz);stay(B,0,hA,0);/* (from now on the two are one: whoever pushes the board pushes the car) */A.sup=A.under=B;B.riders.push(A);if(!cA.supT)cA.supT=tl;bump();
    return{te:tl+1,more:[[bb.x-bb.hx,.1,bb.z],[bb.x+bb.hx,bb.y1+up,bb.z]]}})}
  /* put away: the open box stands beside him, he takes the thing up between his two hands, turns, and lets it down into the box */
- function stow(op,oi){const A=op.a,B=op.b,cA=cq(A),cB=cq(B);if(hero(A)||!A||!cA||!cB||cA.gone||A.sup||LIVE(A)||A.fam==="vehicle"||A.fp.y1>4)return false;
+ function stow(op,oi){const A=op.a,B=op.b,cA=cq(A),cB=cq(B);if(hero(A)||!A||!cA||!cB||cA.gone||LIVE(A)||A.fam==="vehicle"||A.fp.y1>4)return false;const S0=A.sup;/* (it stands on a table, or on a shelf of the fridge: he takes it from there) */if(S0&&(S0.per||S0.ani||A.riders.length||(A.y||0)>1.9||(A.y||0)<0||cA.off))return false;
   const hB=Math.max(B.fp.x1-B.fp.x0,B.fp.z1-B.fp.z0)/2,wA=A.fp.x1-A.fp.x0,dA=A.fp.z1-A.fp.z0,hA=A.fp.y1-A.fp.y0,k=Math.max(.36,Math.min(1,.86/Math.max(wA,dA),.9/hA)),s0=lastTf(cA).s,old=[B.x,B.z,cB.P,B.yaw];
   // (not where it stands yet: out of everybody's way until he sets it down)
 
-  let ok=false;const r=craft(op,oi,{p:"work",u:3.1,at:.35,hands:1,d:.25},(t,r)=>{const ta=r.ta,p=at(ta+.2),y0=yawAt(hc,ta+.3);let b=null;
+  let ok=false;const r=craft(S0?Object.assign({},op,{a:S0}):op,oi,{p:"work",u:3.1,at:.35,hands:1,d:.25,load:S0?1:0},(t,r)=>{const ta=r.ta,p=at(ta+.2),y0=yawAt(hc,ta+.3);let b=null;
    // (a house stands behind him, its door at his side: we see it go in)
    const HS=/^(house|castle|shop|building|garage)$/.test(B.k),hx=(B.fp.x1-B.fp.x0)/2,hz=(B.fp.z1-B.fp.z0)/2;if(HS)for(const sx of[1,-1])for(const g of[1.5,1.9,2.4,1.2])for(const gz of[.55,.9,1.3,.3]){const x=p.x+sx*g,z=p.z-hz-gz;if(Math.abs(x)>9.2||z<-4.4||!W.posedFree(x,z,0,B.sl,[B,H,A]))continue;const q=Math.abs(g-1.5)+Math.abs(gz-.55)*.6+Math.abs(x)*.05;if(!b||q<b.q){const d=Math.atan2(x-p.x,z+hz+.75-p.z)-y0;b={q,x,z,da:Math.atan2(Math.sin(d),Math.cos(d))}}}
    if(!b)for(const da of[1.4,-1.4,1.7,-1.7,1.15,-1.15,2.1,-2.1,2.5,-2.5])for(const g of[.95,1.1,.8,1.25]){const a=y0+da,x=p.x+Math.sin(a)*(hB+g),z=p.z+Math.cos(a)*(hB+g);if(Math.abs(x)>9.2||z>3.3||z<-4||!W.posedFree(x,z,0,B.sl,[B,H]))continue;const q=Math.abs(da)*.3+Math.abs(g-.95)*2+(z<p.z-.2?(p.z-z)*.9:0);if(!b||q<b.q)b={q,x,z,da}}
@@ -591,8 +591,8 @@ function make(X,E){
    B.x=b.x;B.z=b.z;B.yaw=0;cB.P=[{t:0,x:b.x,z:b.z,y:0}];cB.hid=[[0,ta-.2]];bump();
    F.addFx("puff1",ta-.25,ta+1,{a:"world",p:[b.x,.35,b.z]},{col:0xffffff,s:1});F.snd(ta-.2,"pop");tk(cB,ta-.2,.01,{s:[.3,.3,.3]});tk(cB,ta-.18,.4,{s:[1,1,1]},"pop");
    (cB.engs=cB.engs||[]).push([ta-.3,1e9,[H,A]]);(hc.engs=hc.engs||[]).push([ta-.3,ta+3.4,[A,B]]);(cA.engs=cA.engs||[]).push([ta-.3,1e9,[H,B]]);
-   const g0=ta+.8,Y=1.02,rr=.5+dA*k/2,yb=y0+b.da,P=(a,y)=>[p.x+Math.sin(a)*rr-A.x,y-(A.y||0),p.z+Math.cos(a)*rr-A.z],q0=P(y0,Y),rl=rail([A],g0);
-   F.works.push({c:hc,t0:ta+.3,t1:g0+2.02,k:"lift",kind:"lift",p:"lift",T:A,cp:[A.x,Math.min(1.2,hA*.5),A.z],it:null,good:true});
+   if(S0)(hc.engs=hc.engs||[]).push([ta-.3,ta+3.4,[S0]]);const g0=ta+.8,Y=1.02,rr=.5+dA*k/2,yb=y0+b.da,P=(a,y)=>[p.x+Math.sin(a)*rr-A.x,y-(A.y||0),p.z+Math.cos(a)*rr-A.z],q0=P(y0,Y),rl=rail([A],g0);
+   F.works.push({c:hc,t0:ta+.3,t1:g0+2.02,k:"lift",kind:"lift",p:"lift",T:A,cp:[A.x,Math.min(1.2,hA*.5)+(S0?A.y||0:0),A.z],it:null,good:true});if(S0)unseat(A,g0-.02);
    rl.to(.5,q0[0],q0[1],q0[2]).hold(g0+.62);tk(cA,g0,.5,{s:s0.map(v=>v*k)});face(cA,g0+.62,A.yaw+b.da,.5);face(hc,g0+.62,yb,.5);
    for(let i=1;i<=5;i++){const q=P(y0+b.da*(i/5)*(i/5)*(3-2*i/5),Y);rl.to(.1,q[0],q[1],q[2]);cA.P[cA.P.length-1].ez=0}
    rl.hold(g0+1.24);
@@ -620,7 +620,9 @@ function make(X,E){
    squish(A,tL,.14);F.snd(t,"pop");F.snd(tL,"boom");F.addFx("sparkle",t,t+1.1,{a:"world",p:M.slice()},{s:.9});F.addFx("puff1",tL-.03,tL+.7,{a:"world",p:[L.x,.1,L.z]},{col:0xffffff,s:.6});F.pop(t+.12,"طلعت!",{a:"world",p:[M[0],M[1]+1.1,M[2]]},"#3ddc84");
    return{te:tL+.7,more:[[L.x-rw,0,L.z],[L.x+rw,h,L.z],M]}});
   if(!r){[A.x,A.y,A.z,cA.P,cA.hid]=old;bump()}return r}
- function bring(op,oi){let A=op.a,B=op.b,rel=op.rel||"beside";if(B&&B.sky)return toss(op,oi);if(B&&B.hid0&&rel==="in")return stow(op,oi);if(rel==="under"&&slip(op,oi))return true;if(hero(A)||!A||!B||A===B)return false;if(hero(B))return pocket(op,oi);if(rel==="under"){[A,B]=[B,A];rel="on"}const cA=cq(A),cB=cq(B);if(!cA||!cB)return false;
+ function bring(op,oi){let A=op.a,B=op.b,rel=op.rel||"beside";if(B&&B.sky)return toss(op,oi);if(B&&B.hid0&&rel==="in")return stow(op,oi);
+  // (a carton or a basket that is there only for this, and that nobody has touched yet: the same)
+  if(B&&rel==="in"&&B.ext&&!B.sup&&/^(box|crate|basket|bag|sack|cooler|bucket|suitcase)$/.test(B.k)&&!ops.slice(0,oi).some(o=>[o.a,o.b,o.tgt,o.tgt2].includes(B))&&stow(op,oi))return true;if(rel==="under"&&slip(op,oi))return true;if(hero(A)||!A||!B||A===B)return false;if(hero(B))return pocket(op,oi);if(rel==="under"){[A,B]=[B,A];rel="on"}const cA=cq(A),cB=cq(B);if(!cA||!cB)return false;
   const D=rests(A,B,rel),U=upOf(A);dbg("rests",rel,JSON.stringify(D.slice(0,4)));if(!D.length)return false;const bb=W.box(B),ax=(U.fp.x1-U.fp.x0)/2,LS=W.actSl(H.I,"lift"),TS=W.actSl(H.I,"throw"),SS=W.poseSl(H.I,"stand");
   const r=heave(A,Math.min(4,D.length*2),(t,h,rl)=>{const d=D[h.v%D.length],p={x:h.p.x,z:h.p.z},ign=h.L,cand=[];
    // he carries it to where he can heave it over: near the place, room for it over his head
