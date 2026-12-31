@@ -11,7 +11,7 @@ const T=`
 pole|عمود عامود سارية ساريه عمدان اعمدة اعمده pole post pillar column
 sea|بحر البحر شاطي شاطئ محيط بحيرة بحيره نهر وادي سيل sea ocean lake river
 =pool|مسبح بركة بركه حوض سباحة pool
-hole|حفرة حفره بير بئر هاوية هاويه فتحة hole pit well
+hole|حفرة حفره بير بئر هاوية هاويه hole pit well
 house|بيت بيتي بيتنا البيت منزل فلة فيلا كوخ عمارة عماره مبنى مبني بناية house home building villa hut
 mountain|جبل جبال تل هضبة mountain hill
 boat|قارب قوارب مركب سفينة سفينه باخرة يخت لنش بوت boat ship yacht canoe

@@ -1,0 +1,12 @@
+// The faces are a list of numbers: every expression a pose can ask for exists, any two can be mixed, and no moment gives a broken face.
+import test from "node:test";import assert from "node:assert/strict";import {createRequire} from "node:module";import fs from "node:fs";
+const F=createRequire(import.meta.url)("../face3d.js"),src=f=>fs.readFileSync(new URL("../"+f,import.meta.url),"utf8");
+const fine=(v,why)=>{assert.equal(v.length,F.NP,why);for(let i=0;i<F.NP;i++)assert.ok(Number.isFinite(v[i])&&Math.abs(v[i])<=3,why+": "+F.FP[i]+" = "+v[i])};
+test("every expression is made of known numbers",()=>{const both=new Set(["u","l","b","t"]);assert.ok(Object.keys(F.EMO).length>=30);for(const[k,e]of Object.entries(F.EMO)){for(const p of Object.keys(e))assert.ok(F.I[p]!=null||both.has(p),k+" sets "+p);fine(F.vec(k),k)}});
+test("every feeling a pose has is an expression",()=>{for(const[p,L]of Object.entries(F.FEEL)){assert.ok(L.length,p);for(const e of L)assert.ok(F.EMO[e],p+" feels "+e)}});
+test("every pose of people3d.js has a feeling",()=>{const s=src("people3d.js"),names=new Set();let i=s.indexOf("const POSE={")+11,d=0,key="";assert.ok(i>11);
+ for(;i<s.length;i++){const c=s[i];if(s.startsWith("//",i)){i=s.indexOf("\n",i);continue}if(s.startsWith("/*",i)){i=s.indexOf("*/",i)+1;continue}if(c==='"'){i=s.indexOf('"',i+1);continue}
+  if("{([".includes(c)){if(d===1){const k=/([a-z_0-9]+)\s*$/i.exec(key);if(k)names.add(k[1])}d++;key="";continue}if("})]".includes(c)){key="";if(--d===0)break;continue}if(d!==1)continue;if(c===":"){const k=/([a-z_0-9]+)\s*$/i.exec(key);if(k)names.add(k[1]);key=""}else if(c===",")key="";else key+=c}
+ assert.ok(names.size>60,"poses found: "+names.size);/* (sitting is what standing is) */const none=[...names].filter(n=>!/^sitf?$/.test(n)&&!F.FEEL[n]&&!F.FEEL[n.replace(/_k$/,"")]&&!F.FEEL[n+":calm"]);assert.deepEqual(none,[],"no feeling for")});
+test("one grows out of another, and living breath never breaks it",()=>{const o=new Float32Array(F.NP),names=Object.keys(F.EMO);names.forEach((a,i)=>{const b=names[(i*7+3)%names.length];for(const k of[0,.3,.7,1]){F.lerp(o,F.vec(a),F.vec(b),k);fine(o,a+">"+b)}for(let t=0;t<9;t+=.37){F.lerp(o,F.vec(a),F.vec(b),.5);F.live(o,t,i,i%2?.6:0);fine(o,a+" at "+t)}})});
+test("the three letters of a face of lights",()=>{for(const k of Object.keys(F.EMO)){const t=F.tri(k);assert.equal(t.length,3,k);for(const c of t)assert.equal(typeof c,"string",k)}});

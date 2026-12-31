@@ -66,6 +66,9 @@ function make(X){
   for(const d of[dd,dd+.9,dd+2])for(const s of W.spots(T,{d,from,ign:[A]})){s.hid=behind(s.x,s.z,T);L.push(s)}
   L.sort((p,q)=>p.hid-q.hid);
   for(const p of ps){const sl=a?turned(A.sl):W.actSl(A.I,p);
+   // (built into the wall: as close as he gets, a little to one side of it)
+   if(!a&&V.m==="touch"&&(T.slot||T.sup&&T.sup.slot)&&from){const b=W.box(T.slot?T:T.sup),h=at2(T.x-from.x,T.z-from.z);/* (he is standing there already) */if(Math.abs(from.x-b.x)<b.hx+.5&&from.z>b.z&&from.z<b.z+b.hz+2.1&&!(no&&no.some(q=>hyp(q.x-from.x,q.z-from.z)<.3))&&W.posedFree(from.x,from.z,h,W.poseSl(A.I,"stand"),[A,T].concat(T.riders||[])))return{x:from.x,z:from.z,act:{x:from.x,z:from.z,yaw:h},P:p}}
+   if(!a&&V.m==="touch"&&(T.slot||T.sup&&T.sup.slot))for(const s of W.fronts(T,sl).concat(W.fronts(T,W.poseSl(A.I,"stand"))).filter(s=>!from||W.path(from,s,[A]))){if(no&&no.some(q=>hyp(q.x-s.x,q.z-s.z)<.3))continue;return{x:s.x,z:s.z,act:s.r,P:p}}
    for(const s of L){if(no&&no.some(q=>hyp(q.x-s.x,q.z-s.z)<.3))continue;
     if(hands(V)){const r=W.approach(T,s,sl,V.m==="near"?V.d:a?.22:V.gap||(V.m==="give"?.14:.04),[A]);if(!r||r.short>(V.m==="near"?1.4:.6)||(r.x-s.x)*Math.sin(r.yaw)+(r.z-s.z)*Math.cos(r.yaw)<-.4||!a&&!W.posedFree(r.x,r.z,r.yaw,W.poseSl(A.I,"stand"),[A]))continue;return{x:s.x,z:s.z,act:r,P:p}}
     const h=at2(T.x-s.x,T.z-s.z)*(V.m==="self"||V.m==="on"?.4:1);if(W.posedFree(s.x,s.z,h,sl,[A]))return{x:s.x,z:s.z,act:{x:s.x,z:s.z,yaw:h},P:p}}}
