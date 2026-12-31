@@ -1643,6 +1643,10 @@ function* fixG(W,plan,sc,opt){opt=opt||{};plan=plan||{};/* (what he meant, whate
  // (what lay there in pieces and was swept up is gone: it is not a new cup)
  const swept=swept0();
  if(swept&&!F.swp){const c=F.cueOf(f);c.shr=[tc-.15,tc+.5];c.hid=(c.hid||[]).concat([[tc+.5,1e9]]);F.addFx("sparkle",tc+.35,tc+1.6,{a:"world",p:[fC[0],.3,fC[2]]},{s:1.1})}
+ // (what fell off the table hops back onto it, once the table stands on its legs again)
+ if(win&&!f.per&&!f.ani&&/^(table|round_table|desk)$/.test(f.k)&&/^(fallen|broken)$/.test(f.st0)&&!f.riders.length&&typeof CAUSE!=="undefined"){const cf=cueF(),q=!cf.gone&&!cf.tf?.length&&CW.stateBox(f.I,"idle");let n=0;
+  if(q&&q.all)for(const b of CAUSE.split(W.spec.beats).pre){const A=b.v==="on"&&W.A.find(A=>A.k===b.x),c=A&&F.cueOf(A);if(!c||A===f||A.per||A.ani||A.sup||c.gone||c.shr||(c.hid||[]).length||c.P.length>1||b.a[0]!==f.k&&b.a[0]!=="focus")continue;
+   const o=String(b.a[1]||"0,0").split(",").map(Number),p=posAt(cf,tc),t1=tc+.7+n*.22,s=CW.stateBox(A.I,W.RES.ok[A.st0]||"idle"),low=s&&s.all?s.all.y0:0;hop(c,t1,.6,p.x+(o[0]||0),p.z+(o[1]||0),q.all.y1-low,1.1);F.snd(t1,"whoosh");F.snd(t1+.6,"pop");F.addFx("sparkle",t1+.6,t1+1.6,{a:"world",p:[p.x+(o[0]||0),q.all.y1+.3,p.z+(o[1]||0)]},{s:.7});n++}}
  // (water that was wiped up is gone)
  if(win&&ops.some(o=>/^(dry|sweep|suck|tidy|wash|move|expel)$/.test(o.k)))W.A.filter(A=>A.k==="puddle"&&!A.ext&&!F.cueOf(A).shr).forEach(A=>{const c=F.cueOf(A);if(c&&!c.gone){c.shr=[tc,tc+.6];c.hid=(c.hid||[]).concat([[tc+.6,1e9]])}});
  const tX=Math.max(tc,tH)+1.35,riders=W.A.filter(A=>A.sup&&A.per&&!A.at&&!off0(A));
