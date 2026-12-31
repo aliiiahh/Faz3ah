@@ -86,7 +86,7 @@ class Bake{
  constructor(){need();this.v={};if(!bM){bM=new T.Matrix4();bN=new T.Matrix3();bQ=new T.Quaternion();bE=new T.Euler();bP=new T.Vector3();bS=new T.Vector3();bV=new T.Vector3()}}
  /* g: any geometry; c: a colour, or a function of the finished point (x,y,z) */
  add(g,c,p,r,s,v,how){v=v||"";let us=0;if(v[0]==="t"){const q=v.split(":");us=+q[2]||1;v="t:"+q[1]}
-  const B=this.v[v]||(this.v[v]={p:[],n:[],c:[],i:[],u:us?[]:null,w:v==="d"?[]:null,b:[],sf:[],sg:[]});bE.set(r?r[0]||0:0,r?r[1]||0:0,r?r[2]||0:0,r&&r[3]||"XYZ");bQ.setFromEuler(bE);bP.set(p?p[0]||0:0,p?p[1]||0:0,p?p[2]||0:0);
+  const B=this.v[v]||(this.v[v]={p:[],n:[],c:[],i:[],u:us?[]:null,w:v==="d"?[]:null,b:[],sf:[],sg:[]});bE.set(r?r[0]||0:0,r?r[1]||0:0,r?r[2]||0:0,r&&r[3]||"XYZ");bQ.setFromEuler(bE);bP.set(p?p[0]||0:0,(p?p[1]||0:0)+(this.dy||0)/* (what follows sits that much higher) */,p?p[2]||0:0);
   if(s==null)bS.set(1,1,1);else if(typeof s==="number")bS.set(s,s,s);else bS.set(s[0],s[1],s[2]);bM.compose(bP,bQ,bS);bN.getNormalMatrix(bM);
   const a=g.attributes.position,n=g.attributes.normal,o=B.p.length/3,fn=typeof c==="function"?c:null,k=fn?null:lc(c),flip=bM.determinant()<0,q0=B.i.length,b=[1e9,-1e9,1e9,-1e9,1e9,-1e9];
   if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox,cx=(bb.min.x+bb.max.x)/2,cy=(bb.min.y+bb.max.y)/2,cz=(bb.min.z+bb.max.z)/2,gx=max(1e-5,(bb.max.x-bb.min.x)/2),gy2=max(1e-5,(bb.max.y-bb.min.y)/2),gz=max(1e-5,(bb.max.z-bb.min.z)/2),

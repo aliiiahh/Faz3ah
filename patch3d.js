@@ -149,5 +149,7 @@ function brolly(col,own){T=MD3.T;const g=new T.Group(),top=new T.Group(),P=[],C=
  top.add(mesh(geo(P,C,X),"d",own));const B=new Bake();for(let i=0;i<N;i++){const a=i/N*PI*2;B.tu([.05,.35,.7,1].map(u=>{const p=at(a,u,.985);return[p[0],p[1]-.02,p[2]]}),.014,0x59607a,null,null,"s",10,5);B.tu([[cos(a)*.03,.12,sin(a)*.03],(p=>[p[0],p[1]-.02,p[2]])(at(a,.55,.985))],.011,0x59607a,null,null,"s",2,5)}
  let G=B.geos();for(const v in G)top.add(mesh(G[v],v,own));top.position.y=y0;g.add(top);
  const S=new Bake();S.cy(.026,.026,y0+H+.32,0xb9c0d4,[0,(y0+H)/2-.02,0],null,"s",8);S.cn(.04,.16,0x59607a,[0,y0+H+.2,0],null,"s",8);S.tu([[0,-.12,0],[0,-.3,0],[.05,-.42,0],[.15,-.42,0],[.18,-.32,0]],.042,0x7a4424,null,null,"s",14,8);G=S.geos();for(const v in G)g.add(mesh(G[v],v,own));
+ // (its long pole, for when it stands on the ground by itself)
+ const PL=new Bake();PL.cy(.045,.045,1,0xe9edf5,[0,-.5,0],null,"s",8);const pole=new T.Group();G=PL.geos();for(const v in G)pole.add(mesh(G[v],v,own));pole.visible=false;g.add(pole);g.userData.pole=h=>{pole.visible=h>0;if(h>0)pole.scale.y=h};
  g.userData.open=k=>{const w=mix(.1,1,k),h=mix(1.9,1,k);top.scale.set(w,h,w);top.position.y=y0+H*(1-h)};return g}
 return{make,tris,bounds,cut,hull,field,brolly}})();

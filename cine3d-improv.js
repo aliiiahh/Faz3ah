@@ -26,7 +26,7 @@ const ON={on:[0,0,0],onl:[.24,0,0],onr:[-.24,0,0],onu:[0,.26,0],ond:[0,-.24,0],o
 const FT={stand:[.21,.06,.21,-.05,-.03,0,0,0,0],crouch:[.26,.12,.26,-.1,-.24,0,0,0,.14],squat:[.36,.08,.36,-.04,-.44,0,0,0,0],lunge:[.22,.42,.2,-.38,-.24,0,0,0,.42],wide:[.42,.02,.42,-.02,-.1,0,0,0,0],kneel:[.24,.3,.23,-.36,-.64,0,.03,0,.75],knee:[.12,-.02,.2,.3,-.02,0,.6,0,.25],kick:[.13,-.03,.16,.92,-.03,0,.82,0,-.25]};
 /* sp0 sp1 sp2 hd0 hd1 hd2 px air turn flip */
 const BD={lean:[.34,0,0,-.1],bow:[.92,0,0,-.05],back:[-.24,0,0,-.16],twistl:[0,.5,0],twistr:[0,-.5,0],tiltl:[0,0,.2,0,0,.1],tiltr:[0,0,-.2,0,0,-.1],nod:[0,0,0,.36],chin:[-.05,0,0,-.36],lookl:[0,0,0,0,.6],lookr:[0,0,0,0,-.6],stepl:[0,0,0,0,0,0,.2],stepr:[0,0,0,0,0,0,-.2],jump:[0,0,0,0,0,0,0,.55],hop:[0,0,0,0,0,0,0,.24],turn:[0,0,0,0,0,0,0,0,1],flip:[0,0,0,0,0,0,0,.7,0,1]};
-const FACE={focus:["h","n","angry"],happy:["o","grin","up"],angry:["o","frown","angry"],sad:["o","sad","up"],wow:["w","o","up"],calm:["c","smile","n"],strain:["c","frown","angry"],sly:["h","smile","up"],talk:["o","talk","up"],proud:["c","grin","up"]};
+const FACE={focus:"focus",happy:"joy",angry:"furious",sad:"sad",wow:"awe",calm:"calm",strain:"strain",sly:"sly",talk:"talk",proud:"proud"};
 const HITS=/^(shake|hop|spin|tilt|squash|stretch|swell|nudge)$/,FXC=/^(steam|smoke|fire|water|bubbles|foam|sparks|electric|stars|hearts|confetti|dust|sand|leaves|notes|sparkle|whirl|smell|breath|sweat|bills|zzz|tears|juggle)$/,FXB=/^(puff1|wave1|spark1|debris|burst|ring|splash1|zap1|shock|flare|sparkle)$/;
 /* ---------- a score, read ---------- */
 const PLK=Object.keys(PL).concat(Object.keys(ON)).filter(k=>k!=="hold"),place=s=>{s=String(s||"").toLowerCase().replace(/[^a-z]/g,"");return PL[s]||ON[s]?s:null};
@@ -63,7 +63,7 @@ function pose(P,v,a,b,k,R,M,u){const sm=R&&R.L&&R.L.dress!=="pants";
  const f=v.slice(22);if(sm){f[3]*=.72;f[6]*=.62}P.feetv=0;PPL.feet(P,f[0],f[1],f[2],f[3],f[4]-(P.air>.02?0:Math.max(0,P.air)),f[5],f[6],f[7],f[8]);if(P.air>.05)P.toe=.1;
  /* (how much room a somersault takes: a ball of him, in the air) */if(v[21]&&PPL.meas){P.air=.8;P.L=[.2,1.4,0,0,0];P.Rr=[.2,1.4,0,0,0];P.pw=0}
  else if(v[21]){const q=v[21]*2*PI,c=1.55;P.rx=q;P.gr=0;P.y=-.12;P.ly=c-c*Math.cos(q)+Math.sin(Math.min(1,v[21])*PI)*1.05;P.lz=-c*Math.sin(q);P.air=0}
- P.ex=FACE[M.S.f]||FACE.focus;if(M.S.f==="talk"&&Math.sin(u*13)<0)P.ex=["o","n","up"];if(M.S.f==="strain")P.fx="sweat"}
+ P.ex=FACE[M.S.f]||FACE.focus;if(M.S.f==="strain")P.fx="sweat"}
 /* what his hands do on the thing itself: for cine3d-reach.js. → {R:{a,b,k,w},L:{…}}: between which two places on it, how far, and how much of the hand is on it at all
    (a tool stays at the work between two strokes: "hold") */
 function hands(M,u,held){const {a,b,k}=M.F.length>1?between(M,u):{a:M.F[0],b:M.F[0],k:0},one=s=>{let p=ON[a[s]]?a[s]:null,q=ON[b[s]]?b[s]:null;if(held&&s==="R"){p=p||"hold";q=q||"hold"}if(!p&&!q)return null;return{a:p||q,b:q||p,k,w:(p?1-k:0)+(q?k:0)}};return{R:one("R"),L:one("L")}}

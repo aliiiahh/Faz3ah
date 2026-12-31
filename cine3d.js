@@ -68,7 +68,7 @@ void main(){
 const V3={T:null,p:null,look:null,R:null,gl:null,P:null,
  /* the 3D engine is not part of the first screen: its files are fetched together but run one after another, each only once; if one
     does not arrive the rest wait for it, and it is asked for again next time */
- PACK:["vendor/three.min.js","models3d.js","bake3d.js","people3d.js","touch3d.js","animals3d.js","kinds3d-out.js","kinds3d-home.js","kinds3d-tools.js","kinds3d-ways.js","patch3d.js","cast3d.js","odds3d.js","odds3d-fine.js","items3d-fine.js","items3d.js","env3d.js","env3d-sides.js","env3d-rich.js","street3d.js","cine3d-world.js","cine3d-cause.js","cine3d-wits.js","cine3d-goals.js","cine3d-lure.js","cine3d-read.js","cine3d-mean.js","cine3d-end.js","cine3d-gag.js","cine3d-film.js","cine3d-help.js","cine3d-moves.js","cine3d-tools.js","cine3d-rig.js","cine3d-eyes.js","cine3d-traffic.js","cine3d-crowd.js","cine3d-life.js","cine3d-reach.js","cine3d-improv.js","cine3d-duo.js"],got:{},
+ PACK:["vendor/three.min.js","models3d.js","bake3d.js","face3d.js","people3d.js","touch3d.js","animals3d.js","kinds3d-out.js","kinds3d-home.js","kinds3d-tools.js","kinds3d-ways.js","patch3d.js","cast3d.js","odds3d.js","odds3d-fine.js","items3d-fine.js","items3d.js","env3d.js","env3d-sides.js","env3d-rich.js","street3d.js","cine3d-world.js","cine3d-cause.js","cine3d-wits.js","cine3d-goals.js","cine3d-lure.js","cine3d-read.js","cine3d-mean.js","cine3d-end.js","cine3d-gag.js","cine3d-film.js","cine3d-help.js","cine3d-moves.js","cine3d-tools.js","cine3d-rig.js","cine3d-face.js","cine3d-eyes.js","cine3d-traffic.js","cine3d-crowd.js","cine3d-life.js","cine3d-reach.js","cine3d-improv.js","cine3d-duo.js"],got:{},
  url(f){return/^vendor/.test(f)?f:f+"?v="+VERSION},
  load(){if(this.ready)return Promise.resolve(true);if(this.p)return this.p;
   for(const f of this.PACK)if(!this.got[f]){const l=document.createElement("link");l.rel="preload";l.as="script";l.href=this.url(f);document.head.appendChild(l)}
@@ -168,12 +168,16 @@ function* cine(T,plan,sc,opt){
     a solid block), and the flying board (the phone he rises on). It is an actor like any other: it stands somewhere, takes up room,
     and everything that checks who touches whom, and where the camera may stand, sees it. */
  const GMODEL={c_ladder:["ladder",.52],c_chair:["chair",1],c_box:["box",1.12],c_pillow:["cushion",.8]},
+  BENCH=1.3,
   GBLOCK={c_brick:1.7,c_stone:1.7,c_drum:1.7,c_briefcase:1.7,c_book:1.5,c_files:1.5,c_oven:1.7,c_stove:1.7,c_wood:1.7,c_tissue:1.5,c_ice:1.5};
  // (where it is solid: the skin of the drum, not the sticks lying on it)
  const SOLID={c_drum:.34,c_tissue:.22,c_stove:1.6*.42,c_sand:.36};
  const GL=[];
  function gear(p,board){const id=icOf(p)||"bulb",m=!board&&GMODEL[id],z=!board&&GBLOCK[id];let I;
   if(m){I=MD3.inst({k:m[0],st:"idle",seed:11},W.ctx);I.g.scale.setScalar(m[1])}
+  else if(id==="c_colleague"&&!board){// («جلست على خويي»: down he goes on his hands and knees, the best chair in the house: he looks to the side, his back is the seat)
+   const B=MD3.inst({k:"guest",st:"idle",seed:5},W.ctx),g=new T.Group(),model=new T.Group();if(B.err||!B.R.spine)return null;const face=(e,t)=>{PPL.pose(B.R,"bench",t,0);if(B.R.f3){FACE3.lerp(B.R.f3.v,B.R.f3.v,FACE3.vec(e),1);FACE3.draw(B.R.f3,B.R.f3.v,t)}};
+   B.g.rotation.y=Math.PI/2;model.add(B.g);g.add(model);face("strain",.2);I={o:{},k:"gear",fam:"gear",g,model,layer:new T.Group(),R:{},st:"idle",ph:0,t0:0,h:BENCH,top:BENCH,emit:[],ctx:W.ctx,bs:1,set(){},live:(t,on)=>face(on?"strain":"proud",t),dispose:()=>B.R.dispose&&B.R.dispose()}}
   else if((board||z)&&typeof ITEM3D!=="undefined"&&ITEM3D.has(id)){// the thing itself, blown up: standing there to be climbed or sat on; to fly on, lying flat (what is taller than it is wide, on its back)
    const M=ITEM3D.make(id),b=M.box,w=b.x1-b.x0,h=b.y1-b.y0,d=b.z1-b.z0,g=new T.Group(),model=new T.Group(),hold=new T.Group();M.g.traverse(o=>{delete o.userData.nb});hold.add(M.g);g.add(model);let H;
    if(board){const un=new T.Group();un.rotation.x=Math.PI/2;un.add(hold);model.add(un);model.rotation.x=-Math.PI/2}else model.add(hold);   // (a board is tipped in the air from lying flat: see evalAt)
@@ -341,7 +345,9 @@ function* cine(T,plan,sc,opt){
  return{model3,topUnder}})();
  function itemAt(x,t){const k=CF.stepAt(x.it.keys,t),g=x.g;if(x.br)x.br.visible=false;if(x.tw)x.tw.visible=false;if(!k||k.m==="hide"||k.m==="poof"){g.visible=false;return}
   // (the umbrella: folded in his hand, then up over his head and open with a snap, leaning a little over whoever is beside him)
-  if(k.m==="shade"&&x.br&&hcA){handPos(hcA,"R",TV);const u=Math.max(0,Math.min(1,(t-k.t-.28)/.34)),e=1+2.6*Math.pow(u-1,3)+1.6*Math.pow(u-1,2),b=x.br;b.visible=true;g.visible=false;b.position.copy(TV);b.rotation.set(.1+Math.sin(t*2.1)*.02,W.hero.A.I.g.rotation.y,.05+Math.sin(t*1.7)*.025,"YXZ");b.userData.open(Math.max(0,e));x.last.copy(TV);return}
+  // (planted: from his hand to over the thing, down onto its pole with a thump)
+  if(k.m==="stand"&&x.br&&hcA){handPos(hcA,"R",TV);const b=x.br,u=Math.max(0,Math.min(1,(t-k.t)/.5)),e=u*u*(3-2*u),q=Math.max(0,1-(t-k.t-.5)/.5),j=u<1?0:Math.sin((t-k.t)*26)*.05*q;b.visible=true;g.visible=false;b.position.set(TV.x+(k.p[0]-TV.x)*e,TV.y+(k.top-.98*k.s*.55-TV.y)*e+(u<1?Math.sin(u*Math.PI)*.35:0),TV.z+(k.p[2]-TV.z)*e);b.rotation.set(Math.sin(t*1.3)*.02+j,0,.03+Math.sin(t*1.1)*.03+j,"YXZ");b.scale.setScalar(1+(k.s-1)*e);b.userData.open(1);b.userData.pole(u<1?0:b.position.y/b.scale.y);x.last.copy(b.position);return}
+  if(k.m==="shade"&&x.br&&hcA){handPos(hcA,"R",TV);const u=Math.max(0,Math.min(1,(t-k.t-.28)/.34)),e=1+2.6*Math.pow(u-1,3)+1.6*Math.pow(u-1,2),b=x.br;b.visible=true;g.visible=false;b.position.copy(TV);b.rotation.set(.1+Math.sin(t*2.1)*.02,W.hero.A.I.g.rotation.y,.05+Math.sin(t*1.7)*.025,"YXZ");b.scale.setScalar(1);b.userData.pole(0);b.userData.open(Math.max(0,e));x.last.copy(TV);return}
   g.visible=true;if(x.M){model3(x,k,t);return}
 let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
   if(k.m==="pop"||k.m==="hand"){const c=k.m==="pop"?hc:k.c;if(!c){g.visible=false;return}handPos(c,k.h,TV);
@@ -589,6 +595,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
  function actAt(t){const hl=healAt(t);
   unwob();
   for(const c of F.cues){const A=c.A,I=A.I,p=CF.posAt(c,t);I.g.position.set(p.x,p.y,p.z);if(A.sup||c.ride||c.tf)I.g.rotation.set(0,CF.yawAt(c,t),0);else I.g.rotation.y=CF.yawAt(c,t);
+   if(I.live&&(!c.on||t>=c.on[0])){const q=hcA&&CF.posAt(hcA,t);I.live(t,!!q&&(q.y||0)>.25&&Math.hypot(q.x-p.x,q.z-p.z)<.8)}   // (who is sat upon)
    if(c.shr){A.s0=A.s0||I.g.scale.x;I.g.scale.setScalar(A.s0*(1-.84*sm01((t-c.shr[0])/(c.shr[1]-c.shr[0]))))}                  // (up the beam it goes, smaller and smaller)
    if(c.swell){A.s0=A.s0||I.g.scale.x;const u=sm01((t-c.swell[0])/(c.swell[1]-c.swell[0]));I.g.scale.set(A.s0*(.12+.88*u),A.s0,A.s0*(.12+.88*u))}
    if(c.bob)I.g.position.y+=Math.sin(t*1.9)*c.bob;                                        // (what hangs in the air is never quite still)
@@ -599,12 +606,14 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
     if(A.board){const up=Math.max(0,Math.min(1,(p.y-.05)/.8));I.model.rotation.set(-Math.PI/2+up*.24,0,Math.sin(t*2.4)*.05*up)}}   // (in the air it tips toward us: we see what he is standing on)
    if(c.grow){const u=Math.max(0,Math.min(1,(t-c.grow[0])/(c.grow[1]-c.grow[0])));if(I.R.grow)I.R.grow(u);else{const n=6,k=Math.min(n,u*n),i=Math.floor(k),f=k-i;I.g.scale.y*=Math.max(.05,Math.min(1,(i+Math.min(1,f*2.6))/n))}}   // (it goes up piece by piece)
    const sk=CF.stepAt(c.S,t);if(sk&&sk!==c._sk){c._sk=sk;if(A.per||A.ani){if(I.st!==sk.v)I.set(sk.v)}else applyState(c,sk,t)}
+   // (nobody asks any more: they were served something else)
+   if(I._qm&&F.left===A)I._qm.visible=!(F.hit&&t>=F.hit);
    if(A.per){// the pose (and the blend into it from the pose before) is a pure function of time: seeking shows the same frame as playing
     const Q=c.Q;let qi=0;for(let i=0;i<Q.length;i++){if(Q[i].t<=t)qi=i;else break}const q=Q[qi],R=I.R,nm=v=>v==="sit"&&I.sitF?"sitf":v;I.mood=q.v;
     // (what the rig is told: how high above the floor he is, and his steps, now and a moment ago: his clothes follow his legs)
     const rig=tt=>{R.seat=W.seatOf(A,CF.posAt(c,tt).y);R.G=CF.gait(c,tt);R.G2=CF.gait(c,tt-.085,1);R.J=CF.leap(c,tt)};
     // (while he changes from one thing to the next, the one before goes on underneath, and the one before that if it was still fading)
-    const ph=I.ph||0,was=i=>i>0&&Q[i-1].v!=null?{st:nm(Q[i-1].v),qt:Q[i-1].t+ph,bt:Q[i].t+ph,mv:(g=>!!g&&!g.tn)(CF.gait(c,Q[i].t-.01)),was:i>1&&Q[i].t-Q[i-1].t<PPL.btOf(nm(Q[i-2].v),nm(Q[i-1].v))?was(i-1):null}:null;
+    const ph=I.ph||0,was=i=>i>0&&Q[i-1].v!=null?{st:nm(Q[i-1].v),ex:Q[i-1].ex,qt:Q[i-1].t+ph,bt:Q[i].t+ph,mv:(g=>!!g&&!g.tn)(CF.gait(c,Q[i].t-.01)),was:i>1&&Q[i].t-Q[i-1].t<PPL.btOf(nm(Q[i-2].v),nm(Q[i-1].v))?was(i-1):null}:null;
     R._ps=nm(q.v);R._bf=null;R._bl=qi>0&&t>=q.t&&t-q.t<PPL.btOf(nm(Q[qi-1].v),nm(q.v))?was(qi):null;
     R._qt=q.t+(I.ph||0);rig(t);R.exo=q.ex||null;R.say=SAYS.has(A)?saying(A,t):0}
    else if(A.ani){const q=CF.stepAt(c.Q,t),b=q&&t-q.t<.4?c.Q[c.Q.indexOf(q)-1]:null;I.mood=q?q.v:I.st;I.R.G=CF.trot(c,t);
@@ -632,6 +641,8 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
   if(REACH)REACH.frame(t);
   // (everybody looks at what matters now: cine3d-eyes.js)
   if(EYES)EYES.frame(t);
+  // (and what they feel is on their faces, now that it is known where they look: face3d.js)
+  for(const c of PPS)if(c.A.I.R.lazy&&c.A.I.g.visible)FACE3.draw(c.A.I.R.f3,c.A.I.R.f3.v,t);
   // (and nobody's arm is in his own head, scarf or thobe: touch3d.js)
   if(typeof TOUCH!=="undefined"){for(const c of PPS)if(c.A.I.g.visible)c.A.I.g.updateMatrixWorld(true);for(const c of PPS)if(c.A.I.g.visible)if(TOUCH.clear(c.A.I.R,PPS,c)>0&&REACH&&REACH.nudge)REACH.nudge(c,t)}
   if(PRP.length)propsAt(t);if(ROPE.length)ropesAt(t)}
@@ -857,6 +868,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
   try{if(REACH.room(w=>{const r=camRaw(mid(w));return r&&xf(r.E,r.L,GFX.get(r.s))})){bow();GFX.clear();yield;back();PL=yield* mkPL();back()}}catch(e){console.warn("reach: "+(e&&e.stack||e))}
   F.cues.forEach(CF.turnsOk)}
  else{PL=yield* mkPL();back()}
+ if(typeof CFACE!=="undefined")try{CFACE.make({W,F,intro,people:PPS,story:sc?(sc.t||"")+" "+(sc.s||""):""})}catch(e){console.warn("face: "+(e&&e.stack||e))}
  if(typeof CEYE!=="undefined")try{EYES=CEYE.make({T,W,F,intro,reach:REACH})}catch(e){console.warn("eyes: "+(e&&e.stack||e))}
  if(typeof CLIFE!=="undefined")try{LIFE=CLIFE.make({T,W,F,scene,intro,spec,own,win:!intro&&!!F.win})}catch(e){console.warn("life: "+(e&&e.stack||e))}
  yield;back();PPL.meas=1;/* (only where heads and hands are: no cloth, no faces) */try{planLabels()}catch(e){console.warn("labels: "+e.message)}finally{PPL.meas=0}

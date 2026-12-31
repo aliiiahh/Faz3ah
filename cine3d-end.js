@@ -99,4 +99,15 @@ function feed(X){const {F,W,A,t,hero}=X,K=CF.K,c=F.cueOf(A);if(!c||A.sup&&!c.off
   if(X.food){const fc=F.cueOf(X.food),b=W.box(X.food);const l=fc.tf&&fc.tf.length?fc.tf[fc.tf.length-1]:CF.TF0;(fc.tf=fc.tf||[]).push({t:u,d:.12,s:[k,k,k],rx:l.rx||0,rz:l.rz||0,y:l.y||0,ez:null})}else X.ik(X.it.id,u,i<n?{m:"at",p:at,d:.1,h:0,s:k}:{m:"poof"})}
  if(X.food){const fc=F.cueOf(X.food);fc.hid=(fc.hid||[]).concat([[te-.02,1e9]])}
  F.pop(t1+.2,L[1],{a:"head",c,dy:.7},"#ffe14d");F.addFx("hearts",te+.1,te+1.4,{a:"head",c},{s:.7});F.pop(te+.15,L[0],{a:"head",c,dy:.8},"#ff8ad8");K.pose(c,te+.1,"happy");if(!okay(te+.1,te+1.2)){c.Q.pop();K.pose(c,te+.1,"idle")}return te+.5}
-return{payoff,epilogue,feed,EATS}})();
+/* ---- what was chased away is gone: the fox that got a fright runs for it, the ants he swept up file off ----
+   (not whoever is wanted back: a falcon, a sheep; and not one he calmed down) */
+const SHOO=/^(scare|expel|sweep|hit|kick|smash|chase|spray|shoot|tidy|wash|burn)$/,KEPT=/^(falcon|sheep|camel|parrot|chicken)$/;
+function flee(X){const {F,W,ops,tc,hc}=X,K=CF.K;W.A.filter(A=>A.ani&&!A.ext&&!A.help&&!KEPT.test(A.k)&&(A.k==="ants"||/^(run|angry|scared|panic)$/.test(A.st0))&&ops.some(o=>SHOO.test(o.k)&&(o.tgt===A||o.a===A))).forEach((A,i)=>{const c=F.cueOf(A);if(!c||c.gone||A.sup&&!c.off)return;const t=tc+.3+i*.2,p=CF.posAt(c,t);if((p.y||0)>.15)return;
+ const P0=c.P.slice(),Q0=c.Q.slice(),Y0=c.Y.slice(),h=CF.posAt(hc,t),away=p.x>=h.x?1:-1,ant=A.k==="ants";
+ for(const s of[away,-away])for(const z of[p.z,2.8,3.4,-1.6]){c.P=P0.slice();c.Q=Q0.filter(q=>q.t<t-.2);c.Y=Y0.slice();const e={x:s*(ant?11.6:10.9),z};let te;
+  if(ant){if(z!==p.z)continue;K.holdP(c,t);te=t+Math.abs(e.x-p.x)/2.3;c.P.push({t:te,x:e.x,z:e.z,y:p.y||0});K.pose(c,t,"scared")}
+  else{const pts=W.path({x:p.x,z:p.z},e,[A]);if(!pts)continue;K.pose(c,t-.15,"scared");te=K.walk(c,t+.15,pts,4.6,"run")}
+  let bad=0;if(!ant){const CK=CF.mkCheck(F,W);for(let u=t+.1;u<te-.1;u+=.09)if(CK.clash(c,u,CK.at(c,u),null,1))bad++}
+  if(bad>1)continue;c.hid=(c.hid||[]).concat([[te,1e9]]);c.fled=te;F.addFx("dust",t+.1,te,ant?{a:"at",c,p:[0,.1,0]}:{a:"feet",c},{s:ant?.5:.9});F.snd(t,"whoosh");if(!ant&&typeof CH!=="undefined"&&CH.CRY)F.pop(t+.1,CH.CRY[A.k]||"",{a:A.I.R.head?"head":"top",c,dy:.7});return}
+ c.P=P0;c.Q=Q0;c.Y=Y0})}
+return{payoff,epilogue,feed,flee,EATS}})();

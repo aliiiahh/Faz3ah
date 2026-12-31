@@ -60,7 +60,7 @@ function pair(ops,c){const {W,f,win,sc}=c,P=(c.props||[]).filter(p=>p&&!p.quiet)
   // (put on, handed over: each is a thing of its own)
   if(both&&pre.concat(ws.slice(Math.min(x.at[1],y.at[1])+1,Math.max(x.at[0],y.at[0]))).some(w=>/^(?:و|ف)?(?:ا|ن|ي)?(?:لبس|عطي|اعطي|wear|wore|give|gave)/.test(w)))continue;
   if(h){l=hn.length&&link(x.k,y.k,hn)||link(x.k,y.k);if(h==="and"&&l&&!PLAIN.includes(l.n)&&!hn.includes(l.n))l=null;if(!l&&h==="on")l={n:"both",A:x.k,B:y.k}}else if(!both)l=link(x.k,y.k,PLAIN)||hn.length&&link(x.k,y.k,hn.filter(z=>/^(wet|fill|charge|fan)$/.test(z)))||null;// (not sure: what the director at the server made of the two)
-  /* (a rope nobody spoke of is not tied to the stone) */if(l&&l.n==="tip"&&!both&&(x.at||y.at))l=null;
+  /* (a rope nobody spoke of is not tied to the stone) */if(l&&l.n==="tip"&&!both&&(x.at||y.at))l=null;/* (a charger he never spoke of charges nothing; the fridge he fills with ice needs no box) */if(l&&!both&&l.n==="charge"&&!/شحن|بطاري|charg|batter/.test(nrm(text)))l=null;if(l&&!both&&l.n==="fill"&&L.some(o=>me(o)&&/^(fill|pour)$/.test(o.k)&&o.it&&o.tgt&&(of(x,o)||of(y,o))))l=null;
   if(!l||l.n==="both"){const q=(c.plan&&c.plan.steps||[]).find(s=>s&&s.do==="combine"&&ACT[s.how]&&[s.a,s.b].every(Boolean)&&(is(s.a,x.p)&&is(s.b,y.p)||is(s.a,y.p)&&is(s.b,x.p)));if(q&&(l||both||q.how!=="both"))l=is(q.a,x.p)?{n:q.how,A:x.k,B:y.k}:{n:q.how,A:y.k,B:x.k}}
   if(!l)continue;
   // (nothing special between them, and there is a real deed he does with both: that is what is shown, with both in his hands)
@@ -79,6 +79,8 @@ function pair(ops,c){const {W,f,win,sc}=c,P=(c.props||[]).filter(p=>p&&!p.quiet)
   const D={k:"use",rig:"duo",link:l.n,it:A.p,it2:B.p,a:null,b:null,tgt:f,rel:null,nat:0,un:0,cap:lo<0?"":wordsOf(text,ws,lo,hi)||(mine[0]&&mine[0].cap)||"",w:mine[0]&&mine[0].w||0};
   /* (a nail is driven into wood, not into a drill or a phone) */if(l.n==="drive"&&/^(drill|phone|laptop|mic|camera|cable|fuse_box|toolbox|bride|puddle)$/.test(f.k)){const w=W.A.find(A=>/^(plank|table|crate|door|desk|shelf)$/.test(A.k)&&!A.ext);D.tgt=w||null}
   L=L.filter(o=>!gone.includes(o));/* (the bucket is filled first, and then the phone goes into it) */if(l.n==="fill"){const i=L.findIndex(o=>o.b&&o.b!=="hero"&&(o.b.k===B.k||o.b.k==="c_"+B.k||o.b.k===A.k)&&o.rel==="in");if(i>=0){D.tgt=null;L=L.filter((o,j)=>j<=i||!(me(o)&&(of(x,o)||of(y,o))&&/^(throw|put)$/.test(o.k)));L.splice(i,0,D);used.add(x);used.add(y);continue}}
+  // («طلعت المسمار ودقيت واحد جديد»: the bent one comes out first, with the hammer, and only then goes the new one in)
+  if(l.n==="drive"){const o=keep.find(o=>/^(remove|pull|take|lift)$/.test(o.k)&&/مسمار|وتد|nail|peg/.test(nrm(o.cap||""))&&!/^و/.test(nrm(o.cap||"")));if(o){o.it=A.p;o.it2=null;if(!o.tgt||o.tgt.k!==f.k)o.tgt=f;L=L.filter(q=>q===o||!(me(q)&&!q.rig&&/^(hammer|hit|put|insert)$/.test(q.k)&&(of(x,q)||of(y,q))));L.splice(L.indexOf(o)+1,0,D);D.tgt=D.tgt||f;used.add(x);used.add(y);continue}}
   L.splice(Math.min(first,L.length),0,D);
   // (then on with it: with what he has now)
   const tail=hi>=0?ws.slice(hi+1):[];

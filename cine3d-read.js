@@ -111,8 +111,11 @@ const READ=(()=>{
  /* ---- turns of phrase ----
     What is said in two words and means one deed («سويت نفسي عندي مكالمة», «كملوا الدبكة», «صرنا أصحاب», «جبت لوح جديد بداله») is put as that deed. The words
     under the picture stay his own (ownWords in cine3d-film.js). [what he says, how it is told; $c is the «و» before it] */
- const J="(^|[\\s،,.])([وف]?)",ID=(re,to)=>[new RegExp(J+re+"(?=$|[\\s،,.!؟])","g"),to],
+ let WW=null;const J="(^|[\\s،,.])([وف]?)",ID=(re,to)=>[new RegExp(J+re+"(?=$|[\\s،,.!؟])","g"),to],
   MSD={"تقطيع":"قطع","التقطيع":"قطع","قص":"قص","طبخ":"طبخ","الطبخ":"طبخ","طبخه":"طبخ","مشي":"مشي","المشي":"مشي","مشوار":"مشي","تنظيف":"نظف","التنظيف":"نظف","غسيل":"غسل","كنس":"كنس","تصوير":"صور","التصوير":"صور","لعب":"لعب","اللعب":"لعب","رقص":"رقص","الرقص":"رقص","رقصه":"رقص","الرقصه":"رقص","الدبكه":"رقص","دبكه":"رقص","العرضه":"رقص","غنا":"غني","الاغنيه":"غني","كتابه":"كتب","الكتابه":"كتب","قراءه":"قري","سواقه":"سق","القياده":"سق","طريقي":"مشي","الطريق":"مشي","طريقنا":"مشي","عرضي":"تكلم","العرض":"تكلم","الاجتماع":"تكلم","كلامي":"تكلم","سوالف":"سولف","السوالف":"سولف","القصه":"تكلم","اكلي":"اكل","الاكل":"اكل","نومي":"نم","نوم":"نم","صلاتي":"صلي","شغلي":"اشتغل","الشغل":"اشتغل"},
+  // (whom «him» or «her» is, by name: whoever is in trouble)
+  NAMED={guest:"الضيف",man:"الرجال",elder:"العم",boss:"المدير",worker:"العامل",boy:"الولد",girl:"البنت",bride:"العروس",groom:"المعرس",woman:"الحرمه",grandma:"الجده",chef:"الطباخ",cashier:"الكاشير"},HERS=/^(woman|bride|girl|grandma)$/,
+  HIMN=s=>{const L=WW?WW.A.filter(A=>A.per&&NAMED[A.k]&&(s==="ها")===HERS.test(A.k)):[],A=L.find(A=>A===WW.focus)||L[0];return A?NAMED[A.k]:"الضيف"},
   IDIOMS=[
    ID("(?:كمل|واصل|رجعت كمل|تابع)(ت|نا) ("+Object.keys(MSD).join("|")+")",(m,a,c,p,n)=>a+c+MSD[n]+(/ي$/.test(MSD[n])||MSD[n].length>2?"":"")+p),
    ID("(?:كمل|واصل|تابع)وا? ("+Object.keys(MSD).join("|")+")",(m,a,c,n)=>a+c+({"رقص":"خليت الضيوف يرقصون","غني":"خليت الضيوف يغنون","اكل":"خليت الضيوف ياكلون","مشي":"خليت الضيوف يمشون"}[MSD[n]]||"خليت الضيوف يصفقون")),
@@ -158,21 +161,47 @@ const READ=(()=>{
    ID("(جذب|اغري|غري|استدرج|لفت)(ت|نا) (ال(?:ولد|طفل|بزر|قطه|كلب|ثعلب|خروف|ناقه|بنت))",(m,a,c,v,p,n)=>a+c+"استدرج"+p+" "+n),
    ID("(?:لقي|شف|اكتشف|عرف)(ت|نا) (?:ال)?(?:غلط|خطا|سبب|مشكله|عيب|حل|خلل)",(m,a,c)=>a+c+"فرحت"),
    ID("اشتغل(ت|نا) (بال|ب)(\\S+)",(m,a,c,p,b,n)=>a+c+"دق"+(p==="ت"?"يت":"ينا")+" "+b+n),
-   ID("كب(?:يت|ينا)(ها|ه) (?:برا|بره|بعيد|في الشارع|في الحوش|في البلاعه)",(m,a,c,s)=>c?a.trim():m)
+   ID("كب(?:يت|ينا)(ها|ه) (?:برا|بره|بعيد|في الشارع|في الحوش|في البلاعه)",(m,a,c,s)=>c?a.trim():m),
+   // (free again; tightened is mended, not pulled; the wound is on his own hand; the boy goes to his mother; he sat him down)
+   ID("(?:تحررت|افتكيت|فلت|افلتت|انفكيت|تخلصت منه|فكيت نفسي|طلعت نفسي|حررت نفسي)",(m,a,c)=>a+c+"فرحت"),
+   ID("شدي(ت|نا) (ال)?(انبوب|ماسوره|مواسير|برغي|براغي|صواميل|مسامير|حنفيه|محبس|سلسله|فرامل|وصله|وصلات|كفر|لمبه)",(m,a,c,p,l,n)=>a+c+"صلح"+p+" "+(l||"")+n),
+   ID("(?:لفي|ربط|غطي|ضمد|عالج|سكر|سدي|ضغط علي)(ت|نا) (?:علي )?(?:ال)?(?:جرح|جرحي|نزيف|دم|اصبعي|صبعي)",(m,a,c,p)=>a+c+"عالج"+p+" يدي"),
+   ID("(عالج|لفي)(ت|نا) (يدي|رجلي|اصبعي) (بال|ب)(\\S+) و(?:بال|ب|ال)?(\\S+)$",(m,a,c,v,p,n,b,x,y)=>a+c+v+p+" "+n+" "+b+x),
+   ID("(?:عطي|اعطي|سلم|رجع|ودي|رد|جب)(ت|نا)(ه|ها|هم)? (?:ال)?(?:ل|الي |عند )?(امه|ابوه|اهله|امها|ابوها|اهلها|امهم|اهلهم)",(m,a,c,p,s,n)=>a+c+"جبت الولد عند "+n),
+   // (he puts a cushion down and seats him on it: on the cushion)
+   ID("((?:حطي|فرش|جب|مدي|نزل|قرب|قلب)(?:ت|نا) (?:له |لها |لهم )?)((?:ال)?[^\\s]{2,})((?: [^\\s]+){0,4}) و(?:(?:جلس|قعد)(ت|نا)(ه|ها|هم)|(خلي)(ت|نا)(ه|ها|هم) (?:يجلس|تجلس|يجلسون|يقعد|تقعد|يقعدون)) (?:علي(?:ه|ها)|فوق(?:ه|ها))",(m,a,c,v,x,r,p1,s1,_,p2,s2)=>{const p=p1||p2,h=s1||s2,X=/^ال/.test(x)?x:"ال"+x;return a+c+v+x+r+" و"+(h==="هم"?"خلي"+p+" الضيوف يجلسون علي "+X:"جلس"+p+" "+HIMN(h)+" علي "+X)}),
+   ID("طلع(?:ت)? في(ها|ه) (?:ال)?(غلط|خطا|غلطه|خلل|لعب|زياده)",(m,a,c,s,x)=>a+c+"قلت في"+s+" "+x),
+   ID("رقع(ت|نا) (ال(?:كيكه|كيك|خبز|خبزه|بيتزا|فطيره|معمول|حلا)) (ب\\S+)",(m,a,c,p,n,b)=>a+c+"غطي"+p+" "+n+" "+b),
+   ID("سوي(ت|نا)(ها|ه) (?:من جديد|من اول وجديد|مره ثانيه)",(m,a,c,p,s)=>c?a+c+"صلح"+p+s:m),
+   ID("جلس(ت|نا)(ه|ها|هم) (علي|فوق|في|جنب)",(m,a,c,p,s,r)=>a+c+(s==="هم"?"خلي"+p+" الضيوف يجلسون ":"جلس"+p+" "+HIMN(s)+" ")+r),
+   ID("علقنا(ها|ه) (بالسقف|في السقف|علي السقف|فوق)",(m,a,c,s)=>a+c+"علقت"+s+" بالسقف"),
+   ID("(?:قوم|نهض|وقف)(ت|نا)(ه|ها)(?= |$)",(m,a,c,p,s)=>WW&&WW.A.some(A=>A.per)?a+c+"سحب"+p+" "+HIMN(s):m),
+   ID("نزل(ت|نا) (?:بال|مع ال|علي ال)سلم",(m,a,c,p)=>a+c+"نزل"+p+" من السلم"),
+   ID("(?:وكل|اكل|لقم|طعم)(ت|نا) (ال(?:عم|ضيف|ضيوف|عريس|معرس|عروس|ولد|طفل|بزر|قطه|كلب|مدير|موظف|جده|اطفال|عيال)) ",(m,a,c,p,n)=>a+c+"عطي"+p+" "+n+" "),
+   ID("(?:دخل|حطي|حشر|دف)(ت|نا) (ال)?(\\S+) (?:ب|في )(?:فم|حلق|ثم) ?(ال\\S+)",(m,a,c,p,l,x,n)=>a+c+"عطي"+p+" "+n+" "+x),
+   ID("زد(ت|نا) (?:علي |في )?(ال(?:قهوه|كرك|شاي|دله|طبخه|رز|مرق|شوربه|ابريق)) (?!ب)(\\S+(?: و\\S{2,5})?)(?= و\\S+(?:ت|نا)|$)",(m,a,c,p,n,x)=>a+c+"حطي"+p+" "+x+" في "+n),
+   ID("رجع(ت|نا)(ه|ها) (?:ل|الي |في |ب)?(?:مكان|محل)(?:ه|ها) (ب\\S+)",(m,a,c,p,s,t)=>a+c+"ركب"+p+s+" "+t),
+   ID("(?:عطتني|عطاني|علمتني|علمني|قالتلي|قالت لي|ملتني|ارسلت لي|وصفت لي|قال لي) (?:ال)?(?:وصفه|وصفتها|طريقه|مقادير)",(m,a,c)=>a+c+"كتبت الوصفه")
   ];
  // («وستر الفتق», «وراح الألم»: what came of it, after a deed of his own. The ending of the film shows that)
  const CAME=/^و(?:رجع|انفتح|انطفي|انفك|ستر|غطي|خف|زان|ضبط|زبط|نجح|صلح|انحل|اشتغل|زال|انسد|وقف|برد|نشف|التصق|ثبت)$/;
- function idiom(text,W){const low=LEX.base(text).replace(/\s+/g," ");let o=low;for(const[re,to]of IDIOMS)o=o.replace(re,to);o=o.replace(/\s+/g," ").trim();if(low.trim()===o)o=low;
+ function idiom(text,W){WW=W||null;const low=LEX.base(text).replace(/\s+/g," ");let o=low;for(const[re,to]of IDIOMS)o=o.replace(re,to);o=o.replace(/\s+/g," ").trim();if(low.trim()===o)o=low;
   // («ناديت السواق»: the one at the wheel of what is driving off, not the man at the stop)
   if(W&&W.focus&&W.focus.fam==="vehicle"&&W.focus.st0==="moving"&&/^(bus|truck|taxi)$/.test(W.focus.k))o=o.replace(/(^| )([وف]?)(?:ال|لل)سواق(?= |$)/g,"$1$2الباص");
   const w=o.split(" ");for(let i=1;i<w.length;i++)if(CAME.test(w[i])&&/(?:ت|نا)(?:ه|ها|هم)?$/.test(w[0])&&(i+2>=w.length||!/^[وف].*(?:ت|نا)(?:ه|ها|هم)?$/.test(w.slice(i+1).join(" ")))&&w.length-i<=3){o=w.slice(0,i).join(" ");break}
   return o===low?text:o}
  /* ---- the last look ---- */
  /* c: {text, props}: ops → ops. One deed once; no deed for a thing in his bag that he never spoke of, when what he did speak of is there to be seen */
+ // (food he names and did not pick: what it looks like in his hand)
+ const DISH=[[/^(?:لحم|لحمه|ذبيحه|مشوي|كباب|meat|steak)/,"meat"],[/^(?:دجاج|دجاجه|chicken)/,"chicken"],[/^(?:سمك|سمكه|ربيان|fish)/,"fish"],[/^(?:خبز|خبزه|صامولي|تميس|bread)/,"bread"],[/^(?:بيض|بيضه|eggs?)/,"egg"],[/^(?:تمر|تمره|رطب|dates)/,"dates"],[/^(?:حلا|حلاوه|كيك|كيكه|cake)/,"cake"],[/^(?:تفاح|تفاحه|فاكهه|فواكه|apple|fruit)/,"apple"],[/^(?:بصل|بصله|onion)/,"onion"]],
+  dish=w=>{const q=DISH.find(q=>q[0].test(w));return q?{id:"x:"+q[1],label:w,icon:"c_"+q[1],ext:1}:null};
  function tidy(L,c){const low=LEX.norm(String(c.text||"")),mine=o=>!o.by||o.by==="hero",said=p=>!!p&&(p.ext?true:LEX.item(low,{n:p.label})>=0),me=L.filter(mine),real=me.filter(o=>o.k!=="come"&&!o.un&&!(o.wit&&o.it&&!said(o.it)));
   let R=L.filter(o=>!(mine(o)&&real.length&&!real.includes(o)&&o.it&&!said(o.it)&&(o.un||o.wit)&&!(o.it2&&said(o.it2))&&o.k!=="come"));
   const TN=o=>o.tgt||o.a||null,ITS=o=>[o.it,o.it2].filter(Boolean);
   for(let i=0;i<R.length;i++)for(let j=R.length;j-->i+1;){const p=R[i],o=R[j];if(!mine(p)||!mine(o))continue;const a=ITS(p),b=ITS(o),sub=(x,y)=>x.every(q=>y.includes(q));
+   // (warmed on the coals: that is the deed, not first in his hands and then once more on the fire)
+   if(p.link==="cook"&&j===i+1&&/^(heat|cook|put)$/.test(o.k)&&b.length&&a.includes(b[0])&&!o.rig&&o.tgt&&/^(fire_pit|grill|stove)$/.test(o.tgt.k)){R.splice(i,1);i--;break}
+   if(/^(wrap|stick)$/.test(p.link||"")&&j===i+1&&o.k==="heal"&&sub(b,a)){R.splice(i,1);i--;break}
    const st=TN(p)===TN(o)||!TN(o)||!TN(p);if(!st)continue;
    // the very same deed again; or a nail driven home twice, a car pulled twice
    if(o.k===p.k&&(o.rig||"")===(p.rig||"")&&o.k!=="use"&&(a.length&&sub(b,a)&&sub(a,b)||!b.length&&TN(p)&&TN(p)===TN(o))&&!/^(hit|kick|say|shout|throw)$/.test(o.k)){R.splice(j,1);continue}
@@ -183,6 +212,19 @@ const READ=(()=>{
    if(p.link==="tip"&&/^(tape|tie|wrap)$/.test(o.k)&&b.length&&sub(b,a)&&!o.rig&&!(o.tgt&&(o.tgt.per||o.tgt.ani))){R.splice(j,1);continue}
    if(o.k===p.k&&/^(drag|tow)$/.test(o.rig||"")&&/^(drag|tow)$/.test(p.rig||"")){R.splice(j,1);continue}}
   const key=p=>String(p&&(p.icon||p.id)||"").replace(/^(?:x:|c_)+/,"");
+  // («شلت اللعبة وحطيت مكانها لحم»: the meat goes into the dish the toy came out of; the dish does not turn into anything)
+  for(let i=1;i<R.length;i++){const o=R[i],p=R[i-1],DS=/^(rice_tray|pot|pan|plate|bowl|cup|table|round_table|desk|shelf|box|crate|fridge)$/;if(!mine(o)||!mine(p)||!/^(lift|take|remove|pull)$/.test(p.k)||!TN(o))continue;let into=TN(o);if(o.rig==="become"){if(TN(p)===into)continue}else if(o.k!=="put"||TN(p)!==into||o.rel&&o.rel!=="on")continue;else into=c.W&&(DS.test(c.W.focus.k)?c.W.focus:c.W.A.find(A=>DS.test(A.k)&&A!==TN(p)));if(!into||!DS.test(into.k))continue;
+   const w=(/(?:^| )(?:مكانها?|بدالها?|محلها?) (?:ال)?([^\s]{2,})/.exec(LEX.norm(String(o.cap||"")))||[])[1];if(!w)continue;const it=(c.props||[]).find(q=>LEX.item(LEX.norm(String(o.cap||"")),{n:q.label})>=0)||dish(w);if(!it)continue;Object.assign(o,{k:"put",it,rig:null,a:null,b:null,th:null,tgt:into,rel:/^(table|round_table|desk|shelf)$/.test(into.k)?"on":"in"})}
+  // («حطيت المخدة وجلسته عليها»: he sits down on what was just laid there for him; it is not handed to him once more, nor is a chair fetched)
+  for(let i=1;i<R.length-1;i++){const o=R[i],p=R[i-1],n=R[i+1];if(!mine(p)||!p.it||p.k!=="put"||!n.by||n.k!=="sit"||!mine(o)||!(o.rig==="bring"&&o.a&&o.a!=="hero"&&!o.it||o.k==="give"&&o.it===p.it))continue;R.splice(i,1);n.it=p.it;if(p.rel!=="floor"&&!(TN(p)&&TN(p).per)){p.rel="floor"}break}
+  // («جلست على خويي بدال الكرسي»: the friend is the chair; he does not come to mend it)
+  {const m=/(?:^|\s)[وف]?(?:جلست|قعدت|جلسنا|قعدنا|نجلس|اجلس|اقعد)\S*\s+(?:علي|فوق)\s+(?:ظهر\s+)?(خويي|خوي|خويك|صديقي|صاحبي|زميلي|الزميل|زميل)(?=$|\s)/.exec(low),o=m&&R.find(o=>mine(o)&&o.k==="sit"&&(!o.it||key(o.it)==="colleague"));
+   if(o){const it=(c.props||[]).find(p=>key(p)==="colleague")||{id:"x:colleague",label:"خويي",icon:"c_colleague",ext:1};Object.assign(o,{it,tgt:null,a:null,rig:null,to:null,no:0,cap:o.cap||m[0].trim()});R=R.filter(q=>!(q!==o&&(q.k==="come"&&(q.cs||[]).length<2||q.by&&q.auto||mine(q)&&q.it===it)))}}
+  // («حطيت المخدة على الكرتون وجلسته عليها»: the two of them made one seat; down it goes, and down he sits)
+  for(let i=1;i<R.length-1;i++){const o=R[i],p=R[i-1],n=R[i+1];if(!mine(p)||p.link!=="pack"||!p.it2||!n.by||n.k!=="sit"||n.it||!mine(o)||o.rig!=="bring"||o.it)continue;const q=[p.it,p.it2].find(q=>/^(box|chair|bucket|cooler)$/.test(key(q)))||p.it;Object.assign(o,{k:"put",it:q,rig:null,a:null,b:null,rel:"floor",tgt:TN(p)||n.by});n.it=q}
+  for(let i=0;i<R.length-1;i++){const p=R[i],n=R[i+1];if(mine(p)&&p.it&&p.k==="put"&&!p.rig&&/^(floor|beside|front)$/.test(p.rel||"floor")&&n.by&&n.k==="sit"&&!n.it&&/^(pillow|chair|box|bucket|carpet|towel|cushion|blanket|tire|cooler|stool|book|plank|brick|stone)$/.test(key(p.it))){n.it=p.it;n.tgt=null}}
+  // (nothing is laid on a table that lies on its back: it is set on its feet first)
+  for(let i=0;i<R.length;i++){const o=R[i],T=TN(o);if(!mine(o)||!T||!/^(table|round_table|desk|chair|shelf)$/.test(T.k)||T.st0!=="fallen"||!/^(put|give|cover)$/.test(o.k)||!/^(on|in)$/.test(o.rel||"on")||!o.it)continue;if(R.slice(0,i).some(q=>TN(q)===T&&/^(repair|lift|flip|hold|pull|push|help)$/.test(q.k)))continue;R.splice(i,0,{k:"repair",it:null,it2:null,tgt:T,a:T,b:null,rel:null,cap:o.cap,w:o.w-.01,n:0,own:1});i++}
   for(const o of R){if(!mine(o)||o.rig&&o.rig!=="mount")continue;const k=o.it?key(o.it):"";
    // (nobody rings with a sandwich, and what he never spoke of is no part of getting in or up)
    if(o.k==="call"&&o.it&&!/^(phone|nokia|phonelight|horn|laptop|mic|radio|alarm)$/.test(k)){const n=R[R.indexOf(o)+1];if(n&&mine(n)&&!n.it&&/^(say|show|give)$/.test(n.k))n.it=o.it;o.it=null}
@@ -199,6 +241,12 @@ const READ=(()=>{
    {const p=R[R.indexOf(o)-1];if(o.k==="throw"&&p&&mine(p)&&/^(sweep|tidy|clean|collect)$/.test(p.k)&&p.it===o.it&&o.it&&TN(o)&&!TN(o).per&&!TN(o).ani){o.tgt=o.a=null;o.rel=null}}
    if(/^(tape|tie|cover)$/.test(o.k)&&/^(towel|shmagh|cotton|tissue|cloth)$/.test(k)&&TN(o)&&TN(o).per&&/(?:^| )[وب]?(?:يدي|ايدي|يديني|كفي|رجلي|اصبعي|صبعي)(?: |$)/.test(low))o.k="heal";
    if(o.k==="distract"&&TN(o)&&TN(o).k==="hole")o.k="dig";
+   // (a nail goes into the wall or the wood he has just worked on, never into the drill that is dead)
+   if(/^(insert|put|hammer)$/.test(o.k)&&/^(nail|peg)$/.test(k)&&TN(o)&&/^(drill|phone|laptop|mic|camera|cable|fuse_box|toolbox|puddle)$/.test(TN(o).k)&&!o.rig){const q=R.slice(0,R.indexOf(o)).reverse().find(q=>mine(q)&&TN(q)&&/^(wall|plank|table|crate|door|desk|shelf)$/.test(TN(q).k));if(q){o.k="hammer";o.tgt=TN(q);o.a=o.b=null;o.rel=null}}
+   // («شديت الأنبوب ولفيته باللزق»: made tight with the tool that is for it, and taped after that)
+   if(o.k==="repair"&&!o.rig&&/^(tape|glue|gum)$/.test(k)&&/(?:^| )[وف]?(?:ال)?(?:شدي?ت|صلحت|ركبت|فكيت|شدين|صلحنا)/.test(low)&&/(?:^| )[وف](?:لفي|لزق|لصق|غطي)/.test(low)){const p=(c.props||[]).find(p=>/^(pipe|wrench|pliers|hammer|screwdriver)$/.test(key(p)));if(p&&!said(p)&&!R.some(q=>q.it===p)){R.splice(R.indexOf(o),0,Object.assign({},o,{it:p}))}o.k="tape"}
+   // (a dressing on his own hand is one deed, with both of them)
+   {const n=R[R.indexOf(o)+1];if(o.k==="heal"&&n&&mine(n)&&/^(tape|wrap|heal)$/.test(n.k)&&TN(n)===TN(o)&&n.it&&n.it!==o.it){o.it2=n.it;R.splice(R.indexOf(n),1)}}
    // (up the ladder to it: one deed, done up there)
    {const n=R[R.indexOf(o)+1];if(o.k==="climb"&&!o.then&&k==="ladder"&&n&&mine(n)&&(!n.it||n.it===o.it)&&!n.rig&&n.tgt&&n.tgt!=="hero"&&!n.tgt.per&&/^(hold|take|remove|pull|switch|repair|open|hang|cut|unplug)$/.test(n.k)){o.then=n.k;o.aim=o.tgt=n.tgt;o.cap=[o.cap,n.cap].filter(Boolean).join(" ");R.splice(R.indexOf(n),1)}}
    // (sand is spread over the spill, it is no lump on top of the can)

@@ -252,11 +252,11 @@ function mbox(m,b){b=(b||new T.Box3()).makeEmpty();const v=new T.Vector3();m.upd
 /* objects: whatever a state does to the model (tilts, shakes, tips open, breaks, falls), it never goes INTO the floor or the table it stands on */
 const NOGROUND=/^(stuck|exploded)$/;let GV=null;
 function ground(I){if(isP(I)||isA(I)||!I.cor||NOGROUND.test(I.st))return;const m=I.model;if(!GV)GV=new T.Vector3();m.updateMatrix();let mn=1e9;for(const c of I.cor){GV.copy(c).applyMatrix4(m.matrix);if(GV.y<mn)mn=GV.y}if(mn<-.002){m.position.y-=mn;m.updateMatrix()}}
-function clearLayer(I){const L=I.layer;while(L.children.length)L.remove(L.children[0]);I.emit.forEach(e=>e.on=false);I.emit=[];I.anim=null}
+function clearLayer(I){I._qm=null;const L=I.layer;while(L.children.length)L.remove(L.children[0]);I.emit.forEach(e=>e.on=false);I.emit=[];I.anim=null}
 function em(I,kind,off,opt){if(!I.ctx.fx)return null;const e=I.ctx.fx.emit(kind,opt&&opt.world?null:(opt&&opt.anchor)||I.g,off,opt);I.emit.push(e);return e}
 function mound(I,col,r,h){const m=add(I.layer,GEO.sph(1,20,10,0,Math.PI*2,0,Math.PI/2),col,"",[0,0,0],null,[r,h,r*.75]);m.castShadow=false;return m}
 function puddle(I,col,r,x,z){const m=add(I.layer,GEO.cyl(1,1,.03,26),col,col===0xf4f4ee?"s":"w",[x||0,.02,z||0],null);m.scale.set(r,1,r*.7);m.castShadow=false;m.userData.wet=1;return m}
-function qmark(I,col){const q=grp(I.layer);add(q,GEO.tor(.28,.08,Math.PI*1.4),col,"e",[0,.45,0],[0,0,-Math.PI*.3]);add(q,GEO.cyl(.08,.08,.25,8),col,"e",[0,.05,0]);add(q,GEO.sph(.09,8,6),col,"e",[0,-.25,0]);q.position.y=I.h+.9;return q}
+function qmark(I,col){const q=grp(I.layer);add(q,GEO.tor(.28,.08,Math.PI*1.4),col,"e",[0,.45,0],[0,0,-Math.PI*.3]);add(q,GEO.cyl(.08,.08,.25,8),col,"e",[0,.05,0]);add(q,GEO.sph(.09,8,6),col,"e",[0,-.25,0]);q.position.y=I.h+.9;I._qm=q;return q}
 function flipOver(I){const m=I.model,par=m.parent;if(par)par.remove(m);m.rotation.set(Math.PI,0,.05);m.position.set(0,0,0);const b=mbox(m);m.position.set(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);if(par)par.add(m)}
 /* a tall flat thing (curtain, door, wardrobe, shelf) falls FORWARD onto its face, toward whoever is in front of it, and comes to rest leaning on them (about 75 deg) */
 function faceDown(I){const m=I.model;m.rotation.set(1.3,0,0);m.position.set(0,0,0);ground(I)}

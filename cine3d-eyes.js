@@ -30,12 +30,13 @@ function make(X){const {T,W,F,intro}=X,V=()=>new T.Vector3(),H=V(),D=V(),Q=new T
  // the blows struck in this film, for whoever stands near
  const HIT=(F.wob||[]).filter(w=>w.k==="hit"||w.k==="pay"&&w.v).map(w=>({t:w.k==="pay"?w.t:w.t0,A:w.A})).sort((a,b)=>a.t-b.t);HIT.forEach((h,i)=>{h.n=i&&h.t-HIT[i-1].t<1.6?HIT[i-1].n+1:0});
  function frame(t){for(const c of PC){const I=c.A.I,R=I.R;if(!I.g.visible)continue;const g=track(c),x=cl(t/GD,0,N-1.001),i=x|0,u=x-i,w=mix(g.w[i],g.w[i+1],u),h=R.head;
-   if(c!==hc)for(const q of HIT){const v=t-q.t;if(v<0||v>.42)continue;const p=CF.posAt(c,t),b=CF.posAt(F.cueOf(q.A),t);if(Math.hypot(p.x-b.x,p.z-b.z)>4.2)continue;const s=Math.sin(Math.min(1,v/.42)*Math.PI)*(q.n?q.n>2?.25:.45:1);R.spine.rotation.x-=.1*s;if(v<.15&&R.F&&R.F.eyes&&R.F.eyes.visible){R.F.eyes.visible=R.F.iris.visible=false;R.F.shut.visible=true}break}
+   if(c!==hc)for(const q of HIT){const v=t-q.t;if(v<0||v>.42)continue;const p=CF.posAt(c,t),b=CF.posAt(F.cueOf(q.A),t);if(Math.hypot(p.x-b.x,p.z-b.z)>4.2)continue;const s=Math.sin(Math.min(1,v/.42)*Math.PI)*(q.n?q.n>2?.25:.45:1);R.spine.rotation.x-=.1*s;if(R.f3){const f=R.f3.v,I=FACE3.I,k=Math.min(1,v/.06)*(1-cl((v-.12)/.2,0,1));for(const e of["L","R"]){f[I["u"+e]]=mix(f[I["u"+e]],-.1,k);f[I["l"+e]]=mix(f[I["l"+e]],-.13,k)}f[I.bL]-=.03*k;f[I.bR]-=.03*k}break}
    if(w<.03)continue;R.spine.updateWorldMatrix(true,false);h.getWorldPosition(H);R.spine.getWorldQuaternion(Q).invert();
    D.set(mix(g.p[i*3],g.p[i*3+3],u)-H.x,mix(g.p[i*3+1],g.p[i*3+4],u)-H.y-.3*(I.g.scale.y||1),mix(g.p[i*3+2],g.p[i*3+5],u)-H.z);if(D.lengthSq()<.04)continue;D.applyQuaternion(Q);
    const yw=Math.atan2(D.x,D.z),pt=-Math.atan2(D.y,Math.hypot(D.x,D.z)),ay=Math.abs(yw),bk=ay>1.95?Math.max(0,1-(ay-1.95)/.6):1,k=w*bk;if(k<.03)continue;
    const hy=cl(yw*.82,-.86,.86),hx=cl(pt*.8,-.4,.5);h.rotation.y=mix(h.rotation.y,hy,k);h.rotation.x=mix(h.rotation.x,hx,k*.85);
    if(R.drape)R.drape.rotation.x=mix(R.drape.rotation.x,cl(-(R.spine.rotation.x+h.rotation.x)*.6,-.4,.34),k);
+   if(R.f3){const f=R.f3.v,I=FACE3.I;f[I.gx]=mix(f[I.gx],f[I.gx]*.3+cl((yw-h.rotation.y)*1.5,-1.25,1.25),k);f[I.gy]=mix(f[I.gy],f[I.gy]*.3+cl((h.rotation.x-pt)*1.3,-1,1),k)}
    if(R.F&&R.F.iris&&R.F.iris.visible){R.F.iris.position.x=mix(R.F.iris.position.x,cl((yw-h.rotation.y)*.05,-.03,.03),k);R.F.iris.position.y+=cl((h.rotation.x-pt)*.04,-.022,.022)*k}}}
  return{frame,track}}
 return{make}})();

@@ -21,7 +21,7 @@ const HOW={
 "الدلة انكبت على السجادة":"tissue:مسحت القهوة ب%|news:حطيت % على القهوة",
 "المكيف يقطر على رأس العم":"bucket:حطيت % تحت المكيف|umb:فتحت % فوق العم",
 "الكنب انفتق قدام الضيوف":"tape:لزقت الكنب ب%|pillow:حطيت % على الكنب",
-"الضيف جلس على دلة القهوة":"towel:مسحت ثوب الضيف ب%|coffee:عطيت الضيف %",
+"الضيف جلس على دلة القهوة":"towel:مسحت ثوب الضيف ب%|coffee:عطيت الضيف %|pillow chair box bucket carpet:جلست الضيف على %",
 "الأطفال حطوا لعبة في صحن الرز":"spoon:طلعت اللعبة ب%|tissue:مسحت صحن الرز ب%",
 "العم يحكي قصة طويلة جداً":"phone:اتصلت ب% وقلت للعم «عندي مكالمة مهمة!»|alarm:شغلت % قدام العم",
 "الشماغ علق في مسمار الكنب":"ruler:سحبت الشماغ من المسمار ب%|lens:فحصت المسمار ب%",
@@ -264,7 +264,7 @@ music:"drum:طبلت ب% للناس|phone nokia cd pad:شغلت أغنية من 
 slip:"sand rice sugar:رشيت % على {T}|tissue news towel cotton shmagh sock shirt paper broom:نشفت {T} ب%|box plank bag pillow:حطيت % على {T}|tape:لزقت % على {T}|shoe:لبست %",
 film:"phone nokia phonelight:صورت بالجوال|charger:شبكت % في {T}|paper brush:رسمت العرسان على %|mirror:عطيت العروس %",
 stairs:"rope:نزلت الناس ب%|ladder plank:حطيت % على {T}|horn:طلبت مساعدة ب%|shoe:لبست % ونزلت|torch:نورت {T} ب%",
-park:"horn:نبهت السواقين ب%|phone nokia:دورت على موقف ب%|flag torch glove stick:أشرت للسيارات ب%|coin:دفعت ب% للبواب|rope jack camel:سحبت البيكب ب%|paper:كتبت على % «محجوز»",
+park:"horn:نبهت السواقين ب%|phone nokia:دورت على موقف ب%|flag torch glove stick:أشرت للسيارات ب%|coin:دفعت ب% للبواب|rope jack camel:سحبت البيكب ب%|paper:كتبت على % «محجوز»|box chair brick peg stone plank bucket pillow:حطيت % في الموقف",
 nail:"pliers magnet:سحبت المسمار ب%|hammer stone brick wrench:دقيت المسمار ب%|nail:دقيت % في الخشبة|tape rope:ربطت الخشبة ب%|knife key:طلعت المسمار ب%",
 drill:"torch phonelight lantern candle:نورت المثقاب ب%|hammer nail:دقيت % في الخشبة|knife stick pliers:حفرت الخشبة ب%",
 ember:"fan paper news book folder plate lid pump:هويت على {T} ب%|charcoal wood box:حطيت % على النار|candle torch:ولعت النار ب%|oil:صبيت % على النار",
@@ -278,7 +278,7 @@ recipe:"phone nokia:دورت على الوصفة ب%|book paper folder files new
 /* (whoever is upset or waits is cheered up with these, whatever the trouble; {P} is he) */
 const MOOD=/ينس|انسي|تنس|مبسوط|يضحك|ترتاح|يرتاح|يهد|تهد|يرض|ارضي|يسامح|يفرح|تفرح|يستانس|ونس|وقت|forget|happy|laugh|calm|busy|cheer|smile|relax|feel better|forgive|time/,
  CHEER="mask:لبست % قدام {P}|drum horn:طبلت ب% للناس|book news:قريت للناس من %|phone nokia cd pad:شغلت أغنية من %|flower teddy balloon ball dates honey gum cream sandwich karak coffee water milk coin perfume candle ice cup:عطيت {P} %|wand:سويت سحر ب%";
-const HOWS=new Map(Object.entries(HOW).map(([t,s])=>[t,s.split("|").map(q=>{const i=q.indexOf(":");return[q.slice(0,i),q.slice(i+1)]})]));
+const HOWS=new Map(Object.entries(HOW).map(([t,s])=>[t,s.split("|").flatMap(q=>{const i=q.indexOf(":");return q.slice(0,i).split(" ").map(k=>[k,q.slice(i+1)])})]));
 const KM=new Map(Object.entries(KIND).map(([k,s])=>{const m=new Map();s.split("|").forEach(q=>{const i=q.indexOf(":");q.slice(0,i).split(" ").forEach(w=>m.has(w)||m.set(w,q.slice(i+1)))});return[k,m]}));
 KM.set("cheer",(()=>{const m=new Map();CHEER.split("|").forEach(q=>{const i=q.indexOf(":");q.slice(0,i).split(" ").forEach(w=>m.set(w,q.slice(i+1)))});return m})());
 const OK=new Map(OFKIND.split("\n").map(l=>{const[t,q]=l.split("|");return[t,q.split(";").map(x=>{const i=x.indexOf(" "),[T,P,N]=x.slice(i+1).split("/");return{k:x.slice(0,i),T,P:P||T,N:N||T}})]}));
