@@ -434,7 +434,7 @@ async function watch(part) {
   const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }); let fail = 0;
   const one = async part => {
     const pg = await (await b.newContext()).newPage(), errs = [];
-    pg.on("pageerror", e => errs.push(e.message)); pg.on("console", m => { if (/cine3d:|3D|^(rig|help|moves|tools|who|cast|labels|patch|rope|top|traffic|goals|improv|duo):/.test(m.text()) && /warn|error/.test(m.type())) errs.push(m.text().slice(0, 300)); });
+    pg.on("pageerror", e => errs.push(e.message)); pg.on("console", m => { if (/NaN|cine3d:|3D|^(rig|help|moves|tools|who|cast|labels|patch|rope|top|traffic|goals|improv|duo):/.test(m.text()) && /warn|error/.test(m.type())) errs.push(m.text().slice(0, 300)); });
     await pg.route(/cdn\.jsdelivr|fonts\.g|vendor\/peerjs|workers\.dev/, r => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
     await pg.goto(base, { waitUntil: "load" }); await pg.waitForFunction(() => typeof V3 !== "undefined" && typeof LEX !== "undefined"); await pg.addScriptTag({ path: path.join(__dirname, "lib", "measure3d.js") });
     if (/^steps/.test(part)) await pg.evaluate(L => { window.__DO = L; }, (await import("../worker/ai-worker.mjs"))._test.ACT.do);
