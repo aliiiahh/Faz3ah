@@ -64,7 +64,7 @@ const G=[
  ["lookup",c=>/(?:^| )(?:و)?(?:ادور|دورت|ابحث|بحثت|اسال|اشوف|look up|search|google|find)(?: |$).*(?:وصفه|طريقه|حل|مقطع|يوتيوب|قوقل|recipe|tutorial|how to|solution|video)/.test(c.s),c=>"اقرا من "+(c.its[0]?lab(c.its[0]):"الجوال")],
  ["rescue",c=>/(?:^| )(?:و)?(?:انقذ|انقذت|ننقذ|اسعف|rescue|save)(?=ت?ه?ا?ه?م? )/.test(c.s)&&c.its[0],c=>{const t=typeof WIT!=="undefined"&&WIT.how(c.sc,c.its[0]);return t||null}],
  /* he says what should come of it, and not what his hands do: the thing does here what it is good for (js/02e-wish.js) */
- ["wish",c=>c.its[0]&&WISH.is(c.s,c.sc),c=>c.its.slice(0,2).map(i=>WIT.how(c.sc,i,c.s)).filter(Boolean).join(" ثم ")||null]];
+ ["wish",c=>c.its[0]&&!c.known&&WISH.is(c.s,c.sc),c=>c.its.slice(0,2).map(i=>WIT.how(c.sc,i,c.s)).filter(Boolean).join(" ثم ")||null]];
 
 /* the same goals as steps of the online director: (his thing, the one person it is for) -> a deed */
 const STEP={conduct:()=>({rig:"conduct",k:"wave"})};Object.entries({entertain:"joke",lineup:"line",gather:"gather",warn:"warn",makepeace:"peace",convince:"talk",calmall:"hush",treat:"serve",signal:"signal"}).forEach(([k,st])=>{STEP[k]=(it,P)=>{const c={its:it?[it]:[],P};return crowd(k==="entertain"?styleOf(c,"joke"):st)(c)}});
@@ -74,7 +74,7 @@ const ROAD=/^(street|parking)$/;
 /* → the deeds, or null: there is no goal in it and the ordinary reading is right. rp(text, props) is that reading */
 function read(plan,W,props,o){const text=String(plan&&plan.text||"").slice(0,240);if(!text.trim()||typeof LEX==="undefined")return null;const f=W.focus,L=WISH.plain(o.sc,props,text).q.filter(q=>!q.drop);if(!L.length)return null;
  const road=ROAD.test(W.spec&&W.spec.place||"")||W.A.some(A=>A.k==="traffic_light"),said=props.filter(p=>L.some(q=>named(q.s,p))),free=props.filter(p=>!said.includes(p));let any=0;
- L.forEach(q=>{const own=props.filter(p=>named(q.s,p)),c={s:q.s,W,f,sc:o.sc,win:o.win,road,its:own,P:who(q.s,W),B:beast(q.s,W)};let g=find(null,Object.assign({},c,{s:q.main}));if(!g&&q.s!==q.main){/* (what it is for is the goal: «ارفع الراية عشان السيارات توقف») */const h=G[0];if(h[1](c))g={name:h[0],r:h[2](c)}}
+ L.forEach(q=>{const own=props.filter(p=>named(q.s,p)),c={s:q.s,W,f,sc:o.sc,win:o.win,road,its:own,P:who(q.s,W),B:beast(q.s,W),/* (words the reader knows as a deed of their own are no wish) */known:typeof READ!=="undefined"&&!own.length&&READ.idiom(q.txt,W)!==q.txt};let g=find(null,Object.assign({},c,{s:q.main}));if(!g&&q.s!==q.main){/* (what it is for is the goal: «ارفع الراية عشان السيارات توقف») */const h=G[0];if(h[1](c))g={name:h[0],r:h[2](c)}}
   // (an item he picked and says nothing about belongs to the goal)
   if(!g&&free.length&&!own.length){const c2=Object.assign({},c,{s:q.main,its:free});/* (the phone is for whoever he rings next) */g=find(null,c2);if(g)c.its=free}
   if(g){any=1;q.g=g;q.its=c.its.length?c.its:free.splice(0);if(!own.length&&L.length>1){const t=q.its.filter(p=>/^(phone|nokia)$/.test(key(p)));if(t.length){q.its=q.its.filter(p=>!t.includes(p));free.push(...t)}}}});

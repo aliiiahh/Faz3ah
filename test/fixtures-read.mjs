@@ -38,7 +38,7 @@ export default `
 19|bone|رميت له عظمة وراح وراها|throw>dog
 19|sandwich|عطيت الكلب ساندويتشي وصرنا اصحاب|give>dog hug>dog
 20|pump|نفخت الاطار بالمنفاخ|blow>tire
-20|phone|اتصلت على سطحة تشيل السيارة|call>suv come ~lift
+20|phone|اتصلت على سطحة تشيل السيارة|call come ~lift
 21|bag|لبست اكياس فوق النعال ومشيت|wear trip
 21|plank|مديت لوح خشب فوق الموية وعبرت عليه|put>puddle trip>puddle
 22|ruler|دخلت المسطرة في الفتحة وطلعت البطاقة|insert>hole remove>atm
@@ -70,13 +70,13 @@ export default `
 35|paper|كتبت له ورقة اعتذار ومشيت|write sorry trip
 36|coin|دفعت ريال وقلت الباقي بعدين|pay>man say>man
 36|glasses|لبست النظارة وراجعت الفاتورة ولقيت الغلط|wear check>papers cheer
-37|cream|رقعت الكيكة بالكريمة ورجعتها على الطاولة|sew>cake put>cake
+37|cream|رقعت الكيكة بالكريمة ورجعتها على الطاولة|pour>cake put>cake
 37|cake shmagh|غطيت الكيكة بالشماغ عن المصور|cover>cake
 38|balloon pump|نفخت بالونة جديدة وعطيتها العروس|use>balloon give>bride
 38|flower|بدلت البالونة بباقة ورد|become>balloon
 39|sock|لبست المايك شراب وسكت الصفير|wear
 39|cotton|وزعت قطن يحطونه في اذانهم|wave
-40|box pillow|حطيت المخدة على الكرتون وجلسته عليها|use>chair
+40|box pillow|حطيت المخدة على الكرتون وجلسته عليها|use>chair put>chair ~sit
 40|chair|جبت له كرسي من برا وجلس|put>guest ~sit
 41|drum|طبلت لهم لين تذكر الاغنية|sing
 41|phone|شغلت الاغنية من جوالي|switch>dj_booth
@@ -122,7 +122,7 @@ export default `
 62|pliers|عدلت المسمار بالزرادية ودقيته من جديد|repair>nail hammer>nail
 62|nail hammer|خذيت مسمار جديد ودقيته بالشاكوش|use>plank
 63|hammer nail|سويت الفتحة بالمسمار والشاكوش بدل المثقاب|use>table
-63|bulb|رجعت القاطع وولعت الكهرب|repair switch>fuse_box
+63|bulb|رجعت القاطع وولعت الكهرب|switch>fuse_box
 64|sand|كبيت رمل على الصبغة وكنستها|pour>paint_can sweep>paint_can
 64|brush|كملت صبغ الارض كلها بالفرشة كأنه مقصود|paint
 65|rope|ربطت السلم في العمود عشان ما يتحرك|tie>ladder
@@ -240,7 +240,7 @@ export default `
 34|charger|شبكت الجوال بالشاحن|connect>phone
 35|gum|عطيته علك وقلت له لا|give>guest say>guest
 36|calculator pen|راجعت الحساب بالقلم وشطبت الزيادة|check>papers hit>papers
-37|cream spoon|رقعت الكيكة بالكريمة ومسحتها بالملعقة|sew>cake dry>cake
+37|cream spoon|رقعت الكيكة بالكريمة ومسحتها بالملعقة|pour>cake dry>cake
 38|balloon|نفخت وحدة ثانية بدالها|blow
 39|tape|لزقت السماعة وقصرت الصوت|tape>speaker unplug>speaker
 40|carpet|فرشت له السجادة وقعد عليها|put>chair ~sit
@@ -257,7 +257,7 @@ export default `
 50|horn|ناديت على الناس يرجعون ورا|shout>man
 50|shoe|لبست جزمتي ونزلت الدرج على رجولي|wear trip
 51|horn|ناديت على امه بالمكبر|shout>woman seek>boy
-52|broom|كنست البيض المكسور ووقفت العربة|sweep>egg sweep
+52|broom|كنست البيض المكسور ووقفت العربة|sweep>egg repair>cart
 53|coin|حطيت الفلوس على الطاولة واخذت اغراضي|put>table take>cashier
 54|bandage|لفيت رجلي بشاش|wrap>man
 54|cotton|حشيت الجزمة بقطن|put>shoe
@@ -282,7 +282,7 @@ export default `
 68|water|عطيت العامل موية يشرب|wave>worker
 69|tape bucket|لفيت الماسورة بلزق وحطيت تحتها سطل|tape>pipe put>pipe
 69|gum|سديت الثقب بعلكة ممضوغة|plug>pipe
-70|phone|كلمت خويي يجيب عدته|call>toolbox ~go ~take
+70|phone|كلمت خويي يجيب عدته|call ~go ~take
 71|crowbar|فتحت المكبس بالعتلة|open>vise
 72|bucket|نقلت الطاولة وحطيت السطل تحت المكيف|touch>table put>table
 73|glove tape|لبست القفاز ولفيت السلك باللزق|wear tie>cable
@@ -341,7 +341,7 @@ export default `
 17|flag|لوحت بالراية وخليت السيارات تمشي|wave wave
 18|stick tape|لفيت لزق على العصا وطلعت الجوال فيها|use>manhole remove>phone
 19|bone|رميت العظمة بعيد وراح الكلب وراها|throw>dog ~leave
-20|colleague phone|اتصلت على خويي وجاب لي كفر|call>tire come ~fetch>tire
+20|colleague phone|اتصلت على خويي وجاب لي كفر|call come ~fetch>tire
 21|plank|سويت جسر من اللوح|build
 22|hammer|كسرت الصراف بالشاكوش|smash>atm
 23|briefcase|جمعت الاوراق وحطيتها في الشنطة|sweep>papers put>papers

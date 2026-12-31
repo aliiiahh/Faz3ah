@@ -100,7 +100,8 @@ function read(cx){const {ws,obs,its,acts,C,cw,cast,hero,focus,brk,words,skip,OBJ
   if(typeof READ!=="undefined"&&!acts.some(a=>a.w===i)){const h=READ.noun(b,w,{focus,pool,him});if(h)return R({A:h.A,part:h.part||null,flaw:h.part==="hole"?1:0,air:h.air||0})}
   if(cx.ext&&/^(?:زباله|قمامه|سله|صندوق|درج|trash|bin|box)$/.test(b)){const A=cx.ext(/صندوق|درج|box/.test(b)?"chest":"trash",b);if(A)return R({A})}{const t=HT(b,1)||HT(w,1);if(t)return R({it:t})}return null};
  /* whom or what a pronoun means: the last one named that it fits, and not the tool of the last deed if there is anything else */
- const him=(suf,want,not)=>{const pl=/^(?:هم|هن|هما|them)$/.test(suf),fem=/^(?:ها|her)$/.test(suf)?true:/^(?:ه|him)$/.test(suf)?false:null,fit=h=>(h.r.A||h.r.it)&&h.r!==not&&(!want||(want==="who"?live(h.r.A):want==="what"?!live(h.r.A):true));
+ const him=(suf,want,not,obj)=>{const pl=/^(?:هم|هن|هما|them)$/.test(suf),fem=/^(?:ها|her)$/.test(suf)?true:/^(?:ه|him)$/.test(suf)?false:null,fit=h=>(h.r.A||h.r.it)&&h.r!==not&&(!want||(want==="who"?live(h.r.A):want==="what"?!live(h.r.A):true));
+  /* («سخنت القهوة على النار ووزعتها»: what he worked on, not where) */if(obj&&HI.length){const c=HI[HI.length-1].c;for(let i=HI.length;i--&&HI[i].c===c;){const h=HI[i];if(!h.tool&&!h.pl&&fem!=null&&h.r.fem===fem&&fit(h)&&HI.slice(i+1).some(q=>q.pl))return h.r}}
   for(const f of[h=>!h.tool&&(fem==null||h.r.fem===fem),h=>!h.tool,h=>fem==null||h.r.fem===fem,()=>true])for(let i=HI.length;i--;)if(fit(HI[i])&&f(HI[i])&&!(pl&&live(HI[i].r.A)===false&&want==="who"))return HI[i].r;return null};
  let out0=null;const out=C.map((q,ck)=>out0=(()=>{const w0=cw.indexOf(ck),V=q.a[0],r={ok:0,w0,w1:q.e,steps:[]};if(!(w0>=0)||q.e<w0||!V||q.ev)return r;
   const k=V.k,vw=ws[V.w].w,third=/^[وف]?[يت](?!وق|رك).{2,}/.test(vw)&&!/^[وف]?ت\S*(?:ت|نا)$/.test(vw)&&!EN,used=new Set([V.w]),sm=/^.{3,}?(ها|هم|هن|ه)$/.exec(vw),stem=vw.replace(/^[وف]?[اتني]?/,"");
@@ -141,19 +142,19 @@ function read(cx){const {ws,obs,its,acts,C,cw,cast,hero,focus,brk,words,skip,OBJ
   const B=P.filter(p=>p.rel===""),by=x=>P.filter(p=>p.rel===x),whoOf=(p,w)=>p?p.r||him(p.suf,w):null,isA=r=>r&&r.A,isI=r=>r&&r.it;
   const tools=by("with").map(p=>whoOf(p)).filter(Boolean),TI=tools.filter(isI),TA=tools.filter(isA);let dst=P.find(p=>/^(on|under|in|beside|front|behind|around|between)$/.test(p.rel)),dr=dst?dst.r||him(dst.suf,dst.rel==="in"||dst.rel==="on"||dst.rel==="under"?"what":null)||him(dst.suf)||(dst.suf&&/^(pour|spray|throw|shoot|cover|shout|blow)$/.test(k)&&/^(?:هم|هن)$/.test(dst.suf)&&needy(null)?{A:needy(null)}:null):null;const src=by("from")[0]?whoOf(by("from")[0]):null,to=by("to")[0]?whoOf(by("to")[0],"who"):null;
   const cap=words(V.w,q.e),S=o=>{const x=Object.assign({cap},o);for(const f of["a","b","with"])if(x[f]&&typeof x[f]==="object")x[f]=ref(x[f]);r.steps.push(x);return x},done=()=>{r.ok=r.hole?0:1;r.steps=extra.concat(r.steps);
-    P.forEach(p=>{if(p.r&&(p.r.A||p.r.it))HI.push({r:p.r,tool:p.rel==="with"&&!PUTS.has(k)})});return r},fail=()=>{r.steps=[];/* (no pattern of ours: the plain deed all the same, cine3d-read.js) */if(!third&&!q.ev&&typeof READ!=="undefined")try{READ.frame({k,S,TI,TA,P,ob,ob2,dr,dst,src,to,focus,pool,him,needy,sfx,its,fits:(p,k)=>{try{return LEX.afford({n:p.label,id:p.id})===k}catch(e){return false}}})}catch(e){r.steps=[]}
-    P.forEach(p=>{if(p.r&&(p.r.A||p.r.it))HI.push({r:p.r,tool:p.rel==="with"})});r.ok=0;return r};r.k=k;/* (the very word for what it is: «الطاولة» is the table) */r.names=P.map(p=>p.r&&p.r.A?kind(bare(ws[p.w].w)):null).filter(Boolean);r.named=P.map(p=>p.r).filter(x=>x&&(x.A||x.it)&&!x.self);
+    P.forEach(p=>{if(p.r&&(p.r.A||p.r.it))HI.push({r:p.r,c:ck,pl:/^(on|under|beside|front|behind|around|between)$/.test(p.rel),tool:p.rel==="with"&&!PUTS.has(k)})});return r},fail=()=>{r.steps=[];/* (no pattern of ours: the plain deed all the same, cine3d-read.js) */if(!third&&!q.ev&&typeof READ!=="undefined")try{READ.frame({k,S,TI,TA,P,ob,ob2,dr,dst,src,to,focus,pool,him,needy,sfx,its,fits:(p,k)=>{try{return LEX.afford({n:p.label,id:p.id})===k}catch(e){return false}}})}catch(e){r.steps=[]}
+    P.forEach(p=>{if(p.r&&(p.r.A||p.r.it))HI.push({r:p.r,c:ck,pl:/^(on|under|beside|front|behind|around|between)$/.test(p.rel),tool:p.rel==="with"})});r.ok=0;return r};r.k=k;/* (the very word for what it is: «الطاولة» is the table) */r.names=P.map(p=>p.r&&p.r.A?kind(bare(ws[p.w].w)):null).filter(Boolean);r.named=P.map(p=>p.r).filter(x=>x&&(x.A||x.it)&&!x.self);
   const ik=x=>x&&x.it?keyOf(x.it):"",tk=re=>TI.find(t=>re.test(ik(t))),REL=x=>x==="around"?"beside":x;
   let ob=B[0]?whoOf(B[0]):null,ob2=B[1]?whoOf(B[1]):null;const sfx=!EN&&sm&&(!ob||GIVES.has(k)||k==="wear")?sm[1]:null;
   /* ---- handed over ---- */
   if(k==="pay"){const m=[ob,ob2,to,dr].find(x=>x&&live(x.A));S({do:"pay",a:m||{A:some(/^cashier$/)||needy(null)}});r.hole=0;return done()}
-  if(GIVES.has(k)){const L=[ob,ob2].filter(Boolean),man=L.find(x=>live(x.A))||to&&live(to.A)&&to||dr&&live(dr.A)&&dr||null,what=L.find(x=>x!==man)||null;let m=man,x=what;if(sfx){if(!x&&m)x=him(sfx,"what");else if(x&&!m)m=him(sfx,"who")||(focus.ani&&!pool.some(A=>A.per&&NEEDY.test(A.st0)&&/^(cry|sad|faint|trapped)$/.test(A.st0))?{A:focus}:{A:needy(sfx==="ها"?true:sfx==="ه"?false:null)});else if(!x)x=him(sfx)}
+  if(GIVES.has(k)){const L=[ob,ob2].filter(Boolean),man=L.find(x=>live(x.A))||to&&live(to.A)&&to||dr&&live(dr.A)&&dr||null,what=L.find(x=>x!==man)||null;let m=man,x=what;if(sfx){if(!x&&m)x=him(sfx,"what",undefined,1);else if(x&&!m)m=him(sfx,"who")||(focus.ani&&!pool.some(A=>A.per&&NEEDY.test(A.st0)&&/^(cry|sad|faint|trapped)$/.test(A.st0))?{A:focus}:{A:needy(sfx==="ها"?true:sfx==="ه"?false:null)});else if(!x)x=him(sfx)}
    if(!x&&TI.length)x=TI[0];if(!x)return fail();if(!m){const n=needy(null,null);if(!n)return fail();m={A:n}}
    // («عطيت القطة سمكة», and there is no fish in the picture: it is one he has on him, not another beast on the carpet)
    if(x.A&&x.A.ext&&!x.A.per&&typeof IC!=="undefined"&&IC.cat){const ck=x.A.k==="cushion"?"pillow":x.A.k,z=IC.cat[ck];if(z&&!/^(camel|colleague|chair|ladder|oven|stove)$/.test(ck)&&!P.some(p=>p.r&&p.r!==x&&p.r.A===x.A))x={it:{id:"x:"+ck,label:z[0],icon:"c_"+ck,ext:1}}}
    if(x.it){S({do:k==="pay"?"give":k,a:x,b:m});return done()}if(x.A&&!live(x.A)&&x.A!==m.A){S({do:"bring",a:x,b:m,rel:"beside"});return done()}return fail()}
   /* ---- put somewhere ---- */
-  if(PUTS.has(k)){let x=ob||(sfx?him(sfx,"what"):null);
+  if(PUTS.has(k)){let x=ob||(sfx?him(sfx,"what",undefined,1):null);
    // («رميت الباص بحصاة»: the stone flies, not the bus)
    if(/^(throw|shoot)$/.test(k)&&x&&x.A&&TI[0]&&!dst&&!to&&!/^(box|bag|trash|bucket|chest|cart)$/.test(ik(TI[0]))){S({do:"throw",a:TI[0],b:x,rel:""});return done()}
    if(/^(throw|shoot)$/.test(k)&&x&&x.A&&!TI[0]&&!dst&&!to){const h=tk(/./);if(h&&h.it&&!/^(pump|plunger|stick|broom|shovel|fan)$/.test(keyOf(h.it))){S({do:"throw",a:h,b:x,rel:""});return done()}}
@@ -207,7 +208,7 @@ function read(cx){const {ws,obs,its,acts,C,cw,cast,hero,focus,brk,words,skip,OBJ
   if(/^(check|look|read)$/.test(k)&&!ob&&dst&&dst.rel==="on"&&dr&&dr.A){S({do:k,a:dr,with:TI[0]||null});return done()}
   if(/^(cover|wrap)$/.test(k)&&ob&&ob.self&&TI[0]){S({do:"wrap",with:TI[0],rel:"self"});return done()}
   if(/^(cover|tape|sew|decorate)$/.test(k)&&ob&&ob.A&&!live(ob.A)&&dst&&/^(on|front)$/.test(dst.rel)&&dr&&dr.A&&live(dr.A)&&dr.A.per)ob=dr;
-  if(!ob&&sfx)ob=him(sfx,/^(calm|hug|heal|wake|tickle|scare)$/.test(k)?"who":null);
+  if(!ob&&sfx)ob=him(sfx,/^(calm|hug|heal|wake|tickle|scare)$/.test(k)?"who":null,undefined,1);
   // («أدهنها بالزيت»: oiled, not painted)
   let d=k,x=TI[0]||null,a=ob;/* («دهنت السلسلة», and there is oil in his bag) */if(d==="paint"&&!x&&its.some(q=>q.w<0&&keyOf(q.p)==="oil"))x={it:its.find(q=>keyOf(q.p)==="oil").p};if(d==="paint"&&(tk(/^oil$/)||ik(x)==="oil")&&!tk(/^oil$/)){d="pour"}else if(d==="paint"&&tk(/^oil$/)){d="pour";x=tk(/^oil$/)}if(/^[وف]?[ان]?(?:زيت|شحم)(?:ت|نا)?(?:ها|ه)?$/.test(vw)&&!x){const q=its.find(q=>keyOf(q.p)==="oil");d="pour";x=q?{it:q.p}:cat&&cat("زيت")&&{it:cat("زيت")}||null}/* («أغطيها بالكريمة»: spread over it, it is no blanket) */if(/^(cover|paint|wrap)$/.test(d)&&ob&&ob.A&&tk(/^(cream|honey|milk|chocolate|sauce|syrup|yogurt|ketchup)$/)){d="pour";x=tk(/^(cream|honey|milk|chocolate|sauce|syrup|yogurt|ketchup)$/)}
   // («أثبته بالمسامير»: nailed; with tape, taped; with a rope, tied)
