@@ -613,8 +613,9 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
     // (what the rig is told: how high above the floor he is, and his steps, now and a moment ago: his clothes follow his legs)
     const rig=tt=>{R.seat=W.seatOf(A,CF.posAt(c,tt).y);R.G=CF.gait(c,tt);R.G2=CF.gait(c,tt-.085,1);R.J=CF.leap(c,tt)};
     // (while he changes from one thing to the next, the one before goes on underneath, and the one before that if it was still fading)
-    const ph=I.ph||0,was=i=>i>0&&Q[i-1].v!=null?{st:nm(Q[i-1].v),ex:Q[i-1].ex,qt:Q[i-1].t+ph,bt:Q[i].t+ph,mv:(g=>!!g&&!g.tn)(CF.gait(c,Q[i].t-.01)),was:i>1&&Q[i].t-Q[i-1].t<PPL.btOf(nm(Q[i-2].v),nm(Q[i-1].v))?was(i-1):null}:null;
-    R._ps=nm(q.v);R._bf=null;R._bl=qi>0&&t>=q.t&&t-q.t<PPL.btOf(nm(Q[qi-1].v),nm(q.v))?was(qi):null;
+    const ph=I.ph||0,pv=i=>{let j=i-1;while(j>0&&Q[i].t-Q[j].t<.05)j--;return j},/* (what he was told and untold in the same breath he never began) */
+     was=i=>{const j=pv(i);return j>=0&&Q[j].v!=null?{st:nm(Q[j].v),ex:Q[j].ex,qt:Q[j].t+ph,bt:Q[i].t+ph,mv:(g=>!!g&&!g.tn)(CF.gait(c,Q[i].t-.01)),was:j>0&&Q[i].t-Q[j].t<PPL.btOf(nm(Q[pv(j)].v),nm(Q[j].v))?was(j):null}:null};
+    R._ps=nm(q.v);R._bf=null;R._bl=qi>0&&t>=q.t&&t-q.t<PPL.btOf(nm(Q[pv(qi)].v),nm(q.v))?was(qi):null;
     R._qt=q.t+(I.ph||0);rig(t);R.exo=q.ex||null;R.say=SAYS.has(A)?saying(A,t):0}
    else if(A.ani){const q=CF.stepAt(c.Q,t),b=q&&t-q.t<.4?c.Q[c.Q.indexOf(q)-1]:null;I.mood=q?q.v:I.st;I.R.G=CF.trot(c,t);
     // (and out of the mood before: where it had come to a stop it stands)

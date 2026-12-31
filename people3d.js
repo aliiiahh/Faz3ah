@@ -642,21 +642,25 @@ function settle(P){if(P.gr<=0)return;legPts(P.gL,1,LP);legPts(P.gR,-1,LQ);const 
    shoulders, the elbows and at last the wrists; each goes a touch too far and settles back. k: 0..1 of BT seconds (it is all but there at .32 s) */
 const BT=.5,LIES=/^(faint|sleep)$/,btOf=(a,b)=>LIES.test(a)!==LIES.test(b)?.78:BT,over=(k,a,b,o)=>{const q=(k-a)/(b-a);return q<=0?0:q>=1?1:q<.68?ez(q/.68)*(1+o):1+o*(1-ez((q-.68)/.32))},
  BW=[0,0,0,0,0,0];   // (hips and feet, back, head, shoulders, elbows, wrists)
-const atFace=(a,e)=>a[1]>1.3&&a[1]<2.6&&e>.95;
-function blend(P,F,k,legs){const w=BW,L0=A(F.rz)+A(F.rx)>1,L1=A(P.rz)+A(P.rx)>1;w[0]=ez(k/.62);
+const stp=(a,b,x)=>ez(cl((x-a)/(b-a),0,1)),atFace=(a,e)=>stp(1.15,1.45,a[1])*(1-stp(2.4,2.75,a[1]))*stp(.8,1.1,e);
+function blend(P,F,k,legs,W4){const w=BW,L0=A(F.rz)+A(F.rx)>1,L1=A(P.rz)+A(P.rx)>1;w[0]=ez(k/.62);
  // (nobody lies down in a third of a second: his knees give, he goes over faster and faster, hits the floor and gives a little)
  if(L1&&!L0){const q=k/.74;w[0]=q<1?.18*ez(q/.5)*(1-q)+Math.pow(q,2.3):1-.035*S(PI*cl((q-1)/.3,0,1))}else if(L0&&!L1)w[0]=ez(k/.9);
 w[1]=over(k,.03,.86,.05);w[2]=over(k,0,.72,.07);w[3]=over(k,.05,.92,.055);w[4]=over(k,.1,.97,.07);w[5]=over(k,.16,1,.1);
- const dR=A(P.Rr[1]-F.Rr[1])+A(P.Rr[0]-F.Rr[0])*.5,dL=A(P.L[1]-F.L[1])+A(P.L[0]-F.L[0])*.5,m=(p,f,e)=>f+(p-f)*e,nR=atFace(P.Rr,P.eR)!==atFace(F.Rr,F.eR),nL=atFace(P.L,P.eL)!==atFace(F.L,F.eL);
+ const dR=W4?W4[0]:0,dL=W4?W4[1]:0,m=(p,f,e)=>f+(p-f)*e,nR=W4?W4[2]:0,nL=W4?W4[3]:0,fold=(e,d,n)=>{const q=b=>b*(1-n)*min(1.6,max(0,d-.4)*.8)-n*b*.62*min(1,max(0,d-.3)*3);const x=e+q(S(PI*min(1,w[3])));return x>e?min(max(2.3,e),x):max(min(e,.5),x)};
  P.exF=F.exS||null;P.exK=k;for(const q of PKEYS)if(legs||!LEGK.includes(q))P[q]=m(P[q],F[q],q==="eL"||q==="eR"?w[4]:w[0]);
  for(let i=0;i<3;i++){P.sp[i]=m(P.sp[i]||0,F.sp[i]||0,w[1]);P.hd[i]=m(P.hd[i]||0,F.hd[i]||0,w[2])}
  for(const a of["L","Rr"])for(let i=0;i<5;i++)P[a][i]=m(P[a][i]||0,F[a][i]||0,i<3?w[3]:w[5]);
  if(legs){P.gL=legMix(F.gL,P.gL,w[0]);P.gR=legMix(F.gR,P.gR,w[0])}
  // an arm swung through a big arc folds at the elbow on the way, the way people move: a fist coming down from overhead passes the
  // shoulder, not a straight arm sweeping out through whoever stands in front
- const b=S(PI*min(1,w[3]));// (a hand on its way to his face, or down from it, goes there in front of him: folded, it would come through his beard)
- if(dR>.6)P.eR=nR?max(min(P.eR,.5),P.eR-b*.62):min(2.3,P.eR+b*min(1.6,(dR-.4)*.8));if(dL>.6)P.eL=nL?max(min(P.eL,.5),P.eL-b*.62):min(2.3,P.eL+b*min(1.6,(dL-.4)*.8));
+ // (a hand on its way to his face, or down from it, goes there in front of him: folded, it would come through his beard)
+ P.eR=fold(P.eR,dR,nR);P.eL=fold(P.eL,dL,nL);
  if(w[5]<.5){P.hL=F.hL||P.hL;P.hR=F.hR||P.hR}}
+/* how far each arm has to swing from what he did to what he does next, and whether it starts or ends at his face: settled once for the
+   whole change (a pose that beats time would otherwise change its mind about the elbow half way) */
+function swingOf(R,a,b,bt,qa){const M1=R._sw||(R._sw=new Map()),key=a+"|"+b+"|"+bt.toFixed(2);let w=M1.get(key);if(w)return w;const q=R._qt;R._qt=qa;const F=raw(R,a,bt,null);R._qt=bt;const P=raw(R,b,bt+.3,null);R._qt=q;
+ w=[A(P.Rr[1]-F.Rr[1])+A(P.Rr[0]-F.Rr[0])*.5,A(P.L[1]-F.L[1])+A(P.L[0]-F.L[0])*.5,A(atFace(P.Rr,P.eR)-atFace(F.Rr,F.eR)),A(atFace(P.L,P.eL)-atFace(F.L,F.eL))];if(M1.size>60)M1.clear();M1.set(key,w);return w}
 const said=(R,st,t,G)=>{const P=raw(R,st,t,G);if(R.L.stoop&&st!=="faint"&&st!=="sleep")P.sp[0]+=R.L.stoop;
  // (whatever he does, he breathes, and no head is ever quite still)
  if(st!=="stand"&&!(G&&!G.tn)){const b=S(t*1.9);P.sp[0]+=b*.013;P.sp[2]+=S(t*.71+1)*.014;P.hd[0]+=S(t*1.13)*.018;P.hd[2]+=S(t*.53)*.022;P.L[1]+=S(t*1.9-.7)*.016;P.Rr[1]+=S(t*1.9-.4)*.016}
@@ -666,10 +670,10 @@ function dip(P,d,back){/* (as much of it as he stands on his feet: turning round
  P.y-=d;P.pz-=d*.12;ik(P,1,...q[0]);ik(P,-1,...q[1]);P.sp[0]+=d*.8;P.hd[0]-=d*.45;for(const a of[P.L,P.Rr])a[1]+=back?-d*1.9:d*.9}
 /* what he was doing before (b: {st, qt: since when, bt: until when, mv: he was walking as he did it, was: and before that}) goes on while he turns to the next thing: nothing
    freezes for a moment, and a change in the middle of a change starts from where he really is */
-function before(R,b,t,G){if(!b.mv)G=null;const q=R._qt;R._qt=b.qt;const F=said(R,b.mv&&(!G||G.tn)&&STAND.test(b.st)?"stand":b.st,t,G);const B1=b.was?btOf(b.was.st,b.st):0;if(b.was&&t<b.was.bt+B1)blend(F,before(R,b.was,t,G),cl((t-b.was.bt)/B1,0,1),!(G&&STAND.test(b.st)&&STAND.test(b.was.st)));F.exS={ex:b.ex||F.ex,st:b.st,qt:b.qt};R._qt=q;return F}
+function before(R,b,t,G){if(!b.mv)G=null;const q=R._qt;R._qt=b.qt;const F=said(R,b.mv&&(!G||G.tn)&&STAND.test(b.st)?"stand":b.st,t,G);const B1=b.was?btOf(b.was.st,b.st):0;if(b.was&&t<b.was.bt+B1)blend(F,before(R,b.was,t,G),cl((t-b.was.bt)/B1,0,1),!(G&&STAND.test(b.st)&&STAND.test(b.was.st)),swingOf(R,b.was.st,b.st,b.was.bt,b.was.qt));F.exS={ex:b.ex||F.ex,st:b.st,qt:b.qt};R._qt=q;return F}
 /* the pose at time t: what it says, blended out of the pose before it */
 function solve(R,st,t,G){const P=said(R,st,t,G);
- const bt=R._bl?R._bl.bt:R._bf?R._bt:1e9,k=cl((t-bt)/(R._bl?btOf(R._bl.st,st):BT),0,1);if(bt<1e9&&k<1)blend(P,R._bl?before(R,R._bl,t,G):R._bf,k,!(G&&STAND.test(st)&&STAND.test((R._bl?R._bl.st:R._bfs)||"")));
+ const bt=R._bl?R._bl.bt:R._bf?R._bt:1e9,k=cl((t-bt)/(R._bl?btOf(R._bl.st,st):BT),0,1);if(bt<1e9&&k<1)blend(P,R._bl?before(R,R._bl,t,G):R._bf,k,!(G&&STAND.test(st)&&STAND.test((R._bl?R._bl.st:R._bfs)||"")),R._bl?swingOf(R,R._bl.st,st,bt,R._bl.qt):null);
  if(R.J&&R.J.d>.004)dip(P,R.J.d,R.J.back);
  // (his hands are busy with something real, or he carries something: how he stands to it is worked out from where it is, cine3d-reach.js)
  if(R.rx&&!M.meas)R.rx(P,t,R);

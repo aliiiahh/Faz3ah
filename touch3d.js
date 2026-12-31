@@ -48,6 +48,8 @@ function arm(R,s,t,O){const a=s>0?R.aL:R.aR,q=x,wide=R.L.dress==="abaya"||R.L.dr
   // (the middle of the forearm: the wrist goes out farther than it, and the elbow with it)
   if(D<.004)break;moved=1;const g=1/sw;q.W.addScaledVector(q.dW,g);q.E.addScaledVector(q.dE,g);solve(q)}
  if(!moved)return 0;
+ // (squeezed between himself and somebody else he does not fling it away: so far, and no farther)
+ {const m=q.v.copy(q.W).sub(q.W0).length();if(m>.2){q.W.copy(q.W0).addScaledVector(q.v,(.2+.2*Math.tanh((m-.2)/.2))/m);solve(q)}}
  // the arm is set so: the upper arm down its −y, the elbow folding toward its z
  q.a.copy(q.E).sub(q.S).normalize();q.f.copy(q.W).sub(q.E).normalize();const c=cl(q.a.dot(q.f),-1,1),e=Math.acos(c);q.Z.copy(q.f).addScaledVector(q.a,-c);if(e<.12){q.v.set(0,0,1).applyQuaternion(q.qs);q.v.addScaledVector(q.a,-q.v.dot(q.a));q.Z.lerp(q.v,1-e/.12)}q.Z.normalize();q.Y.copy(q.a).negate();q.X.crossVectors(q.Y,q.Z);q.M.makeBasis(q.X,q.Y,q.Z);
  a.sh.quaternion.setFromRotationMatrix(q.M);a.el.rotation.set(-e,0,0);q.qe.setFromAxisAngle(q.X0,-e);q.qf.copy(a.sh.quaternion).multiply(q.qe).invert().multiply(q.qh);const w=2*Math.acos(Math.min(1,Math.abs(q.qf.w)));if(w>1.75)q.qf.slerp(q.qe.identity(),1-1.75/w);a.wr.quaternion.copy(q.qf);
