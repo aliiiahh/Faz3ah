@@ -821,14 +821,14 @@ if(D<.9)return false;const e={x:b.x-s*(b.hx+1.25),z:b.z+.25},ST0=W.actSl(H.I,"ru
  function haul(op,oi){const A=op.a,B=A.sup,cA=cq(A),it=op.it&&op.it.id,ob=op.obj&&op.obj.id,nm=op.it?(op.it.icon||"")+" "+(op.it.label||""):"",mag=/magnet|مغناطيس|hook|خطاف|نشاب/i.test(nm),line=mag||ROPY.test(nm)||/صنار|سنار|rod/i.test(nm);if(!cA||!B)return false;const x=A.x,z=A.z,h=A.fp.y1-A.fp.y0,y0=A.y||0,top=[x,.9,z];
   return craft(Object.assign({},op,{a:B}),oi,{m:line?"near":"touch",p:line?"give":"dig",u:line?4.3:2.6,at:line?1.95:1.35,hands:1,d:.12,load:1,keep:1},(t,r)=>{const {ta}=r;(hc.engs=hc.engs||[]).push([ta-.6,t+3,[A,B]]);(cA.engs=cA.engs||[]).push([0,t+3,[B,H]]);const hang=.62;let y2=1.35;
    if(line){// down it goes on its line…
-    F.ropes.push(mag?{t0:ta+.42,t1:t+1.45,a:{c:hc,a:"hand"},b:{it,dy:hang*.72},sl:[[0,.12],[ta+1.05,.02],[t,0]]}:{t0:ta+.4,t1:t+.02,a:{c:hc,a:"hand"},b:{w:[x,y0+h*.9,z]},sl:[[0,.5],[ta+1.2,.12],[t-.1,0]]});
-    if(mag){X.ik(it,ta+.42,{m:"at",p:[x,.75,z],a:0,tilt:[PI,0],d:.38,h:.12});X.ik(it,ta+.95,{m:"at",p:[x,y0+h+hang*.5,z],a:0,tilt:[PI,0],d:.6})}
+    F.ropes.push(mag?{t0:ta+.42,t1:t+1.45,a:{c:hc,a:"hand"},b:{it,dy:.2},sl:[[0,.12],[ta+1.05,.02],[t,0]]}:{t0:ta+.4,t1:t+.02,a:{c:hc,a:"hand"},b:{w:[x,y0+h*.9,z]},sl:[[0,.5],[ta+1.2,.12],[t-.1,0]]});
+    if(mag){X.ik(it,ta+.42,{m:"at",p:[x,.55,z],a:0,d:.38,h:.12});X.ik(it,ta+.95,{m:"at",p:[x,y0+h-.04,z],a:0,d:.6})}
     F.snd(ta+.5,"whoosh");F.snd(ta+1.5,"snap");pose(hc,ta+.6,"give",1)}
    else{for(const d of[.4,.85]){F.snd(ta+d,"scrib");F.addFx("dust",ta+d,ta+d+.7,{a:"world",p:[x,.15,z]},{col:col(),s:.6})}}
    // …it has hold of it…
    F.snd(t-.02,mag?"ding":"pop");F.addFx("sparkle",t-.05,t+1,{a:"world",p:[x,.35,z]},{s:.8});F.pop(t,mag?"تك! لقط!":line?"مسكته!":"وصلت له!",{a:"world",p:[x,1.9,z]},"#ffe14d");unseat(A,t-.05);
    // …and up it comes, hand over hand
-   pose(hc,t+.1,"pull",1);const rl=rail([A],t+.12),n=line?3:1;for(let i=1;i<=n;i++){const y=y0+(y2-y0)*i/n;rl.to(line?.34:.5,0,y-y0,0);if(mag)X.ik(it,rl.t-.34,{m:"at",p:[x,y+h*.9,z],a:0,tilt:[PI,0],d:.34});F.snd(rl.t-.3,"scrib")}if(line&&!mag)F.ropes.push({t0:t+.02,t1:rl.t+.2,a:{c:hc,a:"hand"},b:{c:cA,p:[0,h*.9,0]},sl:[[0,0]]});
+   pose(hc,t+.1,"pull",1);const rl=rail([A],t+.12),n=line?3:1;for(let i=1;i<=n;i++){const y=y0+(y2-y0)*i/n;rl.to(line?.34:.5,0,y-y0,0);if(mag)X.ik(it,rl.t-.34,{m:"at",p:[x,y+h-.04,z],a:0,d:.34});F.snd(rl.t-.3,"scrib")}if(line&&!mag)F.ropes.push({t0:t+.02,t1:rl.t+.2,a:{c:hc,a:"hand"},b:{c:cA,p:[0,h*.9,0]},sl:[[0,0]]});
    const tu=rl.t;for(let k=0;k<3;k++)F.addFx("splash",t+.3+k*.2,t+1+k*.2,{a:"world",p:[x,.12,z]},{s:.35});rl.hold(tu+.2);const tg=tu+.2;
    // (out of the picture as a thing of the set, into his hand as the same thing)
    cA.hid=(cA.hid||[]).concat([[tg,1e9]]);cA.gone=1;A.gone=1;const i=W.A.indexOf(A);if(i>=0&&A!==f)W.A.splice(i,1);bump();

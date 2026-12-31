@@ -23,7 +23,7 @@ export default `
 11|phonelight|دورت على الحذاء بالكشاف تحت الكنب|seek fetch fetch>shoe
 12|hammer nail|رجعت الستارة مكانها وثبتها بالمسامير|use>curtain hammer>curtain
 12|stick|رفعت الستارة عن ابو سعود بالعصا|lift>curtain
-13|shirt|بدلنا ثوب المعرس بالثوب الاحتياطي بسرعة|swap
+13|shirt|بدلنا ثوب المعرس بالثوب الاحتياطي بسرعة|give>groom
 13|flower|غطيت البقعة بوردة كبيرة على صدره|cover>groom
 14|rope|رميت الحبل على العمود ووقفت السيارة|throw>lamp_post stop>sedan
 14|horn|صرخت بالمكبر ابعدووو ما عندي فرامل|shout expel
@@ -89,9 +89,9 @@ export default `
 45|water|كبيت موية على الالعاب النارية|pour>fireworks
 45|bucket|غطيت الصواريخ بالسطل|cover>fireworks
 46|dates|حطيت تمر للجدة وقلت هذا نصيبك|put>grandma say>grandma
-46|sugar bread|سويت حلا من الخبز والسكر|cook cook
+46|sugar bread|سويت حلا من الخبز والسكر|mix
 47|towel|نشفت الارض بالفوطة وكملوا الدبكة|dry>puddle ~dance
-47|sand|رشيت رمل على الارض عشان ما يزلقون|spray>puddle
+47|sand|رشيت رمل على الارض عشان ما يزلقون|put>puddle
 48|tissue water|مسحت فستان العروس بمناديل وموية|dry>bride
 48|ball|اعطيت العيال كورة يلعبون فيها برا|give>boy
 49|charger|ركبت الشاحن في الكاميرا وكملنا تصوير|repair>camera ~film
@@ -161,7 +161,7 @@ export default `
 81|torch|اشرت بالكشاف للسما لين شافونا|switch
 82|wood|شبيت النار وسخنت القهوة عليها|switch>fire_pit heat>dallah
 83|fish|بدلت الاكل بسمكة ورماها الثعلب|swap>food throw>fox
-83|stick|لحقت الثعلب بالعصا ورجعت الاكل|chase>fox put>food
+83|stick|لحقت الثعلب بالعصا ورجعت الاكل|chase>fox remove>food
 84|pump tape|رقعت الثقب باللزق ونفخته|tape>pickup blow>pickup
 84|stone|رفعت السيارة على حصى كبيرة وبدلت الكفر|put>pickup swap>tire
 85|drum|طبلت عند روسهم لين قاموا|sing>man
@@ -219,7 +219,7 @@ export default `
 15|jack tire|رفعت السيارة بالجاك وركبت الكفر الجديد|lift>sedan swap>tire
 16|oil|زيتت السلسلة ورجعتها مكانها|pour>bike put
 17|flag|وقفت في النص ونظمت السير بالعلم|stop wave
-18|magnet rope|نزلت المغناطيس بالحبل في البالوعة وسحبت الجوال|use>manhole put>manhole pull>phone
+18|magnet rope|نزلت المغناطيس بالحبل في البالوعة وسحبت الجوال|put>manhole pull>phone
 19|sandwich|رميت للكلب السندويتش وهربت|throw>dog run
 20|pump|نفخت الاطار بالمنفاخ|blow>tire
 21|bag|لبست اكياس على رجولي وعبرت الموية|wear trip>puddle
@@ -355,10 +355,10 @@ export default `
 31|remote|غيرت بطارية المايك|swap>battery
 32|tape stick|جبرت رجل الكرسي بالعصا واللزق|tape>chair
 33|rice|دفنت الكيبورد في الرز|put>keyboard
-34|colleague|استلفت شاحن من خويي|come ~fetch>phone
+34|colleague|استلفت شاحن من خويي|come ~fetch>phone connect>phone
 35|files|طلعت له جدول الاجازات وقلت له ارفض|remove say
 36|coin|دفعت الفاتورة بالريالات|pay>man
-38|teddy|عطيت العروس دبدوب تضحك|dance>bride
+38|teddy|عطيت العروس دبدوب تضحك|give>bride laugh
 39|cotton|حطيت قطن بأذانهم|heal>guest
 40|box|قلبت الكرتون وجلس عليه الضيف|put>guest ~sit
 41|drum|دقيت على الطبلة ورقصوا الناس|play
@@ -366,8 +366,8 @@ export default `
 43|candle|ولعت شمع على جنبات الممر|switch
 44|water|زودت موية في الدلة وغليتها مرة ثانية|pour>dallah cook>dallah
 45|sand|دفنت الصواريخ في الرمل|put>fireworks
-46|honey bread|سويت حلا من الخبز والعسل|cook cook
-47|sand|نثرت رمل على الارض الزلقة|pour
+46|honey bread|سويت حلا من الخبز والعسل|mix
+47|sand|نثرت رمل على الارض الزلقة|put>puddle
 48|water|غسلت بقعة العصير بالموية|wash>juice
 49|phone|كملت التصوير بالجوال|film
 51|drum|دقيت الطبلة لين سمعني الولد وجا|lure>boy ~go

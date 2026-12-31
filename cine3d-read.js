@@ -370,6 +370,8 @@ const READ=(()=>{
   // (said is said: what he tells them is not acted out as well)
   for(let i=0;i<R.length;i++){const o=R[i];if(!mine(o)||o.k!=="say"||!o.say)continue;const T=" "+LEX.norm(String(o.say)).replace(/[!؟?.،]/g," ")+" ";for(let j=R.length;j-->i+1;){const q=R[j],w=LEX.norm(String(q.cap||"")).replace(/^و/,"").split(" ")[0];if(!q.by&&q.k!=="come")continue;/* (told to do it, he does it) */if(/^[يت]/.test(w))continue;if(q.auto&&!R.some(r=>r.k==="come"&&r!==q)||w&&T.includes(w)||q.auto&&R.some((r,x)=>x===j-1&&r.k==="come"&&T.includes(LEX.norm(String(r.cap||"")).split(" ")[0])))R.splice(j,1)}}
   // (whoever brings it to the door comes to the door first)
+  // (what a friend is only now bringing is not in his hand yet: it is used once it is here)
+  for(let i=0;i<R.length;i++){const o=R[i];if(!mine(o)||o.rig||!o.it||!o.it.ext||!/^(connect|put|insert|use|swap)$/.test(o.k))continue;const j=R.findIndex((q,x)=>x>i&&q.rig==="deliver"&&q.by&&q.it&&q.it.id===o.it.id);if(j<0)continue;R.splice(i,1);o.w=(R[j-1].w||0)+.2;R.splice(j,0,o);const k=R.findIndex((q,x)=>x>j&&q.auto&&q.by);if(k>=0)R.splice(k,1);break}
   for(let i=0;i<R.length;i++){const o=R[i];if(o.rig==="deliver"&&o.by&&o.by.c&&!R.some(q=>q.k==="come"&&(q.cs||[]).includes(o.by.c)))R.splice(i++,0,{k:"come",cs:[o.by.c],cap:o.cap,w:(o.w||0)-.05})}
   // (the burnt bit is peeled off the cake it is on)
   for(const o of R)if(mine(o)&&/^(peel|cut|shave)$/.test(o.k)&&!TN(o)&&!o.rig&&c.W&&c.W.focus&&/^(food|kitchen|party)$/.test(c.W.focus.fam))o.tgt=c.W.focus;
