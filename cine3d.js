@@ -638,9 +638,9 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
   for(const q of(F.tracks||[])){const R=q.A.I.R,L=q.L;if(!R[q.k]||!q.A.I.g.visible||!L.length)continue;let v=L[0][1];for(let i=1;i<L.length;i++){if(t>=L[i][0]){v=L[i][1];continue}if(t>L[i-1][0])v=L[i-1][1]+(L[i][1]-L[i-1][1])*sm01((t-L[i-1][0])/(L[i][0]-L[i-1][0]));break}if(R[q.k])R[q.k](v)}
   for(const c of GRB){const h=c.grab,R=c.A.I.R,g=c.A.I.g;if(!g.visible||!R[h.f])continue;const k=Math.min(1,(t-h.t0)/.2,(h.t1+.25-t)/.25);if(k<=0){R[h.f](null);continue}const HR=h.c.A.I.R;h.c.A.I.g.updateMatrixWorld(true);HR.hand.getWorldPosition(TV);HR.handL.getWorldPosition(VP);VP.add(TV).multiplyScalar(.5);g.updateMatrixWorld(true);R[h.f](g.worldToLocal(VP))}
   // (hands on what they work on, and round what they carry: cine3d-reach.js)
-  if(REACH)REACH.frame(t);
+window.__lay&&window.__lay("pose");  if(REACH)REACH.frame(t);window.__lay&&window.__lay("reach");
   // (everybody looks at what matters now: cine3d-eyes.js)
-  if(EYES)EYES.frame(t);
+  if(EYES)EYES.frame(t);window.__lay&&window.__lay("eyes");
   // (and what they feel is on their faces, now that it is known where they look: face3d.js)
   for(const c of PPS)if(c.A.I.R.lazy&&c.A.I.g.visible)FACE3.draw(c.A.I.R.f3,c.A.I.R.f3.v,t);
   // (and nobody's arm is in his own head, scarf or thobe: touch3d.js)
@@ -859,7 +859,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
  ITM.forEach(x=>{if(x.M)x.it.keys.forEach(k=>{if(k.m!=="at"||!k.T||!(k.rs||k.pr)||k.T.per||k.t>1e8)return;try{actAt(k.t+(k.d||.24));if(k.T.I.model){k.T.I.model.updateWorldMatrix(true,false);k.mi=k.T.I.model.matrixWorld.clone().invert()}if(k.rs&&k.p)k.ry=topUnder(k.T,x,k,new T.Vector3(k.p[0],k.p[1],k.p[2]))}catch(e){console.warn("top: "+e.message)}})});
  // (where a rope is tied: that very point of the thing, as it stands when the knot is made)
  (F.ropes||[]).forEach(r=>[r.a,r.b].forEach(e=>{if(e.on==="head"){e.par=e.A.I.R.head;e.lo=new T.Vector3(e.lo[0],e.lo[1],e.lo[2]);return}if(!e.A||!e.w)return;try{actAt(e.tk+.02);const I=e.A.I,par=e.A.per?I.R.spine:I.model;par.updateWorldMatrix(true,false);e.lo=par.worldToLocal(new T.Vector3(e.w[0],e.w[1],e.w[2]));e.par=par}catch(q){console.warn("rope: "+q.message)}}));
- if((!intro||F.works.length)&&typeof CRH!=="undefined")try{const r=CRH.make({T,W,F,items:ITM,base:q=>{actAt(q);scene.updateMatrixWorld()},hero:()=>hcA});yield* r.prepG();back();REACH=r;F.cues.forEach(CF.turnsOk)}catch(e){console.warn("reach: "+(e&&e.stack||e))}
+ if((!intro||F.works.length)&&typeof CRH!=="undefined")try{const r=CRH.make({T,W,F,items:ITM,base:q=>{actAt(q);scene.updateMatrixWorld()},hero:()=>hcA});yield* r.prepG();back();REACH=r;F.cues.forEach(CF.turnsOk);yield* r.steady();back()}catch(e){console.warn("reach: "+(e&&e.stack||e))}
  try{reframe()}catch(e){console.warn("reach: "+(e&&e.stack||e))}
  if(REACH&&hcue){const mid=w=>(w.t0+w.t1)/2;try{REACH.room(w=>{const r=camRaw(mid(w));return r&&r.E})}catch(e){console.warn("reach: "+(e&&e.stack||e))}
   const bow=()=>{try{CF.bow(F,W)}catch(e){console.warn("bow: "+(e&&e.stack||e))}};bow();

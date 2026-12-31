@@ -418,7 +418,7 @@ function footAt(s,n,p,du,o){let a=0,b=p?1:2;for(;;){const end=b>n;if(end)b=n;if(
 const FA={a:0,b:0,u:0,e:0,end:false};
 /* walking: the legs and hips from the steps on the floor (G: s steps so far, n in all, l a step's length, run 0..1, at(k,side) where step k lands) */
 function gaitLegs(P,G,B){const run=G.run||0,n=G.n,s=G.s,sg=G.first||1,du=mix(.6,.38,run),w=min(1,max(0,min(s,n-s)/.5)),l=G.l,zl=.6*l-.014,yl=Math.sqrt(max(.2,2.002-zl*zl))+.1-HY,c2=(1-cos(2*PI*s))/2;
- P.y=mix(-.02+(min(-.03,yl)+.02)*c2,mix(-.02,-.17+.1*c2,w),run);P.px=-sg*.036*cos(PI*s)*w*(1-run*.5);P.pw=-sg*sin(PI*s)*w*mix(.13,.2,run)*min(1,l);P.pr=sg*cos(PI*s)*w*.025;P.gr=0;P.air=0;
+ P.y=mix(-.02+(min(-.03,yl)+.02)*c2,mix(-.02,-.17+.1*c2,w),run);P.px=-sg*.036*cos(PI*s)*w*(1-run*.5);P.pw=-sg*sin(PI*s)*w*mix(.13,.2,run)*min(1,l);P.pr=sg*cos(PI*s)*w*.025;P.gr=0;P.on=1;P.air=0;
  // (B: how his hips were before his first step, or will be after his last one: the feet stay where they are on the floor, the hips come over from there)
  if(B){const e=ez(min(1,min(s,n-s)/.55));for(const q of["y","px","pr","pz","pw"])P[q]=mix(B[q]||0,P[q],e);P.air=B.air*(1-e)}
  for(const sd of[1,-1]){const p=sd===sg?1:0,f=footAt(s,n,p,du,FA),g=sd>0?P.gL:P.gR,A=G.at(f.a,sd);let x=A.x,z=A.z,yw=A.yaw,b=0,yb=0;
@@ -428,7 +428,7 @@ function gaitLegs(P,G,B){const run=G.run||0,n=G.n,s=G.s,sg=G.first||1,du=mix(.6,
   yw+=sd*.1;const f1=sin(yw),f2=cos(yw),r=BALL-BALL*cos(b)+(b>0?AN*sin(b):0);g[5]=b;g[6]=yw;ik(P,sd,x+f1*r,yb+AN*cos(b)+(b>0?BALL*sin(b):-BALL*sin(-b)*0)+0,z+f2*r,.06)}
  return{w,a:sg*sin(PI*s)*w}}
 /* turning on the spot: small steps, one foot after the other (G.tn rounds of them, u the share of the turn done, a0/a1 where he was and will be facing) */
-function turnLegs(P,G){const L=G.a1>G.a0?1:-1;P.y=-.03;P.gr=0;for(const sd of[1,-1]){const lead=sd===L?0:.5,M=G.tn,u=cl(G.u,0,1)*M;let r=Math.floor(u),v=(u-r-lead)*2;if(r>=M){r=M-1;v=1}const q=cl(v,0,1),a=mix(mix(G.a0,G.a1,r/M),mix(G.a0,G.a1,(r+1)/M),ez(q)),h=.12*sin(PI*q),x0=sd*.2,z0=sd*.03,g=sd>0?P.gL:P.gR,yw=a+sd*.14;
+function turnLegs(P,G){const L=G.a1>G.a0?1:-1;P.y=-.03;P.gr=0;P.on=1;for(const sd of[1,-1]){const lead=sd===L?0:.5,M=G.tn,u=cl(G.u,0,1)*M;let r=Math.floor(u),v=(u-r-lead)*2;if(r>=M){r=M-1;v=1}const q=cl(v,0,1),a=mix(mix(G.a0,G.a1,r/M),mix(G.a0,G.a1,(r+1)/M),ez(q)),h=.12*sin(PI*q),x0=sd*.2,z0=sd*.03,g=sd>0?P.gL:P.gR,yw=a+sd*.14;
   g[5]=.35*sin(PI*q);g[6]=yw;ik(P,sd,x0*cos(a)+z0*sin(a),AN+h,-x0*sin(a)+z0*cos(a),.05)}}
 const GW={x:0,z:0,yaw:0};
 /* walking with no path given (measuring a walk): straight ahead */
@@ -523,7 +523,7 @@ const POSE={
  spin(P,t){const k=S(t*16);P.Rr=[.15,3.0,0];P.eR=.25+k*.2;P.hR="f";P.L=[.5,.35,.4];P.eL=.5;P.sp=[0,k*.2,-.1];P.px=k*.03;feet(P,.22,.06,.22,-.06,-.06);P.ex=["h","grin","up"]},
  /* the plan's verbs, acted out with the whole body (the item, when there is one, rides in the right hand) */
  hit(P,t){const k=(t*1.35)%1,up=k<.62,u=up?k/.62:(k-.62)/.38;P.Rr=[.18,up?1.6+u*1.75:max(.85,3.35-u*9),0];P.eR=up?.5+u*.6:.15;P.hR="f";P.L=[.35,.75,.3];P.eL=1.1;P.hL="f";P.sp=[up?-.18*u:.38,up?-.25*u:.12,0];P.hd[0]=up?-.1:.15;const d=up?ez(u):1-ez(u*1.6);P.pz=.06-d*.14;feet(P,.2,.28,.22,-.2,-.09-(1-d)*.09,0,0,0,(1-d)*.4);P.ex=["o","grin","angry"]},
- hammer(P,t){const k=(t*2.3)%1,up=k<.6,u=up?k/.6:(k-.6)/.4;P.Rr=[.12,up?1.15+u*1.25:max(1.05,2.4-u*5),0];P.eR=1.05;P.hR="f";P.L=[.12,1.15,.2];P.eL=.85;P.sp[0]=.34;P.hd[0]=.3;feet(P,.22,.18,.22,-.14,-.16-(up?0:.03));P.ex=["o","n","angry"]},
+ hammer(P,t){const k=(t*2.3)%1,up=k<.6,u=up?k/.6:(k-.6)/.4;P.Rr=[.12,/* (up slowly, down faster and faster, and a little bounce off the nail) */up?1.05+ez(u)*1.35:u<.5?2.4-u*u*5.4:1.05+S(min(1,(u-.5)*3)*PI)*.09,0];P.eR=1.05;P.hR="f";P.L=[.12,1.15,.2];P.eL=.85;P.sp[0]=.34;P.hd[0]=.3;feet(P,.22,.18,.22,-.14,-.16-(up?0:.03));P.ex=["o","n","angry"]},
  kick(P,t,R){const k=(t*1.4)%1,hi=!R||R.L.dress==="pants"?1.5:1.12,p=k<.38?-.75*(k/.38):k<.55?-.75+(k-.38)/.17*(hi+.75):mx(hi*(1-(k-.55)*2.2)),kn=k<.38?1.35*ez(k/.38):k<.55?1.35*(1-(k-.38)/.17):mx(.9*ez((k-.55)/.2)*(1-ez((k-.75)/.25)));P.L=[1.0,.35,0];P.Rr=[1.0,.35,0];P.eL=P.eR=.35;P.sp=[k<.38?.15:-.2,0,-.05];P.hd[0]=.15;P.px=.06;feet(P,.12,.02,.2,-.05,-.05);if(k<.96||p>.02)legA(P,-1,p,.02,kn,p<0?p*-.6:-.2-p*.55+.25);P.ex=["w","grin","angry"]},
  push(P,t){const q=S(t*7);P.Rr=[.1,1.42,.05];P.L=[.1,1.42,.05];P.eL=P.eR=.28+q*.12;P.hL=P.hR="o";P.wr=1;P.sp[0]=.46;P.jit=.012;P.hd[0]=-.16;P.pz=-.02-q*.02;feet(P,.21,.16,.22,-.66,-.24,0,0,0,.75);P.ex=["c","frown","angry"];P.fx="sweat"},
  lift(P,t){const q=S(t*3);P.L=[.24,2.6+q*.12,0];P.Rr=[.24,2.6+q*.12,0];P.eL=P.eR=.55-q*.15;P.hL=P.hR="o";P.sp[0]=-.08;P.hd[0]=-.3;feet(P,.29,.04,.29,-.04,-.2+q*.14);P.ex=["c","grin","up"];P.fx="sweat"},
@@ -662,7 +662,7 @@ const said=(R,st,t,G)=>{const P=raw(R,st,t,G);if(R.L.stoop&&st!=="faint"&&st!=="
  if(st!=="stand"&&!(G&&!G.tn)){const b=S(t*1.9);P.sp[0]+=b*.013;P.sp[2]+=S(t*.71+1)*.014;P.hd[0]+=S(t*1.13)*.018;P.hd[2]+=S(t*.53)*.022;P.L[1]+=S(t*1.9-.7)*.016;P.Rr[1]+=S(t*1.9-.4)*.016}
  return P};
 /* deeper in his knees, his feet where they are: before a leap (his arms go back) and as he lands */
-function dip(P,d,back){if(P.gr<=0)return;const c1=cos(P.pr),s1=sin(P.pr),c2=cos(P.pw),s2=sin(P.pw),q=[];for(const s of[1,-1]){legPts(s>0?P.gL:P.gR,s,LP);const x=LP[6]*c1-LP[7]*s1,y=LP[6]*s1+LP[7]*c1,z=LP[8];q.push([x*c2+z*s2+P.px,HY+P.y+y,-x*s2+z*c2+P.pz])}
+function dip(P,d,back){/* (as much of it as he stands on his feet: turning round or taking a step he is on them too) */d*=P.on?1:min(1,P.gr*3);if(d<.002)return;const c1=cos(P.pr),s1=sin(P.pr),c2=cos(P.pw),s2=sin(P.pw),q=[];for(const s of[1,-1]){legPts(s>0?P.gL:P.gR,s,LP);const x=LP[6]*c1-LP[7]*s1,y=LP[6]*s1+LP[7]*c1,z=LP[8];q.push([x*c2+z*s2+P.px,HY+P.y+y,-x*s2+z*c2+P.pz])}
  P.y-=d;P.pz-=d*.12;ik(P,1,...q[0]);ik(P,-1,...q[1]);P.sp[0]+=d*.8;P.hd[0]-=d*.45;for(const a of[P.L,P.Rr])a[1]+=back?-d*1.9:d*.9}
 /* what he was doing before (b: {st, qt: since when, bt: until when, mv: he was walking as he did it, was: and before that}) goes on while he turns to the next thing: nothing
    freezes for a moment, and a change in the middle of a change starts from where he really is */
@@ -678,7 +678,7 @@ function solve(R,st,t,G){const P=said(R,st,t,G);
    arm of side s (1 left, −1 right): the palm on p, its flat against the surface whose outward normal is n; or, holding something long, the fist
    on p with d the way the thing points out of it (at the thumb). All in the world. k: how much of it (0: the arm as the pose has it, 1: there).
    Two bones, the elbow down and out; the wrist does the rest, as far as a wrist bends. Returns how far short of p the hand stays. */
-const AU=.66,AF=.5;let ax=null;
+const AU=.66,AF=.5,XX={x:1,y:0,z:0};let ax=null;
 // (a forearm in line with what the hand is on says nothing about which way the hand is turned: the nearer it comes to that, the more a fixed
 // direction (x, y, z) decides, so that the hand never flips over from one moment to the next)
 function turnY(q,N,x,y,z,w){const e=x*N.x+y*N.y+z*N.z,k=w*w*(3-2*w)*.75;q.Y.x+=(x-N.x*e)*k;q.Y.y+=(y-N.y*e)*k;q.Y.z+=(z-N.z*e)*k;if(q.Y.lengthSq()<1e-6)q.Y.set(N.y,N.z,N.x);q.Y.normalize()}
@@ -699,11 +699,22 @@ function armTo(R,s,p,n,d,k,o){if(!ax)ax={M:new T.Matrix4(),B:new T.Matrix4(),p:n
  q.B.makeBasis(q.X,q.Y,q.Z);q.qw.setFromRotationMatrix(q.B);
  // upper arm down −y, the elbow folds toward its z
  q.a.copy(q.E).sub(q.S).multiplyScalar(1/AU);const c=cl(q.a.dot(q.f),-1,1),e=Math.acos(c);q.Z.copy(q.f).addScaledVector(q.a,-c);if(q.Z.lengthSq()<1e-5)q.Z.copy(q.v).negate().addScaledVector(q.a,q.v.dot(q.a));q.Z.normalize();q.Y.copy(q.a).negate();q.X.crossVectors(q.Y,q.Z);
- q.B.makeBasis(q.X,q.Y,q.Z);q.qs.setFromRotationMatrix(q.B);const e0=-a.el.rotation.x,e1=e0+(e-e0)*k;
+ q.B.makeBasis(q.X,q.Y,q.Z);q.qs.setFromRotationMatrix(q.B);
  q.qe.setFromAxisAngle(q.v.set(1,0,0),-e);q.q.copy(q.qs).multiply(q.qe).invert().multiply(q.qw);
  // (a wrist bends so far and no farther)
  const w=2*Math.acos(min(1,A(q.q.w))),wm=1.75;if(!d&&!n)q.q.identity();else if(w>wm)q.q.slerp(q.qe.identity(),1-wm/w);
- a.sh.quaternion.slerp(q.qs,k);a.el.rotation.set(-e1,0,0);a.wr.quaternion.slerp(q.q,k);return max(0,D-L)}
+ if(k>=.999){a.sh.quaternion.copy(q.qs);a.el.rotation.set(-e,0,0);a.wr.quaternion.copy(q.q);return max(0,D-L)}
+ if(k<=.001)return max(0,D-L);
+ // (on his way there: it is the hand that goes from here to there, straight, and the arm that follows it. Were every joint turned on its own, the hand would swing far out)
+ const el=a.el.rotation.x,z=q.t||(q.t={qe0:new T.Quaternion(),f0:new T.Quaternion(),h0:new T.Quaternion(),h1:new T.Quaternion(),E0:new T.Vector3(),W0:new T.Vector3(),v0:new T.Vector3(),v1:new T.Vector3(),W1:new T.Vector3()});
+ z.h1.copy(q.qs).multiply(q.qe.setFromAxisAngle(XX,-e)).multiply(q.q);z.f0.copy(a.sh.quaternion).multiply(z.qe0.setFromAxisAngle(XX,el));z.h0.copy(z.f0).multiply(a.wr.quaternion);
+ z.E0.set(0,-AU,0).applyQuaternion(a.sh.quaternion);z.W0.set(0,-AF,0).applyQuaternion(z.f0).add(z.E0);z.v1.copy(q.E).sub(q.S);z.W1.copy(q.W).sub(q.S);
+ const side=(v,W)=>{const l=W.lengthSq()||1;v.addScaledVector(W,-v.dot(W)/l);return v.lengthSq()};z.v0.copy(z.E0);const l0=side(z.v0,z.W0),l1=side(z.v1,z.W1);if(l1<1e-5)z.v1.copy(q.v.set(s*.7,-.75,-.3));z.v1.normalize();if(l0<1e-4)z.v0.copy(z.v1);else z.v0.normalize();
+ q.W.copy(z.W0).lerp(z.W1,k);let r=q.W.length()||1e-4;q.u.copy(q.W).multiplyScalar(1/r);r=cl(r,.24,AU+AF-.004);q.W.copy(q.u).multiplyScalar(r);q.v.copy(z.v0).lerp(z.v1,k);if(side(q.v,q.W)<1e-4){q.v.set(s*.7,-.75,-.3);side(q.v,q.W)}q.v.normalize();
+ const cw=cl((AU*AU+r*r-AF*AF)/(2*AU*r),-1,1);q.E.copy(q.u).multiplyScalar(AU*cw).addScaledVector(q.v,AU*Math.sqrt(1-cw*cw));q.a.copy(q.E).multiplyScalar(1/AU);q.f.copy(q.W).sub(q.E).multiplyScalar(1/AF);
+ const c2=cl(q.a.dot(q.f),-1,1),e2=Math.acos(c2);q.Z.copy(q.f).addScaledVector(q.a,-c2);if(q.Z.lengthSq()<1e-5)q.Z.copy(q.v).negate();q.Z.normalize();q.Y.copy(q.a).negate();q.X.crossVectors(q.Y,q.Z);q.B.makeBasis(q.X,q.Y,q.Z);
+ a.sh.quaternion.setFromRotationMatrix(q.B);a.el.rotation.set(-e2,0,0);z.h0.slerp(z.h1,k);a.wr.quaternion.copy(a.sh.quaternion).multiply(q.qe.setFromAxisAngle(XX,-e2)).invert().multiply(z.h0);const w2=2*Math.acos(min(1,A(a.wr.quaternion.w)));if(w2>wm)a.wr.quaternion.slerp(q.qe.identity(),1-wm/w2);
+ return max(0,D-L)}
 const M={meas:0};let q1,q2,q3,qz,qP,qF;
 const NOCANE=/^(sit|sitf|sleep|faint|hide|stuck|trapped|run|dance|sweep|fly|swim|crawl|ride)$/,LAG=.085;
 function pose(R,st,t,ph){t+=ph||0;R._ph=ph||0;

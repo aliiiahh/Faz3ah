@@ -173,6 +173,9 @@ function make(X){const {T,W,F,items,base}=X,V=()=>new T.Vector3(),UP=new T.Vecto
   C.p.copy(H.p);const g0=M.grip;C.m.set((b.x0+b.x1)/2-g0[0],(b.y0+b.y1)/2-g0[1],(b.z0+b.z1)/2-g0[2]).applyQuaternion(C.q).add(C.p);return C}
  /* ---- before the film plays: where every piece of work really is ---- */
  const prep=()=>{const g=prepG();let r;while(!(r=g.next()).done);return r.value};
+ /* the way he holds a long tool while he works with it: tried at moments all through the work, once the film can show him at it */
+ function* steady(){for(const w of works){if(!w.M||w.kind==="place"||!w.TG)continue;w.col=[];w.cn=0;const n=Math.min(9,Math.max(4,Math.ceil((w.t1-w.t0)/.22)));for(let i=0;i<n;i++){base(w.t0+.2+(w.t1-w.t0-.4)*(i+.5*((i*7)%3)/3)/n);if(!w.cn)break;if(i%3===2)yield}
+   const P=w.col;w.col=null;if(!w.cn)continue;let b=0,bs=1e9;for(let i=0;i<SWN;i++){const e=(P[i]<.02?0:P[i]*3+.3)+i*.14*.12;if(e<bs){bs=e;b=i}}w.sw=b*.14}}
  function* prepG(){const done=[];works.push(...extra());for(const w of works){yield;let ok=false;try{ok=w.kind&&aimAt(w)}catch(e){console.warn("reach: "+(e&&e.stack||e))}
    if(ok){done.push(w);const L=byC.get(w.c)||[];L.push(w);byC.set(w.c,L)}else w.c.Q.forEach(q=>{if(q.v==="work"&&q.t>w.t0-.1&&q.t<w.t1)q.v=w.p||"stand"})}
   DONE=done;
@@ -446,7 +449,7 @@ function make(X){const {T,W,F,items,base}=X,V=()=>new T.Vector3(),UP=new T.Vecto
    if(car.it)keepOut(c,car.it.x.M,car.it,car.it.two?[car.R,car.L]:[car.R]);
    for(const s of["R","L"])if(car[s])PPL.armTo(R,s==="L"?1:-1,car[s].p,car[s].n,car[s].d,car[s].k);
    if(car.it)HO.set(car.it.x,Object.assign(car.it,{sq:1}));
-   if(n){const {w,k}=n;w.S=stAt(w,t);const O=run(w,t);let sh=0;/* (a hammer swings back over his hand, not into his chest: it turns about his fist) */if(O.it&&w.M&&w.kind!=="place")keepOut(c,w.M,O.it,[O.R,O.L===HL&&(w.kind==="give"&&CC.get(c)&&CC.get(c).two||w.M.hold==="pole"||LONG.test(w.M.key))?O.L:null],w.kind!=="strike");for(const s of["R","L"]){const h=O[s];if(!h)continue;const a=s==="L"?R.aL:R.aR,m=PPL.armTo(R,s==="L"?1:-1,h.p,h.N?h.n:null,h.D?h.d:null,k*(h.k==null?1:h.k));sh=Math.max(sh,m);if(k*(h.k==null?1:h.k)>.4)grip(R,a,h.g);
+   if(n){const {w,k}=n;w.S=stAt(w,t);const O=run(w,t);let sh=0;/* (a hammer swings back over his hand, not into his chest: it turns about his fist) */if(O.it&&w.M&&w.kind!=="place")keepOut(c,w.M,O.it,[O.R,O.L===HL&&(w.kind==="give"&&CC.get(c)&&CC.get(c).two||w.M.hold==="pole"||LONG.test(w.M.key))?O.L:null],w.kind!=="strike",w);for(const s of["R","L"]){const h=O[s];if(!h)continue;const a=s==="L"?R.aL:R.aR,m=PPL.armTo(R,s==="L"?1:-1,h.p,h.N?h.n:null,h.D?h.d:null,k*(h.k==null?1:h.k));sh=Math.max(sh,m);if(k*(h.k==null?1:h.k)>.4)grip(R,a,h.g);
      // (he does not get there: then what he holds does not either)
      if(m>.03&&s==="R"&&O.it){a.sh.getWorldPosition(G0);G1.copy(G0).sub(h.p).setLength(m);O.it.p.add(G1)}}
     w.miss=sh;if(w.M&&w.x){const h0=HO.get(w.x);if(O.it){const q=O.it;if(k<1&&h0){// (from how he carried it to how he uses it)
@@ -455,29 +458,31 @@ function make(X){const {T,W,F,items,base}=X,V=()=>new T.Vector3(),UP=new T.Vecto
  /* ---- what is in his hands is never in his body ----
     he himself, roughly: his head, his chest, the skirt of his thobe. A long thing turns about the end that is where it has to be (the hammer's face
     on the nail, the broom's bristles on the floor, the string of a balloon in his fist) until the rest of it passes beside him; a lump is moved out */
- const BM=V(),BP=Array.from({length:6},V),BQ=V(),BD=V(),BN=V(),BR=V(),BE=V(),BF=V(),BU=V(),BV=V(),QT=new T.Quaternion();
+ const BWS=V(),BM=V(),BP=Array.from({length:6},V),BQ=V(),BD=V(),BN=V(),BR=V(),BE=V(),BF=V(),BU=V(),BV=V(),QT=new T.Quaternion();
  let BC=null;function bodyOf(c){const R=c.A.I.R,g=c.A.I.g,m=R.spine.matrixWorld.elements,k=hyp(m[4],m[5],m[6]);R.spine.localToWorld(BP[0].set(0,.12,0));R.spine.localToWorld(BP[1].set(0,.95,.02));R.head.localToWorld(BP[2].set(0,.42,0));R.head.localToWorld(BP[3].set(0,.62,0));BP[4].copy(BP[0]);BP[5].copy(g.position);BP[5].y+=.3;const a=g.rotation.y;BR.set(-Math.cos(a),0,Math.sin(a));BC=R;return k}
  // how far the point q (r round it) is inside him, and which way is out (BN)
- function inHim(k,q,r,head){let b=0;for(let i=0;i<3;i++){const A=BP[i*2],B=BP[i*2+1],R=(i===1?.5:i===0?.4:.36)*k+r;BD.copy(B).sub(A);const u=cl(BQ.copy(q).sub(A).dot(BD)/(BD.lengthSq()||1),0,1);BQ.copy(q).sub(A).addScaledVector(BD,-u);const d=BQ.length(),e=R-d;if(e>b){b=e;BN.copy(BQ).multiplyScalar(1/(d||1));BN.addScaledVector(BR,.75);BN.y*=.4;BN.normalize()}}
+ function inHim(k,q,r,head){let b=0;BWS.set(0,0,0);for(let i=0;i<3;i++){const A=BP[i*2],B=BP[i*2+1],R=(i===1?.5:i===0?.4:.36)*k+r;BD.copy(B).sub(A);const u=cl(BQ.copy(q).sub(A).dot(BD)/(BD.lengthSq()||1),0,1);BQ.copy(q).sub(A).addScaledVector(BD,-u);const d=BQ.length(),e=R-d;if(e>0){b=Math.max(b,e);BWS.addScaledVector(BQ,e*e/(d||1)).addScaledVector(BR,.75*e*e)}}
   // (and by his real shape: his scarf, his skirt as it hangs)
-  if(BC&&typeof TOUCH!=="undefined"){const e=TOUCH.depth(BC,q,r,BM);if(e>b){b=e;BN.copy(BM).addScaledVector(BR,.75);BN.y*=.4;BN.normalize()}}return b}
+  if(BC&&typeof TOUCH!=="undefined"){const e=TOUCH.depth(BC,q,r,BM);if(e>0){b=Math.max(b,e);BWS.addScaledVector(BM,e*e).addScaledVector(BR,.75*e*e)}}if(b>0){BN.copy(BWS);BN.y*=.4;BN.normalize()}return b}
  // (free: the end that moves, piv: the end that stays, r: how thick)
  // (always to the side of the hand that holds it, by the smallest turn that clears him: the same way round from one moment to the next)
-const SW=V(),SD=V(),SS=V();
-function swing(c,k,free,piv,r,sd){const L=SW.copy(free).sub(piv).length()||.01;SD.copy(SW).multiplyScalar(1/L);
+const SW=V(),SD=V(),SS=V(),SWN=17;
+function swing(c,k,free,piv,r,sd,w){const L=SW.copy(free).sub(piv).length()||.01;SD.copy(SW).multiplyScalar(1/L);
  const pen=a=>{BF.copy(SD).multiplyScalar(Math.cos(a)).addScaledVector(SS,Math.sin(a));let w=0;for(let j=1;j<=8;j++){BU.copy(piv).addScaledVector(BF,L*(.25+j/8*.75));const e=inHim(k,BU,r);if(e>w)w=e}return w};
- SS.set(0,0,0);if(pen(0)<.01)return null;const a=c.A.I.g.rotation.y;SS.copy(BR).multiplyScalar(sd);SS.x+=Math.sin(a)*.2;SS.z+=Math.cos(a)*.2;SS.addScaledVector(SD,-SS.dot(SD));if(SS.lengthSq()<.01){SS.set(0,1,0);SS.addScaledVector(SD,-SS.dot(SD))}SS.normalize();
+ SS.set(0,0,0);if(w&&w.sw===0)return null;if(!w&&pen(0)<.01)return null;const a=c.A.I.g.rotation.y;SS.copy(BR).multiplyScalar(sd);SS.x+=Math.sin(a)*.2;SS.z+=Math.cos(a)*.2;SS.addScaledVector(SD,-SS.dot(SD));if(SS.lengthSq()<.01){SS.set(0,1,0);SS.addScaledVector(SD,-SS.dot(SD))}SS.normalize();
+ // (at work he holds it one way from beginning to end: the least turn that clears him through all of it, see steady)
+ if(w){if(w.col){for(let i=0;i<SWN;i++){const e=pen(i*.14);if(e>(w.col[i]||0))w.col[i]=e}w.cn++;return null}if(w.sw==null)return null;BF.copy(SD).multiplyScalar(Math.cos(w.sw)).addScaledVector(SS,Math.sin(w.sw));return QT.setFromUnitVectors(SD,BF)}
  let lo=0,hi=-1,b=0,bw=pen(0);for(let x=.14;x<2.4;x+=.14){const w=pen(x);if(w<.01){hi=x;break}if(w<bw){bw=w;b=x}lo=x}
  if(hi>=0)for(let n=0;n<5;n++){const m=(lo+hi)/2;if(pen(m)<.01)hi=m;else lo=m}else hi=b;if(hi<1e-3)return null;
  BF.copy(SD).multiplyScalar(Math.cos(hi)).addScaledVector(SS,Math.sin(hi));return QT.setFromUnitVectors(SD,BF)}
 const about=(v,piv,q)=>v.sub(piv).applyQuaternion(q).add(piv);
  const X0=V(),X1=V(),EP=(M,h,x,y,z,o)=>{const g=M.grip,b=M.box;if(h.lay==="mid")o.set(x-(b.x0+b.x1)/2,y-(b.y0+b.y1)/2,z-(b.z0+b.z1)/2);else o.set(x-g[0],y-g[1],z-g[2]);return o.applyQuaternion(h.q).add(h.p)};
  /* h: where the thing is {p,q,lay}; hs: the hands on it; work: he is using it (its working end stays), else he carries it (his fist stays) */
- function keepOut(c,M,h,hs,work){if(!M||!h||h.hide||M.wear&&h.lay==="wear")return;const b=M.box,k=bodyOf(c),long=(h.lay==="grip"||h.lay==="mid"&&M.air)&&(M.hold==="tool"||M.hold==="pole"||M.hold==="aim"||M.air);
+ function keepOut(c,M,h,hs,work,w){if(!M||!h||h.hide||M.wear&&h.lay==="wear")return;const b=M.box,k=bodyOf(c),long=(h.lay==="grip"||h.lay==="mid"&&M.air)&&(M.hold==="tool"||M.hold==="pole"||M.hold==="aim"||M.air);
   if(long){let free,piv,r=.05;const my=(b.y0+b.y1)/2,mz=(b.z0+b.z1)/2;
    if(M.air){EP(M,h,(b.x0+b.x1)/2,b.y1-(b.x1-b.x0)/2,mz,X0);EP(M,h,M.grip[0],M.grip[1],M.grip[2],X1);r=(b.x1-b.x0)/2;free=X0;piv=X1}
    else{const tp=tipOf(M),bk=tp.p[0]>M.grip[0]?b.x0:b.x1;if(work){free=EP(M,h,bk,M.grip[1],M.grip[2],X0);piv=EP(M,h,tp.p[0],tp.p[1],tp.p[2]||0,X1)}else{free=EP(M,h,tp.p[0],tp.p[1],tp.p[2]||0,X0);piv=X1.copy(h.p)}}
-   const q=swing(c,k,free,piv,r,hs.length&&!hs[0]&&hs[1]||hs.left?-1:1);if(!q)return;about(h.p,piv,q);h.q.premultiply(q);for(const H of hs)if(H){about(H.p,piv,q);if(H.D||H.d&&!H.hasOwnProperty("N"))H.d&&H.d.applyQuaternion(q)}return}
+   const q=swing(c,k,free,piv,r,hs.length&&!hs[0]&&hs[1]||hs.left?-1:1,w);if(!q)return;about(h.p,piv,q);h.q.premultiply(q);for(const H of hs)if(H){about(H.p,piv,q);if(H.D||H.d&&!H.hasOwnProperty("N"))H.d&&H.d.applyQuaternion(q)}return}
   // (a lump: straight out)
   const m0=mid(M,h),r=Math.min(b.x1-b.x0,b.y1-b.y0,b.z1-b.z0)*.5*(h.sq||1);let mv=0;for(let n=0;n<3;n++){const e=inHim(k,X0.copy(m0),Math.min(.3,r));if(e<.01)break;m0.addScaledVector(BN,e);X1.copy(BN).multiplyScalar(e);h.p.add(X1);for(const H of hs)if(H)H.p.add(X1);mv+=e}}
  const KQ0=new T.Quaternion(),mid=(M,h)=>{const b=M.box,g=M.grip,o=V();if(h.lay==="mid")return h.p.clone();if(h.lay==="foot")o.set(0,(b.y1-b.y0)/2*(h.sq||1),0);else o.set((b.x0+b.x1)/2-g[0],(b.y0+b.y1)/2-g[1],(b.z0+b.z1)/2-g[2]);return o.applyQuaternion(h.q).add(h.p)};
@@ -496,7 +501,7 @@ const about=(v,piv,q)=>v.sub(piv).applyQuaternion(q).add(piv);
  const nudge=(c,t)=>{const m=c.A.I.R._mv;if(!on||!m||m.R.lengthSq()+m.L.lengthSq()<1e-5)return;const H=holding(c,t);for(const s of["R","L"]){const h=H[s]&&H[s].te==null&&HO.get(H[s].x);if(h&&h.p&&!h.hide)h.p.add(m[s])}};
  // where his hands are at work at t (the camera asks)
  const touch=(c,t)=>{const n=c&&now(c,t);if(!n||n.k<.6)return null;const {w}=n;if(!w.at)return null;if(w.at.o)return w.cw||(w.cw=(()=>{const p=w.TG[w.TG.length>>1][0].p;return[p.x,p.y,p.z]})());return[w.at.p.x,w.at.p.y,w.at.p.z]};
- return{prep,prepG,room,frame,held,keep,nudge,works,list,now,touch,heave,dispose(){names.forEach(n=>{delete PPL.POSE[n]})},get on(){return on},set on(v){on=v}}}
+ return{prep,prepG,steady,room,frame,held,keep,nudge,works,list,now,touch,heave,dispose(){names.forEach(n=>{delete PPL.POSE[n]})},get on(){return on},set on(v){on=v}}}
 /* the kind of work a verb is, done in this pose (null: he does it with his whole self: a hug, a kick, a bite) */
 const kindOf=(k,p)=>{const mv=typeof IMP!=="undefined"?IMP.pose(p):null;if(mv)return mv.hands?"free":null;const b=String(p||"").replace(/_k$/,"");if(/^(tickle|smell|think|bite|hug|kick|sorry|windup|throw|shoot|stand|cheer|climb|spray|pump|write|seek|hugk)$/.test(b)&&!/^(wash|dry|sew|calm|heal)$/.test(k))return null;return KIND[k]||BYPOSE[b]||null};
 return{make,kindOf,KIND,TIP}})();
