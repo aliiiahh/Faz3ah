@@ -407,7 +407,7 @@ const cross=(W,p,q,ign,a,b)=>{let n=0;for(const A of W.A){if(W.FLAT.test(A.k)||i
 const veil=(W,p,q,ign)=>{const x0=Math.min(p[0],q[0])-.2,x1=Math.max(p[0],q[0])+.2;return W.A.reduce((n,A)=>{if(ign.includes(A)||W.FLAT.test(A.k))return n;const b=W.box(A);if(b.y1<1.3||b.x<x0-b.hx||b.x>x1+b.hx)return n;const u=q[0]===p[0]?.5:cl((b.x-p[0])/(q[0]-p[0]),0,1);return n+(b.z>p[2]+(q[2]-p[2])*u+.1?1:0)},0)};
 const load0=A=>[A].concat(A.riders||[]);
 function furnish(W,ops,opt,f){const EX=W.A.filter(A=>A.ext&&!A.I);if(!EX.length)return;EX.forEach(A=>W.A.splice(W.A.indexOf(A),1));const used=A=>ops.some(o=>o.a===A||o.b===A||o.tgt===A||o.tgt2===A),drop=A=>{ops.forEach(o=>{for(const k of["a","b","tgt","tgt2"])if(o[k]===A){o[k]=null;if(o.rig&&k!=="tgt")o.rig=null}})},bump=()=>{W.gen=W.gmax=Math.max(W.gmax||0,W.gen||0)+1};
- EX.forEach(A=>{if(!used(A)||!opt.thing){drop(A);return}const kind=modelOf(A.k,W),man=A.fam==="person"||A.fam==="animal";const big0=A.live||man;let S=big0||A.cast?opt.help(A.k,7):opt.thing({k:kind,parts:A.parts});if(!S){drop(A);return}
+ EX.forEach(A=>{if(!used(A)||!opt.thing){drop(A);return}const kind=modelOf(A.k,W),man=A.fam==="person"||A.fam==="animal";const big0=A.live||man;let S=big0||A.cast?opt.help(A.k,7):opt.thing({k:kind,parts:A.parts,st:A.want});if(!S){drop(A);return}
   const w0=Math.max(S.fp.x1-S.fp.x0,.1),most=/^sea$/.test(A.k)?6.8:4.6,big=w0>most?most/w0:1;if(!big0&&!A.cast&&(big<1||A.huge))S=opt.thing({k:kind,s:A.huge?Math.min(1.7,most*1.15/w0):big,parts:A.parts})||S;
   // (the moon in his hands is as big as his hands can take)
   if(SKY.test(A.k)&&ops.some(o=>o.a===A))S=opt.thing({k:kind,s:Math.min(1,1.7/w0)})||S;

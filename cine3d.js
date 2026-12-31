@@ -206,10 +206,10 @@ function* cine(T,plan,sc,opt){
  // (any of the items as a thing of its own, standing there as big as a crate: «كبر الساندويتش», «حول السيارة الى دبدوب»)
  function itemI(id){if(typeof ITEM3D==="undefined"||!ITEM3D.has(id))return null;const M=ITEM3D.make(id),b=M.box,w=b.x1-b.x0,h=b.y1-b.y0,d=b.z1-b.z0,g=new T.Group(),model=new T.Group(),hold=new T.Group(),s=Math.min(1.9/Math.max(w,d),1.9/h);M.g.traverse(o=>{delete o.userData.nb});M.g.position.set(-(b.x0+b.x1)/2,-b.y0,-(b.z0+b.z1)/2);hold.add(M.g);hold.scale.setScalar(s);model.add(hold);g.add(model);
   return{o:{},k:"gear",fam:"thing",g,model,layer:new T.Group(),R:{},st:"idle",ph:0,t0:0,h:h*s,top:h*s,emit:[],ctx:W.ctx,bs:1,set(){}}}
- function thing(o){let I=null;if(/^c_/.test(o.k))I=itemI(o.k);else try{I=MD3.inst({k:o.k,st:"idle",seed:o.seed||17,c:o.c,txt:o.txt,parts:o.parts},W.ctx)}catch(e){}if(!I||I.err)return null;if(o.s)I.g.scale.setScalar(I.g.scale.x*o.s);if(I.R.grow)I.R.grow(1);
+ function thing(o){let I=null;if(/^c_/.test(o.k))I=itemI(o.k);else try{I=MD3.inst({k:o.k,st:o.st||"idle",seed:o.seed||17,c:o.c,txt:o.txt,parts:o.parts},W.ctx)}catch(e){}if(!I||I.err)return null;if(o.s)I.g.scale.setScalar(I.g.scale.x*o.s);if(I.R.grow)I.R.grow(1);
   const sl=CW.slabsOf(I),fp=sl.reduce((a,b)=>!b?a:!a?Object.assign({},b):{x0:Math.min(a.x0,b.x0),x1:Math.max(a.x1,b.x1),z0:Math.min(a.z0,b.z0),z1:Math.max(a.z1,b.z1),y0:Math.min(a.y0,b.y0),y1:Math.max(a.y1,b.y1)},null)||{x0:-.5,x1:.5,z0:-.5,z1:.5,y0:0,y1:.1};
   I.g.visible=false;scene.add(I.g);GL.push(I.g);
-  return{i:900+(gear.n=(gear.n||0)+1),I,k:o.k,fam:typeof SSPEC!=="undefined"&&SSPEC.FAMOF[o.k]||"thing",gear:true,made:true,board:false,per:false,ani:false,x:0,z:0,y:0,yaw:0,riders:[],sup:null,st0:"idle",o:{k:o.k},sl,fp,top:fp.y1,s0:I.g.scale.x,stc:new Map([["idle",sl]])}}
+  return{i:900+(gear.n=(gear.n||0)+1),I,k:o.k,fam:typeof SSPEC!=="undefined"&&SSPEC.FAMOF[o.k]||"thing",gear:true,made:true,board:false,per:false,ani:false,x:0,z:0,y:0,yaw:0,riders:[],sup:null,st0:o.st||"idle",o:{k:o.k},sl,fp,top:fp.y1,s0:I.g.scale.x,stc:new Map([[o.st||"idle",sl]])}}
  /* ---- helpers: whoever he sends for (cast3d.js: the fire truck, the helicopter, the genie, the lion…) ----
     built when the film needs one, out of sight until he comes, and measured like everybody of the set: he is an actor like any other */
  const HLP=new Map(),SMALL={helicopter:.6,plane:.42,ufo:.75,rocket:.62,balloon:.5};

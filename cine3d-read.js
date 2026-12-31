@@ -17,7 +17,7 @@ const READ=(()=>{
  const BADST=/^(broken|exploded|torn|flat|fallen|dirty|spill|leaking|melted|jammed|off|empty|smoking|burning|hot|frozen|open|stuck|flooded|shaking)$/;
  const FOCUS=c=>live(c.focus)?c.pool.find(A=>!live(A)&&BADST.test(A.st0))||null:c.focus;
  const kinds=s=>{const L=s.split(" ");return c=>{for(const k of L){const A=c.focus.k===k?c.focus:c.pool.find(A=>A.k===k);if(A)return A}return null}};
- const folk=s=>{const L=s?s.split(" "):[];return c=>{for(const k of L){const A=c.pool.find(A=>A.k===k);if(A)return A}return null}};
+ const folk=s=>{const L=s?s.split(" "):[];return c=>{for(const k of L){const A=c.pool.find(A=>A.k===k);if(A)return A}/* (nobody of that name is there, but people are stuck up on it: it is one of them he means) */return L.length&&c.focus&&/^(escalator|elevator|ladder|roof|tree)$/.test(c.focus.k)&&c.pool.find(A=>A.per&&(A.sup||A.o&&A.o.on!=null))||null}};
  const crowd=c=>c.pool.find(A=>A.per&&A.k==="guest")||c.pool.find(A=>A.per&&A!==c.focus)||c.pool.find(A=>A.per)||null;
  const CAR="sedan suv pickup bus taxi police_car truck",N=(re,f,x)=>[new RegExp("^(?:"+re+")$"),f,x||{}];
  const NAMES=[
@@ -376,7 +376,14 @@ const READ=(()=>{
   // (the burnt bit is peeled off the cake it is on)
   for(const o of R)if(mine(o)&&/^(peel|cut|shave)$/.test(o.k)&&!TN(o)&&!o.rig&&c.W&&c.W.focus&&/^(food|kitchen|party)$/.test(c.W.focus.fam))o.tgt=c.W.focus;
   // («سخنت القهوة على النار»: on the fire it goes, and the fire is lit)
-  for(let i=0;i<R.length;i++){const o=R[i];if(!mine(o)||o.rig||!/^(heat|cook|boil|melt)$/.test(o.k)||!TN(o)||!/^(dallah|teapot|pot|kettle|pan|food|cup|finjan)$/.test(TN(o).k)||!/ علي (?:ال)?(?:نار|جمر|حطب|فحم|فرن|غاز|بوتجاز|شواي\S*)(?: |$)/.test(" "+LEX.norm(String(o.cap||""))+" "))continue;const A=TN(o),gas=/فرن|غاز|بوتجاز/.test(LEX.norm(String(o.cap||""))),H=((c.W&&c.W.A)||[]).find(B=>B!==A&&(gas?/^stove$/:/^(fire_pit|grill|campfire)$/).test(B.k));if(!H)continue;
+  // («شلت العجوز ونزلت بها الدرج»: down she comes with him)
+  for(let i=1;i<R.length;i++){const o=R[i],q=R[i-1];if(mine(o)&&!o.rig&&!TN(o)&&!o.it&&/^(enter|climb|walk|run|trip)$/.test(o.k)&&mine(q)&&TN(q)&&TN(q).per&&/^(lift|hold|carry|take)$/.test(q.k)&&/(?:^| )[وف]?(?:نزل|طلع|مشي|رح|رحت|وصل)\S* (?:به|بها|بهم|فيه|فيها|معه|معها)(?: |$)/.test(LEX.norm(String(o.cap||"")))){Object.assign(o,{k:"remove",tgt:TN(q)})}}
+  // («كملت الطبخ على الفحم»: what is cooked is the pot that stands there)
+  for(const o of R)if(mine(o)&&!o.rig&&/^(cook|heat|boil)$/.test(o.k)&&!TN(o)){const P=((c.W&&c.W.A)||[]).find(A=>/^(pot|pan|kettle)$/.test(A.k)&&!A.ext);if(P)o.tgt=P}
+  for(let i=0;i<R.length;i++){const o=R[i];if(!mine(o)||o.rig||!/^(heat|cook|boil|melt)$/.test(o.k)||!TN(o)||!/^(dallah|teapot|pot|kettle|pan|food|cup|finjan)$/.test(TN(o).k)||!/ علي (?:ال)?(?:نار|جمر|حطب|فحم|فرن|غاز|بوتجاز|شواي\S*)(?: |$)/.test(" "+LEX.norm(String(o.cap||""))+" "))continue;const A=TN(o),gas=/فرن|غاز|بوتجاز/.test(LEX.norm(String(o.cap||""))),PIT=B=>/^(fire_pit|grill|campfire)$/.test(B.k);let H=((c.W&&c.W.A)||[]).find(B=>B!==A&&(gas?/^stove$/.test(B.k):PIT(B)));
+   // (coals and wood with no fire in the set: he makes one, and the pot goes on it)
+   if(!H&&!gas&&c.W&&c.W.A&&!/^(burning|exploded|broken|spill)$/.test(TN(o).st0||"")&&typeof CRG!=="undefined"){H={i:c.W.A.length,k:"fire_pit",n:"نار",ext:1,fam:"thing",per:false,ani:false,riders:[],st0:"off",want:"off"};c.W.A.push(H)}
+   if(!H)continue;
    const lit=!/^(off|broken|dead|out)$/.test(H.st0||"")||R.slice(0,i).some(q=>TN(q)===H),n={k:"put",rig:"bring",it:null,it2:null,tgt:A,a:A,b:H,rel:"on",cap:o.cap,w:o.w,own:1};if(lit)R.splice(i,1,n);else{const fuel=(c.props||[]).find(p=>/^(lighter|wood|charcoal|candle|matches)$/.test(key(p)));R.splice(i,1,{k:"switch",it:fuel||null,it2:null,tgt:H,a:H,b:null,rel:null,cap:o.cap,w:o.w,own:1},Object.assign(n,{w:o.w+.3}));i++}}
   // («ووزعتها على الشباب»: a pot is not handed round, the cups are)
   for(const o of R)if(mine(o)&&o.k==="put"&&o.rig==="bring"&&TN(o)&&/^(dallah|teapot)$/.test(TN(o).k)&&o.b&&(o.b.per||o.b==="guest")&&/(?:^| )[وف]?(?:وزع|قدم|عط|ضيف|سق|شرب)/.test(LEX.norm(String(o.cap||"")))){const d=TN(o).k==="dallah",own=(c.props||[]).find(p=>(d?/^(coffee|cup)$/:/^(karak|tea|cup)$/).test(key(p)));Object.assign(o,{k:"wave",rig:"crowd",style:"serve",it:own||{id:"x:coffee",label:d?"فنجال قهوة":"شاي",icon:d?"c_coffee":"c_karak",ext:1},tgt:null,a:null,b:null,rel:null,goal:"serve",more:[]})}
