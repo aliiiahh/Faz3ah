@@ -1314,7 +1314,7 @@ function* fixG(W,plan,sc,opt){opt=opt||{};plan=plan||{};/* (what he meant, whate
     else if(V.m==="touch"||V.m==="give"||V.m==="near"){const r=W.approach(T,c,W.actSl(HI,ps[0]),gap,[]);if(r&&r.short<=sh&&W.posedFree(r.x,r.z,r.yaw,W.poseSl(HI,"stand"))){if(no(c.x,c.z))continue;sp=c;act=r;P=ps[0];more=true;return}}
     else{const a=selfYaw(c.x,c.z);if(W.posedFree(c.x,c.z,a,W.actSl(HI,ps[0]))){if(no(c.x,c.z))continue;sp=c;act={x:c.x,z:c.z};P=ps[0];more=true;return}}}};/* (a car is pushed from right behind it: from there first, or from its nose) */
    const ENDS=()=>{if(!/^(push|tow)$/.test(op.k)||T.per||T.ani||TBx.hx<1.35||TBx.hx<TBx.hz*1.5)return[];const L=[];for(const k of[-1,1])for(const e of[1.2,1.5,1.75])for(const o of[0,.3,-.3]){const d=k*(TBx.hx+e),x=TBx.x+TBx.c*d+TBx.s*o,z=TBx.z-TBx.s*d+TBx.c*o;if(W.free(x,z,.72,[])&&W.path(from,{x,z},[])){L.push({x,z});break}}return L};
-   if(RK)best(ENDS().concat(W.fronts(T,W.poseSl(HI,"stand")).filter(c=>W.path(from,c,[])),W.spots(T,{d:d0,from,n:24})));const own=V.mv&&V.m!=="touch";if(!sp)look(cands,own?PASS.slice(0,1):null);
+   if(RK)best(ENDS().concat(W.fronts(T,W.poseSl(HI,"stand")).filter(c=>W.path(from,c,[])),W.spots(T,{d:d0,from,n:24})));/* (a move of the whole body is that move: room for it is looked for elsewhere before he does something plainer) */const own=V.mv&&V.m!=="touch"||V.m==="self"&&/^(dance|hop|sing|wave|cheer|clap|panic|swim|crawl|breathe|pray)$/.test(V.p);if(!sp)look(cands,own?PASS.slice(0,1):null);
    // nowhere round it: anywhere in the set with room for it and a clear line to it, the nearest to the right distance (and to him) first
    if(!sp&&!/^(touch|give)$/.test(V.m)){const ps=tries[0],G=[];for(let x=-8.6;x<8.7;x+=.55)for(let z=ST.z0+.5;z<ST.lane+1;z+=.55){const d=Math.hypot(T.x-x,T.z-z)-.5;if(d<Math.max(1,gap)||d>gap+(own&&V.m==="self"?6:3.4))continue;G.push({x,z,s:Math.abs(d-gap)+Math.hypot(x-from.x,z-from.z)*.3+(z<T.z-.4?2:0)})}
     G.sort((a,b)=>a.s-b.s);for(const c of G){if(no(c.x,c.z)||!W.free(c.x,c.z,.5,[])||V.m!=="self"&&!W.clear(c.x,c.z,T.x,T.z,.2,thru))continue;const a=V.m==="proj"||V.m==="near"?Math.atan2(T.x-c.x,T.z-c.z):selfYaw(c.x,c.z);
@@ -1328,8 +1328,9 @@ function* fixG(W,plan,sc,opt){opt=opt||{};plan=plan||{};/* (what he meant, whate
   if(!sp&&!T){// no target (a body move on its own): a free place in front of the problem
    const cands=W.spots(f,{d:1.4,from});
    // (a somersault needs a floor of its own: anywhere in the set with the room for it)
-   if(V.mv){const G=[];for(let x=-7.4;x<7.5;x+=.6)for(let z=ST.z0+1;z<ST.lane+1.2;z+=.6)G.push({x,z,yaw:0,s:Math.hypot(x-from.x,z-from.z)*.4+Math.abs(x)*.25+(z<fp.z?1.5:0)+(Math.abs(x-fp.x)<1.2&&z>fp.z?.8:0)});G.sort((a,b)=>a.s-b.s);sp=G.find(c=>W.free(c.x,c.z,.5,[])&&W.posedFree(c.x,c.z,0,W.actSl(HI,V.p))&&W.path(from,c,[]))||null}
-   if(!sp)sp=cands.find(c=>W.posedFree(c.x,c.z,0,W.actSl(HI,V.p)))||cands[0]||{x:cl(fp.x-2.6,-8.5,8),z:ST.lane-.2,yaw:0}}
+   const roomy=c=>W.posedFree(c.x,c.z,0,W.actSl(HI,V.p));/* (so does a dance, when there is no room for it beside the problem) */
+   if(V.mv||!cands.some(roomy)){const G=[];for(let x=-7.4;x<7.5;x+=.6)for(let z=ST.z0+1;z<ST.lane+1.2;z+=.6)G.push({x,z,yaw:0,s:Math.hypot(x-from.x,z-from.z)*.4+Math.abs(x)*.25+(z<fp.z?1.5:0)+(Math.abs(x-fp.x)<1.2&&z>fp.z?.8:0)});G.sort((a,b)=>a.s-b.s);sp=G.find(c=>W.free(c.x,c.z,.5,[])&&W.posedFree(c.x,c.z,0,W.actSl(HI,V.p))&&W.path(from,c,[]))||null}
+   if(!sp)sp=cands.find(roomy)||cands[0]||{x:cl(fp.x-2.6,-8.5,8),z:ST.lane-.2,yaw:0}}
   if(!act)act={x:sp.x,z:sp.z};
   where=hi?{x:hi.x,z:hi.z,sd:hi.sd}:gp?{x:gp.x,z:gp.z,sd:gp.sd}:fl?{x:fl.x,z:fl.z,sd:fl.over?1:0}:{x:sp.x,z:sp.z,sd:1};
   if(!oi||!watched)watch(t,act.x,act.z);

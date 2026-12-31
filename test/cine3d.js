@@ -200,7 +200,7 @@ async function watch(part) {
       if (out.length) bad.push("«" + text + "» " + o + ": " + out.slice(0, 3).join("; ")); v.dispose(); };
     // it works: it comes right while he is at it, not a while after, and nobody cheers before that
     for (const [t, text] of [["الدلة انكبت", "نشفت القهوة بالمناديل"], ["الكنب انفتق", "لزقت الفتق باللزق"], ["الأنبوب يقطر", "لفيت الأنبوب باللزق"]]) look(t, text, "saved", (F, W, no) => {
-      no(F.mode === "ok", "mode " + F.mode); no(st(F, W.focus, F.hit - 3) !== st(F, W.focus, F.hit + 1.2), "nothing changes when it is solved"); const h = F.cueOf(W.hero.A), c = h.Q.find(q => q.v === "cheer"); no(c && c.t > F.hit, "he cheers before it is solved"); });
+      no(F.mode === "ok", "mode " + F.mode); no(st(F, W.focus, F.hit - 3) !== st(F, W.focus, F.hit + 1.2), "nothing changes when it is solved"); const h = F.cueOf(W.hero.A), /* (glad in whichever way) */ c = h.Q.find(q => /^(cheer|yes|ardah|khashm|dance2?|thumb|heart|clap|laugh|selfie)$/.test(q.v)); no(c && c.t > F.hit, c ? "he cheers before it is solved" : "he is never glad"); });
     // it does not hold: right for a moment, then wrong again
     look("الكنب انفتق", "لزقت الفتق باللزق", "chaotic_fail", (F, W, no) => { no(F.mode === "fake" || F.mode === "worse", "mode " + F.mode); no(F.cueOf(W.hero.A).Q.some(q => /^(oops|cry)$/.test(q.v)), "he is not sorry"); });
     look("الأطفال حطوا لعبة", "طلعت اللعبة بالملعقة", "saved", (F, W, no) => { const A = W.A.find(a => a.k === "toy"); no(A && !A.sup, "the toy is still in the rice"); });

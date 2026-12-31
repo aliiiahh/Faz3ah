@@ -41,7 +41,7 @@ export default `
 20|phone|اتصلت على سطحة تشيل السيارة|call come ~lift
 21|bag|لبست اكياس فوق النعال ومشيت|wear trip
 21|plank|مديت لوح خشب فوق الموية وعبرت عليه|put>puddle trip>puddle
-22|ruler|دخلت المسطرة في الفتحة وطلعت البطاقة|insert>hole remove>atm
+22|ruler|دخلت المسطرة في الفتحة وطلعت البطاقة|insert>atm remove>atm
 22|phone|كلمت البنك وجا موظف فتح الصراف|call>atm ~go ~open
 23|tape|جمعت الاوراق ولزقت الشنطة باللزق|sweep>papers tape>bag
 23|stone|حطيت حصى على الورق عشان ما يطير|put>papers
@@ -146,7 +146,7 @@ export default `
 74|plank|حطيت الواح تحت الكفرات وطلعت السيارة|put>pickup remove>pickup
 74|camel rope|خليت الناقة تسحب السيارة بالحبل|pull>pickup
 75|peg hammer|ثبت الخيمة بالاوتاد|use>tent stake>tent
-75|rope stone|مسكت الخيمة بحبل وربطته في حصاة كبيرة|tie>tent tie>tent
+75|rope stone|مسكت الخيمة بحبل وربطته في حصاة كبيرة|tie>tent
 76|broom|حفرت الرمل عن الكفرات بالمكنسة|dig>suv
 76|colleague|خويي دف الجيب وانا سقت|come ~push ride
 77|wood candle|زدت حطب وولعته بالشمعة|use>fire_pit
@@ -174,7 +174,7 @@ export default `
 88|sandwich|طلبت مطعم وقلت طبخي|call say
 89|lid|غطيت المقلاة بغطا القدر|cover>pan
 89|kglove|لبست قفاز المطبخ وقلبت البطاطس|wear flip>potato
-90|wood|كملت الطبخ على حطب في الحوش|cook
+90|wood|كملت الطبخ على حطب في الحوش|switch>fire_pit put>pot
 90|stove|نقلت القدر على الدافور|touch>pot
 91|ice|عبيت الثلاجة ثلج|fill>fridge
 91|cleaner towel|رميت الخربان ونظفت الثلاجة بالمنظف|throw wash>fridge
@@ -219,7 +219,7 @@ export default `
 15|jack tire|رفعت السيارة بالجاك وركبت الكفر الجديد|lift>sedan swap>tire
 16|oil|زيتت السلسلة ورجعتها مكانها|pour>bike put
 17|flag|وقفت في النص ونظمت السير بالعلم|stop wave
-18|magnet rope|نزلت المغناطيس بالحبل في البالوعة وسحبت الجوال|put>manhole pull>phone
+18|magnet rope|نزلت المغناطيس بالحبل في البالوعة وسحبت الجوال|use>manhole put>manhole pull>phone
 19|sandwich|رميت للكلب السندويتش وهربت|throw>dog run
 20|pump|نفخت الاطار بالمنفاخ|blow>tire
 21|bag|لبست اكياس على رجولي وعبرت الموية|wear trip>puddle
@@ -309,7 +309,7 @@ export default `
 88|perfume|بخيت عطر بالبيت وفتحت الشبابيك|perfume open>window
 88|phone|طلبت من المطعم عشا جديد|call
 89|lid glove|لبست القفاز وغطيت المقلاة|wear cover>pan
-90|wood charcoal|طبخنا على الفحم في الحوش|cook
+90|wood charcoal|طبخنا على الفحم في الحوش|switch>fire_pit put>pot
 91|ice|حطيت ثلج داخل الثلاجة|put>fridge
 91|bag|لميت الاكل الخربان في كيس ورميته|sweep>food throw
 92|glasses|لبست النظارة وكملت اقطع|wear cut>onion
@@ -405,13 +405,13 @@ export default `
 87|lid|غطيت القدر وقصرت النار|cover>stove unplug>stove
 88|onion|حطيت بصلة تسحب ريحة الحرق|put>pot
 89|lid|حطيت الغطا على المقلاة وبعدت|put>pan trip
-90|stove|كملت الطبخ على الدافور|put>gas_cylinder cook
+90|stove|كملت الطبخ على الدافور|put>gas_cylinder cook>pot
 91|box ice|حطيت الاكل في كرتون مع ثلج|use put>food
 92|facemask glasses|لبست كمامة ونظارة وكملت التقطيع|wear cut>onion
 94|dates|وزعت تمر مع القهوة|give>guest
 95|stick|طلعت الخبزة بعصا خشب|remove>toaster
 96|bucket|فضيت المغسلة بالسطل|clean>sink
-97|book|فتحت كتاب الطبخ وطبخت منه|open cook
+97|book|فتحت كتاب الطبخ وطبخت منه|open cook>pot
 98|cream|دهنت الكيكة بالكريمة|pour>cake
 99|karak|رميت القديم وسويت كرك جديد|throw cook
 `;

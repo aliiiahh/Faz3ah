@@ -19,8 +19,8 @@ function table(g,skip){const P=[],inv=new T.Matrix4(),m=new T.Matrix4(),v=new T.
  return{R,cx,cz,y0,y1,dy,far:Math.hypot(x1-cx,z1-cz)}}
 const rad=(t,a,j)=>{const i=Math.floor(a),f=a-i,o=cl(j,0,NY)*NA;return t.R[o+((i%NA)+NA)%NA]*(1-f)+t.R[o+(((i+1)%NA)+NA)%NA]*f};
 /* a ball (p, r) against such a part: how deep it is in it, and which way is out (o: x y z, in the frame of the part) */
-function inPart(t,px,py,pz,r,o){if(py<t.y0-r||py>t.y1+r)return 0;const X=px-t.cx,Z=pz-t.cz,h=Math.hypot(X,Z);if(h>t.far+r)return 0;const a=Math.atan2(X,Z)/PI2*NA+NA,yy=cl((py-t.y0)/t.dy,0,NY),j=Math.min(NY-1,Math.floor(yy)),f=yy-j,r0=rad(t,a,j),r1=rad(t,a,j+1),R=r0+(r1-r0)*f;if(R<.02)return 0;
- const sl=cl((r1-r0)/t.dy,-3,3),n=1/Math.sqrt(1+sl*sl),d=(R-h)*n+r;if(d<=0)return 0;const u=h>1e-4?1/h:0;o.x=(u?X*u:0)*n;o.z=(u?Z*u:1)*n;o.y=-sl*n;return Math.min(d,.6)}
+function inPart(t,px,py,pz,r,o){if(py<t.y0-r||py>t.y1+r)return 0;const X=px-t.cx,Z=pz-t.cz,h=Math.hypot(X,Z);if(h>t.far+r)return 0;const a=Math.atan2(X,Z)/PI2*NA+NA,yy=cl((py-t.y0)/t.dy,0,NY),j=Math.min(NY-1,Math.floor(yy)),f=yy-j,r0=rad(t,a,j),r1=rad(t,a,j+1),R=r0+(r1-r0)*f;if(R<=0)return 0;
+ const sl=cl((r1-r0)/t.dy,-3,3),n=1/Math.sqrt(1+sl*sl),/* (past its top or its bottom it lets go little by little, not all at once) */d=((R-h)*n+r)*Math.min(1,Math.max(0,Math.min(py-t.y0+r,t.y1+r-py)/r),R*20);if(d<=0)return 0;const u=h>1e-4?1/h:0;o.x=(u?X*u:0)*n;o.z=(u?Z*u:1)*n;o.y=-sl*n;return Math.min(d,.6)}
 /* the same ball against a cloth as it hangs now: the cloth round it, the nearer the more it counts (one point of it alone would send the hand
    another way at every fold), and out is sideways, not under the hem */
 function inCloth(C,px,py,pz,r,o){const p=C.g.attributes.position.array,q=C.g.attributes.normal.array;let S=0,cx=0,cy=0,cz=0,nx=0,ny=0,nz=0;for(let i=0;i<p.length;i+=3){const y=p[i+1]-py;if(y>.45||y<-.45)continue;const X=p[i]-px,Z=p[i+2]-pz,d=X*X+y*y+Z*Z;if(d>=.2)continue;let w=1-d*5;w*=w;w*=w;w*=w;const s=q[i]*p[i]+q[i+2]*p[i+2]<0?-w:w;S+=w;cx+=X*w;cy+=y*w;cz+=Z*w;nx+=q[i]*s;ny+=q[i+1]*s;nz+=q[i+2]*s}
@@ -34,21 +34,19 @@ const FEEL=[[.16,.135],[.32,.135],[.47,.125]],HAND=[[-.1,.02,.075],[-.22,.03,.06
 function arm(R,s,t,O){const a=s>0?R.aL:R.aR,q=x,wide=R.L.dress==="abaya"||R.L.dress==="gown"?.03:0;
  q.S.copy(a.sh.position);q.qs.copy(a.sh.quaternion);const e0=-a.el.rotation.x;q.qe.setFromAxisAngle(q.X0,a.el.rotation.x);q.qf.copy(q.qs).multiply(q.qe);q.qh.copy(q.qf).multiply(a.wr.quaternion);
  q.E.set(0,-AU,0).applyQuaternion(q.qs).add(q.S);q.W.set(0,-AF,0).applyQuaternion(q.qf).add(q.E);q.W0.copy(q.W);
- let moved=0;for(let it=0;it<9;it++){let D=0,at=0;
-  const feel=(p,r,l)=>{let d=0;const go=(dd,m,rot)=>{if(dd>d){d=dd;q.o.copy(q.n);if(rot)q.o.transformDirection(rot)}};
+ /* (everything he touches has its say, the deeper the more: were it only the deepest, his hand would jump the moment another one is deeper) */
+ let moved=0;for(let it=0;it<12;it++){let D=0,sw=0;q.dW.set(0,0,0);q.dE.set(0,0,0);
+  const feel=(p,r,l)=>{const go=(dd,m,rot)=>{if(!(dd>0))return;q.o.copy(q.n);if(rot)q.o.transformDirection(rot);if(dd>D)D=dd;const w=dd*dd;sw+=w;if(l>=.6)q.dW.addScaledVector(q.o,w*dd);else{const f=l/AF;q.dW.addScaledVector(q.o,w*dd*(.35+f*.75));q.dE.addScaledVector(q.o,w*dd*(1.25-f*.7))}};
    if(t.sp&&l>.2)go(inPart(t.sp,p.x,p.y,p.z,r-.02,q.n));
    q.v.copy(p).applyMatrix4(q.Hi);if(t.hd)go(inPart(t.hd,q.v.x,q.v.y,q.v.z,r-.01,q.n),0,q.H);
    if(t.dr){q.v.copy(p).applyMatrix4(q.Di);go(inPart(t.dr,q.v.x,q.v.y,q.v.z,r-.02,q.n),0,q.D)}
    if(p.y<.45&&R.cl.length){const k=Math.min(1,(.45-p.y)*10);q.v.copy(p).applyMatrix4(q.B);for(const c of R.cl)if(c.m.visible)go(inCloth(c,q.v.x,q.v.y,q.v.z,r-.02,q.n)*k,0,q.Bi)}
    // (nor in anybody who stands close by)
-   for(const o of O){q.v.copy(p).applyMatrix4(o.S);const k=o.k;if(o.t.sp)go(inPart(o.t.sp,q.v.x,q.v.y,q.v.z,(r-.02)/k,q.n)*k,0,o.Si);q.v.copy(p).applyMatrix4(o.H);if(o.t.hd)go(inPart(o.t.hd,q.v.x,q.v.y,q.v.z,(r-.02)/k,q.n)*k,0,o.Hi);if(o.t.dr){q.v.copy(p).applyMatrix4(o.D);go(inPart(o.t.dr,q.v.x,q.v.y,q.v.z,(r-.02)/k,q.n)*k,0,o.Di)}}
-   if(d>D){D=d;at=l;q.d.copy(q.o)}};
+   for(const o of O){q.v.copy(p).applyMatrix4(o.S);const k=o.k;if(o.t.sp)go(inPart(o.t.sp,q.v.x,q.v.y,q.v.z,(r-.02)/k,q.n)*k,0,o.Si);q.v.copy(p).applyMatrix4(o.H);if(o.t.hd)go(inPart(o.t.hd,q.v.x,q.v.y,q.v.z,(r-.02)/k,q.n)*k,0,o.Hi);if(o.t.dr){q.v.copy(p).applyMatrix4(o.D);go(inPart(o.t.dr,q.v.x,q.v.y,q.v.z,(r-.02)/k,q.n)*k,0,o.Di)}}};
   for(const[l,r]of FEEL){q.p.copy(q.E).lerp(q.W,l/AF);feel(q.p,r+wide,l)}
   for(const[y,z,r]of HAND){q.p.set(0,y,z).applyQuaternion(q.qh).add(q.W);feel(q.p,r,.6)}
-  if(D<.012)break;moved=1;const g=D*(it<4?1.02:.8);
   // (the middle of the forearm: the wrist goes out farther than it, and the elbow with it)
-  if(at>=.6)q.W.addScaledVector(q.d,g);else{const f=at/AF;q.W.addScaledVector(q.d,g*(.35+f*.75));q.E.addScaledVector(q.d,g*(1.25-f*.7))}
-  solve(q)}
+  if(D<.004)break;moved=1;const g=1/sw;q.W.addScaledVector(q.dW,g);q.E.addScaledVector(q.dE,g);solve(q)}
  if(!moved)return 0;
  // the arm is set so: the upper arm down its −y, the elbow folding toward its z
  q.a.copy(q.E).sub(q.S).normalize();q.f.copy(q.W).sub(q.E).normalize();const c=cl(q.a.dot(q.f),-1,1),e=Math.acos(c);q.Z.copy(q.f).addScaledVector(q.a,-c);if(e<.12){q.v.set(0,0,1).applyQuaternion(q.qs);q.v.addScaledVector(q.a,-q.v.dot(q.a));q.Z.lerp(q.v,1-e/.12)}q.Z.normalize();q.Y.copy(q.a).negate();q.X.crossVectors(q.Y,q.Z);q.M.makeBasis(q.X,q.Y,q.Z);
@@ -65,7 +63,7 @@ function cloud(I){const key=I.st+"";const C=I._tcl||(I._tcl={});if(C[key])return
   for(let i=0;i+2<c&&n<60000;i+=3){const A=(ix?ix.getX(i):i)*3,B=(ix?ix.getX(i+1):i+1)*3,D=(ix?ix.getX(i+2):i+2)*3,l=Math.max(Math.hypot(q[A]-q[B],q[A+1]-q[B+1],q[A+2]-q[B+2]),Math.hypot(q[D]-q[B],q[D+1]-q[B+1],q[D+2]-q[B+2]),Math.hypot(q[A]-q[D],q[A+1]-q[D+1],q[A+2]-q[D+2])),k=Math.min(40,Math.ceil(l/.16));if(!k)continue;for(let a=0;a<=k;a++)for(let b=0;b<=k-a;b++){const u=a/k,w=b/k,s=1-u-w;put(q[A]*s+q[B]*u+q[D]*w,q[A+1]*s+q[B+1]*u+q[D+1]*w,q[A+2]*s+q[B+2]*u+q[D+2]*w)}}});
  return C[key]=G}
 function near(G,x,y,z,r){const r2=r*r;for(let i=Math.floor((x-r)/PC);i<=Math.floor((x+r)/PC);i++)for(let j=Math.floor((y-r)/PC);j<=Math.floor((y+r)/PC);j++)for(let k=Math.floor((z-r)/PC);k<=Math.floor((z+r)/PC);k++){const L=G.get(i+","+j+","+k);if(L)for(let n=0;n<L.length;n+=3){const X=L[n]-x,Y=L[n+1]-y,Z=L[n+2]-z;if(X*X+Y*Y+Z*Z<r2)return true}}return false}
-const init=()=>{T=MD3.T;const V=()=>new T.Vector3(),Q=()=>new T.Quaternion(),M=()=>new T.Matrix4();x={S:V(),E:V(),W:V(),W0:V(),p:V(),v:V(),n:V(),o:V(),d:V(),a:V(),f:V(),X:V(),Y:V(),Z:V(),X0:new T.Vector3(1,0,0),qs:Q(),qe:Q(),qf:Q(),qh:Q(),M:M(),H:M(),Hi:M(),D:M(),Di:M(),B:M(),Bi:M(),I:M(),N3:new T.Matrix3(),P:[V(),V(),V()]}};
+const init=()=>{T=MD3.T;const V=()=>new T.Vector3(),Q=()=>new T.Quaternion(),M=()=>new T.Matrix4();x={S:V(),E:V(),W:V(),W0:V(),p:V(),v:V(),n:V(),o:V(),dW:V(),dE:V(),a:V(),f:V(),X:V(),Y:V(),Z:V(),X0:new T.Vector3(1,0,0),qs:Q(),qe:Q(),qf:Q(),qh:Q(),M:M(),H:M(),Hi:M(),D:M(),Di:M(),B:M(),Bi:M(),I:M(),N3:new T.Matrix3(),P:[V(),V(),V()]}};
 const POOL=[],NONE=[];
 return{
  /* how far back he (I) has to go for his head and his chest to be in nobody of L (cues of people) and not in the thing G; f: which way he faces */

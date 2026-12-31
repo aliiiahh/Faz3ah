@@ -642,18 +642,20 @@ function settle(P){if(P.gr<=0)return;legPts(P.gL,1,LP);legPts(P.gR,-1,LQ);const 
    shoulders, the elbows and at last the wrists; each goes a touch too far and settles back. k: 0..1 of BT seconds (it is all but there at .32 s) */
 const BT=.5,LIES=/^(faint|sleep)$/,btOf=(a,b)=>LIES.test(a)!==LIES.test(b)?.78:BT,over=(k,a,b,o)=>{const q=(k-a)/(b-a);return q<=0?0:q>=1?1:q<.68?ez(q/.68)*(1+o):1+o*(1-ez((q-.68)/.32))},
  BW=[0,0,0,0,0,0];   // (hips and feet, back, head, shoulders, elbows, wrists)
+const atFace=(a,e)=>a[1]>1.3&&a[1]<2.6&&e>.95;
 function blend(P,F,k,legs){const w=BW,L0=A(F.rz)+A(F.rx)>1,L1=A(P.rz)+A(P.rx)>1;w[0]=ez(k/.62);
  // (nobody lies down in a third of a second: his knees give, he goes over faster and faster, hits the floor and gives a little)
  if(L1&&!L0){const q=k/.74;w[0]=q<1?.18*ez(q/.5)*(1-q)+Math.pow(q,2.3):1-.035*S(PI*cl((q-1)/.3,0,1))}else if(L0&&!L1)w[0]=ez(k/.9);
 w[1]=over(k,.03,.86,.05);w[2]=over(k,0,.72,.07);w[3]=over(k,.05,.92,.055);w[4]=over(k,.1,.97,.07);w[5]=over(k,.16,1,.1);
- const dR=A(P.Rr[1]-F.Rr[1])+A(P.Rr[0]-F.Rr[0])*.5,dL=A(P.L[1]-F.L[1])+A(P.L[0]-F.L[0])*.5,m=(p,f,e)=>f+(p-f)*e;
+ const dR=A(P.Rr[1]-F.Rr[1])+A(P.Rr[0]-F.Rr[0])*.5,dL=A(P.L[1]-F.L[1])+A(P.L[0]-F.L[0])*.5,m=(p,f,e)=>f+(p-f)*e,nR=atFace(P.Rr,P.eR)!==atFace(F.Rr,F.eR),nL=atFace(P.L,P.eL)!==atFace(F.L,F.eL);
  P.exF=F.exS||null;P.exK=k;for(const q of PKEYS)if(legs||!LEGK.includes(q))P[q]=m(P[q],F[q],q==="eL"||q==="eR"?w[4]:w[0]);
  for(let i=0;i<3;i++){P.sp[i]=m(P.sp[i]||0,F.sp[i]||0,w[1]);P.hd[i]=m(P.hd[i]||0,F.hd[i]||0,w[2])}
  for(const a of["L","Rr"])for(let i=0;i<5;i++)P[a][i]=m(P[a][i]||0,F[a][i]||0,i<3?w[3]:w[5]);
  if(legs){P.gL=legMix(F.gL,P.gL,w[0]);P.gR=legMix(F.gR,P.gR,w[0])}
  // an arm swung through a big arc folds at the elbow on the way, the way people move: a fist coming down from overhead passes the
  // shoulder, not a straight arm sweeping out through whoever stands in front
- const b=S(PI*min(1,w[3]));if(dR>.6)P.eR=min(2.3,P.eR+b*min(1.6,(dR-.4)*.8));if(dL>.6)P.eL=min(2.3,P.eL+b*min(1.6,(dL-.4)*.8));
+ const b=S(PI*min(1,w[3]));// (a hand on its way to his face, or down from it, goes there in front of him: folded, it would come through his beard)
+ if(dR>.6)P.eR=nR?max(min(P.eR,.5),P.eR-b*.62):min(2.3,P.eR+b*min(1.6,(dR-.4)*.8));if(dL>.6)P.eL=nL?max(min(P.eL,.5),P.eL-b*.62):min(2.3,P.eL+b*min(1.6,(dL-.4)*.8));
  if(w[5]<.5){P.hL=F.hL||P.hL;P.hR=F.hR||P.hR}}
 const said=(R,st,t,G)=>{const P=raw(R,st,t,G);if(R.L.stoop&&st!=="faint"&&st!=="sleep")P.sp[0]+=R.L.stoop;
  // (whatever he does, he breathes, and no head is ever quite still)
