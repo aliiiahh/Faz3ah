@@ -20,10 +20,10 @@ export default `
 7||فكيت الشماغ شوي شوي من المسمار|open
 7|hammer|دقيت المسمار لين دخل|hammer>nail
 8|fan|شبيت المروحه على الدخان|switch>incense
-8||فتحت الدرايش كلها|open
+8||فتحت الدرايش كلها|open>window
 8|water|طفيت المبخره بالمويه|extinguish>incense
-9|dates|قهويتهم تمر لين تجهز القهوه|give>guest
-9|coffee|سويت قهوه جديده وعبيت الدله|cook fill>dallah
+9|dates|قهويتهم تمر لين تجهز القهوه|give>guest give>elder
+9|coffee|سويت قهوه جديده وعبيت الدله|cook>dallah fill>dallah
 9||ارسلت الولد يجيب بن من البقاله|call come ~fetch>dallah
 10||طفيت الجوال وحطيته بجيبي|unplug>phone hide>phone
 10|pillow|كتمت صوت الجوال بالمخده|unplug>phone
@@ -67,7 +67,7 @@ export default `
 23|rope|لميت الاوراق وربطت الشنطه بالحبل|sweep>papers tie>bag
 23|broom|كنست الاوراق بالمكنسه|sweep>papers
 24||ركضت ورا الباص وانا ادق عليه|run>bus call
-24|phone|طلبت اوبر|call come ~whistle
+24|phone|طلبت اوبر|come ride>
 24|horn|زمرت للباص لين وقف|sing
 25|ice water|رشيت نعالي بمويه بارده لين فكت|spray>shoe
 25|spoon|كشطت الزفت بالملعقه|remove
@@ -77,14 +77,14 @@ export default `
 27|fan|حطيت المروحه قدامهم|put>ac
 27|ice|وزعت عليهم ثلج|wave
 27||صلحت المكيف بيدي|repair>ac
-28||رجعت الملف من سلة المحذوفات|put>desk
+28||رجعت الملف من سلة المحذوفات|seek>laptop put>desk
 28|papers|طبعت نسخه ثانيه|write
 29||ضغطت زر الطواري|switch
 29|crowbar|فكيت الباب بالعتله|open>elevator
 29||دقيت الجرس وزعقت|hammer>bell shout
 30||ارسلت ايميل ثاني اعتذر فيه|sorry
 30|phone|دقيت على الدعم يسحبون الايميل|call
-31|batt|غيرت بطاريه المايك|swap>battery
+31|batt|غيرت بطاريه المايك|put>mic
 31|speaker|مسكت البوق وكلمتهم فيه|hold call
 31||رفعت صوتي وصارخت|shout shout
 32|glue|غريت رجل الكرسي|tape>chair
@@ -272,7 +272,7 @@ export default `
 8|fan|هفيت الدخان برا|blow>incense
 8||فتحت الدريشه|open>window
 8||طلعت المبخره للحوش|remove>incense
-9|karak|صبيت لهم كرك بدال القهوه|give>guest
+9|karak|صبيت لهم كرك بدال القهوه|give>guest give>elder
 9||ارسلت ولدي يجيب قهوه من الجيران|call come ~fetch>dallah
 9||طبخت لهم قهوه بسرعه|cook>dallah
 10||حطيته صامت وابتسمت|extinguish>phone laugh
@@ -310,7 +310,7 @@ export default `
 18||كلمت البلديه يفتحون البالوعه|call
 19|bone|حذفت العظمه بعيد|throw>dog
 19|ball|شتت الكوره للكلب|kick>dog
-19||صرخت على الكلب لين هج|shout ~go ~leave
+19||صرخت على الكلب لين هج|shout>dog
 19||طلعت فوق السياره|climb>sedan
 20|balloon|عبيت الكفر بالونات|fill>tire
 20||اشرت للسيارات توقف|wave
@@ -344,10 +344,10 @@ export default `
 29||غنيت للمدير لين يجي الفني|sing come ~repair
 30||سحبت الرساله قبل يقراها|write>laptop
 30||قلت ان حسابي متهكر|say
-30||طفيت النت عن الشركه كلها|switch>laptop
+30||طفيت النت عن الشركه كلها|unplug>laptop
 31||تكلمت بصوت عالي بدون مايك|shout
 31|horn|استخدمت المكبر بدال المايك|shout>man
-31||غيرت بطارية المايك|swap>battery
+31||غيرت بطارية المايك|put>mic
 32||سويت نفسي اسوي ضغط|hold
 32|tape|رقعت الكرسي باللزق|tape>chair
 32||وقفت وكملت كلامي عادي|stop say
@@ -498,7 +498,7 @@ export default `
 8|water|رشيت على المبخره مويه|spray>incense
 8|bucket|كبيت سطل مويه على المبخره|pour>incense
 9||قلت لهم القهوه ما عندنا بس عندنا عصير|say>guest
-9|dates|الهيتهم بالتمر لين تجهز القهوه|give>guest
+9|dates|الهيتهم بالتمر لين تجهز القهوه|give>guest give>elder
 11|rope|قفيت على اثر الحرامي وكتفته|imtyyqps>shoe come ~take tie ~fetch>shoe
 11|phone|دقيت على فردتي الثانيه|hammer>shoe
 12|ladder|صعدت السلم ورجعت الستاره مكانها|climb>curtain
@@ -545,7 +545,7 @@ export default `
 45|water|رشيت الالعاب بالمويه|spray>fireworks
 46|sugar|سويت حلى من السكر|give>bride
 47|towel|فرشت فوط على الارض|put>puddle
-48|ball|عطيت الورعان كوره يلعبون فيها|give>boy
+48|ball|عطيت الورعان كوره يلعبون فيها|give>boy give>girl
 50|shoe|ركضت على السلم لين وصلت|run
 51|balloon teddy|جذبت الولد بالبالون والدبدوب|lure>boy
 52|bag|عبيت الاغراض في كيس|fill
@@ -578,7 +578,7 @@ export default `
 79|bone|رميت العظم بعيد والكلاب لحقته|throw>dog chase>dog
 80|umb|فتحنا الشماسي وكملنا السهره|shade ~sit
 81|flag|لوحت بالعلم لطيارة الانقاذ|wave
-82|dallah karak|دفيناهم بالكرك|give>man
+82|dallah karak|دفيناهم بالكرك|give>man give>guest
 83|alarm|حطيت المنبه عند اذنه|put>man
 84|stone|حطيت حصاه على السفره|put
 85|lid|غطيت الحليب بالغطا|cover>clock

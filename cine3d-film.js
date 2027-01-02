@@ -1530,6 +1530,8 @@ function* fixG(W,plan,sc,opt){opt=opt||{};plan=plan||{};/* (what he meant, whate
   if(win&&good&&!sweptUp(op)&&T===f&&!f.per&&!f.ani&&!onTop&&/^(touch|near|place|proj)$/.test(V.m)&&!ops.some((o,i)=>i>oi&&!o.skip&&(o.tgt===f||o.a===f||o.b===f||!o.tgt&&!/^(self|run|face)$/.test((VB[o.k]||VB.use).m)))){const c=F.cueOf(f),s=R.ok[f.st0]||"idle",n0=c.S.length;if(s!==cur(f)){const CK=mkCheck(F,W),t0=te-.2;state(c,t0,s,.6);let bad=false;for(let q=t0;q<te+.7&&!bad;q+=.08)bad=CK.clash(hc,q,CK.at(hc,q));if(bad)c.S.length=n0;else{F.addFx("sparkle",t0,t0+1.2,{a:"world",p:fC},{s:1});F.snd(t0,"magic")}}}
   const pk=T&&T!==f&&T!==H?[cx,cl(top*.55,.6,2.6)+1.2,cz]:[fC[0],fC[1]+1.2,fC[2]];if(!good){F.pop(tr+.06,"؟!",{a:"world",p:pk},"#ff4b5c");F.snd(tr+.06,"snap")}}
   const tE=fin?te+.06:tr+.2;
+  // (the drain is open: the flood runs down it, in front of our eyes)
+  if(win&&T&&T.k==="manhole"&&/^(open|remove|pull|lift|unplug)$/.test(op.k))W.A.forEach(A=>{const c=A.k==="puddle"&&!A.ext&&F.cueOf(A);if(!c||c.gone||c.shr)return;const t0=ta+u*.8;c.shr=[t0,t0+2.4];c.hid=(c.hid||[]).concat([[t0+2.4,1e9]]);const b=W.box(T);[0,.6,1.2,1.8].forEach(d=>{F.addFx("bubbles",t0+d,t0+d+.9,{a:"world",p:[b.x,.15,b.z]},{s:.8});F.snd(t0+d,"water")});F.pop(t0+.5,"غرررق غررق.. نزلت!",{a:"world",p:[b.x,1.7,b.z]},"#7fd0ff")});
   // (the wet floor he wipes gets dry under his hands)
   if(T&&(T.ext||win&&!fin)&&T.k==="puddle"&&/^(dry|wash|suck|sweep|tidy)$/.test(op.k)){const c=F.cueOf(T);if(c&&!c.gone&&!c.shr){c.shr=[ta+u*.35,te+.05];c.hid=(c.hid||[]).concat([[te+.05,1e9]])}}
   // the shot of the act: the hero and the target together (a two-shot that drifts in), then the result on the target

@@ -120,6 +120,7 @@ function verb(V,op,T){const it=op.it,id=icOf(it),k=op.k;if(!id){// (with his bar
  if(id==="plunger"&&S0("use","suck","push","pull","repair","open","spray","press","clean","wash"))return touch(V,{p:"plunge",x:"plunge",u:2.5});
  if(k==="wear"&&V.x==="wear"){const w=wornAt(id);return Object.assign({},V,{p:w==="feet"?"put":w==="face"?"think":"clap",u:2.6,then:w==="feet"?"step":w==="hands"?"show":w==="chest"?"breathe":w==="face"?"look":"cheer",hz:null})}
  if(id==="glove"&&S0("use","hit","smash","push","press"))return touch(V,{p:"punch",x:"punch",h:"2",u:2});
+ if(id==="hairdryer"&&S0("use","blow","cool","dry","spin","shake","heat"))return near(V,{p:"spray",x:"gust",d:.95,u:2.6});
  if(id==="fan"&&S0("use","blow","cool","dry","spin","wave","shake","extinguish"))return near(V,{p:"fan",x:"gust",d:.9,u:2.3});
  if(id==="pump"&&S0("blow"))return near(V,{p:"spray",x:"gust",d:.9});
  if((id==="charger"||id==="wire"&&k==="plug")&&S0("use","repair","connect","plug","insert","put","heat","switch"))return touch(V,{p:"press",x:"charge",u:2.2});

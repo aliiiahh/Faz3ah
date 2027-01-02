@@ -8,6 +8,7 @@
 const ODD=(()=>{
 /* words → kind. «=» in front: one of the kinds other files know (scenespec.js, cast3d.js) */
 const T=`
+wtri|مثلث مثلث_تحذير مثلث_التحذير warning_triangle triangle
 pole|عمود عامود سارية ساريه عمدان اعمدة اعمده pole post pillar column
 sea|بحر البحر شاطي شاطئ محيط بحيرة بحيره نهر وادي سيل sea ocean lake river
 =pool|مسبح بركة بركه حوض سباحة pool
@@ -199,6 +200,8 @@ const INK=0x23242c,STEEL=0xb9c0ca,DK=0x59606f,WOOD=0x9a6b3c,WD=0x6f4a28,WHITE=0x
 /* ---- posts ---- */
 D("pole",()=>{const g=grp();part(g,"pole",B=>{B.la([[.3,0],[.26,.12],[.2,.4],[.17,3],[.14,6.2],[.12,6.3],[0,6.34]],WOOD,null,"",12);B.cy(.42,.5,.14,STONE,[0,.07,0],null,"",12);[1.2,2.7,4.4].forEach((y,i)=>B.to(.185-i*.012,.022,WD,[0,y,0],[PI/2,0,0]));[[.17,1.7,.9],[-.15,3.4,.7]].forEach(q=>B.bx(.02,q[2],.02,WD,[q[0]*.55,q[1],.14]));B.rb(2.1,.16,.16,.04,WD,[0,5.72,.12]);B.rb(1.5,.14,.14,.04,WD,[0,5.2,.12]);[-.92,-.5,.5,.92].forEach(x=>{B.cy(.035,.035,.12,STEEL,[x,5.85,.12]);B.sp(.085,0x7fd0c8,[x,5.95,.12],[1,1.1,1],"s")});two(s=>B.tu([[s*.75,5.66,.12],[s*.35,5.45,.12],[0,5.3,.1]],.03,DK,null,null,"",3,6))});return{g,c:WOOD}});
 D("column",()=>{const g=grp();part(g,"col",B=>{B.rb(1.3,.3,1.3,.05,CON,[0,.15,0]);B.rb(1.08,.18,1.08,.06,WHITE,[0,.38,0]);B.la([[.44,0],[.48,.08],[.4,.2],[.38,2.5],[.36,5.1],[.42,5.2],[.5,5.35],[.5,5.42]],WHITE,[0,.46,0],"",20);ring(12,a=>B.bx(.05,4.7,.05,shade(WHITE,-.14),[cos(a)*.375,3.05,sin(a)*.375],[0,-a,0]));B.to(.44,.05,GOLD,[0,.72,0],[PI/2,0,0],0,"s");B.to(.41,.05,GOLD,[0,5.55,0],[PI/2,0,0],0,"s");B.rb(1.24,.26,1.24,.05,CON,[0,6,0])});return{g,c:WHITE}});
+/* (the red triangle that stands behind a car in trouble) */
+D("wtri",()=>{const g=grp();part(g,"t",B=>{const R=(r,w,d,c,z,t)=>{for(let i=0;i<3;i++){const a=PI/2+i*2*PI/3,b=a+2*PI/3,x=(cos(a)+cos(b))/2*r,y=(sin(a)+sin(b))/2*r;B.rb(r*1.732+w*.9,w,d,w*.3,c,[x,y+1.02,z],[0,0,Math.atan2(sin(b)-sin(a),cos(b)-cos(a))],t)}};R(1,.3,.1,RED,0,"s");R(1,.13,.03,0xff8a7a,.06,"e");R(.62,.07,.05,0xffc62e,.02,"");two(s=>{B.rb(.1,.1,1.1,.03,INK,[s*.62,.06,0]);B.rb(.08,.46,.08,.02,INK,[s*.62,.28,0])})});return{g,c:RED,h:2}});
 /* ---- water, holes, ground ---- */
 D("sea",()=>{const g=grp(),c=0x2f9fe0;const w=part(g,"sea",B=>{const P=[];ring(28,(a,i)=>{const r=1+.05*sin(i*1.7)+.03*sin(i*4.1);P.push([cos(a)*r*3.7,sin(a)*r*1.75,.5])});B.pr(P.map(q=>[q[0]*1.07,q[1]*1.12,.5]),.02,0,0xf0e0b4,[0,.012,0],[-PI/2,0,0]);B.pr(P.map(q=>[q[0]*1.03,q[1]*1.05,.5]),.02,0,0xeaf8ff,[0,.024,0],[-PI/2,0,0]);B.pr(P,.03,0,c,[0,.04,0],[-PI/2,0,0],"s");B.pr(P.map(q=>[q[0]*.7,q[1]*.66,.5]),.03,0,shade(c,-.16),[.2,.047,0],[-PI/2,0,0],"s")});
  const L=[];for(let i=0;i<7;i++)L.push(part(g,"wave"+i,B=>{const x=[-2.5,-1.5,-.6,.5,1.4,2.3,.1][i],z=[.2,-.8,.7,-.3,.75,-.45,-1.1][i];B.tu([[-.5,0,0],[-.25,.09,0],[0,.03,0],[.25,.09,0],[.5,0,0]],.035,0xffffff,[x,.08,z],null,"s",10,6)}));w.traverse(m=>{m.castShadow=false});
@@ -364,7 +367,7 @@ D("roast",()=>{const g=grp(),c=0xc87a2e;part(g,"r",B=>{B.sp(1.15,WHITE,[0,.05,0]
 function decalSafe(g,n,w,h,s,c,p){try{decal(g,n,w,h,(x,W,H2)=>write(x,s,W/2,H2/2,W*.9,H2*.9,c),p,null,{a:1})}catch(e){}}
 })();
 /* what is carried in a hand and worn on a head, though it is never in the bag */
-const HANDY={hat:"قبعة",crown:"تاج",sword:"سيف",bomb:"قنبلة",scissors:"مقص",screwdriver:"مفك",fork:"شوكة",comb:"مشط",iron:"مكواة",guitar:"قيثارة",bow:"قوس",arrow:"سهم",shield:"درع",rod:"صنارة",flag:"راية",pencil:"قلم",soap:"صابون",flask:"قنينة",map:"خريطة",envelope:"ظرف",ring:"خاتم",lock:"قفل",chain:"سلسلة",
+const HANDY={wtri:"مثلث تحذير",hat:"قبعة",crown:"تاج",sword:"سيف",bomb:"قنبلة",scissors:"مقص",screwdriver:"مفك",fork:"شوكة",comb:"مشط",iron:"مكواة",guitar:"قيثارة",bow:"قوس",arrow:"سهم",shield:"درع",rod:"صنارة",flag:"راية",pencil:"قلم",soap:"صابون",flask:"قنينة",map:"خريطة",envelope:"ظرف",ring:"خاتم",lock:"قفل",chain:"سلسلة",
  basket:"سلة",drum:"طبلة",diamond:"ألماسة",gold:"سبايك ذهب",mushroom:"مشروم",donut:"دونات",apple:"تفاحة",orange:"برتقالة",banana:"موز",watermelon:"بطيخة",grapes:"عنب",strawberry:"فراولة",lemon:"ليمونة",pineapple:"أناناس",carrot:"جزرة",tomato:"طماط",potato:"بطاطس",cucumber:"خيارة",eggplant:"باذنجان",
  corn:"ذرة",garlic:"ثوم",chili:"فلفل حار",burger:"برقر",pizza:"بيتزا",icecream:"آيسكريم",cheese:"جبن",sandwich:"ساندويتش",samosa:"سمبوسة",kunafa:"كنافة",roast:"دجاجة مشوية"};
 /* (a giant doughnut is no thing for a hand: it stands on the set) */

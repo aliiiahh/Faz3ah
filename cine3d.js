@@ -277,6 +277,10 @@ function* cine(T,plan,sc,opt){
  const yawQ=(a,q)=>q.setFromAxisAngle(UP,a);
  // standing up with its face to a (a flat thing lies on its back when it is put down: its face is its top)
  const faceQ=(x,a,q)=>{if(x.M.hold!=="card"||x.M.stand)return yawQ(a,q);HA.set(Math.cos(a),0,-Math.sin(a));HB.set(Math.sin(a),0,Math.cos(a));return basis(HA,HB,HC.set(0,-1,0),q)};
+ // (how high his head goes with what is on it, how wide it is there and at the ears: measured once on his own model, in the measure of his head)
+ const TOPS=new WeakMap(),topOf=I=>{let q=TOPS.get(I);if(q)return q;const H=I.R.head,inv=new T.Matrix4(),m=new T.Matrix4(),v=new T.Vector3();q={x:.3,y:.6,z:0,e:.3};let z0=9,z1=-9;const V=[];H.updateWorldMatrix(true,true);inv.copy(H.matrixWorld).invert();
+  H.traverse(o=>{const p=o.visible&&o.geometry&&o.geometry.attributes&&o.geometry.attributes.position;if(!p||p.count<200)return;m.multiplyMatrices(inv,o.matrixWorld);for(let i=0;i<p.count;i+=2){v.fromBufferAttribute(p,i).applyMatrix4(m);V.push([v.x,v.y,v.z])}});
+  for(const p of V)if(p[1]<1.6)q.y=Math.max(q.y,p[1]);for(const p of V){if(p[1]>q.y-.35&&p[1]<1.6){q.x=Math.max(q.x,Math.abs(p[0]));z0=Math.min(z0,p[2]);z1=Math.max(z1,p[2])}if(p[1]>.15&&p[1]<.45&&Math.abs(p[2])<.2)q.e=Math.max(q.e,Math.abs(p[0]))}if(z1>z0)q.z=(z0+z1)/2;TOPS.set(I,q);return q};
  const lay=(x,mode,out)=>{const b=x.M.box,g=x.M.grip;if(mode==="grip")return out.set(-g[0],-g[1],-g[2]);if(mode==="foot")return out.set(-(b.x0+b.x1)/2,-b.y0,-(b.z0+b.z1)/2);return out.set(-(b.x0+b.x1)/2,-(b.y0+b.y1)/2,-(b.z0+b.z1)/2)};
  function heldQ(x,c,h,q){const M=x.M,R=c.A.I.R,H=h==="L"&&R.handL?R.handL:R.hand||R.head||c.A.I.g,a=c.A.I.g.rotation.y,L=h==="L";H.getWorldQuaternion(JC);HD.set(0,-1,0).applyQuaternion(JC).normalize();HR.set(Math.cos(a),0,-Math.sin(a));HF.set(Math.sin(a),0,Math.cos(a));
   const cam3=Math.atan2(cam.position.x-HF.x-g3.x,cam.position.z-HF.z-g3.z),fwd=HD.dot(HF);
@@ -296,7 +300,7 @@ function* cine(T,plan,sc,opt){
   const J=w==="hands"?[R.aR.wr,R.aL.wr]:w==="feet"?[R.footR,R.footL]:[R.spine];if(J.some(j=>!j))return false;put(g,pv,J[0],-1);
   if(J[1]){if(!x.tw){x.tw=new T.Group();x.tp=pv.clone(true);x.tw.add(x.tp);scene.add(x.tw)}x.tw.visible=true;put(x.tw,x.tp,J[1],1)}
   x.last.copy(g.position);x.lq.copy(pv.quaternion);x.lo.copy(SC);return true}
- function model3(x,k,t){if(x.M.roll){const f=/^(at|set)$/.test(k.m)&&t>k.t+.1;x.M.roll.flat.visible=f;x.M.roll.roll.visible=!f}const {g,pv,M}=x,hc=hcA;let s=1,sq=1;const P=TV,Q=JA,O=SC;if(x.tw)x.tw.visible=false;
+ function model3(x,k,t){if(x.M.roll){const f=/^(at|set)$/.test(k.m)&&t>k.t+.1;x.M.roll.flat.visible=f;x.M.roll.roll.visible=!f}const {g,pv,M}=x,hc=hcA;let s=1,sq=1,wx=0;const P=TV,Q=JA,O=SC;if(x.tw)x.tw.visible=false;
   if((k.m==="head"&&k.c||k.m==="pop"&&k.h==="2"&&hc)&&/^(hands|feet|chest)$/.test(M.wear||"")){const u=Math.min(1,(t-k.t)/.28);if(worn(x,k.m==="pop"?hc:k.c,(1-Math.pow(1-u,3))*1.12-.12*Math.max(0,u-.8)*5))return}
   // (it does not jump from the way he held it to the way it lies: it turns on its way there)
   const start=()=>{if(!k.from)k.from=x.last.clone();if(!k.fq){k.fq=x.lq.clone();k.fo=x.lo.clone()}return k.from},glide=e=>{Q.copy(JB.copy(k.fq).slerp(Q,e));O.lerpVectors(k.fo,O,e)};
@@ -337,8 +341,13 @@ function* cine(T,plan,sc,opt){
   else if(k.m==="front"){const c=k.c,q=c.A.I.g.position,r=c.A.I.g.rotation.y,u=Math.min(1,(t-k.t)/.3),flat=M.hold==="card"&&!M.stand,h=flat?M.box.z1-M.box.z0:M.box.y1-M.box.y0,w=M.box.x1-M.box.x0,big=Math.min(1.95/Math.max(h,.2),2.2/Math.max(w,.2),4.5);s=.8+(big-.8)*(1-Math.pow(1-u,3));faceQ(x,r,Q);lay(x,"mid",O);P.set(q.x+Math.sin(r)*(k.d||1),q.y+.03+h/2*s,q.z+Math.cos(r)*(k.d||1));P.x+=Math.sin(t*9)*.01}
   else if(k.m==="head"){const c=k.c;if(!c){g.visible=false;return}const H=c.A.I.R.head;H.getWorldPosition(P);H.getWorldQuaternion(Q);
    if(M.wear==="face"){JB.copy(Q);HA.set(0,M.key==="glasses"?.48:M.key==="facemask"?.21:.36,M.key==="glasses"?.37:M.key==="mask"?.42:.43).applyQuaternion(Q);P.add(HA);lay(x,"mid",O);if(!M.stand){Q.multiply(JB.setFromAxisAngle(HA.set(1,0,0),Math.PI/2))}s=M.key==="mask"?1.45:1.15}
-   else{HA.set(0,.6,0).applyQuaternion(Q);P.add(HA);lay(x,"foot",O);s=M.wear?1.15:.95}}
-  g.position.copy(P);pv.quaternion.copy(Q);pv.scale.set(s,s*sq,s);pv.position.set(0,0,0);M.g.position.copy(O);g.scale.setScalar(1);x.last.copy(P);x.lq.copy(Q);x.lo.copy(O)}
+   else{const q=topOf(c.A.I),w=H.getWorldScale(HA).y,ear=M.key==="headset";/* (on top of his headcloth, not inside his head; headphones over his ears) */HA.set(0,(ear?.3:M.wear?q.y-.2:q.y-.02)*w,ear?0:q.z*w).applyQuaternion(Q);P.add(HA);lay(x,"foot",O);
+    if(ear){O.y=.36;wx=q.e*w/.24;s=(q.y+.05-.3)*w/.45}else s=M.wear?q.x*2*(M.key==="hat"?1.5:1.06)*w/(M.box.x1-M.box.x0):.95*Math.max(1,w*.9);
+    // (a bucket, a pot, a carton: upside down over his head, down to his brows)
+    if(/^(bucket|pot|box|basket|trash)$/.test(M.key)){Q.multiply(JB.setFromAxisAngle(HA.set(1,0,0),Math.PI));O.y=-M.box.y1;s=q.x*2.2*w/Math.min(M.box.x1-M.box.x0,M.box.z1-M.box.z0);const d=Math.min(.34*w,(M.box.y1-M.box.y0)*s*.55);HA.set(0,1,0).applyQuaternion(Q);P.addScaledVector(HA,d)}}
+   // (from his hand up onto his head, in a little arc)
+   if(t-k.t<.32){const K=x.it.keys,p=K[K.indexOf(k)-1];if(p&&/^(pop|hand)$/.test(p.m)){const f=start(),e=smooth(0,1,(t-k.t)/.32),s1=s;if(e<1){P.lerpVectors(f,P,e);P.y+=Math.sin(e*Math.PI)*.3;glide(e);s=1+(s1-1)*e;if(wx)wx=1+(wx-1)*e}}}}
+  g.position.copy(P);pv.quaternion.copy(Q);pv.scale.set(wx||s,s*sq,s);pv.position.set(0,0,0);M.g.position.copy(O);g.scale.setScalar(1);x.last.copy(P);x.lq.copy(Q);x.lo.copy(O)}
  // the real top of a thing under the foot of an item: a ray straight down, at its middle and at four places round it
  const RC=new T.Raycaster(),EU=new T.Euler(),MA=new T.Matrix4(),MS=new T.Vector3(),MQ=new T.Quaternion();
  function topUnder(A,x,k,P){const b=x.M.box,w=Math.min(.3,(b.x1-b.x0)*.3),d=Math.min(.3,(b.z1-b.z0)*.3);let y=-1;A.I.g.updateMatrixWorld(true);for(const [dx,dz] of[[0,0],[w,0],[-w,0],[0,d],[0,-d]]){RC.set(HA.set(P.x+dx,9,P.z+dz),HB.set(0,-1,0));RC.far=10;const L=[];A.I.g.traverse(o=>{if(o.isMesh&&!o.userData.nb&&o.visible)o.raycast(RC,L)});L.forEach(h=>{if(h.point.y>y)y=h.point.y})}return y>.02&&Math.abs(y-k.p[1])<(A.k==="tent"?3:1.2)?y:k.p[1]}

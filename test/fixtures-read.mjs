@@ -16,7 +16,7 @@ export default `
 6|dates coffee|ضيفته تمر وقهوة عشان ينشغل ويسكت|give>elder
 8|fan|هفيت على الدخان لين طلع من الشباك|blow>window
 8|water|طفيت البخور بالموية|extinguish>incense
-9|karak|قدمت لهم كرك وقلت القهوة موضة قديمة|give>guest say>guest
+9|karak|قدمت لهم كرك وقلت القهوة موضة قديمة|give>guest give>elder say>guest
 10|pillow|كتمت الجوال بالمخدة|unplug>phone
 10|bucket water|رميت الجوال في سطل موية|use put>phone
 11|shoe|عطيت الضيف جزمتي وقلت خذها هدية|give>guest say>guest
@@ -84,7 +84,7 @@ export default `
 42|yarn|خيطت الفستان بالخيط بسرعة|sew>bride
 43|phonelight|كل الضيوف رفعوا كشافات جوالاتهم ونوروا للعروس|come give> ~lift ~switch
 43|bulb|طلعت على السلم وغيرت اللمبة|climb swap
-44|karak|عبيت الدلة كرك وصبيت للضيوف|fill>dallah pour>dallah
+44|karak|عبيت الدلة كرك وصبيت للضيوف|fill>dallah wave
 44|water|وزعت موية باردة على الضيوف|wave
 45|water|كبيت موية على الالعاب النارية|pour>fireworks
 45|bucket|غطيت الصواريخ بالسطل|cover>fireworks
@@ -93,7 +93,7 @@ export default `
 47|towel|نشفت الارض بالفوطة وكملوا الدبكة|dry>puddle ~dance
 47|sand|رشيت رمل على الارض عشان ما يزلقون|put>puddle
 48|tissue water|مسحت فستان العروس بمناديل وموية|dry>bride
-48|ball|اعطيت العيال كورة يلعبون فيها برا|give>boy
+48|ball|اعطيت العيال كورة يلعبون فيها برا|give>boy give>girl
 49|charger|ركبت الشاحن في الكاميرا وكملنا تصوير|repair>camera ~film
 49|phone|صورت الزواج بجوالي|film
 50|rope|سحبت الناس فوق بالحبل|pull>man
@@ -177,7 +177,7 @@ export default `
 90|wood|كملت الطبخ على حطب في الحوش|switch>fire_pit put>pot
 90|stove|نقلت القدر على الدافور|touch>pot
 91|ice|عبيت الثلاجة ثلج|fill>fridge
-91|cleaner towel|رميت الخربان ونظفت الثلاجة بالمنظف|throw wash>fridge
+91|cleaner towel|رميت الخربان ونظفت الثلاجة بالمنظف|throw>food wash>fridge
 92|glasses|لبست نظارة سباحة وكملت تقطيع|wear cut>onion
 92|water|غسلت البصل بموية باردة قبل لا اقطعه|wash>onion
 93|drum|غطيت على الصوت بالطبلة|sing
@@ -208,7 +208,7 @@ export default `
 7|scissors|قصيت الخيط اللي ماسك الشماغ|cut>c_yarn
 8|fan|فتحت الباب وهويت الدخان برا|open>door blow>incense
 8|water|كبيت موية على المبخرة|pour>incense
-9|coffee|سويت دلة جديدة وصبيت للضيوف|build>dallah pour
+9|coffee|سويت دلة جديدة وصبيت للضيوف|cook>dallah wave
 10|pillow|حطيت المخدة على الجوال عشان ينكتم الصوت|put>phone
 11|shoe|عطيته نعالي ومشيت حافي|give>guest trip
 11|phone|صورت الباب ونشرت الصورة في قروب العايلة|film>door call
@@ -322,7 +322,7 @@ export default `
 97|spoon|ذقت الطبخ بالملعقة وزودت ملح|eat>pot put>chef
 98|knife|شلت الطبقة المحروقة وقلبت الكيكة|cut>cake flip>cake
 99|sugar|زودت سكر وعطيتهم يذوقون|pour>teapot give>man
-99|milk|صبيت حليب زيادة في الكرك وغليته|pour>teapot cook>teapot
+99|milk|صبيت حليب زيادة في الكرك وغليته|pour>teapot heat>teapot
 0|water towel|صبيت موية على البقعة ونشفتها بالفوطة|pour>dallah dry>dallah
 1|bucket ladder|طلعت على السلم وعلقت السطل تحت المكيف|climb hang>ac
 3|shirt|عطيت الضيف ثوبي الاحتياطي يبدل|give>guest
@@ -331,7 +331,7 @@ export default `
 6|phone|خليت خويي يدق علي وطلعت من المجلس|call say>elder run
 7|pliers|سحبت المسمار بالزرادية|pull>nail
 8|mask|لبست الكمامة وطفيت المبخرة|wear extinguish>incense look
-9|karak|صبيت لهم كرك لين تجهز القهوة|give>guest
+9|karak|صبيت لهم كرك لين تجهز القهوة|give>guest give>elder
 10|sock|حشرت الجوال داخل شراب|put>phone
 11|torch|دورت على الحذاء بالكشاف برا|seek fetch fetch>shoe
 12|hammer nail|ثبت الستارة بمسمار|use>curtain
@@ -352,7 +352,7 @@ export default `
 28|cd|حطيت السي دي في الجهاز ورجع الملف|put>laptop
 29|horn|صرخت من فتحة المصعد بالمكبر|shout
 30|flower|عطيت المدير وردة وقلت له سامحني|give>boss say>boss
-31|remote|غيرت بطارية المايك|swap>battery
+31|remote|غيرت بطارية المايك|put>mic
 32|tape stick|جبرت رجل الكرسي بالعصا واللزق|tape>chair
 33|rice|دفنت الكيبورد في الرز|put>keyboard
 34|colleague|استلفت شاحن من خويي|come ~fetch>phone connect>phone
@@ -402,7 +402,7 @@ export default `
 84|pump|نفخت الكفر لين وصلنا المحطة|blow>tire
 85|drum|طبلت عند روسهم|sing>man
 86|broom plate|لميت الاكل ورجعته في الصحون|sweep>food fill>food
-87|lid|غطيت القدر وقصرت النار|cover>stove unplug>stove
+87|lid|غطيت القدر وقصرت النار|cover>stove switch>stove
 88|onion|حطيت بصلة تسحب ريحة الحرق|put>pot
 89|lid|حطيت الغطا على المقلاة وبعدت|put>pan trip
 90|stove|كملت الطبخ على الدافور|switch>custom put>pot
@@ -413,5 +413,5 @@ export default `
 96|bucket|فضيت المغسلة بالسطل|clean>sink
 97|book|فتحت كتاب الطبخ وطبخت منه|open cook>pot
 98|cream|دهنت الكيكة بالكريمة|pour>cake
-99|karak|رميت القديم وسويت كرك جديد|pour cook
+99|karak|رميت القديم وسويت كرك جديد|pour cook>teapot
 `;
