@@ -108,7 +108,7 @@ export default `
 39|batt|فصلت السلك حق السماعه|unplug>speaker
 40|chair|جبت كرسي من برا وقعدته عليه|put>guest ~sit
 40|pillow|فرشت له مخده بالارض|put>chair
-40||قمت من مكاني وعطيته كرسيي|stand put>chair
+40||قمت من مكاني وعطيته كرسيي|stand put>chair ~sit>chair
 41|phone|شبكت جوالي وشغلت شيله|connect>dj_booth switch
 41|drum|طقيت الطبل وغنيت|sing sing
 42|yarn|خيطت الفستان بابره وخيط|sew>bride
@@ -372,7 +372,7 @@ export default `
 39||سحبت فيشة السماعه|unplug>speaker
 39||وقفت بعيد عن السماعه|trip
 40|pillow|فرشت له مخده|put>chair
-40||قمت له من مكاني|stand put>chair
+40||قمت له من مكاني|stand put>chair ~sit>chair
 40||جلسته على البوفيه|~sit
 41|drum|دقيت لهم على الطبل|sing
 41||شغلت شيلات من جوالي|switch
@@ -386,7 +386,7 @@ export default `
 44||رحت للمقهى وعبيت الدله|trip fill>dallah
 44||قلت لهم القهوه بالطريق|say>guest
 45|water|طفيتها بالمويه قبل تنفجر|extinguish
-45||ابعدت الناس عن الالعاب|~leave
+45||ابعدت الناس عن الالعاب|~back
 45||خليت الناس تصور وتستانس|~film ~cheer
 46|dates|عطيت الجده تمره|give>grandma
 46||بست راس الجده واعتذرت|kiss>grandma sorry
@@ -467,11 +467,11 @@ export default `
 73||بعدت يدي بسرعه|trip
 74|plank|دحست اللوح تحت الكفر|put>pickup
 74|shovel|حفرت الرمل من قدام الكفر|dig>pickup
-74||دزينا السياره كلنا|push>pickup
+74||دزينا السياره كلنا|~push
 75|rope|ثبتنا الخيمه بالحبال والاوتاد|tie>tent
 75||تعلقت بالخيمه عشان ما تطير|hold>tent
 75|stone|ثقلنا الخيمه بالحصى|put>tent
-76||شحنا الجيب بسياره ثانيه|~pull
+76||شحنا الجيب بسياره ثانيه|shout pull>suv
 76||مشينا على الرمل ناخذ العشا|trip take>pot
 77|fan|هفينا على الجمر|blow>fire_pit
 77|charcoal|زودنا الفحم وهفينا عليه|put>fire_pit blow

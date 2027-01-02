@@ -657,7 +657,7 @@
 البطل رجع!|The hero returns!
 التصفيق وين؟|Where's the applause?
 فتحوا الطريق!|Make way!
-وسّعوا، وسّعوا!|Clear the way!
+وسّعوا، وسّعوا!|Open up the path!
 وصلت قبل ظلّي!|I got here before my shadow!
 طلعت بعيدة!|It was farther than I thought!
 لا تسألون وش صار بالطريق!|Don't ask what happened out there!
@@ -965,3 +965,89 @@
 خذه وفكّني!|Take it off my hands!
 هدية فوق البيعة!|Free gift with purchase!
 الهدية: نصيحة!|The gift is: advice!
+
+# hero.away
+وخّروا وخّروا!|Back, back!
+ورا ورا يا جماعة!|Everybody back up!
+بعّدوا عنها!|Step away from it!
+خطوتين ورا لو سمحتوا!|Two steps back, please!
+الكل يرجع ورا!|All of you, back!
+لا أحد يقرّب!|Nobody come close!
+يا عيال وخّروا!|Kids, move back!
+افتحوا الممر يا ناس!|Make a path, folks!
+ابعدوا، الله يحفظكم!|Step back, bless you!
+خلّوا بيننا مسافة!|Give us some space!
+ورا الخط الأصفر!|Behind the yellow line!
+مين اللي قدّام؟ ارجع!|You in front? Go back!
+يا جماعة السلامة أول!|Safety first, people!
+وخّر يا الحبيب!|Back it up, buddy!
+خلكم بعيد أحسن!|Better from over there!
+مو وقت تصوير، ارجعوا!|No filming now, back!
+ارجعوا لين أقول كفاية!|Keep going till I say stop!
+بعد بعد بعد… بس!|Back, back, back... stop!
+هنا خطر، ورا!|Danger zone, back!
+خلّوها تتنفّس!|Let it breathe!
+لا تتزاحمون!|No crowding!
+وخّروا لا تحترق شواربكم!|Back, or bye-bye mustache!
+اللي يحب أمه يرجع ورا!|If you love your mom, back up!
+ورا يا أبو الشباب!|Back up, chief!
+كل واحد ياخذ خطوتين!|Two steps, everyone!
+بعيد عن منطقة العمليات!|Out of the operation area!
+فضّوا المكان!|Clear the area!
+ما فيه شي تشوفونه!|Nothing to see here!
+ارجع ورا يا عم!|Back you go, uncle!
+المسافة الآمنة يا ناس!|Safe distance, folks!
+لا تقرّبون، أنا خبير!|Stay back, I'm an expert!
+يمين ويسار، بس مو هنا!|Left or right, just not here!
+شوي شوي ورا!|Slowly, slowly, back!
+وخّروا خلّوني أشتغل!|Move, let me work!
+خلّوا الدرب فاضي!|Keep the path clear!
+يا ناس ابعدوا شوي!|A bit farther, people!
+انتبهوا لنفسكم، ورا!|Mind yourselves, back!
+كلكم ورا، يعني كلكم!|All of you means ALL of you!
+حتى أنت، إيه أنت!|Yes, you too!
+بعّدوا البزران!|Get the kids back!
+خطوة… خطوة ثانية… تمام!|One step... one more... good!
+ممنوع الاقتراب!|No entry!
+هذي المرة جد، ورا!|I mean it this time, back!
+لا أشوف أحد قريب!|I want nobody near it!
+ارجعوا قبل لا نندم!|Back before we regret it!
+خلّوا لها مجال!|Give it some room!
+على جنب يا غالين!|To the side, dear friends!
+تفرّجوا من بعيد!|Watch from a distance!
+المتفرجين على اليمين!|Audience to the right!
+قلت ورا، مو قدّام!|I said back, not forward!
+هيا هيا، فضّوا!|Come on, clear out!
+بعيد بعيد بعيد!|Far, far, far!
+وخّر رجلك يا ولد!|Move that foot, kid!
+كل واحد يمسك خويه ويرجع!|Grab a friend and back up!
+ما أبي إصابات اليوم!|No injuries today!
+ارجعوا عشان السيلفي يطلع أحلى!|Back up, the selfie looks better!
+ابعدوا عن مدى النار!|Out of firing range!
+كذا زين، لا تتحركون!|Perfect, now don't move!
+اللي واقف هناك، ورا!|You over there, back!
+وخّروا يا بعد قلبي!|Back up, sweethearts!
+الصف الأول صار الأخير!|Front row is now the back row!
+نلعبها صح: ورا!|Let's do it right: back!
+ورا، وبدون نقاش!|Back, no arguing!
+خلّوا الفزعة تمر!|Make way for the rescue!
+يا زحمة يا رحمة، ورا!|What a crowd, back up!
+ترى ما أضمن شي، ابعدوا!|No guarantees, step away!
+أبي دايرة فاضية!|I want an empty circle!
+ارجعوا لين الشجرة!|Back to the tree line!
+ابعدوا، عندي خطة!|Move, I have a plan!
+لا تدفون، بس ارجعوا!|Don't push, just step back!
+هدوء ورا، كذا!|Calmly back, like that!
+أنا أقول ورا وأنتم تقرّبون!|I say back, you come closer!
+بعّد يا الطيب، بعّد!|Farther, my good man!
+كل الشعب ورا!|The whole nation, back!
+خلّوا الخبرا يشتغلون!|Let the experts work!
+فسحة يا أهل الخير!|A little room, good people!
+على مهلكم… ورا!|Easy does it... back!
+ابعدوا وادعوا لي!|Step back and pray for me!
+مترين على الأقل!|Two meters at least!
+وخّروا، وبعدها نتقهوى!|Back up, then coffee's on me!
+يالله يا أبطال، ورا!|Come on, champs, back!
+سلامتكم أهم من الفرجة!|You matter more than the show!
+ارجعوا، ما راح يفوتكم شي!|Back, you won't miss a thing!
+هنا خط أحمر يا جماعة!|That's the red line, folks!

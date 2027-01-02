@@ -282,7 +282,7 @@ const READ=(()=>{
    ID("(?:حطي|لصق|لزق|ركب)(ت|نا) (?:لزقه|لصقه|بلاستر|شاشه?|لزقات) (?:جروح|جرح|طبيه|طبي) علي (الجرح|رجلي|رجولي|كعبي|اصبعي|صبعي|يدي|جرحي)",(m,a,c,p,x)=>a+c+"ضمد"+p+" "+(x==="الجرح"?"جرحي":x)),
    ID("لزق(ت|نا) علي (رجلي|رجولي|كعبي|اصبعي|صبعي|يدي|جرحي)(?: (?:لزقه|لصقه|بلاستر|لزقه جروح|لصقه جروح))?",(m,a,c,p,x)=>a+c+"ضمد"+p+" "+x),
    ID("(دور|بحث|فتش)(ت|نا)((?: علي| عن)?(?: (?:ال)?[^\\sب]\\S+)?) ب(ال(?:سياره|شنطه|درج|دولاب|مجلس|بيت|غرفه|صندوق|كيس|ادراج|شنطه|حوش|مستودع|كراج))(?: كلها| كله)?",(m,a,c,v,p,x,n)=>a+c+v+p+x+" في "+n),
-   ID("سحب(ت|نا)(?: (ال\\S+))? (?:ب|مع )(?:ال)?(?:جيب|سياره|موتر|وانيت|شاص|هايلكس|جمس|ددسن|لاندكروزر|باترول)(?: (?:خويي|خوي|صاحبي|ولد عمي|جارنا|ثاني|ثانيه|واحد|اخوي|العم|الشباب|قوي|قويه|دفع رباعي|الجيران))*",(m,a,c,p,x)=>{const V=WW&&WW.A.find(A=>A.fam==="vehicle"&&/stuck|flat|broken|off|idle/.test(A.st0||""));return V?a+c+"خليت الجيب يسحب "+(x||"السياره"):m}),
+   ID("(?:سحب|جر|جري|شح|شحن|شد|شدي|طلع|شل)(ت|نا)(?: (ال\\S+))? (?:ب|مع )(?:ال)?(?:جيب|سياره|موتر|وانيت|شاص|هايلكس|جمس|ددسن|لاندكروزر|باترول)(?: (?:خويي|خوي|صاحبي|ولد عمي|جارنا|ثاني|ثانيه|واحد|اخوي|العم|الشباب|قوي|قويه|دفع رباعي|الجيران))*",(m,a,c,p,x)=>{const V=WW&&WW.A.find(A=>A.fam==="vehicle"&&/stuck|flat|broken|off|idle/.test(A.st0||""));/* (a jeep that is stuck itself: the tow truck) */return V?V.k==="suv"?a+c+"ناديت السطحه وسحبت "+(x||"الجيب"):a+c+"خليت الجيب يسحب "+(x||"السياره"):m}),
    ID("(?:ودي|نقل|شل|رحل|اخذ|خذي|حطي|دخل)(ت|نا) (ال\\S+) (?:ل|لل|الي |في |ب|عند )ثلاج(?:ه|ة) (?:ال)?(\\S+)",(m,a,c,p,x,n)=>/^(?:جيران|جار|جيراننا|جارنا|جيرانا|عمي|خالي|خويي|اهلي)$/.test(n)?a+c+"ودي"+p+" "+x+" للجيران":m),
    // («مسكت البزران وقعدتهم»)
    ID("(?:جلس|قعد)(ت|نا)(هم)(?= و|$)",(m,a,c,p)=>a+c+"خلي"+p+" "+(WW&&WW.A.some(A=>A.k==="boy"||A.k==="girl")&&/boy|girl/.test((WW.A.find(A=>A.per&&/^(boy|girl)$/.test(A.k))||{}).k||"")?"الاطفال":CROWDN())+" يجلسون"),
@@ -489,6 +489,22 @@ const READ=(()=>{
   {const d=R.findIndex(o=>o.k==="come"&&(o.cs||[]).includes("dog"));if(d>=0)for(let i=d+1;i<R.length;i++)if(mine(R[i])&&R[i].k==="smell"&&!R[i].it)R[i].by={c:"dog"}}
   // («لين يجون»: until they come, and they have come already)
   if(R.some(o=>o.k==="come"))for(let i=R.length;i--;){const o=R[i];if(o.k==="go"&&o.by&&!o.by.c&&/^(?:ل?ي|ل?ت)?(?:يجون|يجي|تجي|يوصلون|يوصل|توصل|جو|وصلو|وصلوا)$/.test(LEX.norm(String(o.cap||""))))R.splice(i,1)}
+  {const A0=(c.W&&c.W.A)||[],nrm=o=>" "+LEX.norm(String(o.cap||""))+" ",ix=A=>A0.indexOf(A);
+   // («دفينا السيارة كلنا مع بعض»: not he alone, they all put their shoulders to it)
+   for(let i=0;i<R.length;i++){const o=R[i],T=TN(o);if(!mine(o)||o.rig||o.it||!T||T.per||T.ani||T.ext||!/^(push|pull|lift|move)$/.test(o.k)||!/ (?:كلنا|سوا|جميع|مع بعض|مع (?:ال)?(?:شباب|ربع|عيال|جماعه)) /.test(nrm(o)))continue;
+    if(R.some(q=>q!==o&&q.k===o.k&&q.by))continue;R[i]={k:o.k,by:"we",to:{i:ix(T)},cap:o.cap,w:o.w,auto:0,called:0}}
+   // («بعدت الناس عنها», «قلت لهم ارجعوا ورا»: a few steps back, where they still see it)
+   const BACK=/ (?:[وف]?(?:ابعد|بعد|وخر|زحي|رجع|دفي)(?:ت|نا)? |[وف]?(?:نقل|سحب|دف)(?:ت|نا)(?:هم)?(?: (?:ال)?(?:ناس|ضيوف|اطفال|عيال|معازيم|زباين|كل))? (?:عن|من) |يبعد|يبتعد|يرجع|يوخر|ابعدوا|ارجعوا|وخروا|بعيد |ورا )/;
+   for(const o of R)if(o.k==="leave"&&/^(them|all)$/.test(o.by||"")&&BACK.test(" "+low+" ")&&!R.some(q=>q!==o&&q.k==="leave"))o.k="back";
+   // («الأطفال»: all of them, not the first)
+   for(const o of R)if(o.by&&o.by.i!=null&&A0[o.by.i]&&/^(boy|girl|baby)$/.test(A0[o.by.i].k)&&/ (?:ال)?(?:اطفال|عيال|بزران|ورعان|صغار) /.test(nrm(o))){const K=A0.filter(A=>/^(boy|girl|baby)$/.test(A.k)&&!A.ext);if(K.length>1)o.by=K.map(A=>({i:ix(A)}))}
+   for(const o of R)if(mine(o)&&o.k==="wash"&&!TN(o)&&!o.rig&&/ (?:راسي|راسه|وجهي|نفسي|جسمي|شعري|عمري) /.test(nrm(o)))o.own1=1;
+   for(let i=0;i<R.length;i++){const o=R[i],T=TN(o),KY=o.it&&(o.it.icon||o.it.id||"").replace(/^c_?/,"").toLowerCase();if(!mine(o)||c.win===false||!/^(put|give|bring)$/.test(o.k)||o.rig||!T||!T.per||!/^(guest|man|elder|uncle|woman|boy|girl|mother|boss)$/.test(T.k)||!/^(chair|stool)$/.test(KY)||!/^(sad|cry|stand|idle|angry|sweat|shocked|scratch|wait|faint)$/.test(T.st0||"idle")||T.sup||R.some(q=>q.by&&q.k==="sit"))continue;
+    o.k="put";o.rel="beside";R.splice(i+1,0,{k:"sit",by:{i:ix(T)},to:null,it:o.it,tgt:null,cap:"",w:(o.w||0)+.04,auto:0,called:0})}
+   // (a seat for somebody who has none: he sits down on it)
+   for(let i=0;i<R.length;i++){const o=R[i],T=TN(o),G=o.b&&o.b.per?o.b:null;if(!mine(o)||c.win===false||o.k!=="put"||o.rig!=="bring"||!T||T.ext||!G||!/^(chair|sofa|bench|stool|armchair)$/.test(T.k)||!/^(sad|cry|stand|idle|angry|sweat|shocked|scratch|wait|faint)$/.test(G.st0||"idle")||R.some(q=>q.by&&q.k==="sit"))continue;
+    /* (not the chair from under somebody else: one more) */let S=T;if(c.W&&(A0.some(A=>A.sup===T||A.at===T)||(T.riders||[]).length||A0.some(A=>A.per&&A!==G&&/^sit/.test(A.st0||"")))){S={i:A0.length,k:"chair",n:"كرسي",ext:1,fam:"furniture",per:false,ani:false,riders:[],st0:"idle"};A0.push(S);o.tgt===T?o.tgt=S:0;if(o.a===T)o.a=S}
+    R.splice(i+1,0,{k:"sit",by:{i:ix(G)},to:null,it:null,tgt:S,cap:"",w:(o.w||0)+.04,auto:0,called:0})}}
   return R.length?R:L}
  /* ---- words that look like a deed and are none ----  «رشيت عطر يخفي الريحة», «نظارة سباحة», «قلت هذا طبخي» */
  const PREP=/^(?:من|في|علي|عند|فوق|تحت|جنب|قدام|ورا|بين|داخل)$/,FLAWY=/^(?:فتحه|فتحات|شق|كسر|حرق|لصقه|ضربه|قطعه)$/;
