@@ -533,7 +533,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
    const inKey=i=>sh.key?i*GD>=sh.key[0]-.06&&i*GD<=sh.key[1]+.06:false,most=sh.key?.5:sh.full?.28:.1,
     rate=(tf,lv,top)=>{let s=0,n=0;for(const i of order){const b=bad(i,tf,sh,lv);if(!b)continue;if(b>10){s+=b===11?5.2:b===14?3.8:3.4;if(s/idx.length>=top)return 1e9;continue}if(sh.ent&&(b===6||b===10)&&i*GD<sh.key[0]-.06){s+=.3;continue}/* (he drops into the picture) */if(!SOFT.has(b)||inKey(i)||bad(i,tf,sh,3))return 1e9;n++;s+=b===10?4:2.4;if(n>idx.length*most||s/idx.length>=top)return 1e9}return s/idx.length};
    for(const lv of[0,1,2]){let bc=1e9;if(!lv){const c=rate(null,0,1e9)+back(null);if(c<1e9){bc=c;pick=NONE}}
-    for(const [tf,c0] of cams){if(c0>=bc)break;const c=c0+rate(tf,lv,bc-c0);if(c<bc){bc=c;pick=Object.assign(lv?{lv}:{},tf)}}if(pick)break}
+    for(const [tf,c0] of cams){if(c0>=bc)break;if(lv<2&&(sh.say||sh.full)&&tf.k>1.35)continue;/* (the moment it all comes to is not watched from the back row) */const c=c0+rate(tf,lv,bc-c0);if(c<bc){bc=c;pick=Object.assign(lv?{lv}:{},tf)}}if(pick)break}
    if(pick===NONE){if(sh.cu&&away(null)>1.25)return{drop:1};return null}
    if(!pick){let bn=1e9;const go=tf=>{let n=0;for(const i of idx){const b=bad(i,tf,sh,2);if(b)n+=b>10?.8:b===6||b===2?2.5:b===3||b===4||b===1?4:1;if(n>=bn)break}if(n<bn){bn=n;pick=Object.assign({},tf,{n})}};for(let j=0;j<cams.length;j+=3)go(cams[j][0]);if(bn>2)for(let j=0;j<cams.length;j++)if(j%3)go(cams[j][0]);
     // (nothing passes: the least bad, and that one from a step or two further back if it is better so)
@@ -701,7 +701,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
   TV.applyEuler(EU).add(VP).applyAxisAngle(YUP,sy).add(sg.position);g.position.lerp(TV,k);
   QA.setFromAxisAngle(YUP,sy).multiply(QB.setFromEuler(EU)).multiply(QB.setFromAxisAngle(YUP,seat?Math.PI/2:ya-y0));g.quaternion.slerp(QA,k)}
  function evalAt(t){actAt(t);
-  if(hcue){const R=W.hero.A.I.R;if(R.phone&&ITM.some(x=>x.g.visible))R.phone.visible=false;if(R.box)R.box.visible=false}
+  if(hcue){const R=W.hero.A.I.R;if(R.phone&&ITM.some(x=>{const k=CF.stepAt(x.it.keys,t);return k&&/^(hand|tip|give|face|shade|lift|pat)$/.test(k.m)}))R.phone.visible=false;/* (only what is in that hand now takes the place of his own phone) */if(R.box)R.box.visible=false}
   camAt(t);
   ITM.forEach(x=>itemAt(x,t));/* (what is on the end of another thing goes where that goes) */ITM.forEach(x=>{const k=CF.stepAt(x.it.keys,t);if(k&&k.m==="tip")itemAt(x,t)});for(const l of LIT){const on=t>=l.t0&&t<l.t1&&l.x.g.visible;l.L.intensity=on?l.f*Math.min(1,(t-l.t0)/.35)*(1+.07*Math.sin(t*17)+.05*Math.sin(t*29)):0;if(on){l.L.position.copy(l.x.g.position);l.L.position.y+=l.h+.35;l.L.position.z+=.35;l.o.position.copy(l.x.g.position);l.o.position.y+=l.h;l.o.updateMatrixWorld();if(!l.e||!fx.em.includes(l.e))l.e=fx.emit("halo",l.o,[0,-.1,0],{s:l.s,t0:l.t0});l.e.on=true}else if(l.e)l.e.on=false}if(ROPE.some(q=>q.r.a.it||q.r.b.it))ropesAt(t);   // (a rope with an item on its end)
   patches.forEach(q=>{if(q.g)q.g.visible=t>=q.p.t&&!(F.patchEnd&&t>=F.patchEnd&&!q.p.keep)&&!(q.p.t1&&t>=q.p.t1)});

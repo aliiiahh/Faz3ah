@@ -86,7 +86,11 @@ function make(K){const{X,E,goTo,clean,best,free,result,squish,cq,at,dbg,bump,W,F
   for(const s of S){if(!W.free(s.e.x*.9,s.z,.5,[A]))continue;const p=W.path(s.e,Q,[A]);if(!p||!p.length)continue;c.P=[{t:0,x:s.x,z:s.z,y:0},{t,x:s.x,z:s.z,y:0}];c.Y=[{t:0,v:-s.sd*PI/2,d:0}];c.Q=[{t:0,v:"run"}];c.gs=null;c.hid=[[0,t]];const t1=walk(c,t,[s.e].concat(p),4.3,"run",1.2);return{t0:t,t1,s}}return null}
  // home: into his outline, which goes up in chalk dust, and into his mother's arms
  function home(G,t,oi,L){const A=G.A,c=G.c,M=WIT.parent(W,A),mc=M&&cq(M),p=posAt(c,t);let t1=t;
-  if(hyp(p.x-A.x,p.z-A.z)>.12){const w=W.path({x:p.x,z:p.z},{x:A.x,z:A.z},[A])||[{x:A.x,z:A.z}];t1=walk(c,t+.05,w,3.4,"run")}
+  if(hyp(p.x-A.x,p.z-A.z)>.12){const w=W.path({x:p.x,z:p.z},{x:A.x,z:A.z},[A])||[{x:A.x,z:A.z}];
+   // (the hero stands in the way: a real path round him, on the side nearer us, and no hooking past his elbow)
+   let W1=w;{const h=at(t),hit=(a,b)=>{const dx=b.x-a.x,dz=b.z-a.z,u=cl(((h.x-a.x)*dx+(h.z-a.z)*dz)/(dx*dx+dz*dz||1),0,1);return hyp(h.x-a.x-dx*u,h.z-a.z-dz*u)},pl=[{x:p.x,z:p.z}].concat(w);
+    if(hyp(h.x-p.x,h.z-p.z)>.9&&pl.some((a,i)=>i&&hit(pl[i-1],a)<1)){const dx=A.x-p.x,dz=A.z-p.z,L=hyp(dx,dz)||1,k=dx>0?1:-1;for(const s of[1,-1]){const e={x:h.x-dz/L*1.5*k*s,z:h.z+dx/L*1.5*k*s};if(!W.free(e.x,e.z,.42,[A,H]))continue;const r=W.path(e,{x:A.x,z:A.z},[A]);if(r){W1=[e].concat(r);break}}}}
+   t1=walk(c,t+.05,W1,3.4,"run")}
   const y=M?Math.atan2(M.x-A.x,M.z-A.z):0;pose(c,t1,"stand");face(c,t1,cl(y,-1.2,1.2),.25);G.e.fill=t1-.05;F.snd(t1-.05,"ding");F.snd(t1+.05,"pop");F.addFx("puff1",t1-.05,t1+1.1,{a:"world",p:[A.x,.7,A.z]},{s:.8,col:0xffffff});F.addFx("sparkle",t1,t1+1.6,{a:"world",p:[A.x,1.4,A.z]},{s:1.3});F.pop(t1+.05,"لقيناه!",{a:"world",p:[A.x,3.3,A.z]},WIN.pop);
   G.back=t1;let tE=t1+2.1;
   if(mc&&!M.sup&&!M.I.R.seated){// (she runs the last steps to him: he is in her arms)
