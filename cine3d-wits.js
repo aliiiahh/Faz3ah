@@ -214,7 +214,7 @@ function tune(L,c){const {W,f,win}=c,H=W.hero&&W.hero.A,me=o=>!o.by||o.by==="her
   // «دعست النمل بالجزمة»: down on them with it (nobody feeds them a shoe)
   if(/^(kick|kickit|throw|put|step)$/.test(o.k)&&/^(shoe|book|pan|brick)$/.test(K)&&o.tgt&&o.tgt.ani&&/(?:^| )[وف]?(?:دعس|دهس|داس|دس|فعص|سحق|هرس)/.test(txt)){o.k="hit";o.rel=null;o.a=null;o.rig=null}
   // «غطيت الكيكة بالشمسية»: it is opened over it
-  if(o.k==="cover"&&/^(umb|umbrella)$/.test(K)&&!o.rig){o.k="shade"}
+  if((o.k==="cover"||o.k==="open")&&/^(umb|umbrella)$/.test(K)&&!o.rig){o.k="shade"}
   if(o.k==="put"&&/^(umb|umbrella)$/.test(K)&&/ بين/.test(txt)){o.k="shade";o.a=null;o.rel=null}
   // «دقيت على جوالي»: it rings where it lies; nobody comes to repair it
   if(RINGS.test(" "+txt+" ")&&(o.k==="come"||o.k==="repair"&&o.by&&o.by!=="hero"))continue;

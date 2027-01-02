@@ -569,6 +569,7 @@ const POSE={
  // left, right, left
  punch(P,t){const k=(t*2)%1,f=v=>v<.16?ez(v/.16):v<.4?1-ez((v-.16)/.24):0,r=f(k),l=f((k+.5)%1);P.Rr=[mix(.12,.02,r),mix(1.15,1.5,r),mix(.55,0,r)];P.eR=mix(2.0,.1,r);P.L=[mix(.12,.02,l),mix(1.15,1.5,l),mix(.55,0,l)];P.eL=mix(2.0,.1,l);P.hL=P.hR="f";P.sp=[.2,r*.3-l*.3,0];P.hd[0]=.02;P.px=(r-l)*.03;feet(P,.23,.2,.23,-.2,-.12+A(S(t*6.28))*.03);P.ex=["o","grin","angry"]},
  /* an umbrella held high over his head, the other hand out to see if it still rains */
+ shadeo(P,t){const k=S(t*1.7);P.Rr=[.18,2.2+k*.03,.78];P.eR=.35;P.hR="f";P.L=[.55,1.0+k*.06,0,.6];P.eL=.55;P.hL="o";P.sp=[.04,0,k*.02];P.hd=[-.08,S(t*.9)*.1,0];P.px=k*.02;feet(P,.21,.05,.21,-.05,-.03);P.ex=["h","smile","up"]},
  shade(P,t){const k=S(t*1.7);P.Rr=[.3,2.35+k*.03,.25];P.eR=.75;P.hR="f";P.L=[.55,1.0+k*.06,0,.6];P.eL=.55;P.hL="o";P.sp=[-.03,0,k*.025];P.hd=[-.1,S(t*.9)*.14,0];P.px=k*.02;feet(P,.21,.05,.21,-.05,-.03);P.ex=["h","smile","up"]},
  /* carried by something: at the controls (a pad in both hands before his chest) · balancing on what flies him · hanging from it by one hand */
  read(P,t){const k=S(t*1.9);arms(P,"pad","f");P.L[1]+=.14;P.Rr[1]+=.14;P.hd=[.3,k*.13,0];P.sp=[.07,k*.03,0];feet(P,.22,.09,.21,-.06,-.04);P.ex=["o",S(t*1.1)>-.3?"talk":"n","up"]},

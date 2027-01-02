@@ -257,6 +257,9 @@ async function watch(part) {
     // (whatever is fixed is fixed by hand: up a ladder in a narrow room, right in front of the open fridge, and a locked car says so)
     for (const t of ["صلحت المكيف", "ضربت المكيف بالمطرقة"]) look("المكيف مات", t, (F, W, no, h) => { no(F.gear.some(g => /ladder/.test(g.gk || g.k)), "no ladder"); no(h.P.some(p => p.y > .9), "he stays on the floor"); });
     look("الثلاجة ما تبرد", "صلحت الثلاجة", (F, W, no, h) => { const b = W.box(W.focus), far = p => Math.hypot(Math.max(Math.abs(p.x - b.x) - b.hx, 0), Math.max(Math.abs(p.z - b.z) - b.hz, 0)); no(Math.min(...h.P.map(far)) < 1.3, "far from it"); });
+    // (who is built there gets up there and goes to work: one robot, no wall of bricks, and a new fridge is seen going up)
+    for (const [t, x] of [["القهوة انكبت", "صنعت روبوت ينظف ثوبه"], ["الطفل ضاع", "اخترعت روبوت يدور عليه"]]) look(t, x, (F, W, no) => { const R = F.cues.filter(c => /robot/.test(c.A.k + " " + c.A.help)); no(!F.gear.some(g => g.k === "bricks"), "a wall of bricks"); no(R.length === 2 && Math.abs(R[0].on[1] - R[1].on[0]) < .01 && Math.hypot(R[0].P[0].x - R[1].P[0].x, R[0].P[0].z - R[1].P[0].z) < .01, "it is not the robot he built that goes to work"); });
+    look("الثلاجة ما تبرد", "بنيت ثلاجة جديدة", (F, W, no) => no(F.gear.some(g => g.k === "fridge") && F.tries.every(q => q.sp), "no new fridge goes up"));
     look("الخيمة طارت", "أثبت الخيمة بالصخرة", (F, W, no) => no(F.items.some(i => /rock|stone|صخر/.test(i.p.id + i.p.label)), "no rock"));
     // life in the set is only looked at: nobody ever stands higher, wider or elsewhere because of it, and it is the same at the same moment
     look("الخيمة طارت", "أربط الخيمة بالحبل", (F, W, no, h, v) => { const snap = t => { v.at(t); v.scene.updateMatrixWorld(true); const o = []; v.scene.traverseVisible(m => { if (m.isMesh && !m.isInstancedMesh) { const e = m.matrixWorld.elements; o.push(e[12] + e[13] * 7 + e[14] * 13 + e[0]); } }); return o; };

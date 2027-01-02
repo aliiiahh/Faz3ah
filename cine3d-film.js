@@ -1137,7 +1137,7 @@ function* fixG(W,plan,sc,opt){opt=opt||{};plan=plan||{};/* (what he meant, whate
  ops.forEach(o=>[o.it,o.it2,o.obj].forEach(p=>{if(p&&p.ext&&!props.some(q=>q.id===p.id))props.push(p)}));
  const IT={};props.forEach(p=>{IT[p.id]={p,keys:[{t:0,m:"hide"}]}});F.items=props.map(p=>IT[p.id]);
  const PALS=id=>{const x=IT[id];if(!x)return false;if(x.pal==null)x.pal=/colleague$/.test(id)||/colleague/.test(String(x.icon||x.p&&x.p.icon||""));return x.pal};
- const ik=(id,t,k)=>{const L=IT[id]&&IT[id].keys;if(!L)return;/* (his friend is called over, not taken out of a pocket) */if((k.m==="pop"||k.m==="hand")&&PALS(id))k={m:"hide"};while(L.length>1&&L[L.length-1].t>t)L.pop();/* (an open umbrella stays open) */if(k.m==="hand"&&k.c===hc&&L.filter(q=>q.m!=="hide").pop()?.m==="shade")k={m:"shade"};L.push(Object.assign({t},k))};
+ const ik=(id,t,k)=>{const L=IT[id]&&IT[id].keys;if(!L)return;/* (his friend is called over, not taken out of a pocket) */if((k.m==="pop"||k.m==="hand")&&PALS(id))k={m:"hide"};while(L.length>1&&L[L.length-1].t>t)L.pop();/* (an open umbrella stays open) */if(k.m==="hand"&&k.c===hc){const q=L.filter(q=>q.m!=="hide").pop();if(q&&q.m==="shade")k=q.ov?{m:"shade",ov:q.ov}:{m:"shade"}}L.push(Object.assign({t},k))};
  const fits0=id=>{try{return typeof fits==="function"&&fits(sc,id)}catch(e){return false}};
  /* ---- the cast: everyone as they are after the disaster ---- */
  W.A.forEach(A=>{const st=A.st0,c=cue(A,A.x,A.z,A.yaw,A.per?(A.sup&&!A.at?(st==="sitf"?"sitf":"sit"):st==="sit"&&!A.at?"sitf":st):A.ani?st:st,A.y);if(!A.per&&!A.ani)state(c,0,st,0);else if(A.per&&(st==="stuck"||st==="trapped"))state(c,0,st,0);F.cues.push(c)});
@@ -1252,6 +1252,7 @@ function* fixG(W,plan,sc,opt){opt=opt||{};plan=plan||{};/* (what he meant, whate
   // (what is said, or done to somebody, is said to somebody: whoever is most in need of it, if he named nobody)
   if(!op.tgt&&!T.per&&!T.ani&&/^(say|sorry|expel|tickle|calm|sell)$/.test(op.k)){const L=op.k==="expel"?W.A.filter(A=>A.ani):[];T=L[0]||ppl.find(A=>!A.sup&&/^(cry|panic|angry|shocked|sweat|point|film|laugh)$/.test(A.st0))||ppl.find(A=>!A.sup&&!/^(faint|sleep)$/.test(A.st0))||T}
   // (an umbrella for the rug or the food: he goes there and stands it over it)
+  if(op.k==="shade"&&it&&op.tgt===T&&T&&(T.per||T.ani)&&T!==hero.A)V=Object.assign({},V,{p:"shadeo"});
   if(op.k==="shade"&&it&&op.tgt===T&&T&&!T.per&&!T.ani&&!T.sup&&W.box(T).y1<2.9)V=Object.assign({},V,{m:"near",d:.6});
   if(V.m==="give"&&!T.per&&!((op.k==="hug"||/^(give|feed)$/.test(op.k)&&T.ani)&&op.tgt===T)){T=ppl.find(A=>/^(cry|panic|shiver|sweat|stuck|trapped|angry|shocked)$/.test(A.st0))||ppl[0]||T}
   // (to something small he gets down: nobody tickles a cat in the air above it)
@@ -1500,7 +1501,7 @@ function* fixG(W,plan,sc,opt){opt=opt||{};plan=plan||{};/* (what he meant, whate
      if(X!=="bury"&&T&&!rs&&!pr){const n0=Math.hypot(act.x-cx,act.z-cz)||1,nx=(act.x-cx)/n0,nz=(act.z-cz)/n0,SL=[];W.A.forEach(B=>{if(!W.FLAT.test(B.k))SL.push(...W.slabs(B))});
       for(let k=0;k<50;k++){if(!SL.some(q=>q.y0<.66&&q.y1>.05&&W.cdist(q,tp[0],tp[2])<.36))break;tp[0]+=nx*.07;tp[2]+=nz*.07}}
      ik(it.id,ta+u*.6,{m:"at",p:tp,n:pr?pr.n:[sp.x-cx,0,sp.z-cz],on:X!=="bury"&&!pr,T,rs:!!rs,pr:!!pr,up:op.rel==="on"?1:0,toss:toss?1:0,d:toss?.62:undefined,h:toss?.8:undefined,lid:lid?1:undefined,s:lid?Math.max(1,Math.min(2.6,Math.min(lb.hx,lb.hz)*1.04/.31)):undefined});if(toss){F.snd(ta+u*.6,"whoosh");F.snd(ta+u*.6+.6,"pop");F.pop(ta+u*.6-.1,"هوب!",{a:"head",c:hc,dy:.9})}if(rs&&op.rel==="on")onIt={p:tp,a:Math.atan2(sp.x-cx,sp.z-cz)};held=null}F.addFx(X==="bury"?"puff1":"sparkle",ta+u*.6,ta+u*.6+1.2,{a:"world",p:cp},{s:.6,col:0xd2b07a})}
-   else if(X==="shade"){const stand=T&&!T.per&&!T.ani&&!T.sup&&parasol(W,T,act,hc,F,ta+.5);ik(it.id,ta+.1,{m:"shade"});if(stand){ik(it.id,ta+1.25,Object.assign({m:"stand"},stand));held=null;F.snd(ta+1.75,"boom");F.addFx("puff1",ta+1.75,ta+2.8,{a:"world",p:[stand.p[0],.08,stand.p[2]]},{s:.6,col:0xe8e0d0});te+=.5}F.snd(ta+.1,"pop");F.snd(ta+.42,"snap");F.pop(ta+.5,(LEX.byK.open&&LEX.byK.open.w[0])||"هوب!",{a:"head",c:hc,dy:1.9});F.addFx("sparkle",ta+.4,ta+1.6,{a:"head",c:hc,dy:1.6},{s:1.1});te+=.5;
+   else if(X==="shade"){const stand=T&&!T.per&&!T.ani&&!T.sup&&parasol(W,T,act,hc,F,ta+.5);/* (for somebody else: he holds it over him) */const ov=op.tgt===T&&T&&T!==H&&(T.per||T.ani)?F.cueOf(T):null;ik(it.id,ta+.1,ov?{m:"shade",ov}:{m:"shade"});if(stand){ik(it.id,ta+1.25,Object.assign({m:"stand"},stand));held=null;F.snd(ta+1.75,"boom");F.addFx("puff1",ta+1.75,ta+2.8,{a:"world",p:[stand.p[0],.08,stand.p[2]]},{s:.6,col:0xe8e0d0});te+=.5}F.snd(ta+.1,"pop");F.snd(ta+.42,"snap");F.pop(ta+.5,(LEX.byK.open&&LEX.byK.open.w[0])||"هوب!",{a:"head",c:hc,dy:1.9});F.addFx("sparkle",ta+.4,ta+1.6,{a:"head",c:hc,dy:1.6},{s:1.1});te+=.5;
     if(T&&T.per){const tc=F.cueOf(T);if(tc&&!T.sup){gaze(tc,ta+u*.4,Math.atan2(act.x-T.x,act.z-T.z),.3,good?"laugh":"shocked");pose(tc,ta+u*.5,good?"laugh":"shocked")}}}
    // (the cat gets its fish: it is laid down before it, and eaten)
    else if(X==="give"&&T&&T.ani&&it&&held===it.id&&typeof CEND!=="undefined"&&CEND.EATS.test(String(it.id)+" "+(it.label||""))&&(()=>{const e=CEND.feed({F,W,A:T,t:ta+u*.55,hero:act,it,ik});if(!e)return false;held=null;pose(hc,ta+u*.55+.5,"stand");te=Math.max(te,e);return true})()){}
@@ -1557,7 +1558,7 @@ function* fixG(W,plan,sc,opt){opt=opt||{};plan=plan||{};/* (what he meant, whate
   const hp=posAt(hc,ta),hh=H.I.h*H.I.g.scale.x,subj=[];let upY=0;const ts=hiS?hiS-.1:Math.min(ta-.3,tSh+(tSh>tW?.05:0));for(let q=ts;q<=tE;q+=.1){const p=posAt(hc,q);upY=Math.max(upY,p.y||0);subj.push([p.x,(p.y||0)+(hi?1.15:0),p.z],[p.x,(p.y||0)+hh+.2,p.z])}
   if(pl){const q=pl.q;[-1,1].forEach(a=>[-1,1].forEach(b=>subj.push([q.x+a*W.ext(q,1,0),q.y0,q.z+b*W.ext(q,0,1)],[q.x+a*W.ext(q,1,0),q.y1,q.z+b*W.ext(q,0,1)])))}
   // (with whoever is up on it, whole: the man on top of the ladder is not a pair of shoes)
-  const solo=V.mv&&V.m==="self",upon=T?T.riders.filter(r=>r.per):[];if(T&&!solo)pts3(W,T).concat(...upon.map(r=>pts3(W,r))).forEach(p=>subj.push(p));const lowY=y=>upon.length||hi?y:Math.min(y,2.2+upY*.8);if(V.x==="shade")subj.push([hp.x-1.2,5.1,hp.z],[hp.x+1.2,5.1,hp.z]);
+  const solo=V.mv&&V.m==="self",upon=T?T.riders.filter(r=>r.per):[];if(T&&!solo)pts3(W,T).concat(...upon.map(r=>pts3(W,r))).forEach(p=>subj.push(p));const lowY=y=>upon.length||hi?y:Math.min(y,(V.x==="shade"?2.75:2.2)+upY*.8);if(V.x==="shade")subj.push([hp.x-1.2,5.25,hp.z],[hp.x+1.2,5.25,hp.z]);
   // whoever is standing right beside him while he does it is in the picture with him: framed as one group with him (never a
   // stranger blocking the lens), though still never allowed to hide him or what he is working on
   const co=hi||solo?[]:W.A.filter(A=>(A.per||A.ani)&&A!==T&&!A.sup&&!(T&&A.sup===T)&&(()=>{const c=F.cueOf(A),p=c?posAt(c,ta):A;return Math.hypot(p.x-A.x,p.z-A.z)<.3?W.cdist(W.box(A),hp.x,hp.z)<2.1:Math.hypot(p.x-hp.x,p.z-hp.z)<2.6})());
@@ -1568,7 +1569,7 @@ function* fixG(W,plan,sc,opt){opt=opt||{};plan=plan||{};/* (what he meant, whate
   // (the way up the ladder has a picture of its own: all of it, him and what he goes up to)
   if(hiS){const Q=pts3(W,T);for(const q of[hi.s,hi.b,hi])Q.push([q.x-.5,0,q.z],[q.x+.5,hh,q.z]);Q.push([hi.x,upH+hh,hi.z]);const A3=actShot(F,W,hc,T,ts-.9,Q,yw,y=>y*.94,7),d=Math.max(6.6,A3.fd.d*1.02);F.shots.push({t0:tSh+(tSh>tW?.05:0),t1:ts,a:A3.s,b:aim(A3.s.l,A3.y+side*3,A3.pt-1,d,32),who:[H],co:[T]})}
   // (something big, him small beside it: when his hands are on it the lens goes in on them)
-  let tC=0;const near0=/^(touch|near|give)$/.test(V.m)&&T&&T!==H&&!pl&&!gp&&!fl&&te-ta>1.2&&Math.hypot(sa.e[0]-sa.l[0],sa.e[1]-sa.l[1],sa.e[2]-sa.l[2])>8.4;
+  let tC=0;const near0=V.x!=="shade"&&/^(touch|near|give)$/.test(V.m)&&T&&T!==H&&!pl&&!gp&&!fl&&te-ta>1.2&&Math.hypot(sa.e[0]-sa.l[0],sa.e[1]-sa.l[1],sa.e[2]-sa.l[2])>8.4;
   if(near0){const q=posAt(hc,ta+u*.6),y=q.y||0,Q=[[q.x,y+hh+.15,q.z],[q.x,y+1.1,q.z],[cp[0]-.45,cp[1]-.5,cp[2]],[cp[0]+.45,cp[1]+.6,cp[2]]],A2=actShot(F,W,hc,T,ta+u*.6,Q,yw,y=>y,4.6);if(A2.q<.42){tC=ta+u*.34;const d=Math.max(4.4,A2.fd.d);
     F.shots.push({t0:ts,t1:tC,key:[ta+.05,tC-.05],a:sa,b:sb,who:[H].concat(T),co});F.shots.push({t0:tC,t1:tE,key:[tC+.05,Math.min(tE,te+.3)],a:A2.s,b:aim(A2.fd.c,A2.y+side*4,A2.pt-2,d,32),who:[H],co:co.concat(T)})}}
   // (what he does all by himself: where he stands to the problem first, then he fills the picture)
