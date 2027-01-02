@@ -237,6 +237,9 @@ const READ=(()=>{
  // («وستر الفتق», «وراح الألم»: what came of it, after a deed of his own. The ending of the film shows that)
  const CAME=/^و(?:رجع|انفتح|انطفي|انفك|ستر|غطي|خف|زان|ضبط|زبط|نجح|صلح|انحل|اشتغل|زال|انسد|وقف|برد|نشف|التصق|ثبت)$/;
  function idiom(text,W){WW=W||null;const low=LEX.base(text).replace(/\s+/g," ");let o=low;for(const[re,to]of IDIOMS)o=o.replace(re,to);o=o.replace(/\s+/g," ").trim();if(low.trim()===o)o=low;
+  // («رميت الخربان», «كبيت القديم»: what is bad here, said without its name)
+  if(W&&W.A){const has=re=>[W.focus].concat(W.A).some(A=>A&&re.test(A.k)),n=has(/^(teapot)$/)?"الشاي":has(/^(dallah|finjan)$/)?"القهوه":has(/^cake$/)?"الكيكه":has(/^(fridge|food|pot|rice_tray)$/)?"الاكل":"";
+   if(n)o=o.replace(/(^| )([وف]?)(رمي|كب|كبي|شل|شلي|طلع|جمع|لمي|تخلص|ازل|بدل|غير)(ت|نا)( من)? (ال(?:خربان|فاسد|قديم|عفن|معفن|منتهي|بايت|محترق|حارق|وسخ|تالف))(?= |$)/g,(m,a,b,v,t,f,j)=>a+b+(v==="رمي"&&/^(?:الشاي|القهوه)$/.test(n)?"كبي":v)+t+(f||"")+" "+n+" "+j)}
   // («ناديت السواق»: the one at the wheel of what is driving off, not the man at the stop)
   if(W&&W.focus&&W.focus.fam==="vehicle"&&W.focus.st0==="moving"&&/^(bus|truck|taxi)$/.test(W.focus.k))o=o.replace(/(^| )([وف]?)(?:ال|لل)سواق(?= |$)/g,"$1$2الباص");
   const w=o.split(" ");for(let i=1;i<w.length;i++)if(CAME.test(w[i])&&/(?:ت|نا)(?:ه|ها|هم)?$/.test(w[0])&&(i+2>=w.length||!/^[وف].*(?:ت|نا)(?:ه|ها|هم)?$/.test(w.slice(i+1).join(" ")))&&w.length-i<=3){o=w.slice(0,i).join(" ");break}
@@ -389,6 +392,15 @@ const READ=(()=>{
     else if(new RegExp("(?:^| )(?:ب|في |علي )(?:ال)?(?:حجر|حجار|حصا|صخر|بلك|طوب)").test(LEX.norm(String(o.cap||""))))o.b=rock()}}
   // («شلت العجوز ونزلت بها الدرج»: down she comes with him)
   for(let i=1;i<R.length;i++){const o=R[i],q=R[i-1];if(mine(o)&&!o.rig&&!TN(o)&&!o.it&&/^(enter|climb|walk|run|trip)$/.test(o.k)&&mine(q)&&TN(q)&&TN(q).per&&/^(lift|hold|carry|take)$/.test(q.k)&&/(?:^| )[وف]?(?:نزل|طلع|مشي|رح|رحت|وصل)\S* (?:به|بها|بهم|فيه|فيها|معه|معها)(?: |$)/.test(LEX.norm(String(o.cap||"")))){Object.assign(o,{k:"remove",tgt:TN(q)})}}
+  // («طلعت الأكل الخربان ورميته»: what he has just taken out goes, not the fridge it was in; and a sack he has filled goes in the bin, not at anybody)
+  {const F=c.W&&c.W.focus,WA=(c.W&&c.W.A)||[];for(let i=0;i<R.length;i++){const o=R[i];if(!mine(o)||o.k!=="throw")continue;const v=LEX.norm(String(o.cap||"")).split(/\s+/)[0]||"",P=R.slice(0,i).reverse().find(q=>mine(q)&&TN(q)&&/^(remove|take|lift|pull|sweep|collect|put|fetch|tidy|hold)$/.test(q.k)),A=P&&TN(P);
+   if(o.rig==="toss"&&F&&TN(o)===F&&A&&A!==F&&!A.per&&!A.ani&&/(?:ه|ها|هم)$/.test(v)){o.a=o.tgt=A}
+   // (what stands in a cupboard or a fridge is not heaved over his head: it goes from there into the bin)
+   {const A=TN(o);if(o.rig==="toss"&&A&&!A.per&&!A.ani&&A.o&&A.o.at&&A.k!==(F&&F.k)&&/^(fridge|oven|shelf|cupboard|cart|box|safe)$/.test((WA[A.o.on]||{}).k||"")&&(!o.b||o.b.k==="trash")){let H=WA.find(B=>B.k==="trash");if(!H){H=o.b||{i:WA.length,k:"trash",n:"زبالة",ext:1,fam:"thing",per:false,ani:false,riders:[],st0:"idle"};if(!WA.includes(H))WA.push(H)}Object.assign(o,{k:"remove",rig:"pluck",a:A,tgt:A,b:H,rel:"in",it:null});const p=R[i-1];if(p&&mine(p)&&TN(p)===A&&/^(remove|take|lift|pull)$/.test(p.k)){o.cap=(p.cap||"")+" "+(o.cap||"");R.splice(i-1,1);i--}continue}}
+   if(!o.rig&&o.it&&!TN(o)&&/كيس|زبال|قمام/.test(LEX.norm(String(o.it.label||"")))&&WA.length&&!(F&&F.per)){let H=WA.find(B=>B.k==="trash");if(!H){H={i:WA.length,k:"trash",n:"زبالة",ext:1,fam:"thing",per:false,ani:false,riders:[],st0:"idle"};WA.push(H)}o.tgt=H;o.rel="in"}}}
+  // («كملت الطبخ على الدافور»: the little stove is set down and lit, and the pot moves over onto it)
+  {const j=R.findIndex(o=>mine(o)&&!o.rig&&/^(cook|heat|boil)$/.test(o.k)&&/ (?:علي|ب)(?: ?ال| ?ل)?(?:دافور|موقد)/.test(" "+LEX.norm(String(o.cap||"")))),it=(c.props||[]).find(p=>key(p)==="stove"),WA=(c.W&&c.W.A)||[],P=WA.find(A=>/^(pot|pan|kettle|dallah|teapot)$/.test(A.k)&&!A.ext);
+   if(j>=0&&it&&P&&typeof CRG!=="undefined"&&CRG.campStove){const o=R[j],H=CRG.campStove(c.W,it);R=R.filter((q,i)=>i===j||!(mine(q)&&(q.it===it||/^(cook|heat|boil)$/.test(q.k)&&i>j)));const k=R.indexOf(o);R.splice(k,1,{k:"switch",it:null,it2:null,tgt:H,a:H,b:null,rel:null,cap:o.cap,w:o.w,own:1},{k:"put",rig:"bring",it:null,it2:null,tgt:P,a:P,b:H,rel:"on",cap:o.cap,w:o.w+.3,own:1})}}
   // («كملت الطبخ على الفحم»: what is cooked is the pot that stands there)
   for(const o of R)if(mine(o)&&!o.rig&&/^(cook|heat|boil)$/.test(o.k)&&!TN(o)){const P=((c.W&&c.W.A)||[]).find(A=>/^(pot|pan|kettle)$/.test(A.k)&&!A.ext);if(P)o.tgt=P}
   for(let i=0;i<R.length;i++){const o=R[i];if(!mine(o)||o.rig||!/^(heat|cook|boil|melt)$/.test(o.k)||!TN(o)||!/^(dallah|teapot|pot|kettle|pan|food|cup|finjan)$/.test(TN(o).k)||!/ علي (?:ال)?(?:نار|جمر|حطب|فحم|فرن|غاز|بوتجاز|شواي\S*)(?: |$)/.test(" "+LEX.norm(String(o.cap||""))+" "))continue;const A=TN(o),gas=/فرن|غاز|بوتجاز/.test(LEX.norm(String(o.cap||""))),PIT=B=>/^(fire_pit|grill|campfire)$/.test(B.k);let H=((c.W&&c.W.A)||[]).find(B=>B!==A&&(gas?/^stove$/.test(B.k):PIT(B)));

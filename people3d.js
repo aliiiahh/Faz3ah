@@ -119,26 +119,18 @@ function foot(B,L){const k=L.feet,c=L.fcol!=null?L.fcol:0x1d1d22,sk=L.sk,y=-AN;
  else{B.rb(.19,.04,.44,.02,shade(c,-.3),[0,y+.02,.09]);B.sp(.095,c,[0,y+.07,.0],[1,.9,1.15]);B.sp(.095,c,[0,y+.06,.17],[.98,.62,1.5]);B.sp(.03,0xf5c518,[0,y+.115,.26],null,"s")}}
 /* the head, its neck joint at 0 (the ball of the head at .42) */
 function head(B,L){if(L.skull){L.skull(B,L);return}const sk=L.sk,sd=shade(sk,-.12),hw=L.head,b=L.beard,bt=L.bt||"full",covered=hw==="hijab"||hw==="veil";
- B.add(GEO.sph(1,30,20),sk,[0,.42,0],null,[.42,.4368,.42]);B.add(GEO.sph(1,26,16),sk,[0,.2,.09],null,[.3,.216,.285]);
+ {const S0=[];for(let i=0;i<=22;i++){const y=.42-cos(i/22*PI)*.4368,w=i%22?FACE3.HEAD(y)*.42:.002;S0.push([y,w,w])}B.lo(S0,34,sk)}
  if(!covered)two(s=>{B.sp(.085,sk,[s*.415,.42,-.01],[.5,1,.85]);B.sp(.05,sd,[s*.44,.42,.0],[.4,1,.8])});
  // noses: his own · a potato · a long one that hangs over · a button
- {const n=L.ns||0,tp=shade(sk,-.05);if(n===1){B.sp(.06,sk,[0,.45,.42],[.95,1.4,.9]);B.sp(.092,mixC(tp,0xe0604a,.12),[0,.375,.47],[1.16,.92,.95]);two(s=>B.sp(.045,sd,[s*.085,.355,.44]))}
-  else if(n===2){B.sp(.058,sk,[0,.47,.43],[.8,1.7,1.1]);B.sp(.06,sk,[0,.41,.475],[.86,1.2,1.1]);B.sp(.06,tp,[0,.345,.475],[1,1,.95]);two(s=>B.sp(.03,sd,[s*.05,.35,.445]))}
-  else if(n===3){B.sp(.05,sk,[0,.45,.41],[.7,1.2,.8]);B.sp(.055,tp,[0,.4,.44],[1.1,.85,.95])}
-  else{B.sp(.055,sk,[0,.45,.415],[.8,1.5,.9]);B.sp(.064,tp,[0,.385,.445],[1.15,.88,.95]);two(s=>B.sp(.03,sd,[s*.045,.37,.44]))}}
- if(L.blush)two(s=>B.sp(.075,mixC(sk,0xff5a5a,.3),[s*.235,.33,.33],[1,.6,.4],"",[0,s*.6,0]));
- // (what his mouth moves on, face3d.js: skin, or his beard)
- if(!L.mask){const c=b&&(bt==="full"||bt==="long");c?B.add(GEO.sph(1,22,14),b,[0,.21,.325],null,[.2,.11,.082]):B.add(GEO.sph(1,24,16),sk,[0,.25,.325],null,[.21,.15,.075])}
+ {const n=L.ns||0,tp=mixC(shade(sk,-.05),0xe0604a,.1);if(n===1)B.sp(.07,tp,[0,.37,.425],[1.12,.86,.72]);else if(n===2)B.sp(.052,tp,[0,.372,.425],[.9,1.25,.9]);else if(n===3)B.sp(.042,tp,[0,.372,.418],[1.1,.8,.7]);else B.sp(.052,tp,[0,.372,.422],[1.12,.88,.78])}
  if(b&&bt!=="none"){
-  // (a shell clear of the skin: one that hugs it any closer pokes in and out of it in patches)
-  if(bt==="stubble"){const c=mixC(sk,b,.3);B.add(GEO.sph(1,20,8,0,PI*2,PI*.6,PI*.4),c,[0,.4,.0],null,[.438,.45,.43]);B.sp(.3,c,[0,.18,.095],[1.035,.775,.985])}
-  if(bt==="full"||bt==="long"){B.add(GEO.sph(1,20,8,0,PI*2,PI*.585,PI*.415),b,[0,.4,.0],null,[.44,.45,.43]);B.sp(.3,b,[0,.18,.095],[1.04,.78,.99])}
-  if(bt==="goatee"||bt==="curl"){B.sp(.13,b,[0,.1,.33],[1.05,.95,.62]);two(s=>B.sp(.05,b,[s*.125,.215,.375],[.62,1.5,.6]))}
+  // (his beard: what his mouth moves on, face3d.js)
+  if(bt!=="tash")B.add(FACE3.beardGeo(bt),bt==="stubble"?mixC(sk,b,.24):b);
   if(bt==="long"){B.lo([[-.32,.03,.03,0,.36],[-.22,.11,.09,0,.34],[-.05,.2,.15,0,.27],[.1,.26,.2,0,.2]],14,b,{fold:(a,u)=>.06*cos(a*7)*(1-u)})}
-  if(bt!=="stubble")two(s=>{B.sp(.075,b,[s*.075,.312,.4],[1.15,.42,.55],"",[0,s*.3,-s*(bt==="curl"?-.35:.22)]);if(bt==="curl")B.sp(.032,b,[s*.17,.35,.375])});
+  if(bt!=="stubble")two(s=>{B.sp(.064,b,[s*.064,.322,.404],[1.15,.42,.55],"",[0,s*.3,-s*(bt==="curl"?-.35:.22)]);if(bt==="curl")B.sp(.03,b,[s*.148,.334,.392])});
   // (a moustache with a will of its own)
-  if(bt==="tash"){two(s=>{B.sp(.085,b,[s*.09,.305,.425],[1.3,.52,.6],"",[0,s*.35,-s*.12]);B.sp(.045,b,[s*.2,.31,.385],[1.3,.7,.7],"",[0,s*.7,s*.5]);B.sp(.026,b,[s*.25,.35,.36],[.9,1.3,.9])})}}
- if(L.glasses){two(s=>B.to(.105,.016,0x2a2320,[s*.155,.475,.425],[0,s*.12,0],0,"s"));B.bx(.09,.02,.02,0x2a2320,[0,.49,.445]);if(!covered)two(s=>B.bx(.015,.02,.4,0x2a2320,[s*.36,.5,.22],[0,s*.35,0]))}
+  if(bt==="tash"){two(s=>{B.sp(.062,b,[s*.055,.326,.412],[1.2,.55,.6],"",[0,s*.25,-s*.16]);B.sp(.03,b,[s*.118,.322,.404],[1.1,.8,.7],"",[0,s*.4,s*.5]);B.sp(.018,b,[s*.15,.346,.396],[.9,1.3,.9])})}}
+ if(L.glasses){two(s=>B.to(.105,.016,0x2a2320,[s*.155,.475,.425],[0,s*.12,0],0,"s"));B.bx(.09,.02,.02,0x2a2320,[0,.49,.445]);if(!covered){const sc=hw==="shemagh"||hw==="ghutra";two(s=>B.bx(.015,.02,sc?.15:.4,0x2a2320,sc?[s*.3,.5,.335]:[s*.36,.5,.22],[0,s*(sc?.75:.35),0]))}}
  if(L.shades){two(s=>B.rb(.23,.15,.05,.05,0x15161a,[s*.15,.485,.42],[0,s*.2,0],"s"));B.bx(.1,.03,.03,0x15161a,[0,.52,.45],null,"s");two(s=>B.bx(.1,.02,.012,0xffffff,[s*.17,.52,.452],[0,s*.2,.5],"e"))}
  /* ---- on the head ---- */
  const strand=c=>{const a=shade(c,.1),b=shade(c,-.05);return(x,y,z)=>rnd(Math.round(Math.atan2(x,z)*7.1)*3.7)>.5?a:b};const capHair=(col,y)=>{B.add(GEO.sph(1,44,8,0,PI*2,PI*.3,PI*.36),strand(col),[0,.42,-.035],null,[.443,.45,.43]);if(y)B.sp(.2,col,[0,.16,-.27],[1.5,1,.9])};
