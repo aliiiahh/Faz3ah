@@ -63,7 +63,7 @@ const parent=(W,A)=>W.A.find(B=>B!==A&&B.per&&/^(woman|mother|grandma)$/.test(B.
 /* ---------- what everybody knows ----------
    Small things nobody spells out: sweeping takes a broom, what fell down a drain comes up out of it and goes back to whoever lost it, a cab that
    was hailed is got into, neighbours who come to help do not push a laptop about. */
-const ext=(k,l)=>({id:"x:"+k,label:l,icon:"c_"+k,ext:1}),HAUL=/magnet|rope|stick|hook|pliers|spoon|ruler|net|plunger|wand|umb|fishingrod|^rod$|kglove|glove|tape|gum/,OUTK=/^(pull|remove|take|fetch|lift|hold|catch|bring|seek)$/;
+const ext=(k,l)=>({id:"x:"+k,label:l,icon:"c_"+k,ext:1}),HAUL=/magnet|rope|yarn|wire|chain|stick|hook|pliers|spoon|ruler|net|plunger|wand|umb|fishingrod|^rod$|kglove|glove|tape|gum/,OUTK=/^(pull|remove|take|fetch|lift|hold|catch|bring|seek)$/;
 const opt3=c=>!!(c.W.hero&&typeof IC!=="undefined"&&IC.cat&&IC.cat.paper);
 function right(L,c){const {W,f,win}=c,H=W.hero&&W.hero.A,me=o=>!o.by||o.by==="hero",cap=o=>nrm(o.cap||""),txt=nrm(c.plan&&c.plan.text||""),cat=k=>typeof IC!=="undefined"&&IC.cat&&IC.cat[k]?ext(k,IC.cat[k][0]):null;
  // down a hole: whatever he goes at it with, it is the thing down there he wants
@@ -292,5 +292,5 @@ function after(L,c){const {W,f,win}=c,Z=gone(W,c.sc);
  const here=new Set(),did=new Set();L.forEach(o=>{if(o.k==="come"&&o.cs&&o.cs.length){const k=o.cs.join();if(here.has(k))o.dead=1;here.add(k)}});
  [0,1].forEach(z=>L.forEach(o=>{if(o.dead||!o.by||!(o.by.c||o.by.i!=null)||(o.cap?0:1)!==z)return;const k=(o.by.c||"#"+o.by.i)+"|"+o.k;if((z||o.wit)&&did.has(k))o.dead=1;did.add(k)}));
  const R=tune(L.filter(o=>!o.dead),c);return R.filter((o,i)=>!(i&&R[i-1].k==="stake"&&(!o.by||o.by==="hero")&&!o.rig&&/^(hammer|hit)$/.test(o.k)&&(!o.tgt||o.tgt===f)))}
-return{brings:t=>BRINGS.test(nrm(t||"")+" "),mind,right,gone,parent,how,HOW,named,keyOf,needy,fill,KID,TREAT,BEASTLY}})();
+return{brings:t=>BRINGS.test(nrm(t||"")+" "),mind,right,gone,parent,how,HOW,named,keyOf,needy,fill,thingIn,KID,TREAT,BEASTLY}})();
 if(typeof module!=="undefined")module.exports=WIT;

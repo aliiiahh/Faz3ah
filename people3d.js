@@ -534,6 +534,8 @@ const POSE={
  scare(P,t){const q=S(t*12);P.L=[.75,2.3,.2,.8];P.Rr=[.75,2.3,.2,.8];P.eL=P.eR=1.25+q*.12;P.hL=P.hR="o";P.sp[0]=.34+S(t*6)*.05;P.hd[0]=-.12;feet(P,.28,.24,.28,-.2,-.17);P.ex=["w","grin","angry"]},
  // (that hurt: up and down on one foot, the other in his hands)
  ouch(P,t,R){const J=jump(JO,since(R,t));P.air=J.h;P.L=[.0,.98,.2];P.Rr=[.0,.98,.2];P.eL=P.eR=.5;P.hL=P.hR="f";P.sp=[.34+J.c*.5,0,S(t*4)*.09];P.hd=[-.42,0,S(t*4)*.12];feet(P,.12,.04,.2,.1,-.05-J.c);legA(P,1,1.35,.1,1.75,.5);P.ex=["w","o","sad"];P.fx="stars"},
+ // (one foot held out to whoever looks after it, his arms out so as not to fall over)
+ footup(P,t){const q=S(t*3.1),w=S(t*5.3);P.px=.08;P.sp=[-.1,0,.05*q];P.hd=[.3,0,-.05*q];P.L=[1.05+.12*w,.25,0];P.Rr=[1.05-.12*w,.25,0];P.eL=P.eR=.35;feet(P,.12,0,.14,.66,-.05,0,.6+.02*w,0,-.3);P.ex=["w","o","sad"]},
  hop(P,t,R){// (through the air from one place to another: the leap itself is his path (R.J); on the spot: he jumps)
   // (he has just landed: what is still fading out is the end of that leap, not a jump on the spot)
   if(R&&R.J){const u=R.J.u>=0?R.J.u:R.J.back?0:1,k=S(PI*cl(u,0,1)),q=k*.95;P.gr=0;P.y=-.05;P.L=[.75,mix(1.5,2.4,k),0,.8];P.Rr=[.75,mix(1.5,2.4,k),0,.8];P.eL=P.eR=.4;P.hL=P.hR="o";P.sp[0]=.16+u*.12;legA(P,1,mix(-.1,.95,k)+u*.12,.08,1.35*q+.12,.5*k);legA(P,-1,mix(-.3,.6,k)+u*.3,.08,1.5*q+.12,.6*k);P.ex=["h","grin","up"];return}

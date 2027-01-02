@@ -372,6 +372,8 @@ function MORE(E){
   if(more);else if(T&&/^(lift|take|remove)$/.test(op.k)&&!T.per&&L.some(q=>q.A.per)){const h=L.some(q=>/^(giant|superhero|genie|robot)$/.test(q.A.help))?.9:.35,y=headroom(T,h);let up=0;if(y>.1&&!L.some(q=>q.A.sup===T))for(const k of[1,.65,.4]){const bk=load(T).map(cq).filter(Boolean).map(c=>[c,c.P.slice()]);carry(T,ta+.35,[[.55,0,y*k,0],[Math.max(.3,te-ta-1.3),0,y*k,0],[.35,0,0,0]]);
     if(!clean(L.map(q=>q.c).concat(bk.map(q=>q[0])),ta,te,1)){up=1;break}bk.forEach(([c,P])=>{c.P=P})}if(!up)tug(T,ta+.2,te,"lift")}
   else if(T&&/^(pull|push|take|remove|help|lift|hold|open)$/.test(op.k)&&L.some(q=>q.A.per)&&!T.riders.length)tug(T,ta+.2,te);
+  // (what is caught on a nail comes off it)
+  if(T&&/^(pull|open|remove|take|cut|lift|help|repair)$/.test(op.k)&&win){const LK=F.ropes.find(q=>q.link&&(q.a.A===T||q.b.A===T)&&q.t1>ta);if(LK){const q=LK.a.A,tc=ta+(te-ta)*.6;LK.t1=tc;F.snd(tc,"snap");F.addFx("debris",tc,tc+1,{a:"world",p:LK.b.w.slice()},{s:.4,col:0xd23a3a});F.pop(tc+.05,"انفكّت!",{a:"world",p:[LK.b.w[0],LK.b.w[1]+1.3,LK.b.w[2]]},"#3ddc84")}}
   // somebody shouted at (or hugged, or hit) takes notice
   if(T&&(T.per||T.ani)&&T!==f&&!T.sup&&!lying(T)&&T!==H){const c=cq(T),bad=/^(scare|shout|angry|hit|kick|chase|order|push|bite)$/.test(op.k);if(T.per)pose(c,ta+.6,bad?"shocked":"laugh");else pose(c,ta+.6,bad?"scared":"happy")}
   heLooks(ta,L.find(q=>q.A!==H)?posAt(L.find(q=>q.A!==H).c,ta).x:f.x,L.find(q=>q.A!==H)?posAt(L.find(q=>q.A!==H).c,ta).z:f.z);

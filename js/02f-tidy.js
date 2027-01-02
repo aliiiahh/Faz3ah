@@ -30,7 +30,7 @@ const NEAR={};"اتعغفله بتثرفقلني تابثطعغنهوي ثبتس
 const AB="ابتثجحخدذرزسشصضطظعغفقكلمنهويء";
 /* one slip away: the words of the story and of his bag first, then the deeds */
 function mend(w,C,own){let b=null,bs=9;const m=/^([وف]?(?:بال|لل|كال|ال|ب|ل)?)(.+)$/.exec(w),P=[[m[1],m[2]]];if(m[1])P.push(["",w]);if(/^[وف]..../.test(w))P.push([w[0],w.slice(1)]);
- const tr=(p,s,c,o)=>{if(s.length<3)return;const x=C.has(s)&&(!own||s.length>=4)?0:own||s.length<4&&c>.1||o<5&&c>=.5?null:LEX.verb(s)?1:TG.has(s)?1.1:null;if(x==null)return;const q=c+x;if(q<bs){bs=q;b=p+s}};
+ const tr=(p,s,c,o)=>{if(s.length<3)return;const x=C.has(s)&&(!own||s.length>=4)?0:own||s.length<4&&c>.1||o<5&&c>=.5?null:LEX.verb(s)&&!/ال$|لل$/.test(p)?1:TG.has(s)?1.1:null;if(x==null)return;const q=c+x;if(q<bs){bs=q;b=p+s}};
  for(const[p,s0]of P){const E=[["",s0]];/* (with what hangs on its end) */for(const e of["ها","ه","هم","ي","ات","ين"])if(s0.length>=e.length+4&&s0.endsWith(e))E.push([e,s0.slice(0,-e.length)]);
   for(const[e,s]of E){const o=s.length,go=(z,c)=>{const n=bs;tr(p,z,c+(e?.15:0),s0.length);if(bs<n)b+=e};
    for(let i=0;i<o;i++){if(s[i]==="ض")go(s.slice(0,i)+"ظ"+s.slice(i+1),0);if(s[i]==="ظ")go(s.slice(0,i)+"ض"+s.slice(i+1),0);if(s[i]===s[i+1])go(s.slice(0,i)+s.slice(i+1),.05)}

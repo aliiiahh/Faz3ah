@@ -111,7 +111,7 @@ function feed(X){const {F,W,A,t,hero}=X,K=CF.K,c=F.cueOf(A);if(!c||A.sup&&!c.off
 /* ---- what was chased away is gone: the fox that got a fright runs for it, the ants he swept up file off ----
    (not whoever is wanted back: a falcon, a sheep; and not one he calmed down) */
 const SHOO=/^(scare|expel|sweep|hit|kick|smash|chase|spray|shoot|tidy|wash|burn)$/,KEPT=/^(falcon|sheep|camel|parrot|chicken)$/;
-function flee(X){const {F,W,ops,tc,hc}=X,K=CF.K;W.A.filter(A=>A.ani&&!A.ext&&!A.help&&!KEPT.test(A.k)&&(A.k==="ants"||/^(run|angry|scared|panic)$/.test(A.st0))&&ops.some(o=>SHOO.test(o.k)&&(o.tgt===A||o.a===A))).forEach((A,i)=>{const c=F.cueOf(A);if(!c||c.gone||A.sup&&!c.off)return;const t=tc+.3+i*.2,p=CF.posAt(c,t);if((p.y||0)>.15)return;
+function flee(X){const {F,W,ops,tc,hc}=X,K=CF.K;W.A.filter(A=>A.ani&&!A.ext&&!A.help&&!KEPT.test(A.k)&&(A.k==="ants"||/^(run|angry|scared|panic)$/.test(A.st0))&&ops.some(o=>(SHOO.test(o.k)||o.flee)&&(o.tgt===A||o.a===A))).forEach((A,i)=>{const c=F.cueOf(A);if(!c||c.gone||A.sup&&!c.off)return;const t=tc+.3+i*.2,p=CF.posAt(c,t);if((p.y||0)>.15)return;
  const P0=c.P.slice(),Q0=c.Q.slice(),Y0=c.Y.slice(),h=CF.posAt(hc,t),away=p.x>=h.x?1:-1,ant=A.k==="ants";
  for(const s of[away,-away])for(const z of[p.z,2.8,3.4,-1.6]){c.P=P0.slice();c.Q=Q0.filter(q=>q.t<t-.2);c.Y=Y0.slice();const e={x:s*(ant?11.6:10.9),z};let te;
   if(ant){if(z!==p.z)continue;K.holdP(c,t);te=t+Math.abs(e.x-p.x)/2.3;c.P.push({t:te,x:e.x,z:e.z,y:p.y||0});K.pose(c,t,"scared")}

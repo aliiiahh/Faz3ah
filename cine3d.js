@@ -256,7 +256,7 @@ function* cine(T,plan,sc,opt){
  const FXE=(F.fx||[]).map(e=>({e,em:null}));
  const SHD=typeof LURE!=="undefined"?(F.fx||[]).filter(e=>e.kind==="chalk").map(e=>LURE.shade(T,e)).filter(Boolean):[];SHD.forEach(s=>{scene.add(s.m);own.push(s.g,s.mt)});
  function anchorOf(at){if(!at||at.a==="world")return{o:null,off:at?at.p:[0,0,0]};const c=at.c,I=c&&c.A.I;if(!I)return{o:null,off:[0,0,0]};
-  if(at.it){/* (the thing he holds itself: the glass of a mirror, not the hand round its handle) */const x=ITM.find(x=>x.it.p.id===at.it);if(x&&x.M){const b=x.M.box;return{o:x.M.g,off:[(b.x0+b.x1)/2,b.y0+(b.y1-b.y0)*(at.u||.5),(b.z0+b.z1)/2]}}}if(at.a==="hand")return{o:I.R.hand||I.g,off:[0,0,0]};if(at.a==="handL")return{o:I.R.handL||I.g,off:[0,0,0]};if(at.a==="feet")return{o:I.g,off:[0,at.dy==null?.05:at.dy,0]};if(at.a==="head")return{o:I.R.head||I.g,off:[0,at.dy==null?.9:at.dy,0]};
+  if(at.it){/* (the thing he holds itself: the glass of a mirror, not the hand round its handle) */const x=ITM.find(x=>x.it.p.id===at.it);if(x&&x.M){const b=x.M.box;return{o:x.M.g,off:[(b.x0+b.x1)/2,b.y0+(b.y1-b.y0)*(at.u||.5),(b.z0+b.z1)/2]}}}if(at.a==="hand")return{o:I.R.hand||I.g,off:[0,0,0]};if(at.a==="handL")return{o:I.R.handL||I.g,off:[0,0,0]};if(at.a==="feet")return{o:I.g,off:[0,at.dy==null?.05:at.dy,0]};if(at.a==="foot")return{o:I.R.footR||I.g,off:[0,.03,.36]};if(at.a==="head")return{o:I.R.head||I.g,off:[0,at.dy==null?.9:at.dy,0]};
   if(at.a==="hook")return{o:I.R.hook||I.g,off:[0,at.dy||0,0]};if(at.a==="at")return{o:I.g,off:at.p};if(at.a==="top")return{o:I.g,off:[0,(c.A.fp?c.A.fp.y1:1)/(I.g.scale.y||1)+(at.dy||.2),0]};return{o:I.g,off:[0,.05,0]}}
  function fxAt(t){for(const s of SHD)s.at(t);for(const x of FXE){const e=x.e,on=t>=e.t0&&t<e.t1;if(on){if(!x.em){const an=anchorOf(e.at),o=Object.assign({},e.opt,{t0:e.t0});if(Array.isArray(o.to))o.to=new T.Vector3(o.to[0],o.to[1],o.to[2]);x.em=fx.emit(e.kind,an.o,an.off.slice(),o)}
    else if(!x.em.on){x.em.on=true;x.em.done=0;if(!fx.em.includes(x.em))fx.em.push(x.em)}
@@ -504,6 +504,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
     if(ks.every(hid))return 7                                                             // hidden behind somebody
     // (the last picture of the film is about him, all of him: not a face over somebody's shoulder)
     if(sh.full&&a.A===G.first&&a.foot&&!a.lie){const hx2=L[2]-E[2],hz2=E[0]-L[0],hl=Math.hypot(hx2,hz2)||1,sx=hx2/hl*.26,sz=hz2/hl*.26,y0=a.foot[1],hh=a.top[1]-y0;let n=0;
+     /* (and not only his head over the bottom edge, seen from above) */if(lv<3){const m=P.c(a.key[0],y0+hh*(lv?.45:.3),a.key[2]);if(m[2]<.5||m[1]/(m[2]*P.tv)<BOTY)return 6}
      for(const [h,w] of FULL)if(hid([a.key[0]+sx*w,y0+hh*h,a.key[2]+sz*w]))n++;if(n>(lv>1?5:lv?3:2))return 7}}
    // (nor is a third of the picture the back of his head)
    if(!own&&!sh.cu&&!sm.wk&&W.hero&&G.main.has(W.hero.A)){const a=sm.acts.find(h=>h.A===W.hero.A);if(a&&!a.lie){const dx=E[0]-a.key[0],dz=E[2]-a.key[2],l=Math.hypot(dx,dz)||1;if((dx*Math.sin(a.yw)+dz*Math.cos(a.yw))/l<-.3&&cover(P,a.S)>.2)return 13}}
@@ -520,7 +521,7 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
    if(oc)cams=CAMS.map(tf=>[tf,tf.c+(tf.fr?0:back(tf))]).sort((a,b)=>a[1]-b[1]);
    // the moment the shot is there for (sh.key) must be in plain sight from first to last; on the way to it (and for a blink in any other shot)
    // somebody may pass in front of him or be cut at the edge: that is only life, and better than watching it all from a bad place
-   const inKey=i=>sh.key?i*GD>=sh.key[0]-.06&&i*GD<=sh.key[1]+.06:false,most=sh.key?.5:.1,
+   const inKey=i=>sh.key?i*GD>=sh.key[0]-.06&&i*GD<=sh.key[1]+.06:false,most=sh.key?.5:sh.full?.28:.1,
     rate=(tf,lv,top)=>{let s=0,n=0;for(const i of order){const b=bad(i,tf,sh,lv);if(!b)continue;if(b>10){s+=b===11?5.2:b===14?3.8:3.4;if(s/idx.length>=top)return 1e9;continue}if(sh.ent&&(b===6||b===10)&&i*GD<sh.key[0]-.06){s+=.3;continue}/* (he drops into the picture) */if(!SOFT.has(b)||inKey(i)||bad(i,tf,sh,3))return 1e9;n++;s+=b===10?4:2.4;if(n>idx.length*most||s/idx.length>=top)return 1e9}return s/idx.length};
    for(const lv of[0,1,2]){let bc=1e9;if(!lv){const c=rate(null,0,1e9)+back(null);if(c<1e9){bc=c;pick=NONE}}
     for(const [tf,c0] of cams){if(c0>=bc)break;const c=c0+rate(tf,lv,bc-c0);if(c<bc){bc=c;pick=Object.assign(lv?{lv}:{},tf)}}if(pick)break}
