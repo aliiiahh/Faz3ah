@@ -55,7 +55,7 @@ test("the same with the item picked, as in the bug report: only one was allowed"
 });
 test("the actions of 6.1, in the words people use", () => {
   const V = { "ركبت الحصان ورحت للبقالة": "ride,trip", "دقيت على الشرطة": "call", "دقيت على الباب": "hammer", "أخذت نفس وهديت": "breathe,calm", "طلعت فوق السطح": "climb", "طلعت الجوال من البالوعة": "remove",
-    "جبت مكيف وركبته": "fetch,repair", "ركبت الكفر": "repair", "بنيت جسر وعديت": "build", "صحيت الكل": "wake", "طردت الكل من المكتب": "expel", "بكيت وبعدين ضحكت": "cry,laugh", "كتبت رسالة": "write", "خيطت الكنب": "sew",
+    "جبت مكيف وركبته": "fetch,repair", "ركبت الكفر": "repair", "بنيت جسر وعديت": "build,trip", "صحيت الكل": "wake", "طردت الكل من المكتب": "expel", "بكيت وبعدين ضحكت": "cry,laugh", "كتبت رسالة": "write", "خيطت الكنب": "sew",
     "سبحت في الموية": "swim", "زحفت تحت الطاولة": "crawl", "دفعت الحساب": "pay", "بعت السيارة": "sell", "فجرت الصخرة": "blast", "حلقت شعري": "cut", "حلقت في السما": "fly", "وصلت السلك": "connect", "عالجت المصاب": "heal",
     "دغدغت الضيف": "tickle", "سجلت فيديو": "film", "سويت كبسة": "cook", "سويت نفسي نايم": "sleep", "ride the horse and call the police": "ride,call" };
   assert.deepEqual(Object.keys(V).map(t => t + " ⟶ " + LEX.uniq(t).join()), Object.entries(V).map(([t, w]) => t + " ⟶ " + w));

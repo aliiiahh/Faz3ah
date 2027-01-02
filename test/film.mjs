@@ -1,0 +1,6 @@
+// A plan all the way through the reader, as the film gets it, without a browser: film(scenario, items, text) → the deeds
+import { DUO, TIDY, IMP, WIT, CT, CRG, CF, SSPEC, READ, CGOAL } from "./engine.mjs";
+const world = sc => { const spec = SSPEC.forScenario({ t: sc.t, s: sc.s }), W = { A: spec.objects.map((o, i) => ({ i, k: o.k, fam: SSPEC.FAMOF[o.k], per: SSPEC.FAMOF[o.k] === "person", ani: SSPEC.FAMOF[o.k] === "animal", st0: o.st })), spec, hero: null }; W.focus = W.A[spec.focus | 0]; return W; };
+export const film = (sc, its, text, win = true) => { text = TIDY.tidy(text, sc, its); const props = its.map(i => ({ id: i.id, label: i.n, icon: i.sp || i.id })), W = world(sc), f = W.focus, plan = { text, props, outcome: win ? "saved" : "chaotic_fail" }, rp = (t, P) => CF.readPlan({ text: t, outcome: plan.outcome, props: P }, W, P), n0 = W.A.length;
+  let ops = CGOAL.read(plan, W, props, { sc, win, rp }); const goal = !!ops; if (!ops) { W.A.length = n0; ops = CF.readPlan(plan, W, props); } const said = ops.said, c = { W, f, win, sc, plan, props, read: rp }; ops = IMP.refine(goal ? ops : IMP.fill(ops, text, W, props)); ops.said = said;
+  const m = WIT.mind(ops, c); if (m && m.length) { ops = m; ops.said = said; } ops = READ.tidy(DUO.pair(ops, c), { text, props, W }); CRG.ropes(ops); return CT.meet(CT.lost(ops, c), c); };

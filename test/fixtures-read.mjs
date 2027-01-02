@@ -112,7 +112,7 @@ export default `
 57|broom|كنست الزجاج قبل لا ينجرح احد|sweep>cup
 57|tape|لزقت الكوب قطعة قطعة|tape>cup
 58|mask|لبست قناع عشان ما يعرفني|wear
-58|coin|عطيته ريال وقلت خلني بحالي|give>man say>man
+58|coin|عطيته ريال وقلت خلني بحالي|give>guest say>guest
 59|cone chair|حجزت موقف بالكرسي|put
 59|phone|انتظرت لين طلعت سيارة ودخلت مكانها|wait ride>sedan
 60|balloon|عطيت الولد بالونة ثانية|give>boy
@@ -158,7 +158,7 @@ export default `
 80|umb|وقفت الشمسية فوق الفرشة|shade>man
 80|plank bag|مديت كيس على سقف الخيمة|put>tent
 81|compass|مشيت على البوصلة لين وصلت الطريق|look trip
-81|torch|اشرت بالكشاف للسما لين شافونا|switch
+81|torch|اشرت بالكشاف للسما لين شافونا|wave
 82|wood|شبيت النار وسخنت القهوة عليها|switch>fire_pit heat>dallah
 83|fish|بدلت الاكل بسمكة ورماها الثعلب|swap>food throw>fox
 83|stick|لحقت الثعلب بالعصا ورجعت الاكل|chase>fox remove>food
@@ -242,7 +242,7 @@ export default `
 36|calculator pen|راجعت الحساب بالقلم وشطبت الزيادة|check>papers hit>papers
 37|cream spoon|رقعت الكيكة بالكريمة ومسحتها بالملعقة|pour>cake dry>cake
 38|balloon|نفخت وحدة ثانية بدالها|blow
-39|tape|لزقت السماعة وقصرت الصوت|tape>speaker unplug>speaker
+39|tape|لزقت السماعة وقصرت الصوت|tape>speaker close>speaker
 40|carpet|فرشت له السجادة وقعد عليها|put>chair ~sit
 41|guitar|عزفت لهم لين يلقى الاغنية|sing
 42|pin|شبكت الفستان بالدبوس|connect>bride
@@ -262,11 +262,11 @@ export default `
 54|bandage|لفيت رجلي بشاش|wrap>man
 54|cotton|حشيت الجزمة بقطن|put>shoe
 55|flashlight|نورت للناس طريق المخرج بالكشاف|switch
-56|glasses|غمضت عيوني ولبست النظارة|wear
+56|glasses|غمضت عيوني ولبست النظارة|cover wear
 56|shmagh|غطيت عيوني بالشماغ لين نوصل|wrap
 57|broom|كنست القزاز قبل لا يدعس عليه احد|sweep>cup
 58|glasses|لبست نظارة عشان ما يعرفني|wear
-58|coin|عطيته ريال يفكني|give>man
+58|coin|عطيته ريال يفكني|give>guest
 59|cone|حجزت لي موقف بالقمع|put
 60|ladder|طلعت السلم ومسكت خيط البالونة|climb hold>balloon
 60|balloon|عطيت الولد بالونة ثانية وسكت|give>boy
@@ -311,7 +311,7 @@ export default `
 89|lid glove|لبست القفاز وغطيت المقلاة|wear cover>pan
 90|wood charcoal|طبخنا على الفحم في الحوش|switch>fire_pit put>pot
 91|ice|حطيت ثلج داخل الثلاجة|put>fridge
-91|bag|لميت الاكل الخربان في كيس ورميته|sweep>food throw
+91|bag|لميت الاكل الخربان في كيس ورميته|sweep>food throw>trash
 92|glasses|لبست النظارة وكملت اقطع|wear cut>onion
 93|broom|كنست الصحن وقلت ما صار شي|sweep>plate say>man
 93|tape|لزقت الصحن ورجعته|tape>plate put>plate
@@ -331,7 +331,7 @@ export default `
 6|phone|خليت خويي يدق علي وطلعت من المجلس|call say>elder run
 7|pliers|سحبت المسمار بالزرادية|pull>nail
 8|mask|لبست الكمامة وطفيت المبخرة|wear extinguish>incense look
-9|karak|صبيت لهم كرك لين تجهز القهوة|pour
+9|karak|صبيت لهم كرك لين تجهز القهوة|give>guest
 10|sock|حشرت الجوال داخل شراب|put>phone
 11|torch|دورت على الحذاء بالكشاف برا|seek fetch fetch>shoe
 12|hammer nail|ثبت الستارة بمسمار|use>curtain
@@ -356,7 +356,7 @@ export default `
 32|tape stick|جبرت رجل الكرسي بالعصا واللزق|tape>chair
 33|rice|دفنت الكيبورد في الرز|put>keyboard
 34|colleague|استلفت شاحن من خويي|come ~fetch>phone connect>phone
-35|files|طلعت له جدول الاجازات وقلت له ارفض|remove say
+35|files|طلعت له جدول الاجازات وقلت له ارفض|show say
 36|coin|دفعت الفاتورة بالريالات|pay>man
 38|teddy|عطيت العروس دبدوب تضحك|give>bride laugh
 39|cotton|حطيت قطن بأذانهم|heal>guest
@@ -389,7 +389,7 @@ export default `
 70|torch|لقيت العدة تحت الطاولة بالكشاف|seek
 71|oil pliers|صبيت زيت وفتحت المكبس بالزرادية|pour>vise open>vise
 72|plank|حطيت لوح تحت المكيف يصرف الموية|put>table
-73|stick|ابعدت السلك بعصا خشب|expel>cable
+73|stick|ابعدت السلك بعصا خشب|push>cable
 74|plank colleague|حطيت الخشبة تحت الكفر ودف خويي|put>pickup come ~push
 75|peg rope|دقيت الاوتاد وشديت الحبال|stake>tent pull>tent
 76|colleague|دفينا الجيب كلنا مع بعض|push>suv come ~push
@@ -405,7 +405,7 @@ export default `
 87|lid|غطيت القدر وقصرت النار|cover>stove unplug>stove
 88|onion|حطيت بصلة تسحب ريحة الحرق|put>pot
 89|lid|حطيت الغطا على المقلاة وبعدت|put>pan trip
-90|stove|كملت الطبخ على الدافور|put>gas_cylinder cook>pot
+90|stove|كملت الطبخ على الدافور|switch>custom put>pot
 91|box ice|حطيت الاكل في كرتون مع ثلج|use put>food
 92|facemask glasses|لبست كمامة ونظارة وكملت التقطيع|wear cut>onion
 94|dates|وزعت تمر مع القهوة|give>guest
@@ -413,5 +413,5 @@ export default `
 96|bucket|فضيت المغسلة بالسطل|clean>sink
 97|book|فتحت كتاب الطبخ وطبخت منه|open cook>pot
 98|cream|دهنت الكيكة بالكريمة|pour>cake
-99|karak|رميت القديم وسويت كرك جديد|throw cook
+99|karak|رميت القديم وسويت كرك جديد|pour cook
 `;

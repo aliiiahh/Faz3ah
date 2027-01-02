@@ -98,7 +98,16 @@ const R=(re,v,i,x,more)=>[re,v,i,x||"",more],T=[
  R(/الكرسي.*انكسر/,"laugh distract say rise dance film","","",1),R(/عوي|طنين/,"move expel take put hold whisper","","",1),R(/انفتق|انشق/,"connect wash give","","",1),R(/ناريه/,"say sorry clap film dance sing calm laugh","","",1),
  R(/الدبكه/,"sing play clap dance call stop sit","drum horn cd phone","",1),R(/الطفل ضاع/,"lift take run fetch","","",1),R(/الطابور|الكاشير|الدفع/,"trip run expel swap laugh play sing","","",1),R(/مرتفعات/,"spin close sleep stop trip climb switch","","",1),
  R(/الكوب|الصحن|الكاس|طاح/,"tape hold pay fetch laugh sorry call repair","","",1),R(/يلاحقك|تتهرب/,"fetch expel pay climb swap laugh trip","","",1),R(/التيار|لمسك|كهربك/,"shake laugh jump blow say sit","","",1),R(/الطريق ض|تاه|تهت/,"trip look climb seek read think","","",1),
- R(/الحليب|فار علي|يفور/,"extinguish take put hold","","",1),R(/الغاز خلص/,"repair fetch sell trip fill","","",1),R(/الاشاره/,"trip run pay jump dance lift","","",1)
+ R(/الحليب|فار علي|يفور/,"extinguish take put hold","","",1),R(/الغاز خلص/,"repair fetch sell trip fill","","",1),R(/الاشاره/,"trip run pay jump dance lift","","",1),
+ // (and two hundred and sixty more)
+ R(/انكب|انسكب|اندلق/,"flip put rub","ice","",1),R(/فاضيه|فاضي /,"say swap sing laugh give","","",1),R(/يلاحقك/,"shout expel whistle","","",1),R(/(?:على|علي) (?:ثوب|فستان|بشت)/,"wear swap hide tape","","",1),R(/جلس علي/,"say shout push lift","","",1),R(/في الرز|صحن الرز/,"pour eat fetch open fill","","",1),R(/الكفر|الاطار|كفرات|بنشر/,"stop switch trip move say sing wait","","",1),
+ R(/المكيف.*(?:مات|خرب|عطلان|طفي|وقف)|الحر/,"move trip expel run swim","","",1),R(/يقطر|يسرب/,"push expel trip lift pull say run","","",1),R(/الايميل|انرسل/,"extinguish close cut unplug","","",1),R(/الكرسي.*انكسر/,"stop shout swap trip","","",1),
+ R(/الشاحن|بطاري|١٪|1%/,"trip run shout write sing","","",1),R(/الكيك/,"eat laugh wash film dance sing","","",1),R(/فرقعت/,"kiss trip run fetch tidy swap","","",1),R(/عوي|طنين/,"trip run stop shout","","",1),
+ R(/ما لقي.*كرسي/,"hold dance say","","",1),R(/انفتق|انشق/,"stop dance distract","","",1),R(/القهوه العربيه خلصت|خلص/,"say wait sing dance fill trip run","","",1),R(/ناريه/,"move trip run shout dance sing","","",1),
+ R(/الحلا/,"split kiss hug cook trip","","",1),R(/الحذاء.*عض|رجلك|كعب/,"trip lift sit cool dance jump","","",1),R(/باركنق|موقف|مواقف/,"stop look trip hold run take put","","",1),R(/الطابور|الكاشير|الدفع|الفاتوره/,"split fetch hold","","",1),
+ R(/المثقاب|الدريل/,"swap fetch spin","","",1),R(/الصبغه/,"paint pour blow write","","",1),R(/السلم ينزلق|السلم.*(?:طاح|مال)/,"jump climb shout push stop sit","","",1),R(/غبار/,"switch trip give","","",1),
+ R(/التيار|لمسك|كهربك/,"pull trip run expel stop wear push throw kick hit","","",1),R(/الخيمه|الريح/,"climb sit hug pray sing help","","",1),R(/غرز|انغرز/,"trip run pull use dance eat wait sit climb cook","","",1),
+ R(/السماء غيمت|المطر نزل/,"dance sing laugh swim jump trip","","",1),R(/ضاع|تاه|تهت/,"wait trip shout build burn climb wave","","",1)
 ].map(([re,v,i,x,more])=>({re,more,v:v.split(" ").filter(Boolean),i:i.replace(/\bCL\b/g,CLOTH).split(" ").filter(Boolean),x:x?x.split(" "):[]}));
 const n0=s=>LEX.norm(String(s||"")).replace(/[؟?!،,.…—-]+/g," ").replace(/\s+/g," ").trim()+" ";
 /* what a goal is good for: the traffic is directed where cars are stuck, people are kept happy where they wait, help is called where nobody is near */
@@ -115,7 +124,8 @@ function of(sc){if(sc._need)return sc._need;const hit=s=>s.trim()?T.filter(q=>q.
 /* «ما طفيت النار», «بدون ما اتصل»: said, and not done */
 const not=(low,at)=>/(?:^|\s)(?:ما|لا|مو|ماني|بدون|بدون ما|من غير|من غير ما|ولا)\s*$/.test(low.slice(0,at));
 /* words that the grammar of who-does-what keeps to itself (js/02b-who.js), as deeds of his own: «طلبت كيكة ثانية», «استلفت شاحن», «لوحت للسيارات» */
-const EXTRA=[[/(?:^|\s)[وف]?[انت]?طلب(?:ت|نا|ته|تها)?(?=\s|$)/,"call"],[/(?:^|\s)[وف]?(?:[ان]?(?:ستلف|ستعير)|استلف|تسلف|استعر)(?:ت|نا|ته|تها)?(?=\s|$)/,"fetch"],[/(?:^|\s)[وف]?(?:كمل|نزل|طلع|صعد|اخذ|خذ)(?:ت|نا)?\s+(?:مع\s+|على\s+)?ال?درج(?=\s|$)/,"climb"]];
+const EXTRA=[[/(?:^|\s)[وف]?(?:تصادق|صادق|صاحب|تصاحب)(?:ت|نا)/,"give"],[/(?:^|\s)[وف]?(?:قسط(?:ت|نا)|[يتن]قسط)(?:ها|ه)?(?=\s|$)/,"pay"],[/(?:حركات|حركه|وجوه|وجه) (?:مضحكه|مضحك|تضحك|خبله)/,"laugh"],[/(?:^|\s)[وف]?قم(?:ت|نا) (?:له|لها|عشانه|من مكاني|من كرسيي)/,"give"],[/رجع(?:ت|نا)? (?:ال)?(?:كهرب|كهربا|كهرباء|تيار|نور)(?=\s|$)/,"switch"],
+ [/(?:^|\s)[وف]?[انت]?طلب(?:ت|نا|ته|تها)?(?=\s|$)/,"call"],[/(?:^|\s)[وف]?(?:[ان]?(?:ستلف|ستعير)|استلف|تسلف|استعر)(?:ت|نا|ته|تها)?(?=\s|$)/,"fetch"],[/(?:^|\s)[وف]?(?:كمل|نزل|طلع|صعد|اخذ|خذ)(?:ت|نا)?\s+(?:مع\s+|على\s+)?ال?درج(?=\s|$)/,"climb"]];
 const goals=low=>LEX.GOAL.of(low).map(k=>({k,t:"spin",at:.5}));
 const more=low=>EXTRA.map(([re,k])=>{const m=re.exec(low);return m?{k,t:"spin",at:m.index}:null}).filter(Boolean).concat(goals(low));
 return{of,not,more,goals,EXTRA,T}})();

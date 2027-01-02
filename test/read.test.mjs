@@ -1,10 +1,6 @@
 // Plans written before the reader (cine3d-read.js, cine3d-mean.js) ever saw them, each read by eye once: what he does, and to what
 import test from "node:test"; import assert from "node:assert/strict";
-import { DUO, TIDY, IMP, WIT, CT, CRG, CF, SSPEC, LOGIC, BANK, READ, CGOAL, getItem } from "./engine.mjs"; import RF from "./fixtures-read.mjs";
-const world = sc => { const spec = SSPEC.forScenario({ t: sc.t, s: sc.s }), W = { A: spec.objects.map((o, i) => ({ i, k: o.k, fam: SSPEC.FAMOF[o.k], per: SSPEC.FAMOF[o.k] === "person", ani: SSPEC.FAMOF[o.k] === "animal", st0: o.st })), spec, hero: null }; W.focus = W.A[spec.focus | 0]; return W; };
-export const film = (sc, its, text, win = true) => { text = TIDY.tidy(text, sc, its); const props = its.map(i => ({ id: i.id, label: i.n, icon: i.sp || i.id })), W = world(sc), f = W.focus, plan = { text, props, outcome: win ? "saved" : "chaotic_fail" }, rp = (t, P) => CF.readPlan({ text: t, outcome: plan.outcome, props: P }, W, P), n0 = W.A.length;
-  let ops = CGOAL.read(plan, W, props, { sc, win, rp }); const goal = !!ops; if (!ops) { W.A.length = n0; ops = CF.readPlan(plan, W, props); } const said = ops.said, c = { W, f, win, sc, plan, props, read: rp }; ops = IMP.refine(goal ? ops : IMP.fill(ops, text, W, props)); ops.said = said;
-  const m = WIT.mind(ops, c); if (m && m.length) { ops = m; ops.said = said; } ops = READ.tidy(DUO.pair(ops, c), { text, props, W }); CRG.ropes(ops); return CT.meet(CT.lost(ops, c), c); };
+import { LOGIC, BANK, getItem } from "./engine.mjs"; import { film } from "./film.mjs"; import RF from "./fixtures-read.mjs";
 const K = x => !x ? "" : typeof x === "string" ? x : x.k || String(x.id || "").replace(/^c/, ""), sig = O => O.map(o => (o.by && o.by !== "hero" ? "~" : "") + o.k + (o.tgt || o.a ? ">" + K(o.tgt || o.a) : "")).join(" ");
 const L = RF.split("\n").filter(Boolean).map(l => { const [n, k, t, w] = l.split("|"); return { n: +n, k, t, w, I: k.split(" ").map(q => getItem("c" + q)).filter(Boolean) }; }), see = (n, k, t, win) => film(BANK[n], k.split(" ").map(q => getItem("c" + q)), t, win);
 if (process.env.READ_WRITE) { console.log(L.map(q => [q.n, q.k, q.t, sig(film(BANK[q.n], q.I, q.t))].join("|")).join("\n")); process.exit(0); }
