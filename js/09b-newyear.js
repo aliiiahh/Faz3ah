@@ -20,5 +20,5 @@ const NY=(()=>{
   // awake every second only on the feast; else it looks again when the day may have turned
   const near=eve(d)||day(d)||end,nx=mid(d)-864e5-d.getTime();tm=setTimeout(tick,document.hidden?5000:near?1000-d.getMilliseconds()+4:Math.min(6e5,Math.max(1000,nx)))}
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});setTimeout(tick,900);
- const test=s=>{const d=new Date();off=mid(d)-(s===undefined?13:s)*1000-d.getTime();said=-1;end=0;tick()},stop=()=>{off=0;said=-1;end=0;if(o)o.hidden=true;tick()};
+ const test=s=>{const d=new Date();off=mid(d)-(s===undefined?13:s)*1000-d.getTime();said=-1;end=0;tick()},/* (d: and it is that day now, for the tests: they must pass on the feast too) */stop=d=>{off=d?new Date(d).getTime()-Date.now():0;said=-1;end=0;if(o)o.hidden=true;tick()};
  return{test,stop,tick,get on(){return!!chip}}})();

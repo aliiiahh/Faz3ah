@@ -15,7 +15,7 @@ async function watch(part) {
   const titles = Object.keys(SCENES3D), bad = [], T = MD3.T, cat = Object.keys(IC.cat).map(k => getItem("c" + k)).filter(Boolean), OC = ["saved", "chaotic_fail", "backfire", "absurd_win"];
   const find = re => { const it = cat.find(i => re.test(i.n)); if (!it) throw new Error("no item " + re); return { id: it.id, label: it.n, icon: it.sp }; };
   const scene = t => Object.assign({}, D.sc[0], { t, s: "" }); let n = 0;
-  const film = (t, plan, opt) => { n++; try { const v = V3.make(V3.stub(), plan, scene(t), opt || {}); if (!v) bad.push(t + ": no film"); return v; } catch (e) { bad.push(t + ": " + e.message); return null; } };
+  const film = (t, plan, opt) => { n++; try { const v = V3.make(V3.stub(), plan, scene(t), opt || {}); if (!v) bad.push(t + ": no film"); else for (const q of v.film.tries || []) if (q.lost) bad.push(`«${plan && plan.text || ""}» on «${t}»: he found no place to do it (${q.k}) and only pretends`); return v; } catch (e) { bad.push(t + ": " + e.message); return null; } };
   const box = new T.Box3(), p = new T.Vector3();
   // hands lie on what they work on, so the boxes the film is staged with do meet: only what is really inside, triangle by triangle, is wrong
   const real = (a, b) => { const m = M3.into(M3.soup(a.I.g), M3.soup(b.I.g), 160, .4); return m ? m.d : 0; };   // (feet may be in the loose sand round a car that is stuck)
@@ -83,8 +83,8 @@ async function watch(part) {
       else if (!(o.tgt.per && rel === "on")) {   // (on somebody's head it is worn)
         const k = ks.filter(k => k.m === "at").pop(), b = W.box(o.tgt);
         if (!k) out.push("it is not put anywhere"); else {
-          const under = b.y0 > 2.6 && rel === "under" && W.A.filter(a => a !== o.tgt && !a.help && !W.FLAT.test(a.k)).map(a => W.box(a.sup || a)).sort((p, q) => Math.hypot(p.x - b.x, p.z - b.z) - Math.hypot(q.x - b.x, q.z - b.z))[0];
-          const d = Math.min(W.cdist(b, k.p[0], k.p[2]), under ? W.cdist(under, k.p[0], k.p[2]) : 99);   // (what hangs on the wall over somebody: on the floor right by him)
+          const under = b.y0 > 2.6 && rel !== "on" && W.A.filter(a => a !== o.tgt && !a.help && !W.FLAT.test(a.k)).map(a => W.box(a.sup || a)).sort((p, q) => Math.hypot(p.x - b.x, p.z - b.z) - Math.hypot(q.x - b.x, q.z - b.z))[0];
+          const d = Math.min(W.cdist(b, k.p[0], k.p[2]), under ? W.cdist(under, k.p[0], k.p[2]) : 99);   // (what hangs on the wall over somebody or something: on the floor right by him, under it, beside it or in front of it: nobody can stand a lantern in the air)
           if (d > (rel === "on" ? .3 : b.y0 > 1.9 ? 2.2 : 1.9)) out.push("it is " + d.toFixed(1) + " away from " + o.tgt.k);
           if (rel === "on" ? !k.rs : k.p[1] > (o.tgt.sup ? b.y0 : 0) + .9) out.push("it hangs at " + k.p[1].toFixed(1)); } }
       if (out.length) bad.push(name + out.slice(0, 3).join("; ")); v.dispose(); }));
@@ -254,6 +254,9 @@ async function watch(part) {
     look("الباص فات", "ألحقه بالدراجة", (F, W, no) => no(W.A.some(a => a.k === "bike"), "no bicycle"));
     look("الشنطة طاحت", "ألم الملابس وأرجعها في الشنطة", (F, W, no) => no(F.ops.some(o => o.rig === "pack"), "nothing goes back into it"));
     look("الجوال طاح", "أدخل البالوعة وأطلعه", (F, W, no) => no(F.ops[0].rig === "into" && F.ops.some(o => o.k === "give"), "he does not go in"));
+    // (whatever is fixed is fixed by hand: up a ladder in a narrow room, right in front of the open fridge, and a locked car says so)
+    for (const t of ["صلحت المكيف", "ضربت المكيف بالمطرقة"]) look("المكيف مات", t, (F, W, no, h) => { no(F.gear.some(g => /ladder/.test(g.gk || g.k)), "no ladder"); no(h.P.some(p => p.y > .9), "he stays on the floor"); });
+    look("الثلاجة ما تبرد", "صلحت الثلاجة", (F, W, no, h) => { const b = W.box(W.focus), far = p => Math.hypot(Math.max(Math.abs(p.x - b.x) - b.hx, 0), Math.max(Math.abs(p.z - b.z) - b.hz, 0)); no(Math.min(...h.P.map(far)) < 1.3, "far from it"); });
     look("الخيمة طارت", "أثبت الخيمة بالصخرة", (F, W, no) => no(F.items.some(i => /rock|stone|صخر/.test(i.p.id + i.p.label)), "no rock"));
     // life in the set is only looked at: nobody ever stands higher, wider or elsewhere because of it, and it is the same at the same moment
     look("الخيمة طارت", "أربط الخيمة بالحبل", (F, W, no, h, v) => { const snap = t => { v.at(t); v.scene.updateMatrixWorld(true); const o = []; v.scene.traverseVisible(m => { if (m.isMesh && !m.isInstancedMesh) { const e = m.matrixWorld.elements; o.push(e[12] + e[13] * 7 + e[14] * 13 + e[0]); } }); return o; };
