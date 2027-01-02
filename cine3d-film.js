@@ -1593,7 +1593,13 @@ function* fixG(W,plan,sc,opt){opt=opt||{};plan=plan||{};/* (what he meant, whate
  const RX=HX&&typeof CRG!=="undefined"?CRG.make(HX.E.X,HX.E):null;
  // (a camp fire that was out, and he has lit it or fed it: it burns from then on)
  const pit=op=>{const A=op&&op.tgt;if(A&&A.k==="fire_pit"&&cur(A)==="off"&&!op.by&&/^(switch|burn|heat|put|throw|insert|blow|fill)$/.test(op.k)&&!(op.it&&/ماء|موي[هة]|ثلج|water|ice/i.test(op.it.label||""))){const at=Math.max(.1,t-1);state(F.cueOf(A),at,"on",.6);A.sat="on";F.snd(at,"whoosh")}};
+ /* (what he has just done left him right up against it, where no way leads out: he steps back from it first, or his next deed has nowhere to start) */
+ const freeUp=()=>{const q=posAt(hc,t);if((q.y||0)>.06||!W.reach)return;const ring=[];for(const d of[2,3.2])for(let i=0;i<10;i++){const a=i/10*Math.PI*2,c={x:q.x+Math.sin(a)*d,z:q.z+Math.cos(a)*d};if(W.free(c.x,c.z,.93,[]))ring.push(c)}
+  if(!ring.length||ring.some(c=>W.reach(q,c,[])))return;const ST=W.poseSl(H.I,"stand");let b=null;
+  for(const d of[.25,.4,.55,.7,.9,1.1,1.35,1.6])for(let i=0;i<16;i++){const a=i/16*Math.PI*2,x=q.x+Math.sin(a)*d,z=q.z+Math.cos(a)*d;if(!W.free(x,z,.93,[])||!ring.some(c=>W.reach({x,z},c,[])))continue;let n=0;for(const u of[.35,.7,1])if(!W.posedFree(q.x+(x-q.x)*u,q.z+(z-q.z)*u,yawAt(hc,t),ST,[]))n++;const s=d+n*.9;if(!b||s<b.s)b={s,x,z,d}}
+  if(!b||b.s>2.6)return;holdP(hc,t);if(b.d>.6)t=walk(hc,t,[{x:b.x,z:b.z}],2.2,"walk");else{const dt=cl(b.d/1.6,.2,.45);hc.P.push({t:t+dt,x:b.x,z:b.z,y:0,ez:1});t+=dt}pose(hc,t,"stand")};
  const opAt=(op,oi)=>{pit(ops[oi-1]);if(op.skip){F.tries.push({k:op.k,sp:1,ok:true,joined:1});return}
+  if(oi&&!op.by)freeUp();
   // (he has put it right, and now he uses it: it is right by then. «أثبت رجل الكرسي وأجلس عليه»)
   if(win&&op.tgt&&!op.tgt.per&&!op.tgt.ani&&!op.tgt.mend&&!/^(hammer|repair|sew|tape|connect|wrap|tie|hold)$/.test(op.k)&&ops.slice(0,oi).some(o=>!o.by&&o.tgt===op.tgt&&/^(hammer|repair|sew|tape|connect|wrap|hold|lift|cover|pour|paint|swap)$/.test(o.k))){const T=op.tgt;T.mend=1;if(!T.riders.length&&/^(stuck|fallen|broken|torn|cracked|collapsed|bent|smashed|crushed|flat|ripped)$/.test(cur(T))){const b=CW.stateBox(T.I,"idle"),B=W.box(T);if(b&&b.sl){state(F.cueOf(T),t+.05,"idle",.6);T.sl=b.sl;T.fp=b.all;T.I.set("idle");W.gen=W.gmax=(W.gmax||W.gen||0)+1;F.snd(t+.1,"magic");F.addFx("sparkle",t+.1,t+1.3,{a:"world",p:[B.x,Math.max(.6,B.y1*.6),B.z]},{s:.9})}}}
   if(F.swp===f&&!op.by&&!op.rig&&op.it&&(!op.tgt||op.tgt===f)&&/^(put|swap|repair|fetch|use)$/.test(op.k)){op.k="put";op.tgt=f;op.rel="floor"}

@@ -638,9 +638,9 @@ let s=1;const hc=W.hero&&F.cueOf(W.hero.A);
   for(const q of(F.tracks||[])){const R=q.A.I.R,L=q.L;if(!R[q.k]||!q.A.I.g.visible||!L.length)continue;let v=L[0][1];for(let i=1;i<L.length;i++){if(t>=L[i][0]){v=L[i][1];continue}if(t>L[i-1][0])v=L[i-1][1]+(L[i][1]-L[i-1][1])*sm01((t-L[i-1][0])/(L[i][0]-L[i-1][0]));break}if(R[q.k])R[q.k](v)}
   for(const c of GRB){const h=c.grab,R=c.A.I.R,g=c.A.I.g;if(!g.visible||!R[h.f])continue;const k=Math.min(1,(t-h.t0)/.2,(h.t1+.25-t)/.25);if(k<=0){R[h.f](null);continue}const HR=h.c.A.I.R;h.c.A.I.g.updateMatrixWorld(true);HR.hand.getWorldPosition(TV);HR.handL.getWorldPosition(VP);VP.add(TV).multiplyScalar(.5);g.updateMatrixWorld(true);R[h.f](g.worldToLocal(VP))}
   // (hands on what they work on, and round what they carry: cine3d-reach.js)
-window.__lay&&window.__lay("pose");  if(REACH)REACH.frame(t);window.__lay&&window.__lay("reach");
+  if(REACH)REACH.frame(t);
   // (everybody looks at what matters now: cine3d-eyes.js)
-  if(EYES)EYES.frame(t);window.__lay&&window.__lay("eyes");
+  if(EYES)EYES.frame(t);
   // (and what they feel is on their faces, now that it is known where they look: face3d.js)
   for(const c of PPS)if(c.A.I.R.lazy&&c.A.I.g.visible)FACE3.draw(c.A.I.R.f3,c.A.I.R.f3.v,t);
   // (and nobody's arm is in his own head, scarf or thobe: touch3d.js)
