@@ -119,6 +119,8 @@ function make(X){
   cs.slice(0,3).forEach(c=>{const m=(WHO.info(c)||{}).m;if(m==="car"){if(arriveCar(c,oi))ok=true;else foot.push(c)}else if(m==="fly"&&!/^(falcon|bird|parrot|parachutist)$/.test(c)){if(arriveAir(c,oi))ok=true}else if(/^(genie|superhero|parachutist|falcon|bird)$/.test(c)){if(arriveSpecial(c,oi))ok=true;else foot.push(c)}else foot.push(c)});
   // (people walk in together; an animal or a giant comes in on his own)
   const solo=foot.filter(c=>c==="giant"||(WHO.info(c)||{}).m==="beast"),grp=foot.filter(c=>!solo.includes(c));
+  // (the robot he has just built: it gets up from there and walks, it does not come in by the door)
+  {const M=oi&&ops[oi-1].k==="build"&&ops[oi-1].th==="robot"&&ops[oi-1].mk;if(M&&grp.length===1&&grp[0]==="robot"){const s=X.snap(),on=M.c.on,i=W.A.indexOf(M.A);M.c.on=[on[0],X.t];if(i>=0)W.A.splice(i,1);bump();if(arriveFoot(grp,oi,{from:{x:M.x,z:M.z}}))return true;X.back(s);M.c.on=on;if(i>=0)W.A.splice(i,0,M.A);bump()}}
   if(grp.length&&arriveFoot(grp,oi))ok=true;solo.forEach(c=>{if(arriveFoot([c],oi))ok=true});return ok}
  const nameOf=c=>(X.said&&X.said[c])||(WHO.info(c)||{}).l||"";/* (in his own words, if he gave them a name) */
  const PULLS=/^(pull|lift|remove|take)$/,helper=(c,n)=>{const k=CREW[c]&&(IN||n==="crew")?CREW[c]:c,A=opt.help(k,typeof n==="number"?n:0);if(A)A.help=c;return A};
@@ -134,8 +136,8 @@ function make(X){
    // (the lane is taken too: any free place in the set, the nearest to it first)
    const any=[];for(let x=-9;x<9.5;x+=.8)for(let z=-3.6;z<3.7;z+=.6){const d=hyp(x-T.x,z-T.z);if(d>1.2&&d<7.5)any.push([d+hyp(x-e.x,z-e.z)*.3+(z<T.z-1?1.5:0),x,z])}any.sort((a,b)=>a[0]-b[0]);any.slice(0,70).forEach(([,x,z])=>{for(const y of[at2(T.x-x,T.z-z),-PI/2])lane0.push({x,z,act:{x,z,yaw:y},P:null,ln:1})});
    for(let k=0;k<13&&!got;k++){let pl=null;if(k<5)pl=roomFor(A,()=>place(A,T,V,e,no));if(!pl){k=Math.max(k,5);while(lane0.length&&!pl){const q=lane0.shift();if(withHim(()=>W.free(q.x,q.z)&&W.reach(e,q,[A])&&W.posedFree(q.x,q.z,q.act.yaw,A.ani?turned(A.sl):W.poseSl(A.I,"stand"),[A])))pl=q}}if(!pl)break;no.push(pl);for(const rr of A.per?[wide(A),undefined]:[undefined]){if(got)break;const pts=withHim(()=>W.path(e,pl,[A],rr));if(!pts||detour(e,pts))continue;
-    for(const d of i?[0,.4,.8,1.2,1.7]:[0]){const go=d&&!IN,c=cue(A,S[0]+(go?d*sp:0),S[1],-PI/2+FW(A),d&&!go?(A.ani?"idle":"stand"):"walk",0);/* (in the open the next one has farther to come; in a room he waits a moment) */c.P[0].t=t0;c.on=[t0,1e9];F.cues.push(c);let t=walk(c,go?t0:t0+d,go?[{x:S[0],z:S[1]}].concat(pts):pts,sp,run?"run":"walk");pose(c,t,A.ani?"idle":"stand");face(c,t,pl.ln?pl.act.yaw:at2(T.x-pl.x,T.z-pl.z),.3);t+=.3;
-     if(!clean([c],t0,t+.25,1,1)){got={c,t,pl};A.next=pl.ln||A.ani&&V!==VB.push?null:{pl,T,k:o1&&o1.k};break}F.cues.pop()}}}
+    for(const d of i?[0,.4,.8,1.2,1.7]:[0]){const go=d&&!IN,c=cue(A,S[0]+(go?d*sp:0),S[1],(o.from?0:-PI/2)+FW(A),o.from||d&&!go?(A.ani?"idle":"stand"):"walk",0);/* (in the open the next one has farther to come; in a room he waits a moment) */c.P[0].t=t0;c.on=[t0,1e9];F.cues.push(c);let t=walk(c,go?t0:t0+d,go?[{x:S[0],z:S[1]}].concat(pts):pts,sp,run?"run":"walk");pose(c,t,A.ani?"idle":"stand");face(c,t,pl.ln?pl.act.yaw:at2(T.x-pl.x,T.z-pl.z),.3);t+=.3;
+     if(!clean([c],t0,t+.25,1,1,o.from?.13:0)){got={c,t,pl};A.next=pl.ln||A.ani&&V!==VB.push?null:{pl,T,k:o1&&o1.k};break}F.cues.pop()}}}
    if(!got){if(!i)break;continue}
    A.x=got.pl.x;A.z=got.pl.z;A.y=0;settle(A,got.c,got.t);W.A.push(A);bump();q.t=got.t;cu.push(got.c);in0.push(q);tE=Math.max(tE,got.t)}return{cu,in0,tE}}
   const A=in0[0].A,c=cu[0],tA=in0[0].t,k0=in0[0].c;

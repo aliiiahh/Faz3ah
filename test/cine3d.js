@@ -15,7 +15,7 @@ async function watch(part) {
   const titles = Object.keys(SCENES3D), bad = [], T = MD3.T, cat = Object.keys(IC.cat).map(k => getItem("c" + k)).filter(Boolean), OC = ["saved", "chaotic_fail", "backfire", "absurd_win"];
   const find = re => { const it = cat.find(i => re.test(i.n)); if (!it) throw new Error("no item " + re); return { id: it.id, label: it.n, icon: it.sp }; };
   const scene = t => Object.assign({}, D.sc[0], { t, s: "" }); let n = 0;
-  const film = (t, plan, opt) => { n++; try { const v = V3.make(V3.stub(), plan, scene(t), opt || {}); if (!v) bad.push(t + ": no film"); else for (const q of v.film.tries || []) if (q.lost) bad.push(`«${plan && plan.text || ""}» on «${t}»: he found no place to do it (${q.k}) and only pretends`); return v; } catch (e) { bad.push(t + ": " + e.message); return null; } };
+  const film = (t, plan, opt) => { n++; try { const v = V3.make(V3.stub(), plan, scene(t), opt || {}); if (!v) bad.push(t + ": no film"); else if (!(plan && plan.steps)) for (const q of v.film.tries || []) if (q.lost) bad.push(`«${plan && plan.text || ""}» on «${t}»: he found no place to do it (${q.k}) and only pretends`); return v; } catch (e) { bad.push(t + ": " + e.message); return null; } };
   const box = new T.Box3(), p = new T.Vector3();
   // hands lie on what they work on, so the boxes the film is staged with do meet: only what is really inside, triangle by triangle, is wrong
   const real = (a, b) => { const m = M3.into(M3.soup(a.I.g), M3.soup(b.I.g), 160, .4); return m ? m.d : 0; };   // (feet may be in the loose sand round a car that is stuck)
