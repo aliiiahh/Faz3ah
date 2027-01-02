@@ -322,9 +322,9 @@ function MORE(E){
   if(op.k==="sit"&&!op.it&&op.tgt&&op.tgt!=="hero"&&(W.SEAT.test(op.tgt.k)||/^(tire|crate|box|barrel|rock|cooler)$/.test(op.tgt.k))&&!op.tgt.riders.length&&D[0].per&&D[0]!==H&&!D[0].sup&&seatOn(op,oi,D[0],op.tgt))return true;
   const T0=tgt(op,D),V=vOf(op,T0,D),plain=!!op.auto||!/^(self|face)$/.test(V.m);
   // (something of the scene that is not there to be worked on, a person he looks at…: the deed is still seen)
-  const r=best(7,v=>{const t0=X.t,L=[],SL=[];setHP(null);
+  const r=best(7,v=>{const t0=X.t,L=[],SL=[],KP=new Map();setHP(null);
    const nT=T0&&(T0.sup&&!T0.per&&!T0.ani&&v%2)?T0.sup:T0;
-   for(let i=0;i<D.length;i++){const A=D[i],c=cq(A);if(!c)continue;let t=t0+(i?.06*i:0);
+   for(let i=0;i<D.length;i++){const A=D[i],c=cq(A);if(!c)continue;let t=t0+(i?.06*i:0);KP.set(c,[c.P.slice(),c.Q.slice(),c.Y.slice(),A.x,A.z,A.yaw]);
     if(lying(A)){pose(c,t,"stand");t+=.75;if(op.k==="stand"||op.k==="wake"){L.push({A,c,t,P:"cheer",pl:{act:posAt(c,t)}});continue}}
     if(A.sup&&!c.off){const q=/^(sit|sleep|eat|drink|call|say|read)$/.test(op.k)||v>5?null:offSeat(A,t);
      if(q==null){const p=posAt(c,t);L.push({A,c,t,P:(stepAt(c.Q,t)||{}).v,pl:{act:{x:p.x,z:p.z,yaw:headOf(c,t)}},seat:1});continue}/* (there is nowhere to get off to: he does it from his seat) */t=q}
@@ -355,6 +355,8 @@ function MORE(E){
       pose(c,te,"idle")}
      else{pose(c,ta+(L.length>1?i*.07:0),q.P);if(op.k==="jump"){holdP(c,ta);const p=lastP(c);c.P.push({t:ta+.5,x:p.x,z:p.z,y:0,arc:.7},{t:ta+1,x:p.x,z:p.z,y:0,arc:.7})}
       pose(c,te,op.k==="faint"||op.k==="fall"||op.k==="sleep"||op.k==="sit"?q.P:"stand")}});
+   // (one of them has no room for it whatever he does: the others do it, and he looks on)
+   if(v>5&&L.length>1)for(let i=L.length;i--;)if(L.length>1&&clean([L[i].c],t0,te+.35)>1){const q=L[i],k=KP.get(q.c);if(k){[q.c.P,q.c.Q,q.c.Y]=k.slice(0,3);if(q.A!==H){q.A.x=k[3];q.A.z=k[4];q.A.yaw=k[5]}}L.splice(i,1)}
    const bad=clean(L.map(q=>q.c),t0,te+.35);L.forEach(q=>{if(q.A!==H&&!q.seat)settle(q.A,q.c,te+.3)});bump();return{bad,t0,ta,te,L,T:nT}});
   setHP(null);if(!r)return false;const {t0,ta,te,L,T}=r,c0=L[0].c;let far=0;if(op.k==="sit"||op.k==="sleep")L.forEach(q=>{if(q.A.per&&q.A!==H&&!q.seat)(F.sat=F.sat||new Set()).add(q.A)});
   L.forEach((q,i)=>{const {A,c}=q,p=posAt(c,ta);q.c.Q.forEach(k=>{if(k.t>=ta-.01&&k.t<te)k.lock=1});

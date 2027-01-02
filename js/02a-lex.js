@@ -433,6 +433,7 @@ const LEX=(()=>{
   if(k==="stretch"&&/^(?:يدي|ايدي|يديني|رجلي|لسان.*|بوز.*)$/.test(n(1)))return null;
   if(k==="split"&&/قسم/.test(x)&&/^(?:بالله|ب|بالعظيم|لك|لكم|له|لهم|ان|اني)$/.test(n(1)))return null;
   if(k==="become"&&(CASH.test(n(1))||/^(?:له|لهم|لها|لل.*)$/.test(n(1))&&CASH.test(n(2))))return"pay";
+  if(k==="trip"&&/^نكشت(?:ها|ه)?$/.test(x)&&!/^(?:في|بر|بالبر|للبر|مع|$)/.test(n(1)))return null;/* («نكشت المكيف»: poked at it; «نكشت بالبر»: out to the desert) */
   if(k==="enter"&&/^(?:من|عن)$/.test(n(1)))return"trip";
   if(k==="remove"&&/^[ان]?طلع(?:ت|نا)?$/.test(x)&&/^من(?:ها|ه|هم)$/.test(n(1)))return"trip";
   if(k==="write"&&/^سجل/.test(x)){if(/^(?:ال)?(?:فيديو|فديو|مقطع|صوت|صوتي|موقف|كل|سناب|ستوري|تيك|لايف|بث)$/.test(n(1)))return"film";if(/^(?:ال)?(?:هدف|قول|جول|نقطه)$/.test(n(1)))return"kick"}
