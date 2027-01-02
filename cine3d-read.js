@@ -360,6 +360,8 @@ const READ=(()=>{
    ID("((?:ورا|وري|خلف|جنب) (?:ال)?\\S+) و(?:انا )?(?:[ان])?(?:دق|طق|ضرب|خبط|طرق)(?:يت|ت|ي|نا|ينا)? علي(?:ه|ها)",(m,a,c,p)=>a+c+p+" وضربت "+(VNAME()||p.split(" ")[1])),
    // «مديت لوح ومشيت عليه»: a plank across the water, nobody stretches the puddle
    ID("(?:مدي|فرد|فرش)(ت|نا) (?:ال)?(لوح|خشبه|لوح خشب|خشب|سلم|باب)(?= ومشي|$)",(m,a,c,p,x)=>WW&&WW.focus&&/^(puddle|water|river|pool)$/.test(WW.focus.k)?a+c+"حطي"+p+" "+x+" فوق المويه":m),
+   // (a mask or goggles over his eyes: he puts them on)
+   ID("(?:غطي|غمي)(ت|نا) (?:عيوني|عيني|وجهي) ب(?:ال)?(قناع|نظاره|نظارات|كمامه)",(m,a,c,p,x)=>a+c+"لبس"+p+" ال"+x),
    // «كشطت المحروق»: the burnt top comes off; the cake is not sawn in two
    ID("(?:كشط|قشر|حكي|بشر|قص|قصي|شلي|ازل)(ت|نا) (?:ال)?(?:محروق|محترق|سواد|حرق|قشره المحروقه|وجه المحروق)(?: (?:منها|منه|من فوق|اللي فوق))?",(m,a,c,p)=>WW&&WW.focus&&WW.focus.k==="cake"?a+c+"شل"+p+" الطبقه المحروقه":m),
    // (a tent is held with ropes on pegs)

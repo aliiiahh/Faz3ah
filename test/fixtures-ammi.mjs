@@ -66,7 +66,7 @@ export default `
 22|pliers|سحلت البطاقه بالزراديه|remove>atm
 23|rope|لميت الاوراق وربطت الشنطه بالحبل|sweep>papers tie>bag
 23|broom|كنست الاوراق بالمكنسه|sweep>papers
-24||ركضت ورا الباص وانا ادق عليه|run>bus call
+24||ركضت ورا الباص وانا ادق عليه|run>bus hit>bus
 24|phone|طلبت اوبر|come ride>
 24|horn|زمرت للباص لين وقف|sing
 25|ice water|رشيت نعالي بمويه بارده لين فكت|spray>shoe
@@ -222,7 +222,7 @@ export default `
 90|charcoal|كملت الطبخ عالفحم|switch>fire_pit put>pot
 91|ice|حطيت ثلج بالثلاجه|put>fridge
 91||شبكت فيش الثلاجه زين|plug>fridge
-91||وديت الاكل لثلاجة الجيران|put>food
+91||وديت الاكل لثلاجة الجيران|take>food trip
 92|glasses|لبست نظاره وكملت تقطيع|wear cut>onion
 92|tissue|لفيت صبعي بمنديل|heal>man
 92|ice|حطيت البصل بالثلج اول|put>onion
@@ -456,7 +456,7 @@ export default `
 70|torch|فتشت الورشه بالكشاف|seek
 70||استلفت عده من جارنا|fetch>toolbox
 70|magnet|لقطت المفكات بالمغناطيس|take
-71|oil|زلقت يدي بالزيت|pour>vise
+71|oil|زلقت يدي بالزيت|pour>man
 71||ناديت العامل يرخيها|shout come ~throw
 71|jack|رفعت المكبس بالجك|lift>vise
 72|bucket|خليت السطل يصبر المويه|put>table
@@ -468,7 +468,7 @@ export default `
 74|plank|دحست اللوح تحت الكفر|put>pickup
 74|shovel|حفرت الرمل من قدام الكفر|dig>pickup
 74||دزينا السياره كلنا|~push
-75|rope|ثبتنا الخيمه بالحبال والاوتاد|tie>tent
+75|rope|ثبتنا الخيمه بالحبال والاوتاد|stake>tent
 75||تعلقت بالخيمه عشان ما تطير|hold>tent
 75|stone|ثقلنا الخيمه بالحصى|put>tent
 76||شحنا الجيب بسياره ثانيه|shout pull>suv
@@ -515,7 +515,7 @@ export default `
 19|dates|رميت تمر للكلب عشان يلهى|throw>dog
 19||تصادقت مع الكلب|give>dog
 20|pump|عبيت الكفر هوا بالمنفاخ|blow>tire
-21|plank|مديت لوح ومشيت عليه|stretch>puddle trip>puddle
+21|plank|مديت لوح ومشيت عليه|put>puddle trip>puddle
 21|umb|فتحت الشمسيه وعديت الشارع|shade trip
 22|pliers|سحبت البطاقه بالزراديه|remove>atm
 22||اتصلت على البنك يوقفون البطاقه|call>atm
@@ -552,7 +552,7 @@ export default `
 53|coin|عطيت الكاشير فلوس زياده|give>man
 54|tissue|حشيت الجزمه مناديل|insert>shoe
 55|torch|ضويت الطريق للناس بالكشاف|switch
-56|mask|غميت عيوني بالقناع|cover>man
+56|mask|غميت عيوني بالقناع|wear
 57|broom|قشيت الزجاج بالمكنسه|sweep>cup
 58||ناديت السكيورتي يطلعه|shout come ~remove
 59|horn|زمرت لين واحد طلع|sing trip
@@ -570,7 +570,7 @@ export default `
 71|oil|كبيت زيت على المكبس وسحبت يدي|pour>vise trip
 72|bucket|حطيت السطل فوق الطاوله|put>table
 73|stick|بعدت السلك بعصا خشب|push>cable
-74|jack plank|رفعت السياره بالجك ودحشت اللوح تحتها|lift>pickup
+74|jack plank|رفعت السياره بالجك ودحشت اللوح تحتها|lift>pickup put>pickup
 75|peg hammer|دقيت الاوتاد بالارض|use>tent stake>tent
 76|rope camel|ربطت الجيب بالناقه وجرته|tie>suv expel>man
 77|charcoal candle|ولعت الفحم من جديد|use>fire_pit switch>fire_pit
@@ -587,7 +587,7 @@ export default `
 90|stove|استخدمت الدافور بدل الفرن|switch>custom put>pot
 90||طلبت دبة غاز|call
 91|ice|حطيت ثلج في الثلاجه|put>fridge
-91||وديت الاكل لثلاجة جارنا|put>food
+91||وديت الاكل لثلاجة جارنا|take>food trip
 92|tape|لفيت جرحي بلزق|heal>man
 93|broom|لميت كسر الصحن|sweep>plate
 94|sugar|زدت سكر على القهوه|pour>dallah
