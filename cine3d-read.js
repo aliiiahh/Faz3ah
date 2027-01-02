@@ -112,6 +112,7 @@ const READ=(()=>{
  /* ---- turns of phrase ----
     What is said in two words and means one deed («سويت نفسي عندي مكالمة», «كملوا الدبكة», «صرنا أصحاب», «جبت لوح جديد بداله») is put as that deed. The words
     under the picture stay his own (ownWords in cine3d-film.js). [what he says, how it is told; $c is the «و» before it] */
+ const VN={bus:"الباص",truck:"الشاحنه",train:"القطار",plane:"الطياره",boat:"القارب",tuktuk:"التكتك"},VNAME=()=>{const f=WW&&WW.focus;return f&&f.fam==="vehicle"?VN[f.k]||"السياره":null};
  let WW=null;const J="(^|[\\s،,.])([وف]?)",ID=(re,to)=>[new RegExp(J+re+"(?=$|[\\s،,.!؟])","g"),to],
   MSD={"تقطيع":"قطع","التقطيع":"قطع","قص":"قص","طبخ":"طبخ","الطبخ":"طبخ","طبخه":"طبخ","مشي":"مشي","المشي":"مشي","مشوار":"مشي","تنظيف":"نظف","التنظيف":"نظف","غسيل":"غسل","كنس":"كنس","تصوير":"صور","التصوير":"صور","لعب":"لعب","اللعب":"لعب","رقص":"رقص","الرقص":"رقص","رقصه":"رقص","الرقصه":"رقص","الدبكه":"رقص","دبكه":"رقص","العرضه":"رقص","غنا":"غني","الاغنيه":"غني","كتابه":"كتب","الكتابه":"كتب","قراءه":"قري","سواقه":"سق","القياده":"سق","طريقي":"مشي","الطريق":"مشي","طريقنا":"مشي","عرضي":"تكلم","العرض":"تكلم","الاجتماع":"تكلم","كلامي":"تكلم","سوالف":"سولف","السوالف":"سولف","القصه":"تكلم","اكلي":"اكل","الاكل":"اكل","نومي":"نم","نوم":"نم","صلاتي":"صلي","شغلي":"اشتغل","الشغل":"اشتغل"},
   // (whom «him» or «her» is, by name: whoever is in trouble)
@@ -354,6 +355,19 @@ const READ=(()=>{
    ID("(?:صبي|سكب|قهوي)(ت|نا) (?:منها |منه )?(?:لل|ل ?ال)(ضيوف|ضيف|معازيم|شباب|كل|حضور|ناس|عم|رجال)(?: (?:منها|منه|كلهم))?(?= و|$)",(m,a,c,p,x)=>WW&&WW.A.some(A=>/^(dallah|teapot|finjan)$/.test(A.k))?a+c+"عطي"+p+(/^(?:ضيف|عم|رجال)$/.test(x)?" ال"+x:"هم")+(WW.A.some(A=>A.k==="teapot")&&!WW.A.some(A=>A.k==="dallah")?" شاي":" قهوه"):m),
    ID("(?:عطي|اعطي|قدم|ضيف|مدي)(ت|نا) (ال\\S+|ابو \\S+|ام \\S+) تمر(?: لين .*)?",(m,a,c,p,x)=>a+c+"عطي"+p+" "+x+" التمر"),
    ID("(?:قصر|سكر|وطي|خفض|هدي|خفف|نزل)(ت|نا) (?:ال)?صوت(?: (?:من|حق|في))?(?: (?:ال)?(?:ديجي|دي جي|سماعه|سماعات|مكبر|مكينه|جهاز))*",(m,a,c,p)=>WW&&WW.A.some(A=>/^(speaker|dj_booth)$/.test(A.k))?a+c+"سكر"+p+" السماعه":m),
+   // («على الزجاج» of a bus that drives off is the bus's own; «ورا الباص وانا ادق عليه» bangs on it, he rings nobody up)
+   ID("(علي|ع|في) (?:ال)(?:زجاج|قزاز|قزازه|جام|جامه|دريشه|شباك)",(m,a,c,p)=>VNAME()?a+c+p+" "+VNAME():m),
+   ID("((?:ورا|وري|خلف|جنب) (?:ال)?\\S+) و(?:انا )?(?:[ان])?(?:دق|طق|ضرب|خبط|طرق)(?:يت|ت|ي|نا|ينا)? علي(?:ه|ها)",(m,a,c,p)=>a+c+p+" وضربت "+(VNAME()||p.split(" ")[1])),
+   // «مديت لوح ومشيت عليه»: a plank across the water, nobody stretches the puddle
+   ID("(?:مدي|فرد|فرش)(ت|نا) (?:ال)?(لوح|خشبه|لوح خشب|خشب|سلم|باب)(?= ومشي|$)",(m,a,c,p,x)=>WW&&WW.focus&&/^(puddle|water|river|pool)$/.test(WW.focus.k)?a+c+"حطي"+p+" "+x+" فوق المويه":m),
+   // «كشطت المحروق»: the burnt top comes off; the cake is not sawn in two
+   ID("(?:كشط|قشر|حكي|بشر|قص|قصي|شلي|ازل)(ت|نا) (?:ال)?(?:محروق|محترق|سواد|حرق|قشره المحروقه|وجه المحروق)(?: (?:منها|منه|من فوق|اللي فوق))?",(m,a,c,p)=>WW&&WW.focus&&WW.focus.k==="cake"?a+c+"شل"+p+" الطبقه المحروقه":m),
+   // (a tent is held with ropes on pegs)
+   ID("(?:ثبت|ربط|شد|شدي|مسك|كتف)(ت|نا) (?:ال)?خيمه ب(?:ال)?(?:حبال|حبل|اوتاد|وتد)(?: وب?(?:ال)?(?:حبال|حبل|اوتاد|وتد|مطرقه|شاكوش))*",(m,a,c,p)=>a+c+"دقي"+p+" اوتاد الخيمه بالحبل"),
+   // «وديت الاكل لثلاجة الجيران»: he takes it along, out of the door and away
+   ID("(?:ودي|نقل|شلي|اخذ|اخذي|حطي|خزن|دخل|عطي)(ت|نا) (?:ال)?(اكل|طعام|لحم|اغراض|مقاضي|اكل كله|اكل الباقي) (?:كله |الباقي )?(?:عند |في |ل|لل|ب|لبيت )?(?:ال)?(?:ثلاجه |فريزر |بيت )?(?:ل)?(?:ال)?(جيران|جارنا|جارتنا|جاري|جيراننا|اهلي|خالتي|عمتي|اختي|اخوي|امي)",(m,a,c,p,x,y)=>WW&&WW.focus&&WW.focus.k==="fridge"?a+c+"اخذ"+p.replace("ت","ت")+" ال"+x.split(" ")[0]+" معي ورحت لبيت "+(y==="جيران"?"ال":"")+y:m),
+   // «لفيت السلك باللزق» tapes it up, he ties nothing
+   ID("(?:لفي|غلف|غطي)(ت|نا) (?:ال)?(سلك|كيبل|واير|فيش|اسلاك) ب(?:ال)?(?:لزق|شطرطون|تيب|شريط|شريط لاصق|لاصق)",(m,a,c,p,x)=>a+c+"لزق"+p+" ال"+x+" باللزق"),
    ID("(?:عطتني|عطاني|علمتني|علمني|قالتلي|قالت لي|ملتني|ارسلت لي|وصفت لي|قال لي) (?:ال)?(?:وصفه|وصفتها|طريقه|مقادير)",(m,a,c)=>a+c+"كتبت الوصفه")
   ];
  // («وستر الفتق», «وراح الألم»: what came of it, after a deed of his own. The ending of the film shows that)
@@ -508,6 +522,11 @@ const READ=(()=>{
   // (what a friend is only now bringing is not in his hand yet: it is used once it is here)
   for(let i=0;i<R.length;i++){const o=R[i];if(!mine(o)||o.rig||!o.it||!o.it.ext||!/^(connect|put|insert|use|swap)$/.test(o.k))continue;const j=R.findIndex((q,x)=>x>i&&q.rig==="deliver"&&q.by&&q.it&&q.it.id===o.it.id);if(j<0)continue;R.splice(i,1);o.w=(R[j-1].w||0)+.2;R.splice(j,0,o);const k=R.findIndex((q,x)=>x>j&&q.auto&&q.by);if(k>=0)R.splice(k,1);break}
   for(let i=0;i<R.length;i++){const o=R[i];if(o.rig==="deliver"&&o.by&&o.by.c&&!R.some(q=>q.k==="come"&&(q.cs||[]).includes(o.by.c)))R.splice(i++,0,{k:"come",cs:[o.by.c],cap:o.cap,w:(o.w||0)-.05})}
+  for(let i=0;i<R.length;i++){const o=R[i];
+   // (the burnt layer comes off it: it is not sawn in two)
+   if(o.rig==="split"&&/طبق[هة]|محروق|محترق|السواد|القشر|الوجه|الحواف|الاطراف/.test(String(o.cap||"")))o.rig=null;
+   // («ورحت لبيت الجيران»: that is where he goes, nobody of them comes along)
+   if(o.k==="trip"){const n=R[i+1],nm=x=>LEX.norm(String(x||"")).trim(),w=nm(n&&n.cap).replace(/^(?:لل|ال|ل)/,"");if(n&&n.k==="come"&&w&&!/\s/.test(w)&&nm(o.cap).includes(w)){let k=1;while(R[i+1+k]&&R[i+1+k].by&&!R[i+1+k].cap)k++;R.splice(i+1,k)}}}
   // (the burnt bit is peeled off the cake it is on)
   for(const o of R)if(mine(o)&&/^(peel|cut|shave)$/.test(o.k)&&!TN(o)&&!o.rig&&c.W&&c.W.focus&&/^(food|kitchen|party)$/.test(c.W.focus.fam))o.tgt=c.W.focus;
   // («سخنت القهوة على النار»: on the fire it goes, and the fire is lit)

@@ -65,6 +65,11 @@ function make(X){
   const ps=a?[null]:hands(V)?[...new Set([V.p,"give","put"])]:[...new Set([V.m==="on"?"cheer":V.p,"clap","stand"])];
   for(const d of[dd,dd+.9,dd+2])for(const s of W.spots(T,{d,from,ign:[A]})){s.hid=behind(s.x,s.z,T);L.push(s)}
   L.sort((p,q)=>p.hid-q.hid);
+  // (V.here: the good places are a long way round from where he stands, so it is done from right here, or from the nearest place to it)
+  if(V.here&&from){L.forEach(s=>{s.d0=hyp(s.x-from.x,s.z-from.z)});L.push({x:from.x,z:from.z,d0:0});L.sort((p,q)=>p.d0-q.d0)}
+  // (something high on the wall, and no hands on it: from the open floor before it, over the table, a few steps off, where he sees it and we see both)
+  if(V.m==="near"&&!a&&W.box(T).y0>2.4){const b=W.box(T),G=[];for(let x=b.x-4.4;x<=b.x+4.41;x+=.55)for(let z=b.z+1.3;z<=Math.min(3.2,b.z+6.6);z+=.55){const d=hyp(x-b.x,z-b.z);if(d<1.9||Math.abs(x)>8.6)continue;G.push({x,z,s:Math.abs(d-3.2)+(Math.abs(x-b.x)<b.hx?.9:0)+(from?hyp(x-from.x,z-from.z)*.2:0)+behind(x,z,T)*.6})}G.sort((p,q)=>p.s-q.s);
+   for(const p of ps){const sl=W.actSl(A.I,p);for(const s of G){if(no&&no.some(q=>hyp(q.x-s.x,q.z-s.z)<.6))continue;const h=at2(b.x-s.x,b.z-s.z);if(W.posedFree(s.x,s.z,h,sl,[A])&&W.free(s.x,s.z,ST.r,[A])&&(!from||W.path(from,s,[A])))return{x:s.x,z:s.z,act:{x:s.x,z:s.z,yaw:h},P:p}}}}
   for(const p of ps){const sl=a?turned(A.sl):W.actSl(A.I,p);
    // (built into the wall: as close as he gets, a little to one side of it)
    if(!a&&V.m==="touch"&&(T.slot||T.sup&&T.sup.slot)&&from){const b=W.box(T.slot?T:T.sup),h=at2(T.x-from.x,T.z-from.z);/* (he is standing there already) */if(Math.abs(from.x-b.x)<b.hx+.5&&from.z>b.z&&from.z<b.z+b.hz+2.1&&!(no&&no.some(q=>hyp(q.x-from.x,q.z-from.z)<.3))&&W.posedFree(from.x,from.z,h,W.poseSl(A.I,"stand"),[A,T].concat(T.riders||[])))return{x:from.x,z:from.z,act:{x:from.x,z:from.z,yaw:h},P:p}}
@@ -239,7 +244,9 @@ function MORE(E){
  function carry(T,t,K){load(T).forEach(A=>{const c=cq(A);if(!c)return;holdP(c,t);const p=lastP(c),b={x:p.x,y:p.y||0,z:p.z};let q=t;K.forEach(([d,dx,dy,dz])=>{q+=d;c.P.push({t:q,x:b.x+dx,y:b.y+dy,z:b.z+dz,ez:1})})})}
  /* something stuck or lying on its side comes right as it is lifted or dragged out: from then on that is how it stands (its shape, its way
     round it). now: how it is at the end of this step (a plan that fails: it goes back to what it was as it lands) */
- function loosen(T,t,air){if(T.per||T.ani||T.riders.length||!/^(stuck|fallen)$/.test(X.cur(T)))return 0;const b=CW.stateBox(T.I,"idle");if(!b||!b.sl||!air&&!withHim(()=>W.posedFree(T.x,T.z,T.yaw,b.sl,[T],T.y||0)))return 0;state(cq(T),t,"idle",.6);const p=T.x,col=W.ctx.dust||W.ctx.sand||0xe0d6c4;F.addFx("puff1",t-.05,t+1.4,{a:"world",p:[p-.9,.2,T.z+.7]},{col,s:1.2});F.addFx("puff1",t,t+1.5,{a:"world",p:[p+.9,.2,T.z+.7]},{col,s:1.2});F.addFx("debris",t,t+1.4,{a:"world",p:[p,.35,T.z+.6]},{s:.8,col});return b}
+ // (a fridge that stands open: nobody picks it up like that, the door is slammed shut first)
+ const ajar=A=>!A.per&&!A.ani&&!A.riders.some(q=>q.per||q.ani)&&/^(fridge|oven|cupboard|microwave|safe|washer|dishwasher)$/.test(A.k)&&!/^(idle|fixed)$/.test(X.cur(A));
+ function loosen(T,t,air){const aj=ajar(T);if(T.per||T.ani||!aj&&(T.riders.length||!/^(stuck|fallen)$/.test(X.cur(T))))return 0;const b=CW.stateBox(T.I,"idle");if(!b||!b.sl||!air&&!withHim(()=>W.posedFree(T.x,T.z,T.yaw,b.sl,[T],T.y||0)))return 0;if(aj){state(cq(T),t-.24,"idle",.16);F.snd(t-.1,"bonk");F.shk.push([t-.08,.06,.2]);return b}state(cq(T),t,"idle",.6);const p=T.x,col=W.ctx.dust||W.ctx.sand||0xe0d6c4;F.addFx("puff1",t-.05,t+1.4,{a:"world",p:[p-.9,.2,T.z+.7]},{col,s:1.2});F.addFx("puff1",t,t+1.5,{a:"world",p:[p+.9,.2,T.z+.7]},{col,s:1.2});F.addFx("debris",t,t+1.4,{a:"world",p:[p,.35,T.z+.6]},{s:.8,col});return b}
  const settled=(T,b)=>{if(!b)return;T.sl=b.sl;T.fp=b.all;if(T===f)X.fC[1]=Math.max(.6,T.fp.y1*.55);bump()};
  // it stays where it was dragged to
  const shift=(T,dx)=>{load(T).forEach(A=>{A.x+=dx});if(T===f){X.fC[0]+=dx;X.fp.x+=dx}bump()};
@@ -489,7 +496,7 @@ function MORE(E){
    if(!L.length)return null;const tE=Math.max(...L.map(q=>q.te));return{bad:clean(L.map(q=>q.c),t0,tE),t0,tE,L}});if(!r)return false;
   const {t0,L}=r,c=L[0].c,te=Math.min(r.tE,t0+3.4);if(L[0].A.per)F.bub(t0+.1,t0+1.5,L[0].A,F.say("help.bye"));follow(c,t0,te,30,1.1);
   L.forEach(q=>{q.c.on=[q.c.on?q.c.on[0]:0,te-.02];q.c.gone=1;const i=W.A.indexOf(q.A);if(i>=0)W.A.splice(i,1)});bump();X.t=te;return true}
- return{E:Object.assign(E,{who,word,withHim,contact,load,carry,seatOn,loosen,settled,shift,headroom,tug,fxOf,act,overhead,towPlace,pullRoom,gapTo,leave,overhangs:OVER}),step(op,oi){const t0=X.t,l=F.caps[F.caps.length-1];let cap=null;if(op.cap||!l){cap={t0,t1:0,txt:op.cap||"",ic:null};F.caps.push(cap)}
+ return{E:Object.assign(E,{who,word,withHim,contact,load,carry,seatOn,loosen,ajar,settled,shift,headroom,tug,fxOf,act,overhead,towPlace,pullRoom,gapTo,leave,overhangs:OVER}),step(op,oi){const t0=X.t,l=F.caps[F.caps.length-1];let cap=null;if(op.cap||!l){cap={t0,t1:0,txt:op.cap||"",ic:null};F.caps.push(cap)}
   const ok=op.k==="come"?E.come(op,oi):op.k==="leave"?leave(op,oi):op.k==="back"?back(op,oi):op.k==="go"?act(Object.assign({},op,{k:"glance",auto:0}),oi):act(op,oi);
   if(!ok)return false;(cap||l).t1=X.t;X.prev=op;return true}}}
 return{make,HELLO,CRY,HORN,CREW,FIXED}})();
