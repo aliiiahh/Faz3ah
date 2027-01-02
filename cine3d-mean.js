@@ -255,6 +255,7 @@ function read(cx){const {ws,obs,its,acts,C,cw,cast,hero,focus,brk,words,skip,OBJ
   if(d==="blow"&&a&&a.A&&/^(tire|balloon|ball)$/.test(a.A.k)&&x)d="inflate";
   if(d==="repair"&&a&&a.A&&a.A.k==="tire"&&!x){const car=some(/^(sedan|suv|pickup|bus|police_car|taxi)$/);if(car){S({do:"repair",a:{A:car},part:"wheel",tire:rA(a.A)});return done()}}
   // («صبيت القهوة»: out of the pot, into a cup)
+  if(d==="pour"&&!x&&a&&a.A&&/^(dallah|teapot|pot|kettle)$/.test(a.A.k)&&ws.slice(q.w,q.e+1).some(w=>/^(?:ال)?(?:قديم|قديمه|خربان|خربانه|محروق|محروقه|محترق|محترقه|بايت|بارد|بارده|فاسد|وسخ|old|burnt|cold)$/.test(w.w))){const k={dallah:"coffee",teapot:"karak"}[a.A.k],it=k&&cat&&typeof IC!=="undefined"&&IC.cat&&IC.cat[k]&&{id:"x:"+k,label:IC.cat[k][0],icon:"c_"+k,ext:1};if(it){S({do:"pour",a:{it}});return done()}}
   if(d==="pour"&&!x&&a&&a.A&&/^(dallah|teapot|pot|kettle)$/.test(a.A.k)){const c=tk(/^(cup|plate|bowl)$/)||cat&&cat("كاس")&&{it:cat("كاس")};if(c){S({do:"fill",a,with:c});return done()}}
   if(d==="tie"){const pole=TA[0]||dr&&dr.A&&dr||to&&to.A&&to||null;if(!a)return fail();S({do:"tie",a,b:pole&&pole.A!==a.A?pole:null,with:x});return done()}
   if(d==="seek"&&!x)x=null;

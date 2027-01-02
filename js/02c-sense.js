@@ -6,7 +6,7 @@
    AI.used (js/02-ai-schema.js) the deeds. */
 const SENSE=(()=>{
 const FOOD="dates honey karak coffee dallah bread sandwich sugar cream rice egg milk",LIGHT="torch lantern phonelight candle phone nokia bulb",CLOTH="tissue news towel cotton shmagh sock shirt paper",CALL="phone nokia colleague";
-const R=(re,v,i,x)=>[re,v,i,x||""],T=[
+const R=(re,v,i,x,more)=>[re,v,i,x||"",more],T=[
  R(/على (?:ثوب|فستان|بشت)|علي (?:ثوب|فستان|بشت)/,"connect cover hold","flower shmagh"),
  R(/انكب|انسكب|اندلق|عصير|كوب.* سقط|سقط.* كوب|الصبغه/,"dry wash sweep cover remove tidy suck rub stop climb sit fetch throw close","CL broom cleaner sand bucket bag box pillow brush rice bread water plate colleague cup lid sand"),
  R(/قميص|الثوب|فستان|البدله/,"wear swap cover hide wash dry tape sew wrap","CL cleaner water folder files briefcase book tape umb flag glasses flower yarn peg gum"),
@@ -91,7 +91,15 @@ const R=(re,v,i,x)=>[re,v,i,x||""],T=[
  R(/صدم|حادث|تصادم/,"call say sorry pay film write push lift hammer tape repair","rope hammer tape paper coin torch jack flag cream "+CALL),
  R(/متاخر|تاخر|زحمه/,"call run ride say sorry shout wave play sing give wait distract swap","shoe horn alarm camel ball pad book cd drum balloon coffee dates mask pillow remote "+CALL),
  R(/قهوه|الشاي|كرك|الدله/,"mix pour heat swap cook drink give fetch call","coffee karak dallah sugar cardamom milk dates honey cup spoon water stove coin charcoal wood "+CALL)
-].map(([re,v,i,x])=>({re,v:v.split(" "),i:i.replace(/\bCL\b/g,CLOTH).split(" "),x:x?x.split(" "):[]}));
+,
+ // (what two hundred and forty everyday answers showed was missing: right deeds that were laughed out of court. On top of the lists above)
+ R(/على (?:ثوب|فستان|بشت)|علي (?:ثوب|فستان|بشت)/,"rub sorry laugh","ice","",1),
+ R(/الفرامل/,"sing whistle swim run dig","","",1),R(/الصراف|بطاقتك/,"switch kick smash shake call expel","","",1),R(/الملف|الايميل|العرض /,"fetch open distract laugh play film repair","","",1),
+ R(/الكرسي.*انكسر/,"laugh distract say rise dance film","","",1),R(/عوي|طنين/,"move expel take put hold whisper","","",1),R(/انفتق|انشق/,"connect wash give","","",1),R(/ناريه/,"say sorry clap film dance sing calm laugh","","",1),
+ R(/الدبكه/,"sing play clap dance call stop sit","drum horn cd phone","",1),R(/الطفل ضاع/,"lift take run fetch","","",1),R(/الطابور|الكاشير|الدفع/,"trip run expel swap laugh play sing","","",1),R(/مرتفعات/,"spin close sleep stop trip climb switch","","",1),
+ R(/الكوب|الصحن|الكاس|طاح/,"tape hold pay fetch laugh sorry call repair","","",1),R(/يلاحقك|تتهرب/,"fetch expel pay climb swap laugh trip","","",1),R(/التيار|لمسك|كهربك/,"shake laugh jump blow say sit","","",1),R(/الطريق ض|تاه|تهت/,"trip look climb seek read think","","",1),
+ R(/الحليب|فار علي|يفور/,"extinguish take put hold","","",1),R(/الغاز خلص/,"repair fetch sell trip fill","","",1),R(/الاشاره/,"trip run pay jump dance lift","","",1)
+].map(([re,v,i,x,more])=>({re,more,v:v.split(" ").filter(Boolean),i:i.replace(/\bCL\b/g,CLOTH).split(" ").filter(Boolean),x:x?x.split(" "):[]}));
 const n0=s=>LEX.norm(String(s||"")).replace(/[؟?!،,.…—-]+/g," ").replace(/\s+/g," ").trim()+" ";
 /* what a goal is good for: the traffic is directed where cars are stuck, people are kept happy where they wait, help is called where nobody is near */
 const GOALS=[[/الاشاره (?!ضعيف)|باركنق|مواقف|زحمه|دوار|صدم|حادث|السيارات/,"g_traffic"],[/طابور|زحمه|كاشير|صراف|بوفيه/,"g_line"],[/ظلام|كهرب|حريق|دخان|البخور|غاز|احترق|ماطر|مطر/,"g_lead"],
@@ -99,8 +107,8 @@ const GOALS=[[/الاشاره (?!ضعيف)|باركنق|مواقف|زحمه|دو
  [/حريق|دخان|غاز|دولاب|سلك|كهربك|بالوعه|زيت|السريع|كفر|ثعبان|نحل|احترق|تيار/,"g_warn"],[/مدير|جار|جيران|ضيف|عروس|عريس|صدم|حادث|صراف|شرط|زعل|غضب|معصب|كاشير|بايع|انكب|جلس علي|صحن|تاخر|مدرس|ابوك|امك|مخالف/,"g_peace g_talk"],
  [/غرز|تاه|تهت|ضاع|صحرا|مصعد|الباص|كفر|بنشر|بطاريه|قارب|البر|فات|رمل|وقود|بنزين|غرق|انقفل|مقفل/,"g_signal"]];
 /* the title says what went wrong; the line under it only where the title says nothing we know */
-function of(sc){if(sc._need)return sc._need;const hit=s=>s.trim()?T.filter(q=>q.re.test(s)):[];let H=hit(n0(sc.t));if(!H.length)H=hit(n0(sc.s));/* (ants on the spilled tea are half of the trouble) */else if(/نمل|حشر|كلاب|قطه/.test(n0(sc.s)))H=H.concat(hit(n0(sc.s)).filter(h=>/نمل|كلب/.test(h.re.source)&&!H.includes(h)));
- const v=new Set(),i=new Set(),x=new Set();H.forEach(h=>{h.v.forEach(k=>v.add(k));h.i.forEach(k=>i.add(k));h.x.forEach(k=>x.add(k))});x.forEach(k=>i.delete(k));
+function of(sc){if(sc._need)return sc._need;const hit=s=>s.trim()?T.filter(q=>q.re.test(s)):[];let H=hit(n0(sc.t));if(!H.some(h=>!h.more))H=H.concat(hit(n0(sc.s)).filter(h=>!H.includes(h)));/* (ants on the spilled tea are half of the trouble) */else if(/نمل|حشر|كلاب|قطه/.test(n0(sc.s)))H=H.concat(hit(n0(sc.s)).filter(h=>/نمل|كلب/.test(h.re.source)&&!H.includes(h)));
+ const v=new Set(),i=new Set(),x=new Set();H.forEach(h=>{h.v.forEach(k=>k&&v.add(k));h.i.forEach(k=>k&&i.add(k));h.x.forEach(k=>x.add(k))});x.forEach(k=>i.delete(k));
  /* (a story we have never met: what its own right things are for, and to call somebody who knows) */if(!H.length&&typeof AI!=="undefined"&&typeof getItem==="function"){(sc.good||[]).forEach(id=>{const it=getItem(id),a=it&&LEX.afford(it);if(a){v.add(a);(AI.NAT[a]||"").split(" ").forEach(k=>k&&v.add(k))}});["call","repair","help"].forEach(k=>v.add(k))}
  const st=n0(sc.t)+n0(sc.s);GOALS.forEach(([re,k])=>re.test(st)&&k.split(" ").forEach(g=>v.add(g)));
  return sc._need={v,i,x,n:H.length||1}}

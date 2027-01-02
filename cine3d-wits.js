@@ -229,7 +229,7 @@ function tune(L,c){const {W,f,win}=c,H=W.hero&&W.hero.A,me=o=>!o.by||o.by==="her
   // the deed is a word he says through the thing: the thing is not part of what is said
   if(o.k==="say"&&o.it&&/^(horn|mic|phone|nokia|speaker)$/.test(K)&&o.cap)o.sayx=1;
   // «نفست الكفرات»: the air goes out of them
-  if(o.k==="blow"&&o.tgt&&!live(o.tgt)&&/(?:^|\s)[وف]?(?:نفّ?س(?:ت|نا)|فض[يى](?:ت|نا)|خفف(?:ت|نا)|نقص(?:ت|نا))(?:\s|$)/.test(String(c.plan&&c.plan.text||""))){o.it=null;o.k="hiss";o.rig="hiss";o.a=o.tgt;out.push(o);continue}
+  if(o.k==="blow"&&o.tgt&&!live(o.tgt)&&/(?:^|\s)[وف]?(?:نفّ?س(?:ت|نا)|نسّ?م(?:ت|نا)|[اأن](?:نفّ?س|نسّ?م)|فض[يى](?:ت|نا)|فر[ّ]?غ(?:ت|نا)|خفف(?:ت|نا)|نقص(?:ت|نا)|طلع(?:ت|نا))(?: هواء?| الهواء?| شوي هواء?| من هواء?)?(?:\s|$)/.test(String(c.plan&&c.plan.text||""))){o.it=null;o.k="hiss";o.rig="hiss";o.a=o.tgt;out.push(o);continue}
   // «رفعت السيارة على حصى»: it is lifted, and that is what goes under it
   if(/^(lift|raise)$/.test(o.k)&&o.it&&/^(stone|brick|plank|box|tire|book|wood|chair)$/.test(K)&&o.tgt&&!live(o.tgt)&&/(?:^| )(?:علي|فوق|بال|ب)/.test(ws.slice(1).join(" "))){o.k="put";o.rel="under";o.rig=null;o.a=o.b=null}
   // «شريت بطارية»: a thing bought is that thing, not a parcel
